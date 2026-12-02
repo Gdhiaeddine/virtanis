@@ -2,6 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { getTranslations, Locale } from "../data/translations";
 import styles from "./About.module.css";
 
@@ -293,9 +295,19 @@ export default function About({ locale = "en" }: AboutProps) {
           </p>
 
           {/* CTA Button */}
-          <Link href="/about" className={styles.ctaButton}>
-            {t.ctaButton}
-          </Link>
+          <Button
+            asChild
+            className="relative text-sm font-semibold rounded-full h-11 p-1 ps-6 pe-14 group transition-all duration-500 hover:ps-14 hover:pe-6 w-fit overflow-hidden cursor-pointer bg-white text-black hover:bg-zinc-100 mt-2"
+          >
+            <Link href={locale === "fr" ? "/fr/about" : "/about"}>
+              <span className="relative z-10 transition-all duration-500 font-semibold tracking-tight">
+                {t.ctaButton}
+              </span>
+              <span className="absolute right-1 w-9 h-9 bg-[#dc2626] text-white rounded-full flex items-center justify-center transition-all duration-500 group-hover:right-[calc(100%-40px)] group-hover:rotate-45">
+                <ArrowUpRight size={18} />
+              </span>
+            </Link>
+          </Button>
         </div>
 
         {/* RIGHT COLUMN — Credentials Panel */}

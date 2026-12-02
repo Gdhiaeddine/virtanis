@@ -1,0 +1,116 @@
+.section {
+  position: relative;
+  background: #050505;
+  color: #ffffff;
+  padding: 88px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.container {
+  width: 94%;
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+.header {
+  text-align: center;
+  max-width: 680px;
+  margin: 0 auto;
+}
+
+.sectionLabel {
+  display: inline-block;
+  font-family: var(--font-inter), system-ui, sans-serif;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #ef4444;
+}
+
+.title {
+  margin-top: 14px;
+  font-family: var(--font-space-grotesk), system-ui, sans-serif;
+  font-size: clamp(28px, 3.4vw, 44px);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  color: #ffffff;
+}
+
+.description {
+  margin-top: 14px;
+  font-size: 15.5px;
+  line-height: 1.7;
+  color: #a1a1aa;
+}
+
+.list {
+  margin-top: 44px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.item {
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: #0a0a0a;
+  overflow: hidden;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.itemOpen {
+  border-color: #dc2626;
+  background: #0d0909;
+}
+
+.trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 22px;
+  background: transparent;
+  border: none;
+  color: #ffffff;
+  font-family: var(--font-space-grotesk), system-ui, sans-serif;
+  font-size: 16.5px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.icon {
+  flex-shrink: 0;
+  color: #a1a1aa;
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.itemOpen .icon {
+  transform: rotate(180deg);
+  color: #ef4444;
+}
+
+.answerWrap {
+  padding: 0 22px 20px;
+  font-size: 14.5px;
+  line-height: 1.7;
+  color: #b4b4bd;
+}
+
+@media (max-width: 640px) {
+  .section {
+    padding: 68px 0;
+  }
+
+  .trigger {
+    padding: 18px;
+    font-size: 15.5px;
+  }
+
+  .answerWrap {
+    padding: 0 18px 18px;
+  }
+}

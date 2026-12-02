@@ -1,0 +1,370 @@
+.section {
+  position: relative;
+  background: #050505;
+  color: #ffffff;
+  padding: 96px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.container {
+  width: 94%;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.header {
+  max-width: 720px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.sectionLabel {
+  display: inline-block;
+  font-family: var(--font-inter), system-ui, sans-serif;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #ef4444;
+}
+
+.title {
+  margin-top: 14px;
+  font-family: var(--font-space-grotesk), system-ui, sans-serif;
+  font-size: clamp(32px, 3.8vw, 50px);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  color: #ffffff;
+}
+
+.titleAccent {
+  color: #ef4444;
+}
+
+.description {
+  margin-top: 16px;
+  font-family: var(--font-inter), system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.7;
+  color: #a1a1aa;
+}
+
+/* ─── Web Hosting / VPS Switcher ─── */
+.switcherWrap {
+  margin-top: 30px;
+  display: flex;
+  justify-content: center;
+}
+
+.switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: #0a0a0a;
+}
+
+.switchBtn {
+  padding: 10px 24px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: #a1a1aa;
+  font-family: var(--font-space-grotesk), system-ui, sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.switchBtn:hover {
+  color: #ffffff;
+}
+
+.switchBtnActive {
+  background: #dc2626;
+  color: #ffffff;
+}
+
+/* ─── 4-Tier Package Grid ─── */
+.grid {
+  margin-top: 38px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+  align-items: stretch;
+}
+
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 28px 24px;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #0a0a0a;
+  transition: transform 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+}
+
+.card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(255, 255, 255, 0.28);
+  background: #0e0e0e;
+}
+
+.cardPopular {
+  border-color: #dc2626;
+  background: #0e0909;
+}
+
+.cardPopular:hover {
+  border-color: #ef4444;
+  background: #130b0b;
+}
+
+.cardTop {
+  display: flex;
+  flex-direction: column;
+}
+
+.cardHeaderRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.planName {
+  font-family: var(--font-space-grotesk), system-ui, sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.badgePopular {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #dc2626;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.badgeAlt {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #e4e4e7;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.audience {
+  margin-top: 8px;
+  min-height: 40px;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: #a1a1aa;
+}
+
+.priceRow {
+  margin-top: 20px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.priceValue {
+  font-family: var(--font-space-grotesk), system-ui, sans-serif;
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: #ffffff;
+}
+
+.pricePeriod {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #ef4444;
+}
+
+.specList {
+  margin-top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  list-style: none;
+}
+
+.specItem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13.5px;
+  color: #e4e4e7;
+}
+
+.specItemDisabled {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13.5px;
+  color: #71717a;
+}
+
+.cardAction {
+  margin-top: 28px;
+}
+
+.secondaryPlanBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 44px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: transparent;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.secondaryPlanBtn:hover {
+  background: #ffffff;
+  color: #050505;
+  border-color: #ffffff;
+}
+
+/* ─── Comparison Toggle & VPS Callout ─── */
+.bottomBar {
+  margin-top: 32px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 24px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: #0a0a0a;
+}
+
+.vpsCallout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  color: #d4d4d8;
+}
+
+.vpsLink {
+  font-weight: 700;
+  color: #ef4444;
+  text-decoration: none;
+}
+
+.vpsLink:hover {
+  text-decoration: underline;
+}
+
+.matrixToggleBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: #121212;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.matrixToggleBtn:hover {
+  border-color: #dc2626;
+  background: rgba(220, 38, 38, 0.12);
+}
+
+/* ─── Full Technical Comparison Table ─── */
+.matrixWrap {
+  margin-top: 24px;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #0a0a0a;
+  overflow-x: auto;
+}
+
+.matrixTable {
+  width: 100%;
+  min-width: 720px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.matrixTable th,
+.matrixTable td {
+  padding: 15px 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 14px;
+}
+
+.matrixTable th {
+  font-family: var(--font-space-grotesk), system-ui, sans-serif;
+  font-weight: 700;
+  color: #ffffff;
+  background: #0f0f0f;
+}
+
+.matrixTable tr:last-child td {
+  border-bottom: none;
+}
+
+.matrixFeatureCol {
+  color: #d4d4d8;
+  font-weight: 500;
+}
+
+.matrixPopularCol {
+  background: rgba(220, 38, 38, 0.06);
+}
+
+@media (max-width: 1140px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .section {
+    padding: 72px 0;
+  }
+
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .bottomBar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .matrixToggleBtn {
+    width: 100%;
+    justify-content: center;
+  }
+}

@@ -8,14 +8,31 @@ export interface NavItem {
 }
 
 export interface NavbarTranslation {
-  items: {
-    home: string;
-    about: string;
-    skills: string;
-    projects: string;
-    services: string;
-    contact: string;
+  promoBanner: {
+    badge: string;
+    text: string;
+    cta: string;
   };
+  items: {
+    hosting: string;
+    vps: string;
+    domains: string;
+    features: string;
+    agency: string;
+    support: string;
+  };
+  hostingMenu: {
+    title: string;
+    subtitle: string;
+    viewAll: string;
+  };
+  agencyMenu: {
+    services: string;
+    projects: string;
+    skills: string;
+    about: string;
+  };
+  loginCta: string;
   cta: string;
   switchAria: string;
 }
@@ -26,9 +43,77 @@ export interface HeroTranslation {
   titleAccent: string;
   titleSuffix: string;
   description: string;
+  trustItems: string[];
   primaryCta: string;
   secondaryCta: string;
-  scrollIndicator: string;
+  domainPlaceholder: string;
+  domainButton: string;
+  domainFeedback: string;
+  domainReserveCta: string;
+}
+
+export interface HostingPlansTranslation {
+  sectionLabel: string;
+  titlePrefix: string;
+  titleAccent: string;
+  titleSuffix: string;
+  description: string;
+  tabs: {
+    web: string;
+    vps: string;
+  };
+  perYear: string;
+  perMonth: string;
+  chooseCta: string;
+  vpsCallout: {
+    textWeb: string;
+    ctaWeb: string;
+    textVps: string;
+    ctaVps: string;
+  };
+  specs: {
+    disk: string;
+    mailboxes: string;
+    databases: string;
+    subdomains: string;
+    php: string;
+    nodejs: string;
+    redis: string;
+    ssl: string;
+    enabled: string;
+    disabled: string;
+    included: string;
+  };
+  vpsSpecs: {
+    vcpu: string;
+    ram: string;
+    nvme: string;
+    bandwidth: string;
+    rootAccess: string;
+    dedicatedIp: string;
+    ddos: string;
+    osChoice: string;
+  };
+  matrix: {
+    title: string;
+    toggleShow: string;
+    toggleHide: string;
+    featureHeader: string;
+    priceRow: string;
+    monthlyPriceRow: string;
+  };
+}
+
+export interface HostingFaqItem {
+  question: string;
+  answer: string;
+}
+
+export interface HostingFaqTranslation {
+  sectionLabel: string;
+  title: string;
+  description: string;
+  items: HostingFaqItem[];
 }
 
 export interface SkillsTranslation {
@@ -425,6 +510,8 @@ export interface ContactPageTranslation {
 export interface TranslationDictionary {
   navbar: NavbarTranslation;
   hero: HeroTranslation;
+  hostingPlans: HostingPlansTranslation;
+  hostingFaq: HostingFaqTranslation;
   skills: SkillsTranslation;
   projects: ProjectsTranslation;
   about: AboutTranslation;
@@ -440,64 +527,182 @@ export interface TranslationDictionary {
 export const translations: Record<Locale, TranslationDictionary> = {
   en: {
     navbar: {
-      items: {
-        home: "Home",
-        about: "About",
-        skills: "Skills",
-        projects: "Projects",
-        services: "Services",
-        contact: "Contact",
+      promoBanner: {
+        badge: "HOSTING & CLOUD",
+        text: "Web Hosting from 1,990 DA/yr, KVM VPS & Cloud Servers • Instant Setup",
+        cta: "Explore Offers",
       },
-      cta: "Let's Work Together",
+      items: {
+        hosting: "Hosting",
+        vps: "VPS",
+        domains: "Domains",
+        features: "Infrastructure",
+        agency: "Agency",
+        support: "Support",
+      },
+      hostingMenu: {
+        title: "Hosting & Cloud Solutions",
+        subtitle: "Complete infrastructure from shared web hosting to dedicated KVM VPS",
+        viewAll: "Compare Web Hosting & VPS",
+      },
+      agencyMenu: {
+        services: "Engineering Services",
+        projects: "Selected Projects",
+        skills: "Technical Stack",
+        about: "About Virtanis",
+      },
+      loginCta: "Client Area",
+      cta: "Get Started",
       switchAria: "Change language",
     },
     hero: {
-      badge: "Digital Agency • AI & Engineering",
-      titlePrefix: "Architecting ",
-      titleAccent: "Intelligent Digital",
-      titleSuffix: " Systems & Modern Platforms",
+      badge: "Web Hosting • KVM VPS • Cloud Servers • Domains",
+      titlePrefix: "Everything You Need to ",
+      titleAccent: "Host, Scale & Succeed",
+      titleSuffix: " Online",
       description:
-        "Virtanis is an elite digital engineering studio. We architect high-performance web ecosystems, scalable mobile platforms, intelligent AI systems, and 3D digital experiences for industry leaders and visionary founders worldwide.",
-      primaryCta: "Start a Project",
-      secondaryCta: "Explore Solutions",
-      scrollIndicator: "SCROLL TO EXPLORE",
+        "From fast NVMe web hosting starting at 1,990 DA/year to dedicated KVM VPS and scalable cloud clusters — Virtanis powers websites, applications, and enterprises with 99.9% uptime.",
+      trustItems: [
+        "99.9% Uptime SLA",
+        "NVMe Web & VPS Infrastructure",
+        "Free SSL & DDoS Protection",
+        "PHP, Node.js, Docker & Redis",
+        "24/7 Technical Support",
+        "Transparent DZD & Global Billing",
+      ],
+      primaryCta: "Get Started",
+      secondaryCta: "Explore Infrastructure",
+      domainPlaceholder: "Search your domain name (e.g. mybrand.dz)",
+      domainButton: "Search Domain",
+      domainFeedback: "Available to bundle with Web Hosting, VPS, or Cloud plans",
+      domainReserveCta: "Reserve",
+    },
+    hostingPlans: {
+      sectionLabel: "HOSTING & VPS PACKAGES",
+      titlePrefix: "Transparent ",
+      titleAccent: "DZD Hosting & VPS",
+      titleSuffix: " Plans",
+      description:
+        "Switch between annual Web Hosting packages and dedicated KVM VPS servers — built for portfolios, businesses, and high-scale applications.",
+      tabs: {
+        web: "Web Hosting",
+        vps: "KVM VPS",
+      },
+      perYear: "DA / year",
+      perMonth: "DA / month",
+      chooseCta: "Choose",
+      vpsCallout: {
+        textWeb: "Need dedicated CPU, RAM, and full root access?",
+        ctaWeb: "Switch to KVM VPS",
+        textVps: "Looking for an all-in-one annual website package?",
+        ctaVps: "Switch to Web Hosting",
+      },
+      specs: {
+        disk: "NVMe Disk Space",
+        mailboxes: "Mailboxes",
+        databases: "Databases",
+        subdomains: "Subdomains",
+        php: "PHP Runtime",
+        nodejs: "Node.js Runtime",
+        redis: "Redis Caching",
+        ssl: "Free SSL & Backups",
+        enabled: "Enabled",
+        disabled: "Disabled",
+        included: "Included",
+      },
+      vpsSpecs: {
+        vcpu: "vCPU Cores",
+        ram: "DDR4 / DDR5 RAM",
+        nvme: "NVMe SSD Storage",
+        bandwidth: "Monthly Bandwidth",
+        rootAccess: "Full Root SSH",
+        dedicatedIp: "Dedicated IPv4",
+        ddos: "DDoS Protection",
+        osChoice: "Ubuntu / Debian / AlmaLinux",
+      },
+      matrix: {
+        title: "Full Technical Comparison",
+        toggleShow: "Compare all features",
+        toggleHide: "Hide comparison table",
+        featureHeader: "Specification",
+        priceRow: "Annual Price",
+        monthlyPriceRow: "Monthly Price",
+      },
+    },
+    hostingFaq: {
+      sectionLabel: "FREQUENTLY ASKED QUESTIONS",
+      title: "Everything You Need to Know Before Launching",
+      description:
+        "Clear answers about our DZD hosting plans, Node.js & Redis runtimes, domain setup, and KVM VPS scaling.",
+      items: [
+        {
+          question: "Can I upgrade from V-Student or V-Start to V-Business later?",
+          answer:
+            "Yes. You can upgrade your package at any time without migrating files or experiencing downtime — you only pay the difference for the remaining billing period.",
+        },
+        {
+          question: "Which plans include Node.js and Redis support?",
+          answer:
+            "PHP is enabled on all four plans. Node.js is enabled starting from V-Start (4,000 DA/year), and both Node.js and Redis caching are enabled on V-Business (7,000 DA/year) and V-Pro (12,000 DA/year).",
+        },
+        {
+          question: "What payment methods are accepted in Algeria?",
+          answer:
+            "We accept annual DZD payments via CIB, Edahabia (Chargily Pay), and BaridiMob / CCP transfers, as well as international payments for agencies.",
+        },
+        {
+          question: "Are SSL certificates and email accounts included?",
+          answer:
+            "Yes. Every hosting package includes free automated SSL certificates and between 5 and 50 custom domain mailboxes depending on your selected tier.",
+        },
+        {
+          question: "Can I connect a .dz or .com domain name?",
+          answer:
+            "Yes. You can register a new .dz, .com, .net, or .org domain with us or point your existing domain to our nameservers in minutes.",
+        },
+        {
+          question: "Do you also provide VPS and dedicated Cloud servers?",
+          answer:
+            "Yes. Alongside our four shared web hosting tiers, Virtanis provides isolated KVM VPS servers with full root access and scalable Cloud infrastructure for high-traffic applications.",
+        },
+      ],
     },
     skills: {
-      sectionLabel: "DIGITAL CAPABILITIES",
-      mainTitle: "Full-Spectrum Digital Engineering Solutions",
+      sectionLabel: "OUR SERVICES",
+      mainTitle: "Hosting, Cloud & Digital Engineering Services",
       description:
-        "Virtanis engineers end-to-end digital solutions that power industry-leading businesses. From intelligent AI systems and high-throughput web applications to native mobile platforms, spatial UI/UX design, and cloud infrastructure — we build for performance, scale, and prestige.",
-      exploreSolution: "Explore Solution",
+        "Beyond web hosting and KVM VPS servers, Virtanis provides full-stack cloud architecture, domain management, custom web platforms, and AI engineering — everything you need under one roof.",
+      exploreSolution: "Explore Service",
       solutions: {
-        "ai-ml": {
-          title: "AI & Machine Learning Systems",
+        "web-hosting": {
+          title: "Web Hosting Packages",
           description:
-            "Custom machine learning models, predictive intelligence, intelligent automation pipelines, and enterprise LLM integration built for scale.",
+            "Fast NVMe web hosting from V-Student to V-Pro with PHP, Node.js, Redis caching, free SSL, and business mailboxes.",
         },
-        "web-development": {
-          title: "Enterprise Web Applications",
+        "vps-hosting": {
+          title: "KVM VPS Servers",
           description:
-            "Modern, ultra-fast, responsive web applications and SaaS platforms engineered with Next.js, robust APIs, and conversion-optimized architectures.",
+            "Isolated virtual private servers with dedicated vCPU, NVMe storage, full root SSH access, and dedicated IPv4.",
         },
-        "mobile-development": {
-          title: "Cross-Platform Mobile Apps",
+        "domains-email": {
+          title: "Domains & Business Email",
           description:
-            "Native-feel iOS and Android applications developed with Flutter, real-time backend synchronization, secure authentication, and sleek UX.",
-        },
-        "ui-ux": {
-          title: "UI/UX & Spatial Product Design",
-          description:
-            "Design systems, interactive prototypes, user journeys, and high-conversion interfaces with Apple-grade minimalism and precision.",
-        },
-        "three-d-interactive": {
-          title: "3D & Immersive Web Experiences",
-          description:
-            "Interactive 3D scenes, WebGL shaders, Three.js product visualizers, and sensory digital environments that make brands unforgettable.",
+            "Register .dz and international domains with managed DNS, automated SSL certificates, and custom domain mailboxes.",
         },
         "cloud-devops": {
           title: "Cloud Infrastructure & DevOps",
           description:
-            "Production-ready CI/CD pipelines, containerization, high-availability cloud hosting, and enterprise security monitoring.",
+            "Production CI/CD pipelines, Docker orchestration, scalable cloud clusters, and 24/7 uptime monitoring.",
+        },
+        "web-development": {
+          title: "Custom Web & SaaS Platforms",
+          description:
+            "Modern Next.js and React web applications, e-commerce platforms, and high-throughput APIs engineered for speed.",
+        },
+        "ai-ml": {
+          title: "AI, Automation & Mobile Systems",
+          description:
+            "Custom machine learning models, LLM automation workflows, and cross-platform mobile apps built for scale.",
         },
       },
     },
@@ -1177,64 +1382,182 @@ export const translations: Record<Locale, TranslationDictionary> = {
   },
   fr: {
     navbar: {
-      items: {
-        home: "Accueil",
-        about: "À propos",
-        skills: "Compétences",
-        projects: "Projets",
-        services: "Services",
-        contact: "Contact",
+      promoBanner: {
+        badge: "HÉBERGEMENT & CLOUD",
+        text: "Hébergement Web dès 1 990 DA/an, Serveurs VPS KVM & Cloud • Activation Rapide",
+        cta: "Découvrir",
       },
-      cta: "Travaillons Ensemble",
+      items: {
+        hosting: "Hébergement",
+        vps: "VPS",
+        domains: "Domaines",
+        features: "Infrastructure",
+        agency: "Agence",
+        support: "Support",
+      },
+      hostingMenu: {
+        title: "Solutions d'Hébergement & Cloud",
+        subtitle: "Infrastructure complète : de l'hébergement web au VPS KVM dédié",
+        viewAll: "Comparer Web & VPS",
+      },
+      agencyMenu: {
+        services: "Services d'Ingénierie",
+        projects: "Projets Sélectionnés",
+        skills: "Stack Technique",
+        about: "À propos de Virtanis",
+      },
+      loginCta: "Espace Client",
+      cta: "Commencer",
       switchAria: "Changer de langue",
     },
     hero: {
-      badge: "Agence Digitale • IA & Ingénierie",
-      titlePrefix: "Concevoir des ",
-      titleAccent: "Systèmes Numériques",
-      titleSuffix: " Intelligents & Plateformes Modernes",
+      badge: "Hébergement Web • VPS KVM • Cloud • Domaines",
+      titlePrefix: "Tout ce qu'il faut pour ",
+      titleAccent: "Héberger & Évoluer",
+      titleSuffix: " en Ligne",
       description:
-        "Virtanis est un studio d'ingénierie numérique d'élite. Nous concevons des écosystèmes web haute performance, des plateformes mobiles évolutives, des systèmes d'IA intelligents et des expériences numériques 3D pour les leaders de l'industrie et les fondateurs visionnaires du monde entier.",
-      primaryCta: "Lancer un Projet",
-      secondaryCta: "Explorer nos Solutions",
-      scrollIndicator: "DÉFILER POUR EXPLORER",
+        "De l'hébergement web NVMe dès 1 990 DA/an aux serveurs VPS KVM dédiés et clusters Cloud évolutifs — Virtanis propulse vos sites et applications avec 99,9% de disponibilité.",
+      trustItems: [
+        "Disponibilité 99,9% SLA",
+        "Infrastructure Web & VPS NVMe",
+        "SSL Gratuit & Protection DDoS",
+        "PHP, Node.js, Docker & Redis",
+        "Support Technique 24/7",
+        "Facturation Transparente DZD",
+      ],
+      primaryCta: "Commencer",
+      secondaryCta: "Explorer l'Infrastructure",
+      domainPlaceholder: "Rechercher un nom de domaine (ex: monprojet.dz)",
+      domainButton: "Rechercher",
+      domainFeedback: "Disponible avec nos offres Hébergement Web, VPS ou Cloud",
+      domainReserveCta: "Réserver",
+    },
+    hostingPlans: {
+      sectionLabel: "PACKS HÉBERGEMENT & VPS",
+      titlePrefix: "Des Tarifs ",
+      titleAccent: "Web & VPS en DZD",
+      titleSuffix: " Transparents",
+      description:
+        "Basculez entre nos packs d'hébergement web annuels et nos serveurs VPS KVM dédiés — conçus pour sites vitrines, PME et applications exigeantes.",
+      tabs: {
+        web: "Hébergement Web",
+        vps: "Serveurs VPS KVM",
+      },
+      perYear: "DA / an",
+      perMonth: "DA / mois",
+      chooseCta: "Choisir",
+      vpsCallout: {
+        textWeb: "Besoin de CPU, RAM dédiés et d'un accès root complet ?",
+        ctaWeb: "Passer aux VPS KVM",
+        textVps: "Vous cherchez un pack annuel clé en main pour votre site ?",
+        ctaVps: "Voir l'Hébergement Web",
+      },
+      specs: {
+        disk: "Espace Disque NVMe",
+        mailboxes: "Boîtes Mail",
+        databases: "Bases de Données",
+        subdomains: "Sous-domaines",
+        php: "Support PHP",
+        nodejs: "Support Node.js",
+        redis: "Cache Redis",
+        ssl: "SSL Gratuit & Sauvegardes",
+        enabled: "Activé",
+        disabled: "Désactivé",
+        included: "Inclus",
+      },
+      vpsSpecs: {
+        vcpu: "Cœurs vCPU",
+        ram: "Mémoire RAM",
+        nvme: "Stockage SSD NVMe",
+        bandwidth: "Bande Passante / mois",
+        rootAccess: "Accès Root SSH",
+        dedicatedIp: "Adresse IPv4 Dédiée",
+        ddos: "Protection DDoS",
+        osChoice: "Ubuntu / Debian / AlmaLinux",
+      },
+      matrix: {
+        title: "Comparatif Technique Complet",
+        toggleShow: "Comparer toutes les caractéristiques",
+        toggleHide: "Masquer le tableau comparatif",
+        featureHeader: "Caractéristique",
+        priceRow: "Tarif Annuel",
+        monthlyPriceRow: "Tarif Mensuel",
+      },
+    },
+    hostingFaq: {
+      sectionLabel: "QUESTIONS FRÉQUENTES",
+      title: "Tout Savoir Avant de Lancer Votre Projet",
+      description:
+        "Réponses claires sur nos forfaits en DZD, le support Node.js & Redis, les noms de domaine et nos serveurs VPS KVM.",
+      items: [
+        {
+          question: "Puis-je passer de V-Student ou V-Start à V-Business plus tard ?",
+          answer:
+            "Oui. Vous pouvez faire évoluer votre forfait à tout moment sans perte de données ni interruption de service, en réglant uniquement la différence au prorata.",
+        },
+        {
+          question: "Quels packs incluent Node.js et Redis ?",
+          answer:
+            "PHP est activé sur les 4 packs. Node.js est activé dès V-Start (4 000 DA/an), et Node.js + Redis sont activés sur V-Business (7 000 DA/an) et V-Pro (12 000 DA/an).",
+        },
+        {
+          question: "Quels moyens de paiement acceptez-vous en Algérie ?",
+          answer:
+            "Nous acceptons les paiements annuels en DZD par carte CIB, Edahabia (Chargily Pay) et virement BaridiMob / CCP, ainsi que les paiements internationaux pour les agences.",
+        },
+        {
+          question: "Les certificats SSL et boîtes e-mail sont-ils inclus ?",
+          answer:
+            "Oui. Chaque pack inclut le certificat SSL automatique gratuit ainsi que 5 à 50 boîtes mail professionnelles selon l'offre choisie.",
+        },
+        {
+          question: "Puis-je utiliser un nom de domaine .dz ou .com ?",
+          answer:
+            "Oui. Vous pouvez réserver un domaine .dz, .com, .net ou .org avec votre hébergement ou connecter un domaine existant via nos DNS.",
+        },
+        {
+          question: "Proposez-vous également des serveurs VPS et Cloud ?",
+          answer:
+            "Oui. En plus de nos 4 offres d'hébergement web, Virtanis propose des serveurs VPS KVM isolés avec accès root et des clusters Cloud évolutifs.",
+        },
+      ],
     },
     skills: {
-      sectionLabel: "CAPACITÉS NUMÉRIQUES",
-      mainTitle: "Solutions Complètes d'Ingénierie Numérique",
+      sectionLabel: "NOS SERVICES",
+      mainTitle: "Hébergement, Cloud & Ingénierie Digitale",
       description:
-        "Virtanis conçoit des solutions numériques de bout en bout propulsant les entreprises leaders de leur secteur. Des systèmes d'IA intelligents et applications web à haut débit aux plateformes mobiles natives, au design UI/UX spatial et à l'infrastructure cloud — nous bâtissons pour la performance, l'échelle et le prestige.",
-      exploreSolution: "Explorer la Solution",
+        "En plus de l'hébergement web et des serveurs VPS KVM, Virtanis propose l'architecture cloud, la gestion de domaines, le développement web sur mesure et des solutions d'IA.",
+      exploreSolution: "Découvrir le Service",
       solutions: {
-        "ai-ml": {
-          title: "Systèmes d'IA & d'Apprentissage Automatique",
+        "web-hosting": {
+          title: "Packs d'Hébergement Web",
           description:
-            "Modèles d'apprentissage automatique sur mesure, intelligence prédictive, pipelines d'automatisation intelligents et intégration de LLM d'entreprise conçus pour évoluer.",
+            "Hébergement web NVMe de V-Student à V-Pro avec PHP, Node.js, cache Redis, SSL gratuit et boîtes mail professionnelles.",
         },
-        "web-development": {
-          title: "Applications Web d'Entreprise",
+        "vps-hosting": {
+          title: "Serveurs VPS KVM",
           description:
-            "Applications web et plateformes SaaS modernes, ultra-rapides et réactives développées avec Next.js, des API robustes et des architectures optimisées pour la conversion.",
+            "Serveurs privés virtuels isolés avec vCPU dédiés, stockage NVMe, accès root SSH complet et IPv4 dédiée.",
         },
-        "mobile-development": {
-          title: "Applications Mobiles Multiplateformes",
+        "domains-email": {
+          title: "Domaines & Emails Pro",
           description:
-            "Applications iOS et Android à l'expérience native développées avec Flutter, synchronisation backend en temps réel, authentification sécurisée et UX soignée.",
-        },
-        "ui-ux": {
-          title: "Design UI/UX & Produits Spatiaux",
-          description:
-            "Systèmes de design, prototypes interactifs, parcours utilisateurs et interfaces à haute conversion avec un minimalisme et une précision de niveau Apple.",
-        },
-        "three-d-interactive": {
-          title: "Expériences Web 3D & Immersives",
-          description:
-            "Scènes 3D interactives, shaders WebGL, visualiseurs de produits Three.js et environnements numériques sensoriels rendant les marques inoubliables.",
+            "Enregistrement de domaines .dz et internationaux avec DNS géré, certificats SSL automatiques et messagerie d'entreprise.",
         },
         "cloud-devops": {
           title: "Infrastructure Cloud & DevOps",
           description:
-            "Pipelines CI/CD prêts pour la production, conteneurisation, hébergement cloud haute disponibilité et surveillance de la sécurité d'entreprise.",
+            "Pipelines CI/CD en production, conteneurisation Docker, clusters évolutifs et supervision 24/7.",
+        },
+        "web-development": {
+          title: "Plateformes Web & SaaS",
+          description:
+            "Applications web modernes sous Next.js et React, boutiques e-commerce et API haute performance.",
+        },
+        "ai-ml": {
+          title: "IA, Automatisation & Mobile",
+          description:
+            "Modèles de Machine Learning sur mesure, agents IA et applications mobiles multiplateformes évolutives.",
         },
       },
     },

@@ -3,40 +3,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useCallback } from "react";
+import { cn } from "@/lib/utils";
 import { getTranslations, Locale } from "../data/translations";
+import siteData from "../data/site.json";
 import styles from "./Footer.module.css";
-
-/* ─── Deterministic random for particles ─── */
-function mulberry32(seed: number) {
-  return function () {
-    let t = (seed += 0x6d2b79f5);
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-const rand = mulberry32(101);
-
-const PARTICLES = Array.from({ length: 12 }, (_, i) => ({
-  id: i,
-  left: `${rand() * 100}%`,
-  top: `${50 + rand() * 50}%`,
-  duration: `${8 + rand() * 12}s`,
-  delay: `${rand() * 6}s`,
-  size: `${1 + rand() * 1.5}px`,
-  opacity: rand() * 0.25 + 0.08,
-}));
-
-const FOOTER_NAV_ITEMS = [
-  { id: "home", key: "home" as const },
-  { id: "about", key: "about" as const },
-  { id: "services", key: "services" as const },
-  { id: "skills", key: "skills" as const },
-  { id: "projects", key: "projects" as const },
-  { id: "contact", key: "contact" as const },
-];
 
 interface FooterProps {
   locale?: Locale;
@@ -44,125 +14,182 @@ interface FooterProps {
 
 export default function Footer({ locale: propLocale }: FooterProps = {}) {
   const pathname = usePathname();
-  const isFr = propLocale === "fr" || pathname === "/fr" || pathname.startsWith("/fr/");
+  const isFr =
+    propLocale === "fr" || pathname === "/fr" || pathname.startsWith("/fr/");
   const locale: Locale = propLocale ?? (isFr ? "fr" : "en");
-  const t = getTranslations(locale).footer;
+  const dict = getTranslations(locale);
+  const t = dict.footer;
+  const nav = dict.navbar;
+  const homeBase = isFr ? "/fr" : "/";
+  const contactHref = isFr ? "/fr/contact" : "/contact";
 
-  const hrefFor = (id: string) => {
-    if (id === "home") return isFr ? "/fr" : "/";
-    if (id === "about") return isFr ? "/fr/about" : "/about";
-    if (id === "services") return isFr ? "/fr/services" : "/services";
-    if (id === "projects") return isFr ? "/fr/projects" : "/projects";
-    if (id === "skills") return isFr ? "/fr/skills" : "/skills";
-    if (id === "contact") return isFr ? "/fr/contact" : "/contact";
-    return isFr ? `/fr#${id}` : `/#${id}`;
-  };
+  const isAboutPage = pathname === "/about" || pathname === "/fr/about";
+  const isSkillsPage = pathname === "/skills" || pathname === "/fr/skills";
+  const isProjectsPage = pathname === "/projects" || pathname === "/fr/projects";
+  const isServicesPage = pathname === "/services" || pathname === "/fr/services";
+  const isContactPage = pathname === "/contact" || pathname === "/fr/contact";
+  const isServiceDetailPage =
+    (pathname.startsWith("/services/") && pathname !== "/services") ||
+    (pathname.startsWith("/fr/services/") && pathname !== "/fr/services");
+  const serviceDetailSlug = isServiceDetailPage
+    ? pathname.replace(/^\/(?:fr\/)?services\//, "")
+    : "";
 
-  const handleNavClick = useCallback(
-    (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
-      const isServices = id === "services";
-      const isAbout = id === "about";
-      const isProjects = id === "projects";
-      const isSkills = id === "skills";
-      const isContact = id === "contact";
-      if (
-        isServices ||
-        isAbout ||
-        isProjects ||
-        isSkills ||
-        isContact ||
-        pathname.startsWith("/services") ||
-        pathname.startsWith("/fr/services") ||
-        pathname === "/about" ||
-        pathname === "/fr/about" ||
-        pathname === "/projects" ||
-        pathname === "/fr/projects" ||
-        pathname === "/skills" ||
-        pathname === "/fr/skills" ||
-        pathname === "/contact" ||
-        pathname === "/fr/contact"
-      ) {
-        return;
-      }
-      
-      e.preventDefault();
-      const el = document.getElementById(id);
-      if (el) {
-        el.scrollIntoView({ behavior: "smooth" });
-      }
-    },
-    [pathname]
-  );
+  let enHref = "/";
+  let frHref = "/fr";
+
+  if (isAboutPage) {
+    enHref = "/about";
+    frHref = "/fr/about";
+  } else if (isSkillsPage) {
+    enHref = "/skills";
+    frHref = "/fr/skills";
+  } else if (isProjectsPage) {
+    enHref = "/projects";
+    frHref = "/fr/projects";
+  } else if (isServiceDetailPage) {
+    enHref = `/services/${serviceDetailSlug}`;
+    frHref = `/fr/services/${serviceDetailSlug}`;
+  } else if (isServicesPage) {
+    enHref = "/services";
+    frHref = "/fr/services";
+  } else if (isContactPage) {
+    enHref = "/contact";
+    frHref = "/fr/contact";
+  }
 
   return (
     <footer className={styles.footer}>
-      {/* ── Background Atmosphere ── */}
-      <div className={styles.bgAtmosphere}>
-        <div className={styles.gridOverlay} />
-        <div className={styles.fogLayer} />
-        {PARTICLES.map((p) => (
-          <div
-            key={p.id}
-            className={styles.bgParticle}
-            style={{
-              left: p.left,
-              top: p.top,
-              width: p.size,
-              height: p.size,
-              animationDuration: p.duration,
-              animationDelay: p.delay,
-              opacity: p.opacity,
-            }}
-          />
-        ))}
-        {/* Holographic circles */}
-        <div
-          className={styles.hudCircle}
-          style={{
-            width: "320px",
-            height: "320px",
-            bottom: "-160px",
-            left: "calc(50% - 160px)",
-            animationDuration: "30s",
-          }}
-        />
-        <div className={styles.glowOrb} />
-      </div>
-
-      {/* ── Container ── */}
       <div className={styles.container}>
-        <div className={styles.footerContent}>
-          {/* LEFT SECTION — Logo, Brand name, Copyright */}
-          <div className={styles.leftSection}>
-            <Link href={isFr ? "/fr" : "/"} className={styles.logoArea}>
+        <div className={styles.topGrid}>
+          {/* Left Column: Brand + Tagline + Language Switcher */}
+          <div className={styles.brandCol}>
+            <Link href={homeBase} className={styles.logoArea}>
               <Image
                 src="/logo.png"
-                alt="Virtanis"
+                alt="Virtanis Logo"
                 width={32}
-                height={32}
-                className={styles.logoIcon}
-                priority
+                height={26}
+                className="object-contain"
               />
               <span className={styles.logoText}>VIRTANIS</span>
             </Link>
-            <span className={styles.copyright} suppressHydrationWarning>
-              &copy; {new Date().getFullYear()} Virtanis. {t.rightsReserved}
-            </span>
+
+            <p className={styles.tagline}>
+              {isFr
+                ? "Hébergement Web, Serveurs VPS KVM, Infrastructure Cloud & Ingénierie Digitale."
+                : "Web Hosting, KVM VPS Servers, Cloud Infrastructure & Digital Engineering."}
+            </p>
+
+            {/* Matching Header Language Switcher */}
+            <div
+              className="inline-flex items-center bg-white/[0.04] border border-white/15 rounded-full p-1 text-xs font-bold gap-0.5"
+              role="group"
+              aria-label={nav.switchAria}
+            >
+              <Link
+                href={enHref}
+                className={cn(
+                  "px-2.5 py-1.5 rounded-full transition-colors leading-none",
+                  !isFr
+                    ? "bg-white text-black font-bold"
+                    : "text-zinc-300 hover:text-white font-medium"
+                )}
+                aria-current={!isFr ? "page" : undefined}
+              >
+                EN
+              </Link>
+              <Link
+                href={frHref}
+                className={cn(
+                  "px-2.5 py-1.5 rounded-full transition-colors leading-none",
+                  isFr
+                    ? "bg-white text-black font-bold"
+                    : "text-zinc-300 hover:text-white font-medium"
+                )}
+                aria-current={isFr ? "page" : undefined}
+              >
+                FR
+              </Link>
+            </div>
           </div>
 
-          {/* RIGHT SECTION — Navigation Links (like navbar) */}
-          <div className={styles.rightSection}>
-            {FOOTER_NAV_ITEMS.map((item) => (
-              <Link
-                key={item.id}
-                href={hrefFor(item.id)}
-                className={styles.navLink}
-                onClick={(e) => handleNavClick(e, item.id)}
-              >
-                {t.items[item.key]}
+          {/* Right Columns: Structured Links Matching Header */}
+          <div className={styles.linksGrid}>
+            <div className={styles.linkCol}>
+              <span className={styles.colHeading}>{nav.items.hosting}</span>
+              <Link href={`${homeBase}#pricing`} className={styles.navLink}>
+                {isFr ? "Hébergement Web" : "Web Hosting"}
               </Link>
-            ))}
+              <Link href={`${homeBase}#pricing-vps`} className={styles.navLink}>
+                {nav.items.vps}
+              </Link>
+              <Link href={`${homeBase}#domains`} className={styles.navLink}>
+                {nav.items.domains}
+              </Link>
+              <Link href={`${homeBase}#faq`} className={styles.navLink}>
+                FAQ
+              </Link>
+            </div>
+
+            <div className={styles.linkCol}>
+              <span className={styles.colHeading}>{nav.items.agency}</span>
+              <Link
+                href={isFr ? "/fr/services" : "/services"}
+                className={styles.navLink}
+              >
+                {nav.agencyMenu.services}
+              </Link>
+              <Link
+                href={isFr ? "/fr/projects" : "/projects"}
+                className={styles.navLink}
+              >
+                {nav.agencyMenu.projects}
+              </Link>
+              <Link
+                href={isFr ? "/fr/skills" : "/skills"}
+                className={styles.navLink}
+              >
+                {nav.agencyMenu.skills}
+              </Link>
+              <Link
+                href={isFr ? "/fr/about" : "/about"}
+                className={styles.navLink}
+              >
+                {nav.agencyMenu.about}
+              </Link>
+            </div>
+
+            <div className={styles.linkCol}>
+              <span className={styles.colHeading}>{nav.items.support}</span>
+              <Link href={contactHref} className={styles.navLink}>
+                {isFr ? "Contacter le Support" : "Contact Support"}
+              </Link>
+              <a
+                href={`mailto:${siteData.contact.email}`}
+                className={styles.navLink}
+              >
+                {siteData.contact.email}
+              </a>
+              <a
+                href={`tel:${siteData.contact.phone.replace(/\s+/g, "")}`}
+                className={styles.navLink}
+              >
+                {siteData.contact.phone}
+              </a>
+            </div>
           </div>
+        </div>
+
+        <div className={styles.bottomBar}>
+          <span className={styles.copyright} suppressHydrationWarning>
+            &copy; {new Date().getFullYear()} Virtanis. {t.rightsReserved}
+          </span>
+          <span className={styles.metaNote}>
+            {isFr
+              ? "Facturation DZD • Disponibilité 99,9% SLA"
+              : "DZD Billing • 99.9% Uptime SLA"}
+          </span>
         </div>
       </div>
     </footer>

@@ -3,7 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ExternalLink, Images, Maximize2 } from "lucide-react";
+import { ArrowUpRight, ExternalLink, Images, Maximize2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { getTranslations, Locale, ProjectsTranslation } from "../data/translations";
 import ProjectGalleryModal, { ModalProject } from "./ProjectGalleryModal";
 import ProjectDetailsModal from "./ProjectDetailsModal";
@@ -30,7 +31,7 @@ const PROJECTS: Project[] = projectsData as Project[];
 
 
 const FILTERS: ("All" | Category)[] = ["All", "ML", "Web", "App", "Design"];
-const INITIAL_COUNT = 6;
+const INITIAL_COUNT = 3;
 
 /* ─── Deterministic particle generator ─── */
 function mulberry32(seed: number) {
@@ -238,10 +239,11 @@ interface ProjectsProps {
 /* ─── Component ─── */
 export default function Projects({ locale = "en" }: ProjectsProps) {
   const t = getTranslations(locale).projects;
+  const isFr = locale === "fr";
+  const projectsHref = isFr ? "/fr/projects" : "/projects";
   const sectionRef = useRef<HTMLElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);
   const [activeFilter, setActiveFilter] = useState<"All" | Category>("All");
-  const [expanded, setExpanded] = useState(false);
   const [headerVisible, setHeaderVisible] = useState(false);
 
   // Gallery Modal State
@@ -272,19 +274,10 @@ export default function Projects({ locale = "en" }: ProjectsProps) {
     [activeFilter],
   );
 
-  const visible = expanded ? filtered : filtered.slice(0, INITIAL_COUNT);
-  const hasMore = filtered.length > INITIAL_COUNT;
+  const visible = filtered.slice(0, INITIAL_COUNT);
 
   const handleFilter = (filter: "All" | Category) => {
     setActiveFilter(filter);
-    setExpanded(false);
-  };
-
-  const handleShowLess = () => {
-    setExpanded(false);
-    requestAnimationFrame(() => {
-      gridRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-    });
   };
 
   useEffect(() => {
@@ -423,34 +416,22 @@ export default function Projects({ locale = "en" }: ProjectsProps) {
             ))}
           </div>
 
-          {/* Expand / Collapse */}
-          {hasMore && (
-            <div className={styles.viewMoreWrap}>
-              <button
-                type="button"
-                className={styles.viewMoreBtn}
-                onClick={() => (expanded ? handleShowLess() : setExpanded(true))}
-              >
-                {expanded ? t.showLess : t.viewMore}
-                <span
-                  className={`${styles.viewMoreIcon} ${
-                    expanded ? styles.viewMoreIconUp : ""
-                  }`}
-                >
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.6"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <polyline points="6 9 12 15 18 9" />
-                  </svg>
+          {/* Navigate to Full Projects Page */}
+          <div className={styles.viewMoreWrap}>
+            <Button
+              asChild
+              className="relative text-sm font-semibold rounded-full h-11 p-1 ps-6 pe-14 group transition-all duration-500 hover:ps-14 hover:pe-6 w-fit overflow-hidden cursor-pointer bg-white text-black hover:bg-zinc-100"
+            >
+              <Link href={projectsHref}>
+                <span className="relative z-10 transition-all duration-500 font-semibold tracking-tight">
+                  {t.viewMore}
                 </span>
-              </button>
-            </div>
-          )}
+                <span className="absolute right-1 w-9 h-9 bg-[#dc2626] text-white rounded-full flex items-center justify-center transition-all duration-500 group-hover:right-[calc(100%-40px)] group-hover:rotate-45">
+                  <ArrowUpRight size={18} />
+                </span>
+              </Link>
+            </Button>
+          </div>
         </div>
       </section>
 

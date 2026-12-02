@@ -1,17 +1,18 @@
 .about {
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
   position: relative;
-  min-height: 100vh;
   display: flex;
   align-items: center;
   justify-content: center;
   overflow-x: hidden;
   overflow-y: visible;
-  background: transparent;
-  padding: 140px 0;
+  background: #050505;
+  padding: 96px 0;
 }
 
 /* ─── Background Atmosphere ─── */
 .bgAtmosphere {
+  display: none;
   position: absolute;
   inset: 0;
   z-index: 0;
@@ -33,7 +34,7 @@
 .fogLayer {
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse 70% 50% at 40% 50%, rgba(77, 163, 255, 0.02) 0%, transparent 60%);
+  background: radial-gradient(ellipse 70% 50% at 40% 50%, rgba(220, 38, 38, 0.02) 0%, transparent 60%);
 }
 
 .bgParticle {
@@ -68,7 +69,7 @@
   width: 500px;
   height: 500px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(77, 163, 255, 0.04) 0%, rgba(77, 163, 255, 0.01) 40%, transparent 70%);
+  background: radial-gradient(circle, rgba(220, 38, 38, 0.04) 0%, rgba(220, 38, 38, 0.01) 40%, transparent 70%);
   filter: blur(60px);
   animation: orbPulse 8s ease-in-out infinite;
 }
@@ -109,6 +110,7 @@
 
 /* Portrait background — seamlessly blends with section bg */
 .portraitBg {
+  display: none;
   position: absolute;
   inset: -24px;
   border-radius: 36px;
@@ -134,15 +136,15 @@
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(ellipse 45% 35% at 65% 25%, rgba(77, 163, 255, 0.035) 0%, transparent 55%),
-    radial-gradient(ellipse 35% 45% at 25% 75%, rgba(77, 163, 255, 0.02) 0%, transparent 50%);
+    radial-gradient(ellipse 45% 35% at 65% 25%, rgba(220, 38, 38, 0.035) 0%, transparent 55%),
+    radial-gradient(ellipse 35% 45% at 25% 75%, rgba(220, 38, 38, 0.02) 0%, transparent 50%);
 }
 
 /* HUD Circles */
 .hudCircle {
   position: absolute;
   border-radius: 50%;
-  border: 1px solid rgba(77, 163, 255, 0.05);
+  border: 1px solid rgba(220, 38, 38, 0.05);
   animation: hudSpin linear infinite;
 }
 
@@ -168,15 +170,14 @@
   width: 4px;
   height: 4px;
   border-radius: 50%;
-  background: rgba(77, 163, 255, 0.25);
-  box-shadow: 0 0 10px rgba(77, 163, 255, 0.15);
+  background: rgba(220, 38, 38, 0.25);
 }
 
 /* Holographic lines */
 .holoLine {
   position: absolute;
   height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(77, 163, 255, 0.07), transparent);
+  background: linear-gradient(90deg, transparent, rgba(220, 38, 38, 0.07), transparent);
   animation: holoPulse 4s ease-in-out infinite;
 }
 
@@ -191,8 +192,7 @@
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: rgba(77, 163, 255, 0.2);
-  box-shadow: 0 0 8px rgba(77, 163, 255, 0.1);
+  background: rgba(220, 38, 38, 0.2);
   animation: nodePulse 3.5s ease-in-out infinite;
 }
 
@@ -210,7 +210,7 @@
 }
 
 .neuralLine {
-  stroke: rgba(77, 163, 255, 0.05);
+  stroke: rgba(220, 38, 38, 0.05);
   stroke-width: 0.25;
   animation: lineGlow 6s ease-in-out infinite;
 }
@@ -225,7 +225,7 @@
   position: absolute;
   width: 50px;
   height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(77, 163, 255, 0.12), transparent);
+  background: linear-gradient(90deg, transparent, rgba(220, 38, 38, 0.12), transparent);
   animation: streamFlow 3.5s linear infinite;
 }
 
@@ -241,7 +241,9 @@
   position: relative;
   width: 100%;
   height: 100%;
-  border-radius: 5px;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #0a0a0a;
   overflow: hidden;
   z-index: 1;
 }
@@ -269,6 +271,7 @@
 }
 
 .portraitBloom {
+  display: none;
   position: absolute;
   inset: 0;
   background: radial-gradient(ellipse 45% 35% at 50% 28%, rgba(255, 255, 255, 0.035) 0%, transparent 55%);
@@ -278,6 +281,7 @@
 
 /* Foreground particles */
 .foregroundParticles {
+  display: none;
   position: absolute;
   inset: 0;
   z-index: 3;
@@ -311,24 +315,14 @@
 
 .sectionLabel {
   font-family: var(--font-inter), system-ui, sans-serif;
-  font-size: 13px;
-  font-weight: 500;
-  letter-spacing: 0.28em;
-  color: rgba(255, 255, 255, 0.45);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: #ef4444;
   text-transform: uppercase;
   animation: fadeInUp 0.8s ease-out 0.1s both;
   position: relative;
   width: fit-content;
-}
-
-.sectionLabel::after {
-  content: "";
-  position: absolute;
-  bottom: -8px;
-  left: 0;
-  width: 100%;
-  height: 1px;
-  background: linear-gradient(90deg, rgba(77, 163, 255, 0.5), rgba(77, 163, 255, 0.1), transparent);
 }
 
 .mainTitle {
@@ -384,10 +378,9 @@
 }
 
 .techTag:hover {
-  color: rgba(77, 163, 255, 0.9);
-  border-color: rgba(77, 163, 255, 0.3);
-  box-shadow: 0 0 16px rgba(77, 163, 255, 0.1);
-  background: rgba(77, 163, 255, 0.04);
+  color: rgba(220, 38, 38, 0.9);
+  border-color: rgba(220, 38, 38, 0.3);
+  background: rgba(220, 38, 38, 0.04);
 }
 
 /* CTA Button */
@@ -413,8 +406,7 @@
 .ctaButton:hover {
   transform: translateY(-2px);
   background: rgba(255, 255, 255, 0.05);
-  border-color: rgba(77, 163, 255, 0.4);
-  box-shadow: 0 0 30px rgba(77, 163, 255, 0.1);
+  border-color: rgba(220, 38, 38, 0.4);
 }
 
 /* ─── RIGHT COLUMN — Credentials Panel (28%) ─── */
@@ -427,12 +419,10 @@
 
 .credentialsPanel {
   width: 100%;
-  background: rgba(255, 255, 255, 0.02);
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  border-radius: 5px;
-  padding: 28px 24px;
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  background: #0a0a0a;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 20px;
+  padding: 24px;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -451,8 +441,7 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: rgba(77, 163, 255, 0.6);
-  box-shadow: 0 0 8px rgba(77, 163, 255, 0.4);
+  background: rgba(220, 38, 38, 0.6);
   animation: dotPulse 3s ease-in-out infinite;
 }
 
@@ -477,22 +466,21 @@
 }
 
 .credentialCard {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 5px;
-  padding: 18px 20px;
+  background: #121212;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 14px;
+  padding: 16px 18px;
   display: flex;
   flex-direction: column;
   gap: 10px;
-  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: transform 0.25s ease, border-color 0.25s ease, background 0.25s ease;
   cursor: default;
 }
 
 .credentialCard:hover {
-  background: rgba(255, 255, 255, 0.05);
-  border-color: rgba(77, 163, 255, 0.25);
-  box-shadow: 0 0 24px rgba(77, 163, 255, 0.06), 0 6px 24px rgba(0, 0, 0, 0.15);
-  transform: translateY(-3px);
+  background: #160c0c;
+  border-color: #dc2626;
+  transform: translateY(-2px);
 }
 
 .credentialTop {
@@ -502,10 +490,10 @@
 }
 
 .credentialIcon {
-  width: 36px;
-  height: 36px;
-  color: rgba(255, 255, 255, 0.45);
-  transition: color 0.4s ease;
+  width: 34px;
+  height: 34px;
+  color: #ef4444;
+  transition: color 0.25s ease;
   flex-shrink: 0;
 }
 
@@ -515,7 +503,7 @@
 }
 
 .credentialCard:hover .credentialIcon {
-  color: rgba(77, 163, 255, 0.75);
+  color: rgba(220, 38, 38, 0.75);
 }
 
 .credentialInfo {
@@ -560,7 +548,7 @@
 
 .progressFill {
   height: 100%;
-  background: linear-gradient(90deg, rgba(77, 163, 255, 0.5), rgba(77, 163, 255, 0.25));
+  background: linear-gradient(90deg, rgba(220, 38, 38, 0.5), rgba(220, 38, 38, 0.25));
   border-radius: 2px;
   transition: width 1.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
@@ -592,7 +580,7 @@
   font-family: var(--font-space-grotesk), system-ui, sans-serif;
   font-size: 11px;
   font-weight: 600;
-  color: rgba(77, 163, 255, 0.7);
+  color: rgba(220, 38, 38, 0.7);
   letter-spacing: 0.04em;
 }
 

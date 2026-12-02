@@ -1,81 +1,323 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { ArrowDown, ArrowRight } from "lucide-react";
+import { FormEvent, useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import gsap from "gsap";
+import { ArrowUpRight, Search } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { getTranslations, Locale } from "../data/translations";
+import { HOSTING_SERVICES, ServiceCategoryId } from "../data/hosting-plans";
 import styles from "./Hero.module.css";
 
 interface HeroSectionProps {
   locale?: Locale;
 }
 
+const DOMAIN_TLDS = [".dz", ".com", ".net", ".org"];
+
 export default function HeroSection({ locale = "en" }: HeroSectionProps) {
   const t = getTranslations(locale).hero;
+  const isFr = locale === "fr";
+  const contactHref = isFr ? "/fr/contact" : "/contact";
+
+  const heroRef = useRef<HTMLElement>(null);
+  const outerRingRef = useRef<HTMLDivElement>(null);
+  const innerRingRef = useRef<HTMLDivElement>(null);
+  const summaryRef = useRef<HTMLDivElement>(null);
+
+  const [activeServiceId, setActiveServiceId] =
+    useState<ServiceCategoryId>("web");
+  const [domainQuery, setDomainQuery] = useState("");
+  const [searchedDomain, setSearchedDomain] = useState("");
+
+  useEffect(() => {
+    const syncFromHash = () => {
+      const hash = window.location.hash;
+      const match = hash.match(/^#service-(web|vps|cloud|domains)$/);
+      if (match) {
+        setActiveServiceId(match[1] as ServiceCategoryId);
+      }
+    };
+
+    syncFromHash();
+    window.addEventListener("hashchange", syncFromHash);
+    return () => window.removeEventListener("hashchange", syncFromHash);
+  }, []);
+
+  // GSAP entrance choreography + kinetic orbit & pointer parallax
+  useEffect(() => {
+    const heroEl = heroRef.current;
+    if (!heroEl) return;
+
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+    if (prefersReducedMotion) return;
+
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        "[data-hero-stagger]",
+        { y: 20, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.65,
+          stagger: 0.08,
+          ease: "power3.out",
+          clearProps: "transform",
+        }
+      );
+
+      if (outerRingRef.current) {
+        gsap.to(outerRingRef.current, {
+          rotation: 360,
+          duration: 54,
+          repeat: -1,
+          ease: "none",
+        });
+      }
+
+      if (innerRingRef.current) {
+        gsap.to(innerRingRef.current, {
+          rotation: -360,
+          duration: 38,
+          repeat: -1,
+          ease: "none",
+        });
+      }
+    }, heroEl);
+
+    const orbitEl = outerRingRef.current?.parentElement;
+    if (!orbitEl) {
+      return () => ctx.revert();
+    }
+
+    const moveX = gsap.quickTo(orbitEl, "x", { duration: 0.8, ease: "power2.out" });
+    const moveY = gsap.quickTo(orbitEl, "y", { duration: 0.8, ease: "power2.out" });
+
+    const handlePointerMove = (e: PointerEvent) => {
+      const rect = heroEl.getBoundingClientRect();
+      const relX = (e.clientX - rect.left) / rect.width - 0.5;
+      const relY = (e.clientY - rect.top) / rect.height - 0.5;
+      moveX(relX * 22);
+      moveY(relY * 22);
+    };
+
+    heroEl.addEventListener("pointermove", handlePointerMove);
+
+    return () => {
+      heroEl.removeEventListener("pointermove", handlePointerMove);
+      ctx.revert();
+    };
+  }, []);
+
+  // GSAP micro-animation when switching service category Click Bytes
+  const handleSelectService = (id: ServiceCategoryId) => {
+    setActiveServiceId(id);
+    if (
+      summaryRef.current &&
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      gsap.fromTo(
+        summaryRef.current,
+        { y: 8, opacity: 0.35 },
+        { y: 0, opacity: 1, duration: 0.32, ease: "power2.out", clearProps: "transform" }
+      );
+    }
+  };
+
+  const activeService =
+    HOSTING_SERVICES.find((s) => s.id === activeServiceId) ??
+    HOSTING_SERVICES[0];
+
+  const handleDomainSubmit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const trimmed = domainQuery.trim();
+    if (!trimmed) return;
+    setSearchedDomain(trimmed);
+  };
+
+  const applyTldChip = (tld: string) => {
+    const base =
+      domainQuery.trim().replace(/\.[a-z0-9-]+$/i, "") || "myproject";
+    const nextDomain = `${base}${tld}`;
+    setDomainQuery(nextDomain);
+    setSearchedDomain(nextDomain);
+  };
+
+  const marqueeItems = [...t.trustItems, ...t.trustItems];
 
   return (
-    <section className={styles.hero} id="home">
-      <div className={styles.background} aria-hidden="true">
-        <video
-          src="/hero.mp4"
-          autoPlay={true}
-          loop={true}
-          muted={true}
-          playsInline={true}
-          className={styles.videoBgElement}
-        />
+    <section ref={heroRef} className={styles.hero} id="home">
+      {/* GSAP + CSS Kinetic Motion Layer (Zero grid, zero glow) */}
+      <div className={styles.motionLayer} aria-hidden="true">
+        <div className={styles.scanTrackTop}>
+          <div className={styles.scanPulse} />
+        </div>
+        <div className={styles.scanTrackBottom}>
+          <div className={`${styles.scanPulse} ${styles.scanPulseReverse}`} />
+        </div>
+        <div className={styles.orbitSystem}>
+          <div ref={outerRingRef} className={styles.orbitRingOuter}>
+            <span className={styles.orbitMarkerRed} />
+          </div>
+          <div ref={innerRingRef} className={styles.orbitRingInner}>
+            <span className={styles.orbitMarkerWhite} />
+          </div>
+        </div>
       </div>
 
       <div className={styles.container}>
-        <motion.div
-          className={styles.content}
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
-        >
-          <motion.div
-            className={styles.badge}
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.1 }}
-          >
+        <div className={styles.centerStack}>
+          {/* Top Eyebrow Line */}
+          <p className={styles.eyebrow} data-hero-stagger>
             {t.badge}
-          </motion.div>
+          </p>
 
-          <h1 className={styles.title}>
+          {/* Centered Headline */}
+          <h1 className={styles.title} data-hero-stagger>
             {t.titlePrefix}
-            <span className={styles.serifAccent}>{t.titleAccent}</span>
+            <span className={styles.titleAccent}>{t.titleAccent}</span>
             {t.titleSuffix}
           </h1>
 
-          <p className={styles.description}>
+          {/* Description */}
+          <p className={styles.description} data-hero-stagger>
             {t.description}
           </p>
 
-          <motion.div
-            className={styles.actions}
-            initial={{ opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.65, delay: 0.28 }}
+          {/* Service Line Click Bytes (Web Hosting, VPS, Cloud, Domains) */}
+          <div
+            className={styles.serviceBytesWrap}
+            id="hosting-services"
+            data-hero-stagger
           >
-            <a href="#contact" className={styles.primaryButton}>
-              {t.primaryCta} <ArrowRight size={17} />
-            </a>
-            <a href="#services" className={styles.secondaryButton}>
-              {t.secondaryCta} <ArrowRight size={17} />
-            </a>
-          </motion.div>
-        </motion.div>
+            <div
+              className={styles.serviceBytesGrid}
+              role="tablist"
+              aria-label="Virtanis Hosting Services"
+            >
+              {HOSTING_SERVICES.map((service) => {
+                const isActive = service.id === activeService.id;
+                return (
+                  <button
+                    key={service.id}
+                    type="button"
+                    role="tab"
+                    id={`service-${service.id}`}
+                    aria-selected={isActive}
+                    onClick={() => handleSelectService(service.id)}
+                    className={`${styles.serviceByteBtn} ${
+                      isActive ? styles.serviceByteActive : ""
+                    }`}
+                  >
+                    <span className={styles.serviceByteTitle}>
+                      {service.title[locale]}
+                    </span>
+                    <span className={styles.serviceByteTag}>
+                      {service.tag[locale]}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div ref={summaryRef} className={styles.serviceSummaryBanner}>
+              <p className={styles.serviceSummaryText}>
+                {activeService.summary[locale]}
+              </p>
+              <span className={styles.serviceSummaryTag}>
+                {activeService.tag[locale]}
+              </span>
+            </div>
+          </div>
+
+          {/* Centered Domain Search + TLD Click Bytes */}
+          <div className={styles.domainBox} id="domains" data-hero-stagger>
+            <form className={styles.domainForm} onSubmit={handleDomainSubmit}>
+              <div className={styles.domainInputWrap}>
+                <Search size={17} className="text-zinc-400 shrink-0" />
+                <input
+                  type="text"
+                  value={domainQuery}
+                  onChange={(e) => setDomainQuery(e.target.value)}
+                  placeholder={t.domainPlaceholder}
+                  aria-label={t.domainPlaceholder}
+                  className={styles.domainInput}
+                />
+              </div>
+              <button type="submit" className={styles.domainSubmit}>
+                {t.domainButton}
+              </button>
+            </form>
+
+            <div className={styles.tldClickBytes}>
+              {DOMAIN_TLDS.map((tld) => (
+                <button
+                  key={tld}
+                  type="button"
+                  onClick={() => applyTldChip(tld)}
+                  className={styles.tldChip}
+                >
+                  {tld}
+                </button>
+              ))}
+            </div>
+
+            {searchedDomain && (
+              <div className={styles.domainFeedback} role="status">
+                <span>
+                  <strong className="text-white">{searchedDomain}</strong> —{" "}
+                  {t.domainFeedback}
+                </span>
+                <Link
+                  href={`${contactHref}?domain=${encodeURIComponent(searchedDomain)}&service=${activeService.querySlug}`}
+                  className="font-bold text-[#ef4444] hover:underline shrink-0"
+                >
+                  {t.domainReserveCta} →
+                </Link>
+              </div>
+            )}
+          </div>
+
+          {/* Centered CTAs (Exact Same Primary Button Style as Header) */}
+          <div className={styles.actions} data-hero-stagger>
+            <Button
+              asChild
+              className="relative text-sm font-semibold rounded-full h-11 p-1 ps-6 pe-14 group transition-all duration-500 hover:ps-14 hover:pe-6 w-fit overflow-hidden cursor-pointer bg-white text-black hover:bg-zinc-100"
+            >
+              <Link href={`${contactHref}?service=${activeService.querySlug}`}>
+                <span className="relative z-10 transition-all duration-500 font-semibold tracking-tight">
+                  {t.primaryCta}
+                </span>
+                <span className="absolute right-1 w-9 h-9 bg-[#dc2626] text-white rounded-full flex items-center justify-center transition-all duration-500 group-hover:right-[calc(100%-40px)] group-hover:rotate-45">
+                  <ArrowUpRight size={18} />
+                </span>
+              </Link>
+            </Button>
+
+            <Button
+              asChild
+              variant="outline"
+              className="h-11 px-7 rounded-full border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white font-semibold text-sm"
+            >
+              <a href="#services">{t.secondaryCta}</a>
+            </Button>
+          </div>
+        </div>
       </div>
 
-      <motion.div
-        className={styles.scrollIndicator}
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.7, delay: 0.8 }}
-      >
-        <span>{t.scrollIndicator}</span>
-        <ArrowDown size={18} />
-      </motion.div>
+      {/* Bottom CSS Animated Infrastructure Marquee */}
+      <div className={styles.marqueeWrap} aria-label="Platform capabilities">
+        <div className={styles.marqueeTrack}>
+          {marqueeItems.map((item, idx) => (
+            <div key={`${item}-${idx}`} className={styles.marqueeItem}>
+              <span className={styles.marqueeDot} aria-hidden="true" />
+              <span>{item}</span>
+            </div>
+          ))}
+        </div>
+      </div>
     </section>
   );
 }
