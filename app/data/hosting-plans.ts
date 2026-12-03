@@ -271,6 +271,25 @@ export const HOSTING_SERVICES: HostingServiceCategory[] = [
   },
 ];
 
+export const SUPPORTED_TLDS = [".dz", ".com", ".net", ".org"] as const;
+
+export const DOMAIN_PRICES_DZD: Record<string, number> = {
+  ".dz": 1500,
+  ".com": 2500,
+  ".net": 2800,
+  ".org": 2700,
+};
+
+export function getDomainTld(domain: string): string {
+  const match = domain.trim().toLowerCase().match(/(\.[a-z0-9-]+)$/);
+  return match ? match[1] : "";
+}
+
+export function getDomainPriceDzd(domain: string): number {
+  const tld = getDomainTld(domain);
+  return DOMAIN_PRICES_DZD[tld] ?? 2500;
+}
+
 export function formatPriceDzd(price: number): string {
   return price.toLocaleString("en-US");
 }

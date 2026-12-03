@@ -89,3 +89,26 @@ body {
   background: rgba(220, 38, 38, 0.35);
   color: #ffffff;
 }
+
+.virtanis-sidebar-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+}
+
+.virtanis-sidebar-scroll::-webkit-scrollbar {
+  width: 5px;
+}
+
+.virtanis-sidebar-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.virtanis-sidebar-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 9999px;
+  transition: background-color 0.2s ease;
+}
+
+.virtanis-sidebar-scroll::-webkit-scrollbar-thumb:hover {
+  background: #dc2626;
+}

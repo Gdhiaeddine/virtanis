@@ -6,7 +6,11 @@ import gsap from "gsap";
 import { ArrowUpRight, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { getTranslations, Locale } from "../data/translations";
-import { HOSTING_SERVICES, ServiceCategoryId } from "../data/hosting-plans";
+import {
+  HOSTING_SERVICES,
+  ServiceCategoryId,
+  formatPriceDzd,
+} from "../data/hosting-plans";
 import styles from "./Hero.module.css";
 
 interface HeroSectionProps {
@@ -15,10 +19,17 @@ interface HeroSectionProps {
 
 const DOMAIN_TLDS = [".dz", ".com", ".net", ".org"];
 
+interface DomainItem {
+  domain: string;
+  tld: string;
+  priceDzd: number;
+  status: "available" | "taken" | "unknown";
+}
+
 export default function HeroSection({ locale = "en" }: HeroSectionProps) {
   const t = getTranslations(locale).hero;
   const isFr = locale === "fr";
-  const contactHref = isFr ? "/fr/contact" : "/contact";
+  const checkoutHref = isFr ? "/fr/checkout" : "/checkout";
 
   const heroRef = useRef<HTMLElement>(null);
   const outerRingRef = useRef<HTMLDivElement>(null);
@@ -28,7 +39,14 @@ export default function HeroSection({ locale = "en" }: HeroSectionProps) {
   const [activeServiceId, setActiveServiceId] =
     useState<ServiceCategoryId>("web");
   const [domainQuery, setDomainQuery] = useState("");
-  const [searchedDomain, setSearchedDomain] = useState("");
+  const [checkingDomain, setCheckingDomain] = useState(false);
+  const [domainResult, setDomainResult] = useState<{
+    queryType: "name" | "domain";
+    primary: DomainItem;
+    alternatives: DomainItem[];
+    results: DomainItem[];
+  } | null>(null);
+  const [domainError, setDomainError] = useState("");
 
   useEffect(() => {
     const syncFromHash = () => {
@@ -130,11 +148,43 @@ export default function HeroSection({ locale = "en" }: HeroSectionProps) {
     HOSTING_SERVICES.find((s) => s.id === activeServiceId) ??
     HOSTING_SERVICES[0];
 
+  const runDomainLookup = async (rawDomain: string) => {
+    const trimmed = rawDomain.trim().toLowerCase();
+    if (!trimmed) return;
+    setCheckingDomain(true);
+    setDomainError("");
+    try {
+      const res = await fetch(
+        `/api/domains/check?domain=${encodeURIComponent(trimmed)}`
+      );
+      const data = (await res.json()) as {
+        queryType?: "name" | "domain";
+        primary?: DomainItem;
+        alternatives?: DomainItem[];
+        results?: DomainItem[];
+        error?: string;
+      };
+      if (!res.ok || !data.primary) {
+        setDomainResult(null);
+        setDomainError(data.error || "Invalid domain name.");
+      } else {
+        setDomainResult({
+          queryType: data.queryType ?? "domain",
+          primary: data.primary,
+          alternatives: data.alternatives ?? [],
+          results: data.results ?? [data.primary, ...(data.alternatives ?? [])],
+        });
+      }
+    } catch {
+      setDomainError("Unable to check domain right now.");
+    } finally {
+      setCheckingDomain(false);
+    }
+  };
+
   const handleDomainSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const trimmed = domainQuery.trim();
-    if (!trimmed) return;
-    setSearchedDomain(trimmed);
+    void runDomainLookup(domainQuery);
   };
 
   const applyTldChip = (tld: string) => {
@@ -142,7 +192,7 @@ export default function HeroSection({ locale = "en" }: HeroSectionProps) {
       domainQuery.trim().replace(/\.[a-z0-9-]+$/i, "") || "myproject";
     const nextDomain = `${base}${tld}`;
     setDomainQuery(nextDomain);
-    setSearchedDomain(nextDomain);
+    void runDomainLookup(nextDomain);
   };
 
   const marqueeItems = [...t.trustItems, ...t.trustItems];
@@ -246,8 +296,12 @@ export default function HeroSection({ locale = "en" }: HeroSectionProps) {
                   className={styles.domainInput}
                 />
               </div>
-              <button type="submit" className={styles.domainSubmit}>
-                {t.domainButton}
+              <button
+                type="submit"
+                disabled={checkingDomain}
+                className={styles.domainSubmit}
+              >
+                {checkingDomain ? t.domainChecking : t.domainButton}
               </button>
             </form>
 
@@ -264,18 +318,116 @@ export default function HeroSection({ locale = "en" }: HeroSectionProps) {
               ))}
             </div>
 
-            {searchedDomain && (
-              <div className={styles.domainFeedback} role="status">
-                <span>
-                  <strong className="text-white">{searchedDomain}</strong> —{" "}
-                  {t.domainFeedback}
-                </span>
-                <Link
-                  href={`${contactHref}?domain=${encodeURIComponent(searchedDomain)}&service=${activeService.querySlug}`}
-                  className="font-bold text-[#ef4444] hover:underline shrink-0"
-                >
-                  {t.domainReserveCta} →
-                </Link>
+            {domainError && (
+              <div className={styles.domainFeedback} role="alert">
+                <span className="text-[#ef4444] font-medium">{domainError}</span>
+              </div>
+            )}
+
+            {domainResult && (
+              <div className="mt-3 flex flex-col gap-2 text-left">
+                {domainResult.queryType === "domain" && (
+                  <div
+                    role="status"
+                    className={`${styles.domainFeedback} ${
+                      domainResult.primary.status === "available"
+                        ? styles.domainFeedbackAvailable
+                        : styles.domainFeedbackTaken
+                    }`}
+                  >
+                    <div className="flex flex-col gap-0.5">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <strong className="text-white">
+                          {domainResult.primary.domain}
+                        </strong>
+                        <span
+                          className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
+                            domainResult.primary.status === "available"
+                              ? "bg-[#22c55e]/20 text-[#4ade80]"
+                              : "bg-[#dc2626]/20 text-[#ef4444]"
+                          }`}
+                        >
+                          {domainResult.primary.status === "available"
+                            ? t.domainAvailable
+                            : domainResult.primary.status === "taken"
+                              ? t.domainTaken
+                              : t.domainUnknown}
+                        </span>
+                        {domainResult.primary.status === "available" && (
+                          <span className="text-xs font-bold text-white">
+                            {formatPriceDzd(domainResult.primary.priceDzd)}{" "}
+                            {t.domainPerYear}
+                          </span>
+                        )}
+                      </div>
+                      <span className="text-xs text-zinc-400">
+                        {domainResult.primary.status === "available"
+                          ? t.domainFeedback
+                          : t.domainTakenHint}
+                      </span>
+                    </div>
+
+                    {domainResult.primary.status === "available" && (
+                      <Link
+                        href={`${checkoutHref}?domain=${encodeURIComponent(domainResult.primary.domain)}&service=${activeService.querySlug}`}
+                        className="px-3.5 py-1.5 rounded-full bg-[#22c55e] text-black text-xs font-bold hover:bg-[#16a34a] transition-colors shrink-0"
+                      >
+                        {t.domainReserveCta} →
+                      </Link>
+                    )}
+                  </div>
+                )}
+
+                {/* Available Domains List with Annual DZD Prices */}
+                {(() => {
+                  const availableItems =
+                    domainResult.queryType === "name"
+                      ? domainResult.results.filter(
+                          (item) => item.status === "available"
+                        )
+                      : domainResult.alternatives.filter(
+                          (item) => item.status === "available"
+                        );
+                  if (availableItems.length === 0) return null;
+
+                  return (
+                    <div className={styles.availableListBox}>
+                      <p className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mb-2">
+                        {t.domainAvailableListTitle}
+                      </p>
+                      <div className="flex flex-col gap-1.5">
+                        {availableItems.map((item) => (
+                          <div
+                            key={item.domain}
+                            className={styles.availableDomainRow}
+                          >
+                            <div className="flex items-center gap-2">
+                              <span className="w-2 h-2 rounded-full bg-[#22c55e]" />
+                              <span className="text-sm font-bold text-white">
+                                {item.domain}
+                              </span>
+                              <span className="text-[11px] font-semibold text-[#4ade80]">
+                                {t.domainAvailable}
+                              </span>
+                            </div>
+                            <div className="flex items-center gap-3">
+                              <span className="text-xs font-bold text-white">
+                                {formatPriceDzd(item.priceDzd)}{" "}
+                                {t.domainPerYear}
+                              </span>
+                              <Link
+                                href={`${checkoutHref}?domain=${encodeURIComponent(item.domain)}&service=${activeService.querySlug}`}
+                                className="px-3 py-1 rounded-full bg-[#22c55e] text-black text-xs font-bold hover:bg-[#16a34a] transition-colors"
+                              >
+                                {t.domainReserveCta} →
+                              </Link>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })()}
               </div>
             )}
           </div>
@@ -286,7 +438,7 @@ export default function HeroSection({ locale = "en" }: HeroSectionProps) {
               asChild
               className="relative text-sm font-semibold rounded-full h-11 p-1 ps-6 pe-14 group transition-all duration-500 hover:ps-14 hover:pe-6 w-fit overflow-hidden cursor-pointer bg-white text-black hover:bg-zinc-100"
             >
-              <Link href={`${contactHref}?service=${activeService.querySlug}`}>
+              <Link href={`${checkoutHref}?service=${activeService.querySlug}`}>
                 <span className="relative z-10 transition-all duration-500 font-semibold tracking-tight">
                   {t.primaryCta}
                 </span>

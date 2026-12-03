@@ -48,8 +48,140 @@ export interface HeroTranslation {
   secondaryCta: string;
   domainPlaceholder: string;
   domainButton: string;
+  domainChecking: string;
+  domainAvailable: string;
+  domainTaken: string;
+  domainTakenHint: string;
+  domainUnknown: string;
+  domainAvailableListTitle: string;
   domainFeedback: string;
   domainReserveCta: string;
+  domainPerYear: string;
+}
+
+export interface CheckoutTranslation {
+  eyebrow: string;
+  title: string;
+  subtitle: string;
+  categoryLabel: string;
+  webTab: string;
+  vpsTab: string;
+  planLabel: string;
+  domainSectionTitle: string;
+  domainOptions: {
+    new: string;
+    existing: string;
+    subdomain: string;
+  };
+  domainInputPlaceholder: string;
+  domainCheckBtn: string;
+  domainAvailableMsg: string;
+  domainTakenMsg: string;
+  domainSuggestionsTitle: string;
+  domainSelectBtn: string;
+  domainBlockedBtn: string;
+  domainRegistrationLabel: string;
+  customerSectionTitle: string;
+  labels: {
+    fullName: string;
+    email: string;
+    phone: string;
+    company: string;
+    notes: string;
+    receiptRef: string;
+  };
+  paymentSectionTitle: string;
+  paymentMethods: {
+    chargily: { title: string; subtitle: string };
+    baridimob: { title: string; subtitle: string; instructions: string };
+    international: { title: string; subtitle: string };
+  };
+  summaryTitle: string;
+  subtotalLabel: string;
+  sslLabel: string;
+  sslValue: string;
+  totalLabel: string;
+  submitBtn: string;
+  submittingBtn: string;
+  successTitle: string;
+  successSubtitle: string;
+  orderRefLabel: string;
+  backHomeBtn: string;
+}
+
+export interface AuthTranslation {
+  eyebrow: string;
+  loginTitle: string;
+  registerTitle: string;
+  subtitle: string;
+  loginTab: string;
+  registerTab: string;
+  fullNameLabel: string;
+  emailLabel: string;
+  phoneLabel: string;
+  passwordLabel: string;
+  loginBtn: string;
+  registerBtn: string;
+  submittingBtn: string;
+  demoBtn: string;
+  demoHint: string;
+}
+
+export interface DashboardTranslation {
+  eyebrow: string;
+  welcomePrefix: string;
+  subtitle: string;
+  orderNewBtn: string;
+  logoutBtn: string;
+  stats: {
+    activeServices: string;
+    totalOrders: string;
+    openTickets: string;
+    uptime: string;
+  };
+  tabs: {
+    services: string;
+    orders: string;
+    tickets: string;
+  };
+  serviceStatus: {
+    active: string;
+    pending_verification: string;
+    suspended: string;
+  };
+  renewsLabel: string;
+  usage: {
+    disk: string;
+    mailboxes: string;
+    databases: string;
+    subdomains: string;
+    vcpu: string;
+    ram: string;
+    nvme: string;
+    bandwidth: string;
+  };
+  ordersTable: {
+    orderId: string;
+    plan: string;
+    domain: string;
+    method: string;
+    total: string;
+    status: string;
+    date: string;
+    paid: string;
+    pending: string;
+  };
+  ticketsSection: {
+    newTitle: string;
+    subjectLabel: string;
+    subjectPlaceholder: string;
+    messageLabel: string;
+    messagePlaceholder: string;
+    submitBtn: string;
+    openStatus: string;
+    answeredStatus: string;
+  };
+  emptyServices: string;
 }
 
 export interface HostingPlansTranslation {
@@ -510,6 +642,9 @@ export interface ContactPageTranslation {
 export interface TranslationDictionary {
   navbar: NavbarTranslation;
   hero: HeroTranslation;
+  checkout: CheckoutTranslation;
+  auth: AuthTranslation;
+  dashboard: DashboardTranslation;
   hostingPlans: HostingPlansTranslation;
   hostingFaq: HostingFaqTranslation;
   skills: SkillsTranslation;
@@ -574,8 +709,152 @@ export const translations: Record<Locale, TranslationDictionary> = {
       secondaryCta: "Explore Infrastructure",
       domainPlaceholder: "Search your domain name (e.g. mybrand.dz)",
       domainButton: "Search Domain",
-      domainFeedback: "Available to bundle with Web Hosting, VPS, or Cloud plans",
-      domainReserveCta: "Reserve",
+      domainChecking: "Checking...",
+      domainAvailable: "Available",
+      domainTaken: "Taken",
+      domainTakenHint: "Already registered and cannot be ordered",
+      domainUnknown: "Check with Team",
+      domainAvailableListTitle: "Available domains with annual DZD pricing:",
+      domainFeedback: "Ready to register with your hosting plan",
+      domainReserveCta: "Order Now",
+      domainPerYear: "DA / year",
+    },
+    checkout: {
+      eyebrow: "HOSTING & VPS CHECKOUT",
+      title: "Configure & Launch Your Server",
+      subtitle:
+        "Select your package, attach a domain or free subdomain, and complete payment via CIB, Edahabia, or BaridiMob.",
+      categoryLabel: "Service Category",
+      webTab: "Web Hosting",
+      vpsTab: "KVM VPS",
+      planLabel: "Selected Package",
+      domainSectionTitle: "Domain Configuration",
+      domainOptions: {
+        new: "Register a new domain",
+        existing: "Use my existing domain",
+        subdomain: "Free *.virtanis.dz subdomain",
+      },
+      domainInputPlaceholder: "Enter domain (e.g. mycompany.dz)",
+      domainCheckBtn: "Check",
+      domainAvailableMsg: "is available to register",
+      domainTakenMsg: "is already taken and cannot be ordered. Choose an available domain below or switch to 'Use my existing domain'.",
+      domainSuggestionsTitle: "Available domains with pricing:",
+      domainSelectBtn: "Select",
+      domainBlockedBtn: "Unavailable Domain",
+      domainRegistrationLabel: "Domain Registration",
+      customerSectionTitle: "Account & Billing Details",
+      labels: {
+        fullName: "Full Name",
+        email: "Email Address",
+        phone: "Phone / WhatsApp",
+        company: "Company or Project (Optional)",
+        notes: "Additional Notes (Optional)",
+        receiptRef: "BaridiMob / CCP Transfer Reference",
+      },
+      paymentSectionTitle: "Payment Method (DZD)",
+      paymentMethods: {
+        chargily: {
+          title: "CIB / Edahabia (Chargily Pay)",
+          subtitle: "Instant online payment in Algerian Dinars",
+        },
+        baridimob: {
+          title: "BaridiMob / CCP Transfer",
+          subtitle: "Pay via RIP / CCP and enter your transfer reference",
+          instructions:
+            "Transfer the total DZD amount via BaridiMob / CCP and enter your transaction reference below for fast activation.",
+        },
+        international: {
+          title: "International Card / Wire Request",
+          subtitle: "Request a EUR/USD payment link from our billing team",
+        },
+      },
+      summaryTitle: "Order Summary",
+      subtotalLabel: "Package Subtotal",
+      sslLabel: "SSL & Setup",
+      sslValue: "Free",
+      totalLabel: "Total Due",
+      submitBtn: "Complete Order",
+      submittingBtn: "Processing Order...",
+      successTitle: "Order Received",
+      successSubtitle:
+        "Thank you! Our team has received your order and will activate your service shortly.",
+      orderRefLabel: "Order Reference",
+      backHomeBtn: "Back to Homepage",
+    },
+    auth: {
+      eyebrow: "CLIENT AREA",
+      loginTitle: "Sign In to Virtanis",
+      registerTitle: "Create Your Client Account",
+      subtitle:
+        "Manage your Web Hosting packages, KVM VPS servers, domains, invoices, and support tickets.",
+      loginTab: "Sign In",
+      registerTab: "Create Account",
+      fullNameLabel: "Full Name",
+      emailLabel: "Email Address",
+      phoneLabel: "Phone / WhatsApp",
+      passwordLabel: "Password (min. 8 characters)",
+      loginBtn: "Sign In",
+      registerBtn: "Create Account",
+      submittingBtn: "Please wait...",
+      demoBtn: "Try Demo Client Account",
+      demoHint: "Demo credentials: demo@virtanis.com",
+    },
+    dashboard: {
+      eyebrow: "CLIENT PORTAL",
+      welcomePrefix: "Welcome back,",
+      subtitle:
+        "Monitor your active hosting & VPS resources, review invoices, and contact technical support.",
+      orderNewBtn: "Order New Service",
+      logoutBtn: "Sign Out",
+      stats: {
+        activeServices: "Active Services",
+        totalOrders: "Total Orders",
+        openTickets: "Support Tickets",
+        uptime: "Network SLA",
+      },
+      tabs: {
+        services: "Hosting & VPS Services",
+        orders: "Orders & Invoices",
+        tickets: "Support Tickets",
+      },
+      serviceStatus: {
+        active: "Active",
+        pending_verification: "Pending Verification",
+        suspended: "Suspended",
+      },
+      renewsLabel: "Renews",
+      usage: {
+        disk: "NVMe Disk",
+        mailboxes: "Mailboxes",
+        databases: "Databases",
+        subdomains: "Subdomains",
+        vcpu: "vCPU",
+        ram: "RAM",
+        nvme: "NVMe Storage",
+        bandwidth: "Bandwidth",
+      },
+      ordersTable: {
+        orderId: "Order ID",
+        plan: "Package",
+        domain: "Domain",
+        method: "Payment",
+        total: "Total",
+        status: "Status",
+        date: "Date",
+        paid: "Paid",
+        pending: "Pending",
+      },
+      ticketsSection: {
+        newTitle: "Open a Support Ticket",
+        subjectLabel: "Subject",
+        subjectPlaceholder: "e.g., DNS setup, SSL renewal, or Node.js port",
+        messageLabel: "Message",
+        messagePlaceholder: "Describe how our engineering team can help...",
+        submitBtn: "Submit Ticket",
+        openStatus: "Open",
+        answeredStatus: "Answered",
+      },
+      emptyServices: "You don't have any services yet. Order your first plan!",
     },
     hostingPlans: {
       sectionLabel: "HOSTING & VPS PACKAGES",
@@ -1429,8 +1708,152 @@ export const translations: Record<Locale, TranslationDictionary> = {
       secondaryCta: "Explorer l'Infrastructure",
       domainPlaceholder: "Rechercher un nom de domaine (ex: monprojet.dz)",
       domainButton: "Rechercher",
-      domainFeedback: "Disponible avec nos offres Hébergement Web, VPS ou Cloud",
-      domainReserveCta: "Réserver",
+      domainChecking: "Vérification...",
+      domainAvailable: "Disponible",
+      domainTaken: "Déjà pris",
+      domainTakenHint: "Déjà enregistré, impossible de le commander",
+      domainUnknown: "À vérifier",
+      domainAvailableListTitle: "Domaines disponibles avec tarifs annuels :",
+      domainFeedback: "Prêt à être enregistré avec votre pack",
+      domainReserveCta: "Commander",
+      domainPerYear: "DA / an",
+    },
+    checkout: {
+      eyebrow: "COMMANDE HÉBERGEMENT & VPS",
+      title: "Configurez & Lancez Votre Service",
+      subtitle:
+        "Choisissez votre pack, associez un nom de domaine ou sous-domaine gratuit, et réglez par CIB, Edahabia ou BaridiMob.",
+      categoryLabel: "Type de Service",
+      webTab: "Hébergement Web",
+      vpsTab: "Serveurs VPS KVM",
+      planLabel: "Pack Sélectionné",
+      domainSectionTitle: "Configuration du Domaine",
+      domainOptions: {
+        new: "Enregistrer un nouveau domaine",
+        existing: "Utiliser un domaine existant",
+        subdomain: "Sous-domaine gratuit *.virtanis.dz",
+      },
+      domainInputPlaceholder: "Entrez votre domaine (ex: monsite.dz)",
+      domainCheckBtn: "Vérifier",
+      domainAvailableMsg: "est disponible à l'enregistrement",
+      domainTakenMsg: "est déjà pris et ne peut pas être commandé. Choisissez un domaine disponible ci-dessous ou sélectionnez « Utiliser un domaine existant ».",
+      domainSuggestionsTitle: "Domaines disponibles avec tarifs :",
+      domainSelectBtn: "Choisir",
+      domainBlockedBtn: "Domaine Indisponible",
+      domainRegistrationLabel: "Enregistrement Domaine",
+      customerSectionTitle: "Coordonnées Client",
+      labels: {
+        fullName: "Nom Complet",
+        email: "Adresse Email",
+        phone: "Téléphone / WhatsApp",
+        company: "Entreprise ou Projet (Optionnel)",
+        notes: "Notes Supplémentaires (Optionnel)",
+        receiptRef: "Référence de Virement BaridiMob / CCP",
+      },
+      paymentSectionTitle: "Mode de Paiement (DZD)",
+      paymentMethods: {
+        chargily: {
+          title: "CIB / Edahabia (Chargily Pay)",
+          subtitle: "Paiement en ligne instantané en Dinars Algériens",
+        },
+        baridimob: {
+          title: "Virement BaridiMob / CCP",
+          subtitle: "Réglez par RIP / CCP et saisissez votre référence",
+          instructions:
+            "Effectuez le virement du montant total via BaridiMob / CCP puis indiquez la référence de transaction ci-dessous.",
+        },
+        international: {
+          title: "Carte Internationale / Virement",
+          subtitle: "Recevez un lien de paiement EUR/USD par notre équipe",
+        },
+      },
+      summaryTitle: "Récapitulatif",
+      subtotalLabel: "Sous-total Pack",
+      sslLabel: "SSL & Activation",
+      sslValue: "Gratuit",
+      totalLabel: "Total à Payer",
+      submitBtn: "Valider la Commande",
+      submittingBtn: "Traitement en cours...",
+      successTitle: "Commande Enregistrée",
+      successSubtitle:
+        "Merci ! Notre équipe a bien reçu votre commande et procédera à l'activation très rapidement.",
+      orderRefLabel: "Référence Commande",
+      backHomeBtn: "Retour à l'Accueil",
+    },
+    auth: {
+      eyebrow: "ESPACE CLIENT",
+      loginTitle: "Connexion à Virtanis",
+      registerTitle: "Créer Votre Compte Client",
+      subtitle:
+        "Gérez vos packs d'hébergement web, serveurs VPS KVM, domaines, factures et tickets de support.",
+      loginTab: "Connexion",
+      registerTab: "Créer un Compte",
+      fullNameLabel: "Nom Complet",
+      emailLabel: "Adresse Email",
+      phoneLabel: "Téléphone / WhatsApp",
+      passwordLabel: "Mot de passe (8 caractères min.)",
+      loginBtn: "Se Connecter",
+      registerBtn: "Créer le Compte",
+      submittingBtn: "Veuillez patienter...",
+      demoBtn: "Essayer le Compte Démo",
+      demoHint: "Compte démo : demo@virtanis.com",
+    },
+    dashboard: {
+      eyebrow: "PORTAIL CLIENT",
+      welcomePrefix: "Ravi de vous revoir,",
+      subtitle:
+        "Suivez vos ressources hébergement & VPS, consultez vos factures et contactez le support.",
+      orderNewBtn: "Commander un Service",
+      logoutBtn: "Déconnexion",
+      stats: {
+        activeServices: "Services Actifs",
+        totalOrders: "Commandes",
+        openTickets: "Tickets Support",
+        uptime: "SLA Réseau",
+      },
+      tabs: {
+        services: "Services Hébergement & VPS",
+        orders: "Commandes & Factures",
+        tickets: "Tickets Support",
+      },
+      serviceStatus: {
+        active: "Actif",
+        pending_verification: "Vérification en cours",
+        suspended: "Suspendu",
+      },
+      renewsLabel: "Renouvellement",
+      usage: {
+        disk: "Disque NVMe",
+        mailboxes: "Boîtes Mail",
+        databases: "Bases SQL",
+        subdomains: "Sous-domaines",
+        vcpu: "vCPU",
+        ram: "RAM",
+        nvme: "Stockage NVMe",
+        bandwidth: "Bande Passante",
+      },
+      ordersTable: {
+        orderId: "Référence",
+        plan: "Pack",
+        domain: "Domaine",
+        method: "Paiement",
+        total: "Total",
+        status: "Statut",
+        date: "Date",
+        paid: "Payé",
+        pending: "En attente",
+      },
+      ticketsSection: {
+        newTitle: "Ouvrir un Ticket Support",
+        subjectLabel: "Objet",
+        subjectPlaceholder: "ex: Configuration DNS, SSL ou application Node.js",
+        messageLabel: "Message",
+        messagePlaceholder: "Décrivez votre besoin technique...",
+        submitBtn: "Envoyer le Ticket",
+        openStatus: "Ouvert",
+        answeredStatus: "Répondu",
+      },
+      emptyServices: "Aucun service actif pour le moment. Commandez votre premier pack !",
     },
     hostingPlans: {
       sectionLabel: "PACKS HÉBERGEMENT & VPS",

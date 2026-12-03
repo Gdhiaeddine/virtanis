@@ -21,7 +21,7 @@ type PlanCategory = "web" | "vps";
 export default function HostingPlans({ locale = "en" }: HostingPlansProps) {
   const t = getTranslations(locale).hostingPlans;
   const isFr = locale === "fr";
-  const contactHref = isFr ? "/fr/contact" : "/contact";
+  const contactHref = isFr ? "/fr/checkout" : "/checkout";
 
   const [category, setCategory] = useState<PlanCategory>("web");
   const [showMatrix, setShowMatrix] = useState(false);

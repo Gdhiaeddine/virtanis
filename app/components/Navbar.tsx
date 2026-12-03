@@ -78,11 +78,22 @@ export default function Navbar() {
     };
   }, [handleResize]);
 
+  if (
+    pathname.startsWith("/dashboard") ||
+    pathname.startsWith("/fr/dashboard") ||
+    pathname.startsWith("/admin")
+  ) {
+    return null;
+  }
+
   const isAboutPage = pathname === "/about" || pathname === "/fr/about";
   const isSkillsPage = pathname === "/skills" || pathname === "/fr/skills";
   const isProjectsPage = pathname === "/projects" || pathname === "/fr/projects";
   const isServicesPage = pathname === "/services" || pathname === "/fr/services";
   const isContactPage = pathname === "/contact" || pathname === "/fr/contact";
+  const isCheckoutPage = pathname === "/checkout" || pathname === "/fr/checkout";
+  const isLoginPage = pathname === "/login" || pathname === "/fr/login";
+  const isDashboardPage = pathname === "/dashboard" || pathname === "/fr/dashboard";
   const isServiceDetailPage =
     (pathname.startsWith("/services/") && pathname !== "/services") ||
     (pathname.startsWith("/fr/services/") && pathname !== "/fr/services");
@@ -111,11 +122,22 @@ export default function Navbar() {
   } else if (isContactPage) {
     enHref = "/contact";
     frHref = "/fr/contact";
+  } else if (isCheckoutPage) {
+    enHref = "/checkout";
+    frHref = "/fr/checkout";
+  } else if (isLoginPage) {
+    enHref = "/login";
+    frHref = "/fr/login";
+  } else if (isDashboardPage) {
+    enHref = "/dashboard";
+    frHref = "/fr/dashboard";
   }
 
   const closeMenu = () => setMobileOpen(false);
 
   const contactHref = isFr ? "/fr/contact" : "/contact";
+  const checkoutHref = isFr ? "/fr/checkout" : "/checkout";
+  const loginHref = isFr ? "/fr/login" : "/login";
   const vpsHref = `${homeBase}#pricing-vps`;
   const domainsHref = `${homeBase}#domains`;
   const featuresHref = `${homeBase}#services`;
@@ -430,7 +452,7 @@ export default function Navbar() {
               variant="outline"
               className="hidden xl:inline-flex h-10 px-4 rounded-full border-white/20 bg-transparent text-white hover:bg-white/10 hover:text-white font-semibold text-xs 2xl:text-sm whitespace-nowrap"
             >
-              <Link href={contactHref}>{t.loginCta}</Link>
+              <Link href={loginHref}>{t.loginCta}</Link>
             </Button>
 
             {/* Primary CTA Button (Hero-01 sliding circle style) */}
@@ -438,7 +460,7 @@ export default function Navbar() {
               asChild
               className="hidden md:inline-flex relative text-sm font-semibold rounded-full h-10 p-1 ps-5 pe-12 group transition-all duration-500 hover:ps-12 hover:pe-5 w-fit overflow-hidden cursor-pointer bg-white text-black hover:bg-zinc-100 whitespace-nowrap"
             >
-              <Link href={contactHref}>
+              <Link href={checkoutHref}>
                 <span className="relative z-10 transition-all duration-500 font-semibold tracking-tight">
                   {t.cta}
                 </span>
@@ -615,7 +637,7 @@ export default function Navbar() {
                           variant="outline"
                           className="w-full h-11 rounded-full border-white/20 bg-transparent text-white hover:bg-white/10 font-semibold"
                         >
-                          <Link href={contactHref} onClick={closeMenu}>
+                          <Link href={loginHref} onClick={closeMenu}>
                             {t.loginCta}
                           </Link>
                         </Button>
@@ -623,7 +645,7 @@ export default function Navbar() {
                           asChild
                           className="relative text-sm font-semibold rounded-full h-11 p-1 ps-6 pe-14 group transition-all duration-500 hover:ps-14 hover:pe-6 w-full justify-between overflow-hidden cursor-pointer bg-white text-black hover:bg-zinc-100"
                         >
-                          <Link href={contactHref} onClick={closeMenu}>
+                          <Link href={checkoutHref} onClick={closeMenu}>
                             <span className="relative z-10 font-semibold tracking-tight">
                               {t.cta}
                             </span>

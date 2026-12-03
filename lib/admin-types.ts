@@ -1,0 +1,439 @@
+import type { UserRole } from "./auth";
+
+export type AdminStatus =
+  | "Active"
+  | "Pending"
+  | "Processing"
+  | "Failed"
+  | "Suspended"
+  | "Expired"
+  | "Paid"
+  | "Unpaid"
+  | "Online"
+  | "Offline"
+  | "Warning"
+  | "Maintenance"
+  | "Open"
+  | "Answered"
+  | "Closed"
+  | "Queued"
+  | "Completed"
+  | "Retrying"
+  | "Cancelled";
+
+export interface AdminCustomer {
+  id: string;
+  name: string;
+  email: string;
+  phone: string;
+  company: string;
+  country: string;
+  address: string;
+  groupId: string;
+  groupName: string;
+  registeredAt: string;
+  lastLogin: string;
+  activeServices: number;
+  totalSpendingDzd: number;
+  status: "Active" | "Inactive" | "Suspended" | "Unverified";
+  riskFlag: "None" | "Low" | "High";
+  internalNotes: string[];
+}
+
+export interface CustomerGroup {
+  id: string;
+  name: string;
+  description: string;
+  discountPercent: number;
+  customerCount: number;
+}
+
+export interface AdminService {
+  id: string;
+  providerResourceId: string;
+  customerId: string;
+  customerName: string;
+  name: string;
+  type: "Web Hosting" | "VPS" | "Domain" | "Email";
+  providerName: string;
+  serverName: string;
+  domainOrHost: string;
+  startDate: string;
+  nextDueDate: string;
+  sellingPriceDzd: number;
+  supplierCostDzd: number;
+  diskUsedGb?: number;
+  diskLimitGb?: number;
+  softQuota?: boolean;
+  status: "Active" | "Pending" | "Suspended" | "Expired" | "Provisioning";
+}
+
+export interface AdminDomain {
+  id: string;
+  registrarDomainId: string;
+  domain: string;
+  customerId: string;
+  customerName: string;
+  registrar: string;
+  registeredAt: string;
+  expiresAt: string;
+  autoRenew: boolean;
+  locked: boolean;
+  nameservers: string[];
+  dnsProvider: string;
+  dnssecEnabled: boolean;
+  purchasePriceDzd: number;
+  sellingPriceDzd: number;
+  renewalPriceDzd: number;
+  status: "Active" | "Expiring Soon" | "Pending" | "Failed";
+}
+
+export interface AdminVps {
+  id: string;
+  providerResourceId: string;
+  customerId: string;
+  customerName: string;
+  hostname: string;
+  provider: string;
+  location: string;
+  ipAddress: string;
+  cpu: number;
+  ramGb: number;
+  storageGb: number;
+  os: string;
+  powerState: "Online" | "Offline";
+  status: "Active" | "Suspended" | "Pending";
+  renewalDate: string;
+  sellingPriceDzd: number;
+  supplierCostDzd: number;
+}
+
+export interface AdminEmailService {
+  id: string;
+  customerId: string;
+  customerName: string;
+  domain: string;
+  mailboxCount: number;
+  storageUsedGb: number;
+  storageLimitGb: number;
+  provider: string;
+  abuseWarning?: string;
+  status: "Active" | "Suspended";
+}
+
+export interface AdminSslCert {
+  id: string;
+  domain: string;
+  customerId: string;
+  customerName: string;
+  certType: string;
+  provider: string;
+  issueDate: string;
+  expirationDate: string;
+  status: "Active" | "Expiring" | "Expired" | "Failed";
+}
+
+export interface AdminBackup {
+  id: string;
+  customerId: string;
+  customerName: string;
+  serviceName: string;
+  backupType: "Automated Daily" | "Manual Snapshot" | "Pre-Upgrade";
+  provider: string;
+  backupDate: string;
+  sizeGb: number;
+  retentionDate: string;
+  status: "Completed" | "Failed" | "Processing";
+}
+
+export interface AdminOrder {
+  orderId: string;
+  customerId: string;
+  customerName: string;
+  product: string;
+  domain: string;
+  amountDzd: number;
+  paymentMethod: "CIB" | "Edahabia" | "BaridiMob" | "Bank Transfer";
+  paymentStatus: "Paid" | "Pending" | "Verification" | "Failed";
+  provisioningStatus: "Completed" | "Queued" | "Processing" | "Failed" | "Cancelled";
+  createdAt: string;
+  providerResponse: string;
+  internalNotes: string;
+}
+
+export interface AdminInvoice {
+  id: string;
+  invoiceNumber: string;
+  customerId: string;
+  customerName: string;
+  description: string;
+  issueDate: string;
+  dueDate: string;
+  subtotalDzd: number;
+  taxDzd: number;
+  amountDzd: number;
+  status: "Paid" | "Unpaid" | "Overdue" | "Cancelled";
+  paymentEvidence?: string;
+}
+
+export interface PaymentVerificationItem {
+  id: string;
+  customerId: string;
+  customerName: string;
+  orderId: string;
+  invoiceId: string;
+  paymentMethod: "BaridiMob" | "Bank Transfer" | "CCP";
+  amountDzd: number;
+  submittedAt: string;
+  receiptFile: string;
+  reference: string;
+  status: "Pending" | "Approved" | "Rejected" | "Info Requested";
+}
+
+export interface AdminTransaction {
+  id: string;
+  customerName: string;
+  invoiceNumber: string;
+  paymentMethod: string;
+  amountDzd: number;
+  date: string;
+  status: "Paid" | "Pending" | "Failed";
+  reference: string;
+}
+
+export interface RefundRequest {
+  id: string;
+  customerName: string;
+  transactionId: string;
+  amountDzd: number;
+  reason: string;
+  requestDate: string;
+  status: "Pending" | "Approved" | "Rejected" | "Processed";
+  evidence?: string;
+}
+
+export interface AdminProduct {
+  id: string;
+  name: string;
+  category: "Shared Hosting" | "Domains" | "VPS" | "Email Services" | "Add-ons";
+  description: string;
+  sellingPriceDzd: number;
+  billingPeriod: "year" | "month";
+  supplierCostDzd: number;
+  providerName: string;
+  activeSubscribers: number;
+  enabled: boolean;
+  specsSummary: string;
+}
+
+export interface CouponPromotion {
+  id: string;
+  code: string;
+  discountType: "Percentage" | "Fixed DZD";
+  discountValue: number;
+  validUntil: string;
+  maxUses: number;
+  usedCount: number;
+  productScope: string;
+  groupScope: string;
+  minOrderDzd: number;
+  active: boolean;
+}
+
+export interface HostingProvider {
+  id: string;
+  name: string;
+  type: "Web Hosting Panel" | "KVM / Cloud" | "Domain Registrar" | "DNS";
+  location: string;
+  website: string;
+  endpoint: string;
+  authMethod: string;
+  maskedSecret: string;
+  connectionStatus: "Online" | "Warning" | "Offline";
+  apiStatus: "Healthy" | "Degraded";
+  activeServices: number;
+  lastSync: string;
+}
+
+export interface ProviderServer {
+  id: string;
+  name: string;
+  providerId: string;
+  providerName: string;
+  location: string;
+  ipAddress: string;
+  serverType: "Shared Web" | "KVM Hypervisor" | "Mail / DNS";
+  activeServices: number;
+  cpuPercent: number | null;
+  ramPercent: number | null;
+  storagePercent: number | null;
+  acceptingOrders: boolean;
+  status: "Online" | "Warning" | "Offline" | "Maintenance";
+  lastCheck: string;
+}
+
+export interface ProvisioningJob {
+  id: string;
+  customerName: string;
+  orderId: string;
+  serviceName: string;
+  providerName: string;
+  operation: "create_account" | "provision_vps" | "issue_ssl" | "register_domain";
+  status: "Queued" | "Processing" | "Completed" | "Failed" | "Retrying" | "Cancelled";
+  attempts: number;
+  createdAt: string;
+  errorMessage?: string;
+  providerResponse: string;
+}
+
+export interface AdminDnsZone {
+  id: string;
+  domain: string;
+  provider: "PowerDNS" | "Cloudflare";
+  recordsCount: number;
+  dnssecStatus: "Enabled" | "Disabled";
+  zoneStatus: "Active" | "Syncing";
+  lastSync: string;
+}
+
+export interface AdminTicket {
+  id: string;
+  ticketNumber: string;
+  customerId: string;
+  customerName: string;
+  subject: string;
+  department: "Technical Support" | "Billing" | "Domains" | "VPS" | "Sales";
+  assignedStaff: string;
+  priority: "Low" | "Normal" | "High" | "Urgent";
+  status: "Open" | "Pending" | "Answered" | "Closed";
+  relatedService: string;
+  lastUpdate: string;
+  messages: {
+    id: string;
+    author: string;
+    kind: "customer" | "staff" | "internal_note";
+    body: string;
+    createdAt: string;
+  }[];
+}
+
+export interface SupportDepartment {
+  id: string;
+  name: string;
+  recipientEmail: string;
+  targetResponseMins: number;
+  assignedStaffCount: number;
+}
+
+export interface KnowledgeArticle {
+  id: string;
+  title: string;
+  category: string;
+  published: boolean;
+  updatedAt: string;
+  summary: string;
+}
+
+export interface AutomatedTask {
+  id: string;
+  name: string;
+  frequency: string;
+  lastExecution: string;
+  nextExecution: string;
+  enabled: boolean;
+  status: "Active" | "Failed" | "Processing";
+}
+
+export interface NotificationTemplate {
+  id: string;
+  name: string;
+  subject: string;
+  body: string;
+  variables: string[];
+}
+
+export interface StaffMember {
+  id: string;
+  name: string;
+  email: string;
+  role: UserRole;
+  roleLabel: string;
+  mfaEnabled: boolean;
+  lastLogin: string;
+  status: "Active" | "Suspended";
+}
+
+export interface AuditLogEntry {
+  id: string;
+  timestamp: string;
+  staffName: string;
+  action: string;
+  resource: string;
+  ipAddress: string;
+  result: "Success" | "Denied" | "Failed";
+}
+
+export interface IntegrationItem {
+  id: string;
+  name: string;
+  category: string;
+  status: "Connected" | "Configured" | "Disconnected";
+  lastSync: string;
+}
+
+export interface SystemSettings {
+  companyName: string;
+  websiteUrl: string;
+  supportEmail: string;
+  businessAddress: string;
+  defaultLanguage: "EN" | "FR";
+  currency: "DZD";
+  dateFormat: string;
+  timeZone: string;
+  invoicePrefix: string;
+  gracePeriodDays: number;
+  requireAdminMfa: boolean;
+  sessionTimeoutHours: number;
+  maintenanceMode: boolean;
+  maintenanceMessage: string;
+  backupSchedule: string;
+  backupRetentionDays: number;
+}
+
+export interface AdminSnapshot {
+  currentAdmin: {
+    id: string;
+    name: string;
+    email: string;
+    role: UserRole;
+    roleLabel: string;
+  };
+  customers: AdminCustomer[];
+  groups: CustomerGroup[];
+  services: AdminService[];
+  domains: AdminDomain[];
+  vps: AdminVps[];
+  emails: AdminEmailService[];
+  sslCerts: AdminSslCert[];
+  backups: AdminBackup[];
+  orders: AdminOrder[];
+  invoices: AdminInvoice[];
+  verifications: PaymentVerificationItem[];
+  transactions: AdminTransaction[];
+  refunds: RefundRequest[];
+  products: AdminProduct[];
+  coupons: CouponPromotion[];
+  providers: HostingProvider[];
+  servers: ProviderServer[];
+  provisioningJobs: ProvisioningJob[];
+  dnsZones: AdminDnsZone[];
+  tickets: AdminTicket[];
+  departments: SupportDepartment[];
+  articles: KnowledgeArticle[];
+  tasks: AutomatedTask[];
+  templates: NotificationTemplate[];
+  staff: StaffMember[];
+  auditLogs: AuditLogEntry[];
+  integrations: IntegrationItem[];
+  settings: SystemSettings;
+}

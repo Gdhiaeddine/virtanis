@@ -1,0 +1,57 @@
+"use client";
+
+import React from "react";
+import Link from "next/link";
+import { Building2, RefreshCw } from "lucide-react";
+import { useAdmin } from "../_components/AdminContext";
+import { AdminBadge, AdminLoadingState, AdminPageHeader } from "../_components/ui";
+
+export default function AdminProvidersPage() {
+  const { data, loading, runAction } = useAdmin();
+  if (loading) return <AdminLoadingState />;
+  if (!data) return null;
+
+  return (
+    <div className="space-y-5">
+      <AdminPageHeader title="Hosting Providers" subtitle="Manage external infrastructure suppliers and provider adapter connections." />
+
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        {data.providers.map((p) => (
+          <div key={p.id} className="rounded-lg border border-[#EAEAEA] bg-white p-5 space-y-4">
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded bg-[#FAFAFA] border border-[#EAEAEA] flex items-center justify-center">
+                  <Building2 className="w-4 h-4 text-[#111111]" />
+                </div>
+                <div>
+                  <h3 className="text-sm font-semibold text-[#111111]">{p.name}</h3>
+                  <p className="text-[11px] text-[#666666]">{p.type} • {p.location}</p>
+                </div>
+              </div>
+              <AdminBadge status={p.connectionStatus} />
+            </div>
+
+            <div className="text-xs space-y-1 pt-2 border-t border-[#EAEAEA]">
+              <p>API Status: <AdminBadge status={p.apiStatus} /></p>
+              <p className="text-[#666666]">Active Services: <strong className="text-[#111111]">{p.activeServices}</strong></p>
+              <p className="text-[#666666]">Last Sync: {p.lastSync.slice(0, 16).replace("T", " ")}</p>
+            </div>
+
+            <div className="flex items-center gap-2 pt-1">
+              <Link href={`/admin/providers/${p.id}`} className="flex-1 text-center h-8 leading-8 rounded border border-[#EAEAEA] text-xs font-medium hover:bg-[#FAFAFA]">
+                Configure
+              </Link>
+              <button
+                type="button"
+                onClick={() => runAction({ action: "provider.test", providerId: p.id })}
+                className="inline-flex items-center gap-1 h-8 px-3 rounded bg-[#111111] text-white text-xs font-medium cursor-pointer"
+              >
+                <RefreshCw className="w-3 h-3" /> Test
+              </button>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,83 @@
+"use client";
+
+import React, { useState } from "react";
+import { CheckCircle2, FileCheck2, XCircle } from "lucide-react";
+import { useAdmin } from "../../_components/AdminContext";
+import {
+  AdminBadge,
+  AdminConfirmDialog,
+  AdminLoadingState,
+  AdminPageHeader,
+} from "../../_components/ui";
+import type { PaymentVerificationItem } from "@/lib/admin-types";
+
+export default function AdminPaymentVerificationPage() {
+  const { data, loading, runAction } = useAdmin();
+  const [confirmApprove, setConfirmApprove] = useState<PaymentVerificationItem | null>(null);
+
+  if (loading) return <AdminLoadingState />;
+  if (!data) return null;
+
+  return (
+    <div className="space-y-5">
+      <AdminPageHeader
+        title="Payment Verification Queue"
+        subtitle="Review manual BaridiMob, CCP, and bank transfer receipts before triggering service provisioning."
+      />
+
+      <div className="space-y-3">
+        {data.verifications.map((v) => (
+          <div key={v.id} className="rounded-lg border border-[#EAEAEA] bg-white p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div className="space-y-1 text-xs">
+              <div className="flex items-center gap-2">
+                <FileCheck2 className="w-4 h-4 text-[#111111]" />
+                <span className="font-mono font-semibold">{v.id}</span>
+                <AdminBadge status={v.status} />
+                <span className="text-[#666666]">• {v.submittedAt}</span>
+              </div>
+              <p className="text-sm font-medium text-[#111111]">
+                {v.customerName} — {v.amountDzd.toLocaleString("en-US")} DA ({v.paymentMethod})
+              </p>
+              <p className="text-[#666666]">
+                Order: <span className="font-mono">{v.orderId}</span> • Reference: <span className="font-mono">{v.reference}</span> • Receipt: <span className="font-mono">{v.receiptFile}</span>
+              </p>
+            </div>
+
+            {v.status === "Pending" && (
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setConfirmApprove(v)}
+                  className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded bg-[#111111] text-white text-xs font-medium hover:bg-zinc-800 cursor-pointer"
+                >
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" /> Approve &amp; Provision
+                </button>
+                <button
+                  type="button"
+                  onClick={() => runAction({ action: "payment.reject", verificationId: v.id })}
+                  className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded border border-red-200 bg-red-50 text-[#dc2626] text-xs font-medium cursor-pointer"
+                >
+                  <XCircle className="w-3.5 h-3.5" /> Reject
+                </button>
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+
+      <AdminConfirmDialog
+        open={Boolean(confirmApprove)}
+        title={`Approve Payment ${confirmApprove?.reference ?? ""}?`}
+        description={`Approving ${confirmApprove?.amountDzd.toLocaleString("en-US") ?? ""} DA will mark the invoice Paid and immediately provision order ${confirmApprove?.orderId ?? ""}.`}
+        confirmLabel="Approve & Provision"
+        onCancel={() => setConfirmApprove(null)}
+        onConfirm={async () => {
+          const target = confirmApprove;
+          setConfirmApprove(null);
+          if (!target) return;
+          await runAction({ action: "payment.approve", verificationId: target.id });
+        }}
+      />
+    </div>
+  );
+}

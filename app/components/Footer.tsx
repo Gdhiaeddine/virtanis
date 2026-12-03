@@ -14,6 +14,13 @@ interface FooterProps {
 
 export default function Footer({ locale: propLocale }: FooterProps = {}) {
   const pathname = usePathname();
+  if (
+    pathname.startsWith("/dashboard") ||
+    pathname.startsWith("/fr/dashboard") ||
+    pathname.startsWith("/admin")
+  ) {
+    return null;
+  }
   const isFr =
     propLocale === "fr" || pathname === "/fr" || pathname.startsWith("/fr/");
   const locale: Locale = propLocale ?? (isFr ? "fr" : "en");
@@ -28,6 +35,9 @@ export default function Footer({ locale: propLocale }: FooterProps = {}) {
   const isProjectsPage = pathname === "/projects" || pathname === "/fr/projects";
   const isServicesPage = pathname === "/services" || pathname === "/fr/services";
   const isContactPage = pathname === "/contact" || pathname === "/fr/contact";
+  const isCheckoutPage = pathname === "/checkout" || pathname === "/fr/checkout";
+  const isLoginPage = pathname === "/login" || pathname === "/fr/login";
+  const isDashboardPage = pathname === "/dashboard" || pathname === "/fr/dashboard";
   const isServiceDetailPage =
     (pathname.startsWith("/services/") && pathname !== "/services") ||
     (pathname.startsWith("/fr/services/") && pathname !== "/fr/services");
@@ -56,6 +66,15 @@ export default function Footer({ locale: propLocale }: FooterProps = {}) {
   } else if (isContactPage) {
     enHref = "/contact";
     frHref = "/fr/contact";
+  } else if (isCheckoutPage) {
+    enHref = "/checkout";
+    frHref = "/fr/checkout";
+  } else if (isLoginPage) {
+    enHref = "/login";
+    frHref = "/fr/login";
+  } else if (isDashboardPage) {
+    enHref = "/dashboard";
+    frHref = "/fr/dashboard";
   }
 
   return (
@@ -162,6 +181,12 @@ export default function Footer({ locale: propLocale }: FooterProps = {}) {
 
             <div className={styles.linkCol}>
               <span className={styles.colHeading}>{nav.items.support}</span>
+              <Link
+                href={isFr ? "/fr/login" : "/login"}
+                className={styles.navLink}
+              >
+                {nav.loginCta}
+              </Link>
               <Link href={contactHref} className={styles.navLink}>
                 {isFr ? "Contacter le Support" : "Contact Support"}
               </Link>

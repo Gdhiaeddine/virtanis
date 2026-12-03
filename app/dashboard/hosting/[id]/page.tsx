@@ -1,0 +1,697 @@
+"use client";
+
+import React, { useState } from "react";
+import Link from "next/link";
+import { useParams } from "next/navigation";
+import {
+  ArrowLeft,
+  ExternalLink,
+  KeyRound,
+  Mail,
+  Network,
+  Plus,
+  ShieldCheck,
+  Trash2,
+} from "lucide-react";
+import { usePortal } from "../../_components/PortalContext";
+import {
+  ConfirmDialog,
+  DashboardLoadingState,
+  PageHeader,
+  StatusBadge,
+} from "../../_components/ui";
+
+type HostingTab =
+  | "overview"
+  | "websites"
+  | "emails"
+  | "databases"
+  | "ssl"
+  | "backups"
+  | "access";
+
+export default function HostingDetailsPage() {
+  const params = useParams<{ id: string }>();
+  const { data, loading, runAction, showToast } = usePortal();
+  const [tab, setTab] = useState<HostingTab>("overview");
+
+  const [newSiteDomain, setNewSiteDomain] = useState("");
+  const [newSiteKind, setNewSiteKind] = useState<"Addon" | "Subdomain">(
+    "Subdomain"
+  );
+  const [newMailLocal, setNewMailLocal] = useState("");
+  const [newDbName, setNewDbName] = useState("");
+  const [newDbType, setNewDbType] = useState<
+    "MySQL 8.0" | "PostgreSQL 16" | "Redis 7"
+  >("MySQL 8.0");
+  const [confirmRestoreId, setConfirmRestoreId] = useState<string | null>(null);
+
+  if (loading) return <DashboardLoadingState />;
+  const hosting = data?.hosting.find((h) => h.id === params.id);
+  if (!data || !hosting) {
+    return (
+      <div className="rounded-lg border border-[#EAEAEA] bg-white p-8 text-center space-y-3">
+        <p className="text-sm text-[#666666]">Hosting subscription not found.</p>
+        <Link
+          href="/dashboard/hosting"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-[#111111]"
+        >
+          <ArrowLeft className="w-4 h-4" /> Back to Web Hosting
+        </Link>
+      </div>
+    );
+  }
+
+  const mailboxes = data.mailboxes.filter((m) => m.hostingId === hosting.id);
+  const databases = data.databases.filter((d) => d.hostingId === hosting.id);
+  const certs = data.sslCertificates.filter(
+    (s) => s.hostingId === hosting.id || s.domain === hosting.primaryDomain
+  );
+  const backups = data.backups.filter((b) => b.serviceId === hosting.id);
+
+  const tabs: { key: HostingTab; label: string }[] = [
+    { key: "overview", label: "Overview" },
+    { key: "websites", label: "Websites" },
+    { key: "emails", label: "Email Accounts" },
+    { key: "databases", label: "Databases" },
+    { key: "ssl", label: "SSL Certificates" },
+    { key: "backups", label: "Backups" },
+    { key: "access", label: "Access Information" },
+  ];
+
+  return (
+    <div className="space-y-6">
+      <Link
+        href="/dashboard/hosting"
+        className="inline-flex items-center gap-1.5 text-xs font-medium text-[#666666] hover:text-[#111111]"
+      >
+        <ArrowLeft className="w-3.5 h-3.5" /> Back to Web Hosting
+      </Link>
+
+      <PageHeader
+        title={hosting.planName}
+        subtitle={`${hosting.primaryDomain} • ${hosting.serverName}`}
+        showDemoBadge={hosting.isDemo}
+        actions={
+          <div className="flex items-center gap-2">
+            <StatusBadge status={hosting.status} />
+            <a
+              href={hosting.controlPanelUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-[#111111] text-white text-xs font-medium hover:bg-zinc-800"
+            >
+              Control Panel <ExternalLink className="w-3.5 h-3.5" />
+            </a>
+          </div>
+        }
+      />
+
+      <div className="flex items-center gap-1 border-b border-[#EAEAEA] overflow-x-auto">
+        {tabs.map((t) => (
+          <button
+            key={t.key}
+            type="button"
+            onClick={() => setTab(t.key)}
+            className={`px-4 py-2.5 text-sm font-medium border-b-2 whitespace-nowrap cursor-pointer ${
+              tab === t.key
+                ? "border-[#111111] text-[#111111]"
+                : "border-transparent text-[#666666] hover:text-[#111111]"
+            }`}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+
+      {/* Tab 1 — Overview */}
+      {tab === "overview" && (
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="lg:col-span-2 rounded-lg border border-[#EAEAEA] bg-white p-5 space-y-4">
+            <h2 className="text-sm font-semibold text-[#111111]">
+              Subscription Overview
+            </h2>
+            <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+              <div>
+                <dt className="text-xs text-[#666666]">Package</dt>
+                <dd className="font-medium mt-0.5">{hosting.planName}</dd>
+              </div>
+              <div>
+                <dt className="text-xs text-[#666666]">Primary Domain</dt>
+                <dd className="font-mono text-xs mt-0.5">
+                  {hosting.primaryDomain}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-xs text-[#666666]">Server Location</dt>
+                <dd className="mt-0.5">{hosting.serverLocation}</dd>
+              </div>
+              <div>
+                <dt className="text-xs text-[#666666]">IP Address</dt>
+                <dd className="font-mono text-xs mt-0.5">{hosting.ipAddress}</dd>
+              </div>
+              <div>
+                <dt className="text-xs text-[#666666]">Creation Date</dt>
+                <dd className="mt-0.5">{hosting.createdAt}</dd>
+              </div>
+              <div>
+                <dt className="text-xs text-[#666666]">Next Renewal</dt>
+                <dd className="font-medium mt-0.5">{hosting.renewsAt}</dd>
+              </div>
+            </dl>
+
+            <div className="pt-4 border-t border-[#EAEAEA] grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {[
+                {
+                  label: `Disk Usage${hosting.softQuota ? " (Estimated Soft Quota)" : ""}`,
+                  used: `${hosting.diskUsedGb} GB`,
+                  limit: `${hosting.diskLimitGb} GB`,
+                  pct: Math.round((hosting.diskUsedGb / hosting.diskLimitGb) * 100),
+                },
+                {
+                  label: "Monthly Traffic",
+                  used: `${hosting.trafficUsedGb} GB`,
+                  limit: `${hosting.trafficLimitGb} GB`,
+                  pct: Math.round((hosting.trafficUsedGb / hosting.trafficLimitGb) * 100),
+                },
+                {
+                  label: "Email Accounts",
+                  used: `${hosting.mailboxesUsed}`,
+                  limit: `${hosting.mailboxesLimit}`,
+                  pct: Math.round((hosting.mailboxesUsed / hosting.mailboxesLimit) * 100),
+                },
+                {
+                  label: "Databases",
+                  used: `${hosting.databasesUsed}`,
+                  limit: `${hosting.databasesLimit}`,
+                  pct: Math.round((hosting.databasesUsed / hosting.databasesLimit) * 100),
+                },
+              ].map((m) => (
+                <div key={m.label} className="space-y-1.5">
+                  <div className="flex justify-between text-xs">
+                    <span className="text-[#666666]">{m.label}</span>
+                    <span className="font-medium text-[#111111]">
+                      {m.used} / {m.limit}
+                    </span>
+                  </div>
+                  <div className="h-1.5 rounded-full bg-[#EFEFEF] overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-[#111111]"
+                      style={{ width: `${Math.min(100, m.pct)}%` }}
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="rounded-lg border border-[#EAEAEA] bg-white p-5 space-y-3">
+            <h2 className="text-sm font-semibold text-[#111111]">
+              Quick Actions
+            </h2>
+            <div className="space-y-2">
+              <Link
+                href={`/dashboard/dns?domain=${encodeURIComponent(hosting.primaryDomain)}`}
+                className="flex items-center gap-2 px-3 py-2.5 rounded-lg border border-[#EAEAEA] bg-[#FAFAFA] hover:bg-white text-xs font-medium"
+              >
+                <Network className="w-4 h-4 text-[#666666]" /> Manage DNS
+              </Link>
+              <button
+                type="button"
+                onClick={() => setTab("emails")}
+                className="w-full flex items-center gap-2 px-3 py-2.5 rounded-lg border border-[#EAEAEA] bg-[#FAFAFA] hover:bg-white text-xs font-medium cursor-pointer text-left"
+              >
+                <Mail className="w-4 h-4 text-[#666666]" /> Manage Email
+              </button>
+              <button
+                type="button"
+                onClick={() => setTab("ssl")}
+                className="w-full flex items-center gap-2 px-3 py-2.5 rounded-lg border border-[#EAEAEA] bg-[#FAFAFA] hover:bg-white text-xs font-medium cursor-pointer text-left"
+              >
+                <ShieldCheck className="w-4 h-4 text-[#666666]" /> Manage SSL
+              </button>
+              <Link
+                href="/dashboard/support"
+                className="flex items-center gap-2 px-3 py-2.5 rounded-lg border border-[#EAEAEA] bg-[#FAFAFA] hover:bg-white text-xs font-medium"
+              >
+                Request Migration
+              </Link>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Tab 2 — Websites */}
+      {tab === "websites" && (
+        <div className="space-y-4">
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              const ok = await runAction({
+                action: "hosting.addWebsite",
+                hostingId: hosting.id,
+                domain: newSiteDomain,
+                kind: newSiteKind,
+              });
+              if (ok) setNewSiteDomain("");
+            }}
+            className="rounded-lg border border-[#EAEAEA] bg-white p-4 flex flex-col sm:flex-row gap-3 items-end"
+          >
+            <div className="flex-1 w-full">
+              <label className="block text-xs font-medium text-[#666666] mb-1">
+                Domain or Subdomain
+              </label>
+              <input
+                type="text"
+                placeholder={`blog.${hosting.primaryDomain}`}
+                value={newSiteDomain}
+                onChange={(e) => setNewSiteDomain(e.target.value)}
+                className="w-full h-9 px-3 rounded-lg border border-[#EAEAEA] text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-[#666666] mb-1">
+                Type
+              </label>
+              <select
+                value={newSiteKind}
+                onChange={(e) =>
+                  setNewSiteKind(e.target.value as "Addon" | "Subdomain")
+                }
+                className="h-9 px-3 rounded-lg border border-[#EAEAEA] text-sm bg-white"
+              >
+                <option value="Subdomain">Subdomain</option>
+                <option value="Addon">Addon Domain</option>
+              </select>
+            </div>
+            <button
+              type="submit"
+              className="h-9 px-4 rounded-lg bg-[#111111] text-white text-xs font-medium hover:bg-zinc-800 inline-flex items-center gap-1.5 cursor-pointer"
+            >
+              <Plus className="w-3.5 h-3.5" /> Add Website
+            </button>
+          </form>
+
+          <div className="rounded-lg border border-[#EAEAEA] bg-white overflow-x-auto">
+            <table className="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr className="bg-[#FAFAFA] border-b border-[#EAEAEA] text-[11px] uppercase text-[#666666]">
+                  <th className="px-4 py-3">Website</th>
+                  <th className="px-4 py-3">Type</th>
+                  <th className="px-4 py-3">Document Root</th>
+                  <th className="px-4 py-3">Runtime</th>
+                  <th className="px-4 py-3">Status</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#EAEAEA]">
+                {hosting.websites.map((w) => (
+                  <tr key={w.id}>
+                    <td className="px-4 py-3 font-mono text-xs font-semibold">
+                      {w.domain}
+                    </td>
+                    <td className="px-4 py-3 text-xs text-[#666666]">
+                      {w.kind}
+                    </td>
+                    <td className="px-4 py-3 font-mono text-xs text-[#666666]">
+                      {w.documentRoot}
+                    </td>
+                    <td className="px-4 py-3 text-xs">{w.phpVersion}</td>
+                    <td className="px-4 py-3">
+                      <StatusBadge status={w.status} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {/* Tab 3 — Email Accounts */}
+      {tab === "emails" && (
+        <div className="space-y-4">
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              const ok = await runAction({
+                action: "hosting.createMailbox",
+                hostingId: hosting.id,
+                localPart: newMailLocal,
+                quotaMb: 1024,
+              });
+              if (ok) setNewMailLocal("");
+            }}
+            className="rounded-lg border border-[#EAEAEA] bg-white p-4 flex flex-col sm:flex-row gap-3 items-end"
+          >
+            <div className="flex-1 w-full">
+              <label className="block text-xs font-medium text-[#666666] mb-1">
+                New Email Address
+              </label>
+              <div className="flex items-center">
+                <input
+                  type="text"
+                  placeholder="support"
+                  value={newMailLocal}
+                  onChange={(e) => setNewMailLocal(e.target.value)}
+                  className="flex-1 h-9 px-3 rounded-l-lg border border-[#EAEAEA] text-sm"
+                />
+                <span className="h-9 px-3 bg-[#FAFAFA] border border-l-0 border-[#EAEAEA] rounded-r-lg text-xs text-[#666666] flex items-center">
+                  @{hosting.primaryDomain}
+                </span>
+              </div>
+            </div>
+            <button
+              type="submit"
+              className="h-9 px-4 rounded-lg bg-[#111111] text-white text-xs font-medium hover:bg-zinc-800 cursor-pointer"
+            >
+              Create Email Account
+            </button>
+          </form>
+
+          <div className="rounded-lg border border-[#EAEAEA] bg-white overflow-x-auto">
+            <table className="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr className="bg-[#FAFAFA] border-b border-[#EAEAEA] text-[11px] uppercase text-[#666666]">
+                  <th className="px-4 py-3">Email Address</th>
+                  <th className="px-4 py-3">Usage / Quota</th>
+                  <th className="px-4 py-3">Status</th>
+                  <th className="px-4 py-3 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#EAEAEA]">
+                {mailboxes.map((mb) => (
+                  <tr key={mb.id}>
+                    <td className="px-4 py-3 font-mono text-xs font-medium">
+                      {mb.address}
+                    </td>
+                    <td className="px-4 py-3 text-xs text-[#666666]">
+                      {mb.usedMb} MB / {mb.quotaMb} MB
+                    </td>
+                    <td className="px-4 py-3">
+                      <StatusBadge status={mb.status} />
+                    </td>
+                    <td className="px-4 py-3 text-right space-x-2">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          runAction({
+                            action: "hosting.resetMailboxPassword",
+                            mailboxId: mb.id,
+                          })
+                        }
+                        className="text-xs font-medium text-[#111111] hover:underline cursor-pointer"
+                      >
+                        Reset Password
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          runAction({
+                            action: "hosting.deleteMailbox",
+                            mailboxId: mb.id,
+                          })
+                        }
+                        className="text-xs font-medium text-[#dc2626] hover:underline cursor-pointer"
+                      >
+                        Delete
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {/* Tab 4 — Databases */}
+      {tab === "databases" && (
+        <div className="space-y-4">
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              const ok = await runAction({
+                action: "hosting.createDatabase",
+                hostingId: hosting.id,
+                name: newDbName,
+                type: newDbType,
+              });
+              if (ok) setNewDbName("");
+            }}
+            className="rounded-lg border border-[#EAEAEA] bg-white p-4 flex flex-col sm:flex-row gap-3 items-end"
+          >
+            <div className="flex-1 w-full">
+              <label className="block text-xs font-medium text-[#666666] mb-1">
+                Database Name (prefixed with {hosting.username}_)
+              </label>
+              <input
+                type="text"
+                placeholder="app_db"
+                value={newDbName}
+                onChange={(e) => setNewDbName(e.target.value)}
+                className="w-full h-9 px-3 rounded-lg border border-[#EAEAEA] text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-[#666666] mb-1">
+                Engine
+              </label>
+              <select
+                value={newDbType}
+                onChange={(e) =>
+                  setNewDbType(
+                    e.target.value as "MySQL 8.0" | "PostgreSQL 16" | "Redis 7"
+                  )
+                }
+                className="h-9 px-3 rounded-lg border border-[#EAEAEA] text-sm bg-white"
+              >
+                <option value="MySQL 8.0">MySQL 8.0</option>
+                <option value="PostgreSQL 16">PostgreSQL 16</option>
+                <option value="Redis 7">Redis 7</option>
+              </select>
+            </div>
+            <button
+              type="submit"
+              className="h-9 px-4 rounded-lg bg-[#111111] text-white text-xs font-medium hover:bg-zinc-800 cursor-pointer"
+            >
+              Create Database
+            </button>
+          </form>
+
+          <div className="rounded-lg border border-[#EAEAEA] bg-white overflow-x-auto">
+            <table className="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr className="bg-[#FAFAFA] border-b border-[#EAEAEA] text-[11px] uppercase text-[#666666]">
+                  <th className="px-4 py-3">Database Name</th>
+                  <th className="px-4 py-3">Type</th>
+                  <th className="px-4 py-3">Username</th>
+                  <th className="px-4 py-3">Created</th>
+                  <th className="px-4 py-3 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#EAEAEA]">
+                {databases.map((db) => (
+                  <tr key={db.id}>
+                    <td className="px-4 py-3 font-mono text-xs font-medium">
+                      {db.name}
+                    </td>
+                    <td className="px-4 py-3 text-xs">{db.type}</td>
+                    <td className="px-4 py-3 font-mono text-xs text-[#666666]">
+                      {db.username}
+                    </td>
+                    <td className="px-4 py-3 text-xs text-[#666666]">
+                      {db.createdAt}
+                    </td>
+                    <td className="px-4 py-3 text-right space-x-3">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          showToast("phpMyAdmin SSO session opened in panel.")
+                        }
+                        className="text-xs font-medium text-[#111111] hover:underline cursor-pointer"
+                      >
+                        phpMyAdmin
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          runAction({
+                            action: "hosting.deleteDatabase",
+                            databaseId: db.id,
+                          })
+                        }
+                        className="text-xs font-medium text-[#dc2626] hover:underline cursor-pointer inline-flex items-center gap-1"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" /> Delete
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="text-xs text-[#777777]">
+            Security notice: Database passwords are encrypted at rest and never
+            displayed in plain text.
+          </p>
+        </div>
+      )}
+
+      {/* Tab 5 — SSL Certificates */}
+      {tab === "ssl" && (
+        <div className="rounded-lg border border-[#EAEAEA] bg-white overflow-x-auto">
+          <table className="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr className="bg-[#FAFAFA] border-b border-[#EAEAEA] text-[11px] uppercase text-[#666666]">
+                <th className="px-4 py-3">Domain</th>
+                <th className="px-4 py-3">Certificate Type</th>
+                <th className="px-4 py-3">Issued</th>
+                <th className="px-4 py-3">Expires</th>
+                <th className="px-4 py-3">Status</th>
+                <th className="px-4 py-3 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#EAEAEA]">
+              {certs.map((c) => (
+                <tr key={c.id}>
+                  <td className="px-4 py-3 font-mono text-xs font-medium">
+                    {c.domain}
+                  </td>
+                  <td className="px-4 py-3 text-xs">{c.type}</td>
+                  <td className="px-4 py-3 text-xs text-[#666666]">
+                    {c.issuedAt}
+                  </td>
+                  <td className="px-4 py-3 text-xs text-[#666666]">
+                    {c.expiresAt}
+                  </td>
+                  <td className="px-4 py-3">
+                    <StatusBadge status={c.status} />
+                  </td>
+                  <td className="px-4 py-3 text-right">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        runAction({ action: "ssl.renew", sslId: c.id })
+                      }
+                      className="h-8 px-3 rounded-md border border-[#EAEAEA] text-xs font-medium hover:bg-[#FAFAFA] cursor-pointer"
+                    >
+                      Renew SSL
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {/* Tab 6 — Backups */}
+      {tab === "backups" && (
+        <div className="space-y-3">
+          <div className="rounded-lg border border-[#EAEAEA] bg-white overflow-x-auto">
+            <table className="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr className="bg-[#FAFAFA] border-b border-[#EAEAEA] text-[11px] uppercase text-[#666666]">
+                  <th className="px-4 py-3">Date</th>
+                  <th className="px-4 py-3">Type</th>
+                  <th className="px-4 py-3">Size</th>
+                  <th className="px-4 py-3">Retention Until</th>
+                  <th className="px-4 py-3">Status</th>
+                  <th className="px-4 py-3 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#EAEAEA]">
+                {backups.map((b) => (
+                  <tr key={b.id}>
+                    <td className="px-4 py-3 text-xs">
+                      {b.createdAt.slice(0, 10)}
+                    </td>
+                    <td className="px-4 py-3 text-xs">{b.backupType}</td>
+                    <td className="px-4 py-3 text-xs">{b.sizeGb} GB</td>
+                    <td className="px-4 py-3 text-xs text-[#666666]">
+                      {b.retentionUntil}
+                    </td>
+                    <td className="px-4 py-3">
+                      <StatusBadge status={b.status} />
+                    </td>
+                    <td className="px-4 py-3 text-right">
+                      <button
+                        type="button"
+                        onClick={() => setConfirmRestoreId(b.id)}
+                        className="h-8 px-3 rounded-md border border-[#EAEAEA] text-xs font-medium hover:bg-[#FAFAFA] cursor-pointer"
+                      >
+                        Restore Backup
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="text-xs text-[#777777]">
+            Automated daily backups are retained for 14 days on Business plans
+            and 7 days on Student plans.
+          </p>
+        </div>
+      )}
+
+      {/* Tab 7 — Access Information */}
+      {tab === "access" && (
+        <div className="rounded-lg border border-[#EAEAEA] bg-white p-6 max-w-2xl space-y-5">
+          <dl className="divide-y divide-[#EAEAEA] text-sm">
+            <div className="py-2.5 flex justify-between">
+              <dt className="text-[#666666]">Hosting Username</dt>
+              <dd className="font-mono font-medium">{hosting.username}</dd>
+            </div>
+            <div className="py-2.5 flex justify-between">
+              <dt className="text-[#666666]">FTP Hostname</dt>
+              <dd className="font-mono text-xs">{hosting.ftpHost}</dd>
+            </div>
+            <div className="py-2.5 flex justify-between">
+              <dt className="text-[#666666]">FTP Port</dt>
+              <dd className="font-mono text-xs">{hosting.ftpPort}</dd>
+            </div>
+            <div className="py-2.5 flex justify-between">
+              <dt className="text-[#666666]">Server IP</dt>
+              <dd className="font-mono text-xs">{hosting.ipAddress}</dd>
+            </div>
+            <div className="py-2.5 flex justify-between">
+              <dt className="text-[#666666]">Nameservers</dt>
+              <dd className="font-mono text-xs">
+                {hosting.nameservers.join(", ")}
+              </dd>
+            </div>
+          </dl>
+
+          <button
+            type="button"
+            onClick={() =>
+              runAction({
+                action: "hosting.resetFtpPassword",
+                hostingId: hosting.id,
+              })
+            }
+            className="inline-flex items-center gap-2 h-9 px-4 rounded-lg bg-[#111111] text-white text-xs font-medium hover:bg-zinc-800 cursor-pointer"
+          >
+            <KeyRound className="w-3.5 h-3.5" /> Reset FTP / Panel Password
+          </button>
+        </div>
+      )}
+
+      <ConfirmDialog
+        open={Boolean(confirmRestoreId)}
+        title="Restore Hosting Backup?"
+        description="Restoring this backup will overwrite current website files and databases with the selected snapshot."
+        confirmLabel="Restore Backup"
+        destructive
+        onCancel={() => setConfirmRestoreId(null)}
+        onConfirm={async () => {
+          if (!confirmRestoreId) return;
+          const id = confirmRestoreId;
+          setConfirmRestoreId(null);
+          await runAction({ action: "backup.restore", backupId: id });
+        }}
+      />
+    </div>
+  );
+}
