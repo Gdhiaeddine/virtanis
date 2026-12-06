@@ -17,7 +17,7 @@ interface HeroSectionProps {
   locale?: Locale;
 }
 
-const DOMAIN_TLDS = [".dz", ".com", ".net", ".org"];
+const DOMAIN_TLDS = [".com", ".net", ".org"];
 
 interface DomainItem {
   domain: string;
@@ -47,6 +47,7 @@ export default function HeroSection({ locale = "en" }: HeroSectionProps) {
     results: DomainItem[];
   } | null>(null);
   const [domainError, setDomainError] = useState("");
+  const [dzNotice, setDzNotice] = useState(false);
 
   useEffect(() => {
     const syncFromHash = () => {
@@ -151,11 +152,22 @@ export default function HeroSection({ locale = "en" }: HeroSectionProps) {
   const runDomainLookup = async (rawDomain: string) => {
     const trimmed = rawDomain.trim().toLowerCase();
     if (!trimmed) return;
+
+    // .dz availability can't be verified online (NIC.DZ has no RDAP/whois) —
+    // skip the lookup and point the visitor to the hosting plans instead.
+    if (trimmed === ".dz" || trimmed.endsWith(".dz")) {
+      setDomainResult(null);
+      setDomainError("");
+      setDzNotice(true);
+      return;
+    }
+
+    setDzNotice(false);
     setCheckingDomain(true);
     setDomainError("");
     try {
       const res = await fetch(
-        `/api/domains/check?domain=${encodeURIComponent(trimmed)}`
+        `/api/domains/check?domain=${encodeURIComponent(trimmed)}&exclude=dz`
       );
       const data = (await res.json()) as {
         queryType?: "name" | "domain";
@@ -321,6 +333,23 @@ export default function HeroSection({ locale = "en" }: HeroSectionProps) {
             {domainError && (
               <div className={styles.domainFeedback} role="alert">
                 <span className="text-[#ef4444] font-medium">{domainError}</span>
+              </div>
+            )}
+
+            {dzNotice && (
+              <div className={styles.domainFeedback} role="status">
+                <div className="flex flex-col gap-0.5 text-left">
+                  <strong className="text-white">{t.domainDzTitle}</strong>
+                  <span className="text-xs text-zinc-400">
+                    {t.domainDzNotice}
+                  </span>
+                </div>
+                <a
+                  href="#pricing"
+                  className="px-3.5 py-1.5 rounded-full bg-white text-black text-xs font-bold hover:bg-zinc-200 transition-colors shrink-0"
+                >
+                  {t.domainDzCta} →
+                </a>
               </div>
             )}
 

@@ -10,6 +10,18 @@ export async function GET(request: NextRequest) {
   const raw =
     request.nextUrl.searchParams.get("domain")?.trim().toLowerCase() ?? "";
 
+  // Optional TLDs to skip, e.g. "exclude=dz" (used by the home hero, which
+  // can't verify .dz availability online).
+  const excludeParam =
+    request.nextUrl.searchParams.get("exclude")?.trim().toLowerCase() ?? "";
+  const excludedTlds = excludeParam
+    ? excludeParam
+        .split(",")
+        .map((t) => (t.startsWith(".") ? t : `.${t}`))
+        .filter(Boolean)
+    : [];
+  const tlds = SUPPORTED_TLDS.filter((tld) => !excludedTlds.includes(tld));
+
   if (!raw || raw.length > 253) {
     return Response.json(
       { error: "Please enter a valid domain or name (e.g. mybrand or mybrand.dz)." },
@@ -26,8 +38,9 @@ export async function GET(request: NextRequest) {
       );
     }
 
+    const checkedTlDs = tlds.length > 0 ? tlds : SUPPORTED_TLDS;
     const results = await Promise.all(
-      SUPPORTED_TLDS.map((tld) => checkSingleDomain(`${raw}${tld}`))
+      checkedTlDs.map((tld) => checkSingleDomain(`${raw}${tld}`))
     );
 
     const firstAvailable = results.find((r) => r.status === "available") ?? results[0];
@@ -50,7 +63,7 @@ export async function GET(request: NextRequest) {
   }
 
   const baseName = raw.replace(/\.[a-z0-9-]+$/i, "");
-  const otherTlds = SUPPORTED_TLDS.filter((tld) => `${baseName}${tld}` !== raw);
+  const otherTlds = tlds.filter((tld) => `${baseName}${tld}` !== raw);
 
   const [primary, ...alternatives] = await Promise.all([
     checkSingleDomain(raw),

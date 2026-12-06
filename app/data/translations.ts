@@ -57,6 +57,9 @@ export interface HeroTranslation {
   domainFeedback: string;
   domainReserveCta: string;
   domainPerYear: string;
+  domainDzTitle: string;
+  domainDzNotice: string;
+  domainDzCta: string;
 }
 
 export interface CheckoutTranslation {
@@ -707,7 +710,7 @@ export const translations: Record<Locale, TranslationDictionary> = {
       ],
       primaryCta: "Get Started",
       secondaryCta: "Explore Infrastructure",
-      domainPlaceholder: "Search your domain name (e.g. mybrand.dz)",
+      domainPlaceholder: "Search your domain name (e.g. mybrand.com)",
       domainButton: "Search Domain",
       domainChecking: "Checking...",
       domainAvailable: "Available",
@@ -718,6 +721,10 @@ export const translations: Record<Locale, TranslationDictionary> = {
       domainFeedback: "Ready to register with your hosting plan",
       domainReserveCta: "Order Now",
       domainPerYear: "DA / year",
+      domainDzTitle: ".dz availability can't be checked online",
+      domainDzNotice:
+        "NIC.DZ registrations are verified manually. Pick a hosting plan and we'll register your .dz domain with it.",
+      domainDzCta: "View plans",
     },
     checkout: {
       eyebrow: "HOSTING & VPS CHECKOUT",
@@ -1706,7 +1713,7 @@ export const translations: Record<Locale, TranslationDictionary> = {
       ],
       primaryCta: "Commencer",
       secondaryCta: "Explorer l'Infrastructure",
-      domainPlaceholder: "Rechercher un nom de domaine (ex: monprojet.dz)",
+      domainPlaceholder: "Rechercher un nom de domaine (ex: monprojet.com)",
       domainButton: "Rechercher",
       domainChecking: "Vérification...",
       domainAvailable: "Disponible",
@@ -1717,6 +1724,10 @@ export const translations: Record<Locale, TranslationDictionary> = {
       domainFeedback: "Prêt à être enregistré avec votre pack",
       domainReserveCta: "Commander",
       domainPerYear: "DA / an",
+      domainDzTitle: "Disponibilité .dz non vérifiable en ligne",
+      domainDzNotice:
+        "Les inscriptions NIC.DZ sont vérifiées manuellement. Choisissez un hébergement et nous enregistrerons votre domaine .dz avec.",
+      domainDzCta: "Voir les offres",
     },
     checkout: {
       eyebrow: "COMMANDE HÉBERGEMENT & VPS",
