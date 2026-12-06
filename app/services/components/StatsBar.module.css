@@ -12,11 +12,15 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 5px;
-  padding: 48px 56px;
-  backdrop-filter: blur(20px);
+  background: #0a0a0a;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 16px;
+  padding: 40px 48px;
+  transition: border-color 0.25s ease;
+}
+
+.statsCard:hover {
+  border-color: rgba(220, 38, 38, 0.45);
 }
 
 .statItem {
@@ -26,15 +30,15 @@
 }
 
 .statIcon {
-  width: 48px;
-  height: 48px;
+  width: 38px;
+  height: 38px;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(77, 163, 255, 0.08);
-  border: 1px solid rgba(77, 163, 255, 0.2);
-  border-radius: 12px;
-  color: #4da3ff;
+  background: #121212;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  color: #ef4444;
 }
 
 .statText {
@@ -45,15 +49,16 @@
 
 .statValue {
   font-family: var(--font-space-grotesk), system-ui, sans-serif;
-  font-size: 24px;
+  font-size: 1.75rem;
   font-weight: 700;
+  letter-spacing: -0.02em;
   color: #ffffff;
 }
 
 .statLabel {
   font-family: var(--font-inter), system-ui, sans-serif;
   font-size: 13px;
-  color: rgba(255, 255, 255, 0.45);
+  color: #a1a1aa;
 }
 
 @media (max-width: 1024px) {

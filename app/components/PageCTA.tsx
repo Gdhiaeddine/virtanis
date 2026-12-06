@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { ArrowRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import styles from "./PageCTA.module.css";
 
 const fadeUp = {
@@ -33,18 +33,22 @@ export default function PageCTA({
 }: PageCTAProps) {
   return (
     <motion.section className={styles.cta} {...fadeUp}>
-      <div className={styles.ctaGlow} />
+      <div className={styles.ctaGlow} aria-hidden="true" />
       <div className={styles.ctaContent}>
         <span className={styles.sectionLabel}>{label}</span>
         <h2>{heading}</h2>
         <p>{description}</p>
         <div className={styles.ctaActions}>
           <Link href={primaryHref} className={styles.primaryButton}>
-            {primaryText} <ArrowRight size={17} />
+            <span className={styles.buttonLabel}>{primaryText}</span>
+            <span className={styles.buttonIcon} aria-hidden="true">
+              <ArrowUpRight size={17} />
+            </span>
           </Link>
           {secondaryText && (
             <Link href={secondaryHref} className={styles.secondaryButton}>
-              {secondaryText} <ArrowRight size={17} />
+              {secondaryText}
+              <ArrowUpRight size={15} />
             </Link>
           )}
         </div>

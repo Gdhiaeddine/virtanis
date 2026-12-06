@@ -10,7 +10,7 @@ import {
   Box,
   Cloud,
   Check,
-  ArrowRight,
+  ArrowUpRight,
 } from "lucide-react";
 import {
   getTranslations,
@@ -85,7 +85,7 @@ function ServiceCard({
       <div className={styles.cardFooter}>
         <Link href={href} className={styles.exploreLink}>
           <span>{exploreText}</span>
-          <ArrowRight size={14} className={styles.arrowIcon} />
+          <ArrowUpRight size={14} className={styles.arrowIcon} />
         </Link>
       </div>
     </motion.article>
