@@ -1,5 +1,6 @@
 /* ═══════════════════════════════════════════════════════════
    Skills Page — Virtanis Design System
+   Black / White / Red — matches /, /services, /contact
    ═══════════════════════════════════════════════════════════ */
 
 /* ─── Page Wrapper ─── */
@@ -35,7 +36,7 @@
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(ellipse 60% 40% at 50% 20%, rgba(77, 163, 255, 0.04), transparent 60%),
+    radial-gradient(ellipse 60% 40% at 50% 20%, rgba(220, 38, 38, 0.05), transparent 60%),
     radial-gradient(ellipse 50% 30% at 80% 50%, rgba(255, 255, 255, 0.015), transparent 50%);
 }
 
@@ -61,7 +62,7 @@
   left: 30%;
   width: 600px;
   height: 600px;
-  background: radial-gradient(circle, rgba(77, 163, 255, 0.05), transparent 70%);
+  background: radial-gradient(circle, rgba(220, 38, 38, 0.06), transparent 70%);
 }
 
 .glowTwo {
@@ -69,7 +70,7 @@
   bottom: 15%;
   width: 450px;
   height: 450px;
-  background: radial-gradient(circle, rgba(77, 163, 255, 0.035), transparent 70%);
+  background: radial-gradient(circle, rgba(220, 38, 38, 0.045), transparent 70%);
 }
 
 /* ─── Hero Section ─── */
@@ -81,8 +82,15 @@
   display: flex;
   align-items: center;
   justify-content: flex-start;
-  padding: 120px 0 80px;
+  padding: 152px 0 72px;
   box-sizing: border-box;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+
+.heroContainer {
+  position: relative;
+  z-index: 2;
   width: 92%;
   max-width: 1380px;
   margin: 0 auto;
@@ -90,13 +98,9 @@
 
 .heroBg {
   position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 100vw;
-  height: 100%;
+  inset: 0;
   z-index: 1;
+  opacity: 0.18;
   overflow: hidden;
   pointer-events: none;
 }
@@ -104,11 +108,12 @@
 .heroBg::after {
   content: "";
   position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 65%;
-  background: linear-gradient(to top, #050505 0%, rgba(5, 5, 5, 0.85) 50%, transparent 100%);
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(5, 5, 5, 0.45) 0%,
+    #050505 100%
+  );
   pointer-events: none;
 }
 
@@ -119,7 +124,6 @@
   width: 100% !important;
   height: 100% !important;
   object-fit: cover;
-  opacity: 0.75;
 }
 
 .heroContent {
@@ -131,98 +135,112 @@
   max-width: 760px;
 }
 
-.sectionLabel {
+/* ─── Eyebrow (hero) ─── */
+.eyebrow {
   display: inline-block;
-  font-family: var(--font-inter), system-ui, sans-serif;
-  font-size: 12px;
-  font-weight: 500;
+  font-family: var(--font-space-grotesk), system-ui, sans-serif;
+  font-size: 0.72rem;
+  font-weight: 700;
   letter-spacing: 0.14em;
-  color: #a1a1aa;
+  color: #ef4444;
   text-transform: uppercase;
 }
 
 .hero h1 {
   font-family: var(--font-space-grotesk), system-ui, sans-serif;
-  font-size: clamp(38px, 4.6vw, 64px);
+  font-size: clamp(38px, 5vw, 68px);
   font-weight: 700;
-  line-height: 1.06;
-  letter-spacing: -0.02em;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
   color: #ffffff;
 }
 
-.serifAccent {
-  display: inline-block;
-  padding: 0 0.06em;
-  margin: 0 -0.06em;
-  font-family: var(--font-serif-accent), Georgia, serif;
-  font-size: 1em;
-  font-weight: 700;
-  font-style: italic;
-  line-height: 1.04;
-  letter-spacing: -0.015em;
-  color: transparent;
-  background: linear-gradient(105deg, #ffffff 10%, #4da3ff 50%, #ffffff 90%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  text-shadow: 0 0 32px rgba(77, 163, 255, 0.25);
+.titleAccent {
+  color: #ef4444;
 }
 
 .heroDescription {
   font-family: var(--font-inter), system-ui, sans-serif;
-  font-size: 17px;
-  line-height: 1.8;
+  font-size: 16.5px;
+  line-height: 1.7;
   color: #a1a1aa;
-  max-width: 640px;
+  max-width: 660px;
 }
 
 .heroActions {
   display: flex;
   align-items: center;
   gap: 14px;
+  flex-wrap: wrap;
   margin-top: 8px;
 }
 
-/* ─── Buttons ─── */
-.primaryButton,
+/* ─── Pill Buttons ─── */
+.primaryButton {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  padding: 4px 56px 4px 24px;
+  border-radius: 9999px;
+  background: #ffffff;
+  color: #000000;
+  font-family: var(--font-inter), system-ui, sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  overflow: hidden;
+  transition: padding 0.5s ease, background 0.5s ease;
+}
+
+.primaryButton:hover {
+  padding-left: 56px;
+  padding-right: 24px;
+  background: #f4f4f5;
+}
+
+.btnIcon {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 36px;
+  height: 36px;
+  border-radius: 9999px;
+  background: #dc2626;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: right 0.5s ease, transform 0.5s ease;
+}
+
+.primaryButton:hover .btnIcon {
+  right: calc(100% - 40px);
+  transform: rotate(45deg);
+}
+
 .secondaryButton {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  min-height: 54px;
-  padding: 0 24px;
-  border-radius: 5px;
-  font-family: var(--font-inter), system-ui, sans-serif;
-  font-size: 15px;
-  font-weight: 700;
-  text-decoration: none;
-  transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease, background 0.3s ease;
-}
-
-.primaryButton {
-  color: #050505;
-  background: #ffffff;
-  border: 1px solid #ffffff;
-}
-
-.secondaryButton {
+  gap: 8px;
+  height: 44px;
+  padding: 0 22px;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: transparent;
   color: #ffffff;
-  background: rgba(255, 255, 255, 0.02);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-}
-
-.primaryButton:hover,
-.secondaryButton:hover {
-  transform: translateY(-3px);
-}
-
-.primaryButton:hover {
-  box-shadow: 0 0 32px rgba(255, 255, 255, 0.18), 0 0 58px rgba(77, 163, 255, 0.12);
+  font-family: var(--font-inter), system-ui, sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 
 .secondaryButton:hover {
-  border-color: rgba(77, 163, 255, 0.45);
-  box-shadow: 0 0 26px rgba(77, 163, 255, 0.14);
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.35);
 }
 
 /* ─── Container ─── */
@@ -248,12 +266,23 @@
   margin-bottom: 44px;
 }
 
+/* Home / services section header language */
+.sectionLabel {
+  display: inline-block;
+  font-family: var(--font-inter), system-ui, sans-serif;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: #ef4444;
+  text-transform: uppercase;
+}
+
 .sectionHeader h2 {
   font-family: var(--font-space-grotesk), system-ui, sans-serif;
-  font-size: clamp(30px, 3.4vw, 44px);
+  font-size: clamp(32px, 3.8vw, 50px);
   font-weight: 700;
-  line-height: 1.12;
-  letter-spacing: -0.015em;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
   color: #ffffff;
 }
 
@@ -261,8 +290,8 @@
   max-width: 620px;
   font-family: var(--font-inter), system-ui, sans-serif;
   font-size: 16px;
-  line-height: 1.75;
-  color: #8e8e93;
+  line-height: 1.7;
+  color: #a1a1aa;
 }
 
 /* ─── Core Categories Grid ─── */
@@ -277,18 +306,16 @@
   display: flex;
   flex-direction: column;
   padding: 30px;
-  border-radius: 14px;
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  background: rgba(255, 255, 255, 0.02);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #0a0a0a;
   transition: transform 0.25s ease, border-color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
 }
 
 .categoryCard:hover {
   transform: translateY(-3px);
-  border-color: rgba(77, 163, 255, 0.3);
-  background: rgba(255, 255, 255, 0.035);
+  border-color: #dc2626;
+  background: #0e0909;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
 }
 
@@ -306,20 +333,26 @@
   align-items: center;
   justify-content: center;
   border-radius: 10px;
-  border: 1px solid rgba(77, 163, 255, 0.2);
-  background: rgba(77, 163, 255, 0.08);
-  color: #4da3ff;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #121212;
+  color: #ef4444;
+  transition: border-color 0.25s ease, background-color 0.25s ease;
+}
+
+.categoryCard:hover .categoryIcon {
+  border-color: #dc2626;
+  background: rgba(220, 38, 38, 0.12);
 }
 
 .cardTag {
   padding: 4px 10px;
   border-radius: 9999px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #121212;
   color: #a1a1aa;
   font-family: var(--font-inter), system-ui, sans-serif;
   font-size: 11px;
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: 0.04em;
 }
 
@@ -336,7 +369,7 @@
   font-family: var(--font-inter), system-ui, sans-serif;
   font-size: 14px;
   line-height: 1.7;
-  color: #8e8e93;
+  color: #a1a1aa;
   margin-bottom: 20px;
   flex-grow: 1;
 }
@@ -349,14 +382,14 @@
 }
 
 .skillPill {
-  padding: 4px 9px;
-  border-radius: 6px;
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  background: rgba(255, 255, 255, 0.02);
-  color: #d1d1d6;
+  padding: 4px 12px;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: #0a0a0a;
+  color: #a1a1aa;
   font-family: var(--font-inter), system-ui, sans-serif;
-  font-size: 12px;
-  font-weight: 500;
+  font-size: 11px;
+  font-weight: 600;
 }
 
 .exploreLink {
@@ -366,10 +399,15 @@
   font-family: var(--font-inter), system-ui, sans-serif;
   font-size: 13px;
   font-weight: 600;
-  color: #4da3ff;
+  color: #ef4444;
   text-decoration: none;
   transition: gap 0.2s ease, color 0.2s ease;
   margin-top: auto;
+}
+
+.exploreLink:hover {
+  color: #ffffff;
+  gap: 8px;
 }
 
 /* ─── Technical Disciplines ─── */
@@ -392,7 +430,7 @@
   letter-spacing: -0.01em;
   color: #ffffff;
   padding-bottom: 8px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .disciplineList {
@@ -406,17 +444,16 @@
   flex-direction: column;
   gap: 4px;
   padding: 16px 20px;
-  border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  background: rgba(255, 255, 255, 0.015);
-  backdrop-filter: blur(12px);
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #0a0a0a;
   transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
 }
 
 .disciplineCard:hover {
   transform: translateY(-2px);
-  border-color: rgba(77, 163, 255, 0.25);
-  background: rgba(255, 255, 255, 0.03);
+  border-color: #dc2626;
+  background: #0e0909;
 }
 
 .disciplineHeader {
@@ -436,7 +473,7 @@
   font-family: var(--font-inter), system-ui, sans-serif;
   font-size: 11px;
   font-weight: 600;
-  color: #4da3ff;
+  color: #ef4444;
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
@@ -444,7 +481,7 @@
 .disciplineSpec {
   font-family: var(--font-inter), system-ui, sans-serif;
   font-size: 12.5px;
-  color: #8e8e93;
+  color: #a1a1aa;
   line-height: 1.5;
 }
 
@@ -462,16 +499,16 @@
   justify-content: center;
   gap: 3px;
   padding: 16px 20px;
-  border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  background: rgba(255, 255, 255, 0.015);
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #0a0a0a;
   transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
 }
 
 .techTile:hover {
   transform: translateY(-2px);
-  border-color: rgba(77, 163, 255, 0.3);
-  background: rgba(255, 255, 255, 0.035);
+  border-color: #dc2626;
+  background: #0e0909;
 }
 
 .techName {
@@ -484,7 +521,7 @@
 .techCategory {
   font-family: var(--font-inter), system-ui, sans-serif;
   font-size: 11px;
-  color: #8e8e93;
+  color: #a1a1aa;
   text-transform: uppercase;
   letter-spacing: 0.06em;
 }
@@ -502,8 +539,7 @@
 
 @media (max-width: 768px) {
   .hero {
-    padding-top: 100px;
-    padding-bottom: 60px;
+    padding: 132px 0 56px;
   }
 
   .heroActions {
@@ -516,6 +552,10 @@
   .secondaryButton {
     width: 100%;
     justify-content: center;
+  }
+
+  .primaryButton {
+    padding: 4px 56px;
   }
 
   .categoriesGrid,

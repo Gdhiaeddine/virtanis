@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import {
   ArrowRight,
+  ArrowUpRight,
   BrainCircuit,
   Box,
   Cloud,
@@ -67,23 +68,28 @@ export default function SkillsPageContent({ locale = "en" }: SkillsPageContentPr
           />
         </div>
 
-        <div className={styles.heroContent}>
-          <span className={styles.sectionLabel}>{t.hero.label}</span>
-          <h1 id="skills-title">
-            {t.hero.titlePrefix}
-            <span className={styles.serifAccent}>{t.hero.titleAccent}</span>
-            {t.hero.titleSuffix}
-          </h1>
+        <div className={styles.heroContainer}>
+          <div className={styles.heroContent}>
+            <span className={styles.eyebrow}>{t.hero.label}</span>
+            <h1 id="skills-title">
+              {t.hero.titlePrefix}
+              <span className={styles.titleAccent}>{t.hero.titleAccent}</span>
+              {t.hero.titleSuffix}
+            </h1>
 
-          <p className={styles.heroDescription}>{t.hero.description}</p>
+            <p className={styles.heroDescription}>{t.hero.description}</p>
 
-          <div className={styles.heroActions}>
-            <a href="#specializations" className={styles.primaryButton}>
-              {t.hero.exploreBtn} <ArrowRight size={15} />
-            </a>
-            <Link href="/contact" className={styles.secondaryButton}>
-              {t.hero.consultBtn} <ArrowRight size={15} />
-            </Link>
+            <div className={styles.heroActions}>
+              <a href="#specializations" className={styles.primaryButton}>
+                {t.hero.exploreBtn}
+                <span className={styles.btnIcon} aria-hidden="true">
+                  <ArrowUpRight size={17} />
+                </span>
+              </a>
+              <Link href="/contact" className={styles.secondaryButton}>
+                {t.hero.consultBtn} <ArrowUpRight size={15} />
+              </Link>
+            </div>
           </div>
         </div>
       </section>
