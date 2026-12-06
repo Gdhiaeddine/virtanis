@@ -85,7 +85,7 @@
 .icon {
   flex-shrink: 0;
   color: #a1a1aa;
-  transition: transform 0.2s ease, color 0.2s ease;
+  transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1), color 0.2s ease;
 }
 
 .itemOpen .icon {
@@ -93,11 +93,36 @@
   color: #ef4444;
 }
 
+/* Smooth height animation: 0fr -> 1fr grid row */
 .answerWrap {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.answerOpen {
+  grid-template-rows: 1fr;
+}
+
+.answerInner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+.answerInner p {
+  margin: 0;
   padding: 0 22px 20px;
   font-size: 14.5px;
   line-height: 1.7;
   color: #b4b4bd;
+  opacity: 0;
+  transform: translateY(-4px);
+  transition: opacity 0.3s ease 0.05s, transform 0.3s ease 0.05s;
+}
+
+.answerOpen .answerInner p {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 @media (max-width: 640px) {
@@ -110,7 +135,7 @@
     font-size: 15.5px;
   }
 
-  .answerWrap {
+  .answerInner p {
     padding: 0 18px 18px;
   }
 }

@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import {
-  ArrowRight,
+  ArrowUpRight,
   Award,
   Cloud,
   Code2,
@@ -151,13 +151,22 @@ export default function AboutPageContent({ locale = "en" }: AboutPageContentProp
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
           >
-            <SectionLabel>{t.hero.label}</SectionLabel>
+            <span className={styles.eyebrow}>{t.hero.label}</span>
             <h1 id="about-title">
               {t.hero.titlePrefix}
-              <span className={styles.serifAccent}>{t.hero.titleAccent}</span>
+              <span className={styles.titleAccent}>{t.hero.titleAccent}</span>
               {t.hero.titleSuffix}
             </h1>
             <p>{t.hero.description}</p>
+
+            <div className={styles.heroActions}>
+              <Link href="/contact" className={styles.primaryButton}>
+                {t.methodology.startProject}
+                <span className={styles.btnIcon} aria-hidden="true">
+                  <ArrowUpRight size={17} />
+                </span>
+              </Link>
+            </div>
           </motion.div>
         </div>
       </section>
@@ -219,7 +228,10 @@ export default function AboutPageContent({ locale = "en" }: AboutPageContentProp
             <h2>{t.methodology.title}</h2>
             <p>{t.methodology.description}</p>
             <Link href="/contact" className={styles.primaryButton}>
-              {t.methodology.startProject} <ArrowRight size={17} />
+              {t.methodology.startProject}
+              <span className={styles.btnIcon} aria-hidden="true">
+                <ArrowUpRight size={17} />
+              </span>
             </Link>
           </div>
 

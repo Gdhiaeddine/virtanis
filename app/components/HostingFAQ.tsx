@@ -39,11 +39,14 @@ export default function HostingFAQ({ locale = "en" }: HostingFAQProps) {
                   <span>{item.question}</span>
                   <ChevronDown size={18} className={styles.icon} />
                 </button>
-                {isOpen && (
-                  <div className={styles.answerWrap}>
+                <div
+                  className={`${styles.answerWrap} ${isOpen ? styles.answerOpen : ""}`}
+                  aria-hidden={!isOpen}
+                >
+                  <div className={styles.answerInner}>
                     <p>{item.answer}</p>
                   </div>
-                )}
+                </div>
               </div>
             );
           })}
