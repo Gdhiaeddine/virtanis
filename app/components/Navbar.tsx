@@ -81,7 +81,9 @@ export default function Navbar() {
   if (
     pathname.startsWith("/dashboard") ||
     pathname.startsWith("/fr/dashboard") ||
-    pathname.startsWith("/admin")
+    pathname.startsWith("/admin") ||
+    pathname === "/login" ||
+    pathname === "/fr/login"
   ) {
     return null;
   }

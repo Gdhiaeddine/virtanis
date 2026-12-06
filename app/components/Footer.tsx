@@ -17,7 +17,9 @@ export default function Footer({ locale: propLocale }: FooterProps = {}) {
   if (
     pathname.startsWith("/dashboard") ||
     pathname.startsWith("/fr/dashboard") ||
-    pathname.startsWith("/admin")
+    pathname.startsWith("/admin") ||
+    pathname === "/login" ||
+    pathname === "/fr/login"
   ) {
     return null;
   }
