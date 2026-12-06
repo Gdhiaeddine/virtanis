@@ -4,8 +4,12 @@
 
 .hero {
   position: relative;
-  min-height: 680px;
-  padding: 152px 24px 72px;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 152px 0 72px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.1);
   overflow: hidden;
   background: #050505;
@@ -40,7 +44,8 @@
 .heroContainer {
   position: relative;
   z-index: 1;
-  max-width: 1280px;
+  width: 92%;
+  max-width: 1380px;
   margin: 0 auto;
 }
 
@@ -136,6 +141,6 @@
 /* ─── Responsive ─── */
 @media (max-width: 768px) {
   .hero {
-    padding: 132px 16px 56px;
+    padding: 132px 0 56px;
   }
 }

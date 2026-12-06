@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { ArrowRight, ExternalLink, Images, Maximize2 } from "lucide-react";
+import { ArrowRight, ArrowUpRight, ExternalLink, Images, Maximize2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import projectsData from "../components/projects.json";
 import PageCTA from "../components/PageCTA";
@@ -63,25 +63,30 @@ function ProjectHero({
         />
       </div>
 
-      <div className={styles.heroContent}>
-        <span className={styles.sectionLabel}>{t.hero.label}</span>
+      <div className={styles.heroContainer}>
+        <div className={styles.heroContent}>
+          <span className={styles.eyebrow}>{t.hero.label}</span>
 
-        <h1>
-          {t.hero.titlePrefix}
-          <br />
-          <span className={styles.serifAccent}>{t.hero.titleAccent}</span>
-          {t.hero.titleSuffix}
-        </h1>
+          <h1>
+            {t.hero.titlePrefix}
+            <br />
+            <span className={styles.titleAccent}>{t.hero.titleAccent}</span>
+            {t.hero.titleSuffix}
+          </h1>
 
-        <p className={styles.heroDescription}>{t.hero.description}</p>
+          <p className={styles.heroDescription}>{t.hero.description}</p>
 
-        <div className={styles.heroActions}>
-          <a href="#projects-grid" className={styles.primaryButton}>
-            {t.hero.exploreBtn} <ArrowRight size={15} />
-          </a>
-          <Link href={isFr ? "/fr#contact" : "/contact"} className={styles.secondaryButton}>
-            {t.hero.initiateBtn} <ArrowRight size={15} />
-          </Link>
+          <div className={styles.heroActions}>
+            <a href="#projects-grid" className={styles.primaryButton}>
+              {t.hero.exploreBtn}
+              <span className={styles.btnIcon} aria-hidden="true">
+                <ArrowUpRight size={17} />
+              </span>
+            </a>
+            <Link href={isFr ? "/fr#contact" : "/contact"} className={styles.secondaryButton}>
+              {t.hero.initiateBtn} <ArrowUpRight size={15} />
+            </Link>
+          </div>
         </div>
       </div>
     </section>

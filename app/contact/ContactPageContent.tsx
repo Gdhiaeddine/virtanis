@@ -4,7 +4,7 @@ import { FormEvent, useState } from "react";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import {
-  ArrowRight,
+  ArrowUpRight,
   Clock,
   FileText,
   Mail,
@@ -12,9 +12,6 @@ import {
   MessageSquare,
   Phone,
   User,
-  ShieldCheck,
-  Zap,
-  Globe2,
   CheckCircle2,
 } from "lucide-react";
 import siteData from "../data/site.json";
@@ -87,8 +84,6 @@ const socialLinks = [
   { icon: Mail, label: "Email", href: `mailto:${siteData.contact.email}` },
 ];
 
-const HERO_BADGE_ICONS = [Zap, ShieldCheck, Globe2, CheckCircle2];
-
 /* ─── Hero Section ─── */
 function HeroSection({
   t,
@@ -121,24 +116,27 @@ function HeroSection({
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
         >
-          <span className={styles.sectionLabel}>{t.label}</span>
+          <span className={styles.eyebrow}>{t.label}</span>
 
           <h1 id="contact-title" className={styles.title}>
             {t.titlePrefix}
-            <span className={styles.serifAccent}>{t.titleAccent}</span>
+            <span className={styles.titleAccent}>{t.titleAccent}</span>
           </h1>
 
           <p className={styles.description}>{t.description}</p>
 
           <div className={styles.buttons}>
             <a href="#contact-hub" className={styles.primaryButton}>
-              {t.exploreHub} <ArrowRight size={15} />
+              {t.exploreHub}
+              <span className={styles.btnIcon} aria-hidden="true">
+                <ArrowUpRight size={17} />
+              </span>
             </a>
             <a
               href={`mailto:${siteData.contact.email}`}
               className={styles.secondaryButton}
             >
-              {t.emailDirectly} <ArrowRight size={15} />
+              {t.emailDirectly} <ArrowUpRight size={15} />
             </a>
           </div>
 
@@ -148,15 +146,12 @@ function HeroSection({
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.35 }}
           >
-            {t.badges.map((badge, idx) => {
-              const Icon = HERO_BADGE_ICONS[idx] || CheckCircle2;
-              return (
-                <div key={badge.label} className={styles.badge}>
-                  <Icon size={14} className={styles.badgeIcon} />
-                  <span>{badge.label}</span>
-                </div>
-              );
-            })}
+            {t.badges.map((badge) => (
+              <div key={badge.label} className={styles.badge}>
+                <CheckCircle2 size={13} className={styles.badgeIcon} />
+                <span>{badge.label}</span>
+              </div>
+            ))}
           </motion.div>
         </motion.div>
       </div>
@@ -402,7 +397,9 @@ function ContactHub({
                         ? t.form.button.success
                         : t.form.button.default}
                   </span>
-                  {submitStatus === "idle" && <ArrowRight size={16} />}
+                  <span className={styles.submitCircle} aria-hidden="true">
+                    <ArrowUpRight size={17} />
+                  </span>
                 </button>
 
                 {submitStatus !== "idle" && submitStatus !== "sending" && (
