@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { motion } from "framer-motion";
-import { ArrowRight, Check, CheckCircle2 } from "lucide-react";
+import { ArrowUpRight, Check, CheckCircle2 } from "lucide-react";
 import * as Icons from "lucide-react";
+import { Button } from "@/components/ui/button";
 import type { ServiceDetail } from "./data";
 import PageCTA from "../../components/PageCTA";
 import styles from "./ServiceDetailContent.module.css";
@@ -23,68 +23,16 @@ function ServiceIcon({ name, size = 20, className }: IconProps & { name: string 
   return <Component size={size} className={className} />;
 }
 
-const fadeUp = {
-  initial: { opacity: 0, y: 28 },
-  whileInView: { opacity: 1, y: 0 },
-  viewport: { once: true, margin: "-80px" },
-  transition: { duration: 0.65 },
-};
-
-function mulberry32(seed: number) {
-  return function () {
-    let t = (seed += 0x6d2b79f5);
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-const rand = mulberry32(888);
-
-const PARTICLES = Array.from({ length: 24 }, (_, i) => ({
-  id: i,
-  left: `${rand() * 100}%`,
-  top: `${rand() * 100}%`,
-  duration: `${12 + rand() * 16}s`,
-  delay: `${rand() * 10}s`,
-  size: `${1 + rand() * 2}px`,
-  opacity: rand() * 0.35 + 0.1,
-}));
-
-function renderTitleWithAccent(title: string, accentWords: string[] = []): React.ReactNode {
+function renderTitle(title: string): React.ReactNode {
   const lines = title.split(/\n|<br\s*\/?>/);
   return (
     <>
-      {lines.map((line, lineIdx) => {
-        const parts: React.ReactNode[] = [];
-        let remaining = line;
-
-        for (const word of accentWords) {
-          const index = remaining.indexOf(word);
-          if (index !== -1) {
-            if (index > 0) {
-              parts.push(remaining.slice(0, index));
-            }
-            parts.push(
-              <span key={`${word}-${lineIdx}`} className={styles.serifAccent}>
-                {word}
-              </span>
-            );
-            remaining = remaining.slice(index + word.length);
-          }
-        }
-
-        if (remaining) {
-          parts.push(remaining);
-        }
-
-        return (
-          <span key={lineIdx}>
-            {parts}
-            {lineIdx < lines.length - 1 && <br />}
-          </span>
-        );
-      })}
+      {lines.map((line, idx) => (
+        <span key={idx}>
+          {line}
+          {idx < lines.length - 1 && <br />}
+        </span>
+      ))}
     </>
   );
 }
@@ -100,30 +48,6 @@ export default function ServiceDetailContent({
 
   return (
     <main className={styles.page}>
-      {/* Background Atmosphere */}
-      <div className={styles.bgAtmosphere} aria-hidden="true">
-        <div className={styles.gridOverlay} />
-        <div className={styles.fogLayer} />
-        <div className={styles.starField} />
-        {PARTICLES.map((p) => (
-          <div
-            key={p.id}
-            className={styles.bgParticle}
-            style={{
-              left: p.left,
-              top: p.top,
-              width: p.size,
-              height: p.size,
-              animationDuration: p.duration,
-              animationDelay: p.delay,
-              opacity: p.opacity,
-            }}
-          />
-        ))}
-        <div className={styles.glowOne} />
-        <div className={styles.glowTwo} />
-      </div>
-
       {/* Hero Section */}
       <section className={styles.hero} aria-labelledby="service-title">
         {service.heroImage && (
@@ -140,7 +64,10 @@ export default function ServiceDetailContent({
         )}
 
         <div className={styles.heroContainer}>
-          <nav className={styles.breadcrumb} aria-label={isFr ? "Fil d'Ariane" : "Breadcrumb"}>
+          <nav
+            className={styles.breadcrumb}
+            aria-label={isFr ? "Fil d'Ariane" : "Breadcrumb"}
+          >
             <Link href={isFr ? "/fr" : "/"}>{isFr ? "Accueil" : "Home"}</Link>
             <span>/</span>
             <Link href={isFr ? "/fr/services" : "/services"}>Services</Link>
@@ -148,36 +75,38 @@ export default function ServiceDetailContent({
             <span aria-current="page">{service.title}</span>
           </nav>
 
-          <motion.div
-            className={styles.heroContent}
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-          >
-            <span className={styles.sectionLabel}>
+          <div className={styles.heroContent}>
+            <span className={styles.eyebrow}>
               {isFr ? "SPÉCIFICATION DU SERVICE" : "SERVICE SPECIFICATION"}
             </span>
 
             <h1 id="service-title" className={styles.heroTitle}>
-              {service.heroAccentWords
-                ? renderTitleWithAccent(service.heroTitle, service.heroAccentWords)
-                : service.heroTitle}
+              {renderTitle(service.heroTitle)}
             </h1>
 
             <p className={styles.heroDescription}>{service.heroDescription}</p>
 
             <div className={styles.actions}>
-              <Link
-                href={isFr ? "/fr/contact" : "/contact"}
-                className={styles.primaryButton}
+              <Button
+                asChild
+                className="relative text-sm font-semibold rounded-full h-11 p-1 ps-6 pe-14 group transition-all duration-500 hover:ps-14 hover:pe-6 w-fit overflow-hidden cursor-pointer bg-white text-black hover:bg-zinc-100"
               >
-                {isFr ? "Lancer un Projet" : "Initiate Project"} <ArrowRight size={15} />
-              </Link>
+                <Link href={isFr ? "/fr/contact" : "/contact"}>
+                  <span className="relative z-10 font-semibold tracking-tight">
+                    {isFr ? "Lancer un Projet" : "Initiate Project"}
+                  </span>
+                  <span className="absolute right-1 w-9 h-9 bg-[#dc2626] text-white rounded-full flex items-center justify-center transition-all duration-500 group-hover:right-[calc(100%-40px)] group-hover:rotate-45">
+                    <ArrowUpRight size={17} />
+                  </span>
+                </Link>
+              </Button>
+
               <Link
                 href={isFr ? "/fr/projects" : "/projects"}
                 className={styles.secondaryButton}
               >
-                {isFr ? "Découvrir les Projets" : "Explore Deployments"} <ArrowRight size={15} />
+                {isFr ? "Découvrir les Projets" : "Explore Deployments"}
+                <ArrowUpRight size={15} />
               </Link>
             </div>
 
@@ -189,40 +118,38 @@ export default function ServiceDetailContent({
                 </span>
               ))}
             </div>
-          </motion.div>
+          </div>
         </div>
       </section>
 
       {/* Main Content Container */}
       <div className={styles.container}>
         {/* Performance Statistics */}
-        <motion.section
+        <section
           className={styles.statsSection}
           aria-label={isFr ? `Statistiques de ${service.title}` : `${service.title} statistics`}
-          {...fadeUp}
         >
           <div className={styles.statsGrid}>
             {service.stats.map((stat) => (
               <div key={stat.label} className={styles.statItem}>
                 <div className={styles.statIcon}>
-                  <ServiceIcon name={stat.iconName} size={20} />
+                  <ServiceIcon name={stat.iconName} size={18} />
                 </div>
                 <strong className={styles.statValue}>{stat.value}</strong>
                 <span className={styles.statLabel}>{stat.label}</span>
               </div>
             ))}
           </div>
-        </motion.section>
+        </section>
 
         {/* Core Capabilities */}
-        <motion.section
+        <section
           className={styles.sectionBox}
           id="capabilities"
           aria-labelledby="details-title"
-          {...fadeUp}
         >
           <div className={styles.sectionHeader}>
-            <span className={styles.sectionLabel}>
+            <span className={styles.eyebrow}>
               {isFr ? "CAPACITÉS" : "CAPABILITIES"}
             </span>
             <h2 id="details-title" className={styles.sectionTitle}>
@@ -236,7 +163,7 @@ export default function ServiceDetailContent({
               <article key={card.title} className={styles.serviceCard}>
                 <div className={styles.cardHeader}>
                   <div className={styles.cardIcon}>
-                    <ServiceIcon name={card.iconName} size={22} />
+                    <ServiceIcon name={card.iconName} size={20} />
                   </div>
                   <h3 className={styles.cardTitle}>{card.title}</h3>
                 </div>
@@ -248,7 +175,7 @@ export default function ServiceDetailContent({
                   {card.checklist.map((item) => (
                     <li key={item} className={styles.checkItem}>
                       <span className={styles.checkIcon}>
-                        <Check size={13} />
+                        <Check size={12} />
                       </span>
                       <span>{item}</span>
                     </li>
@@ -257,17 +184,16 @@ export default function ServiceDetailContent({
               </article>
             ))}
           </div>
-        </motion.section>
+        </section>
 
         {/* Tech Stack Matrix */}
-        <motion.section
+        <section
           className={styles.sectionBox}
           id="tech-stack"
           aria-labelledby="tech-title"
-          {...fadeUp}
         >
           <div className={styles.sectionHeader}>
-            <span className={styles.sectionLabel}>
+            <span className={styles.eyebrow}>
               {isFr ? "STACK TECHNIQUE" : "TECH STACK"}
             </span>
             <h2 id="tech-title" className={styles.sectionTitle}>
@@ -286,23 +212,22 @@ export default function ServiceDetailContent({
             {service.technologies.map((tech) => (
               <article key={tech.name} className={styles.techCard}>
                 <div className={styles.techIconWrap}>
-                  <ServiceIcon name={tech.iconName} size={24} />
+                  <ServiceIcon name={tech.iconName} size={22} />
                 </div>
                 <h3 className={styles.techName}>{tech.name}</h3>
               </article>
             ))}
           </div>
-        </motion.section>
+        </section>
 
         {/* Process Timeline */}
-        <motion.section
+        <section
           className={styles.sectionBox}
           id="process"
           aria-labelledby="process-title"
-          {...fadeUp}
         >
           <div className={styles.sectionHeader}>
-            <span className={styles.sectionLabel}>
+            <span className={styles.eyebrow}>
               {isFr ? "CADRE D'EXÉCUTION" : "EXECUTION PROCESS"}
             </span>
             <h2 id="process-title" className={styles.sectionTitle}>
@@ -331,17 +256,16 @@ export default function ServiceDetailContent({
               </article>
             ))}
           </div>
-        </motion.section>
+        </section>
 
         {/* Why Virtanis / Strategic Advantage */}
-        <motion.section
+        <section
           className={styles.sectionBox}
           id="why-virtanis"
           aria-labelledby="why-title"
-          {...fadeUp}
         >
           <div className={styles.sectionHeader}>
-            <span className={styles.sectionLabel}>
+            <span className={styles.eyebrow}>
               {isFr ? "AVANTAGE STRATÉGIQUE" : "STRATEGIC ADVANTAGE"}
             </span>
             <h2 id="why-title" className={styles.sectionTitle}>
@@ -359,7 +283,7 @@ export default function ServiceDetailContent({
               <article key={card.title} className={styles.whyCard}>
                 <div className={styles.whyTop}>
                   <div className={styles.whyIcon}>
-                    <ServiceIcon name={card.iconName} size={20} />
+                    <ServiceIcon name={card.iconName} size={18} />
                   </div>
                   <h3 className={styles.whyTitle}>{card.title}</h3>
                 </div>
@@ -367,7 +291,7 @@ export default function ServiceDetailContent({
               </article>
             ))}
           </div>
-        </motion.section>
+        </section>
 
         {/* Executive Page CTA */}
         <PageCTA

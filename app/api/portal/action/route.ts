@@ -8,6 +8,10 @@ import {
 } from "@/lib/portal-store";
 import { syncDnsRecordToProvider } from "@/lib/providers/dns-provider";
 import {
+  sendPaymentReceiptEmail,
+  sendTicketNotificationEmail,
+} from "@/lib/mailer";
+import {
   issuePanelSsl,
   syncPanelDatabase,
   syncPanelMailbox,
@@ -489,6 +493,7 @@ export async function POST(request: Request) {
             if (inv.status === "Paid") throw new Error("Invoice is already paid");
             inv.status = "Paid";
             inv.paymentMethod = body.method;
+            const refCode = body.reference?.trim() || `VRT-${Date.now().toString().slice(-6)}`;
             snap.transactions.unshift({
               id: `txn_${crypto.randomBytes(4).toString("hex")}`,
               userId: session.userId,
@@ -497,7 +502,15 @@ export async function POST(request: Request) {
               paymentMethod: body.method,
               amountDzd: inv.totalDzd,
               status: "Succeeded",
-              reference: body.reference?.trim() || `VRT-${Date.now().toString().slice(-6)}`,
+              reference: refCode,
+            });
+            await sendPaymentReceiptEmail({
+              to: snap.user.email,
+              customerName: snap.user.fullName,
+              invoiceNumber: inv.invoiceNumber,
+              amountDzd: inv.totalDzd,
+              paymentMethod: body.method,
+              reference: refCode,
             });
             message = `Invoice ${inv.invoiceNumber} paid (${inv.totalDzd.toLocaleString("en-US")} DA)`;
             snap.activities = addActivity(snap, "invoice", "Invoice paid", message);
@@ -519,6 +532,14 @@ export async function POST(request: Request) {
               attachmentName: body.attachmentName,
             });
             snap.tickets.unshift(tkt);
+            await sendTicketNotificationEmail({
+              to: snap.user.email,
+              ticketNumber: tkt.ticketNumber,
+              subject: tkt.subject,
+              authorName: snap.user.fullName,
+              message: body.message,
+              isStaffReply: false,
+            });
             message = `Ticket ${tkt.ticketNumber} created`;
             snap.activities = addActivity(snap, "ticket", "Support ticket opened", `${tkt.ticketNumber} — ${tkt.subject}`);
             return snap;

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Space_Grotesk, Inter, Cormorant_Garamond } from "next/font/google";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
+import { HOSTING_PLANS, VPS_PLANS } from "./data/hosting-plans";
 import "./globals.css";
 
 const spaceGrotesk = Space_Grotesk({
@@ -148,36 +149,36 @@ const jsonLd = {
       },
       hasOfferCatalog: {
         "@type": "OfferCatalog",
-        name: "Annual Web Hosting Packages (DZD)",
+        name: "Virtanis Web Hosting & KVM VPS Packages (DZD)",
         itemListElement: [
-          {
-            "@type": "Offer",
-            name: "V-Student",
-            price: "1990",
-            priceCurrency: "DZD",
-            description: "1 GB disk space, 5 mailboxes, 2 databases, 3 subdomains, PHP enabled",
-          },
-          {
-            "@type": "Offer",
-            name: "V-Start",
-            price: "4000",
-            priceCurrency: "DZD",
-            description: "5 GB disk space, 10 mailboxes, 5 databases, 10 subdomains, PHP & Node.js enabled",
-          },
-          {
-            "@type": "Offer",
-            name: "V-Business",
-            price: "7000",
-            priceCurrency: "DZD",
-            description: "15 GB disk space, 25 mailboxes, 10 databases, 30 subdomains, PHP, Node.js & Redis enabled",
-          },
-          {
-            "@type": "Offer",
-            name: "V-Pro",
-            price: "12000",
-            priceCurrency: "DZD",
-            description: "30 GB disk space, 50 mailboxes, 20 databases, 50 subdomains, PHP, Node.js & Redis enabled",
-          },
+          ...HOSTING_PLANS.map((plan) => ({
+            "@type": "Product",
+            name: `${plan.name} Web Hosting`,
+            description: `${plan.specs.diskGb} GB NVMe, ${plan.specs.mailboxes} mailboxes, ${plan.specs.databases} databases, ${plan.specs.subdomains} subdomains`,
+            brand: { "@type": "Brand", name: "Virtanis Hosting" },
+            offers: {
+              "@type": "Offer",
+              name: plan.name,
+              price: String(plan.priceDzd),
+              priceCurrency: "DZD",
+              availability: "https://schema.org/InStock",
+              url: `https://virtanis.com/checkout?plan=${plan.id}`,
+            },
+          })),
+          ...VPS_PLANS.map((vps) => ({
+            "@type": "Product",
+            name: `${vps.name} KVM VPS`,
+            description: `${vps.specs.vcpu} vCPU, ${vps.specs.ramGb} GB RAM, ${vps.specs.nvmeGb} GB NVMe, ${vps.specs.bandwidthTb} TB Bandwidth`,
+            brand: { "@type": "Brand", name: "Virtanis Hosting" },
+            offers: {
+              "@type": "Offer",
+              name: vps.name,
+              price: String(vps.priceDzd),
+              priceCurrency: "DZD",
+              availability: "https://schema.org/InStock",
+              url: `https://virtanis.com/checkout?plan=${vps.id}`,
+            },
+          })),
         ],
       },
     },

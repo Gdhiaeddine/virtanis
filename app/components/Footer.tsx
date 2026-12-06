@@ -40,6 +40,7 @@ export default function Footer({ locale: propLocale }: FooterProps = {}) {
   const isCheckoutPage = pathname === "/checkout" || pathname === "/fr/checkout";
   const isLoginPage = pathname === "/login" || pathname === "/fr/login";
   const isDashboardPage = pathname === "/dashboard" || pathname === "/fr/dashboard";
+  const isStatusPage = pathname === "/status" || pathname === "/fr/status";
   const isServiceDetailPage =
     (pathname.startsWith("/services/") && pathname !== "/services") ||
     (pathname.startsWith("/fr/services/") && pathname !== "/fr/services");
@@ -77,6 +78,9 @@ export default function Footer({ locale: propLocale }: FooterProps = {}) {
   } else if (isDashboardPage) {
     enHref = "/dashboard";
     frHref = "/fr/dashboard";
+  } else if (isStatusPage) {
+    enHref = "/status";
+    frHref = "/fr/status";
   }
 
   return (
@@ -191,6 +195,12 @@ export default function Footer({ locale: propLocale }: FooterProps = {}) {
               </Link>
               <Link href={contactHref} className={styles.navLink}>
                 {isFr ? "Contacter le Support" : "Contact Support"}
+              </Link>
+              <Link
+                href={isFr ? "/fr/status" : "/status"}
+                className={styles.navLink}
+              >
+                {isFr ? "État des Services" : "System Status"}
               </Link>
               <a
                 href={`mailto:${siteData.contact.email}`}

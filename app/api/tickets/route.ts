@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getSessionPayload } from "@/lib/auth";
+import { sendTicketNotificationEmail } from "@/lib/mailer";
 import { createSupportTicket, findUserById } from "@/lib/store";
 
 export async function POST(request: Request) {
@@ -34,6 +35,15 @@ export async function POST(request: Request) {
     email: user.email,
     subject,
     message,
+  });
+
+  await sendTicketNotificationEmail({
+    to: user.email,
+    ticketNumber: `TKT-${ticket.id.slice(-4).toUpperCase()}`,
+    subject,
+    authorName: user.fullName,
+    message,
+    isStaffReply: false,
   });
 
   return NextResponse.json({ ok: true, ticket }, { status: 201 });

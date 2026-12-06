@@ -7,6 +7,10 @@ import {
   writeAdminSnapshot,
 } from "@/lib/admin-store";
 import { provisionPaidOrder } from "@/lib/provision";
+import {
+  sendPaymentReceiptEmail,
+  sendTicketNotificationEmail,
+} from "@/lib/mailer";
 
 type AdminAction =
   | { action: "customer.create"; name: string; email: string; phone: string; company: string; groupId: string }
@@ -317,6 +321,17 @@ export async function POST(request: Request) {
         if (!body.evidence.trim()) throw new Error("Payment evidence is required");
         inv.status = "Paid";
         inv.paymentEvidence = body.evidence.trim();
+        const cust = snap.customers.find((c) => c.id === inv.customerId);
+        if (cust?.email) {
+          await sendPaymentReceiptEmail({
+            to: cust.email,
+            customerName: cust.name,
+            invoiceNumber: inv.invoiceNumber,
+            amountDzd: inv.amountDzd,
+            paymentMethod: "Verified Manual Transfer",
+            reference: body.evidence.trim(),
+          });
+        }
         snap.auditLogs = appendAudit(snap, actor, "Marked invoice paid", inv.invoiceNumber);
         message = `${inv.invoiceNumber} marked as Paid`;
         break;
@@ -424,7 +439,20 @@ export async function POST(request: Request) {
           createdAt: new Date().toISOString(),
         });
         t.lastUpdate = new Date().toISOString();
-        if (body.kind === "staff") t.status = "Answered";
+        if (body.kind === "staff") {
+          t.status = "Answered";
+          const cust = snap.customers.find((c) => c.id === t.customerId);
+          if (cust?.email) {
+            await sendTicketNotificationEmail({
+              to: cust.email,
+              ticketNumber: t.ticketNumber,
+              subject: t.subject,
+              authorName: actor,
+              message: body.body.trim(),
+              isStaffReply: true,
+            });
+          }
+        }
         snap.auditLogs = appendAudit(snap, actor, body.kind === "internal_note" ? "Added internal ticket note" : "Replied to ticket", t.ticketNumber);
         message = body.kind === "internal_note" ? "Internal note added" : "Reply sent to customer";
         break;

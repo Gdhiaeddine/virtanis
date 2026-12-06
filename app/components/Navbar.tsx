@@ -96,6 +96,7 @@ export default function Navbar() {
   const isCheckoutPage = pathname === "/checkout" || pathname === "/fr/checkout";
   const isLoginPage = pathname === "/login" || pathname === "/fr/login";
   const isDashboardPage = pathname === "/dashboard" || pathname === "/fr/dashboard";
+  const isStatusPage = pathname === "/status" || pathname === "/fr/status";
   const isServiceDetailPage =
     (pathname.startsWith("/services/") && pathname !== "/services") ||
     (pathname.startsWith("/fr/services/") && pathname !== "/fr/services");
@@ -133,6 +134,9 @@ export default function Navbar() {
   } else if (isDashboardPage) {
     enHref = "/dashboard";
     frHref = "/fr/dashboard";
+  } else if (isStatusPage) {
+    enHref = "/status";
+    frHref = "/fr/status";
   }
 
   const closeMenu = () => setMobileOpen(false);
