@@ -1,0 +1,157 @@
+import { Resend } from 'resend';
+
+const FROM_EMAIL =
+  process.env.RESEND_FROM_EMAIL?.trim() || 'onboarding@resend.dev';
+const SUPPORT_EMAIL =
+  process.env.SUPPORT_NOTIFICATION_EMAIL?.trim() ||
+  'guettafdhiaeddine@gmail.com';
+
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function renderEmailLayout(
+  eyebrow: string,
+  heading: string,
+  bodyHtml: string,
+): string {
+  return `
+    <div style="background:#050505;color:#ffffff;padding:28px;font-family:Arial,sans-serif;border-radius:12px;max-width:600px;">
+      <p style="color:#ef4444;font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin:0 0 8px;">${escapeHtml(eyebrow)}</p>
+      <h1 style="margin:0 0 14px;font-size:21px;color:#ffffff;">${escapeHtml(heading)}</h1>
+      ${bodyHtml}
+      <hr style="border:none;border-top:1px solid #262626;margin:20px 0;" />
+      <p style="color:#71717a;font-size:11px;margin:0;">Virtanis Hosting — https://virtanis.net • DZD Billing &amp; Algerian Cloud Infrastructure</p>
+    </div>
+  `;
+}
+
+async function sendEmailSafe(params: {
+  to: string;
+  subject: string;
+  html: string;
+  replyTo?: string;
+}): Promise<void> {
+  if (!process.env.RESEND_API_KEY) return;
+  try {
+    const resend = new Resend(process.env.RESEND_API_KEY);
+    await resend.emails.send({
+      from: FROM_EMAIL,
+      to: params.to,
+      replyTo: params.replyTo,
+      subject: params.subject,
+      html: params.html,
+    });
+  } catch (err) {
+    console.error('Resend delivery error:', err);
+  }
+}
+
+export async function sendProvisionedWelcomeEmail(input: {
+  to: string;
+  customerName: string;
+  orderId: string;
+  planName: string;
+  domainOrHost: string;
+  ipAddress: string;
+  nameservers: string[];
+}): Promise<void> {
+  await sendEmailSafe({
+    to: input.to,
+    subject: `[Virtanis Hosting] Service Active — ${input.planName} (${input.domainOrHost})`,
+    html: renderEmailLayout(
+      'Virtanis Hosting Provisioning',
+      `Your ${input.planName} service is now Active`,
+      `
+        <p style="color:#d4d4d8;font-size:14px;">Hello ${escapeHtml(input.customerName)}, order <strong>${escapeHtml(input.orderId)}</strong> has been provisioned.</p>
+        <p><strong>Domain / Hostname:</strong> ${escapeHtml(input.domainOrHost)}</p>
+        <p><strong>Server IP:</strong> ${escapeHtml(input.ipAddress)}</p>
+        <p><strong>Nameservers:</strong> ${escapeHtml(input.nameservers.join(', '))}</p>
+        <p style="color:#a1a1aa;font-size:12px;margin-top:16px;">Sign in to your Client Dashboard (/dashboard) to open the Control Panel via 1-click SSO or reset your FTP/SSH credentials.</p>
+      `,
+    ),
+  });
+}
+
+export async function sendPaymentReceiptEmail(input: {
+  to: string;
+  customerName: string;
+  invoiceNumber: string;
+  amountDzd: number;
+  paymentMethod: string;
+  reference: string;
+}): Promise<void> {
+  await sendEmailSafe({
+    to: input.to,
+    subject: `[Virtanis Billing] Payment Confirmed — ${input.invoiceNumber}`,
+    html: renderEmailLayout(
+      'Payment Confirmation',
+      `Invoice ${input.invoiceNumber} Paid`,
+      `
+        <p style="color:#d4d4d8;font-size:14px;">Hello ${escapeHtml(input.customerName)}, we have confirmed your payment.</p>
+        <p><strong>Amount:</strong> ${input.amountDzd.toLocaleString('en-US')} DA</p>
+        <p><strong>Method:</strong> ${escapeHtml(input.paymentMethod)}</p>
+        <p><strong>Reference:</strong> ${escapeHtml(input.reference)}</p>
+        <p style="color:#a1a1aa;font-size:12px;margin-top:16px;">Download your PDF invoice anytime from /dashboard/invoices.</p>
+      `,
+    ),
+  });
+}
+
+export async function sendTicketNotificationEmail(input: {
+  to: string;
+  ticketNumber: string;
+  subject: string;
+  authorName: string;
+  message: string;
+  isStaffReply?: boolean;
+}): Promise<void> {
+  const recipient = input.isStaffReply ? input.to : SUPPORT_EMAIL;
+  await sendEmailSafe({
+    to: recipient,
+    replyTo: input.isStaffReply ? SUPPORT_EMAIL : input.to,
+    subject: `[Ticket ${input.ticketNumber}] ${input.subject}`,
+    html: renderEmailLayout(
+      input.isStaffReply
+        ? 'Virtanis Support Reply'
+        : 'New Support Ticket Activity',
+      `${input.ticketNumber} — ${input.subject}`,
+      `
+        <p style="color:#d4d4d8;font-size:13px;"><strong>From:</strong> ${escapeHtml(input.authorName)}</p>
+        <div style="background:#111111;border:1px solid #262626;border-radius:8px;padding:14px;margin-top:12px;color:#e4e4e7;font-size:13px;line-height:1.5;">
+          ${escapeHtml(input.message)}
+        </div>
+        <p style="color:#a1a1aa;font-size:12px;margin-top:16px;">View and reply in your Virtanis Dashboard (/dashboard/support).</p>
+      `,
+    ),
+  });
+}
+
+export async function sendRenewalReminderEmail(input: {
+  to: string;
+  customerName: string;
+  serviceName: string;
+  domainOrHost: string;
+  renewsAt: string;
+  amountDzd: number;
+}): Promise<void> {
+  await sendEmailSafe({
+    to: input.to,
+    subject: `[Virtanis Renewal] ${input.serviceName} (${input.domainOrHost}) renews ${input.renewsAt}`,
+    html: renderEmailLayout(
+      'Renewal Reminder',
+      `Upcoming Renewal: ${input.serviceName}`,
+      `
+        <p style="color:#d4d4d8;font-size:14px;">Hello ${escapeHtml(input.customerName)},</p>
+        <p style="color:#d4d4d8;font-size:14px;">Your service <strong>${escapeHtml(input.serviceName)}</strong> (${escapeHtml(input.domainOrHost)}) is scheduled to renew on <strong>${escapeHtml(input.renewsAt)}</strong>.</p>
+        <p><strong>Renewal Amount:</strong> ${input.amountDzd.toLocaleString('en-US')} DA</p>
+        <p style="color:#a1a1aa;font-size:12px;margin-top:16px;">Pay via CIB, Edahabia, or BaridiMob in /dashboard/invoices to avoid service interruption.</p>
+      `,
+    ),
+  });
+}

@@ -1,0 +1,34 @@
+# compiled output
+/dist
+/node_modules
+/build
+
+# logs
+logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# env
+.env
+.env.*
+!.env.example
+
+# local sqlite database (Prisma)
+/dev.db
+/dev.db-*
+
+# tests
+/coverage
+/.nyc_output
+
+# IDE
+/.idea
+.project
+*.launch
+.settings/
+
+# OS
+.DS_Store
+node_modules/
+dist/
