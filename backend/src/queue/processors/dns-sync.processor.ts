@@ -6,6 +6,7 @@ import { QUEUE_NAMES, type DnsSyncJob } from '../queue.types.js';
 import type { IDnsProvider } from '../../lib/providers/dns-provider.interface.js';
 import { DNS_PROVIDER } from '../../lib/providers/providers.module.js';
 import { createRedisConnection } from '../redis.connection.js';
+import { DeadLetterProcessor } from './dead-letter.processor.js';
 
 @Injectable()
 export class DnsSyncProcessor {
@@ -16,11 +17,12 @@ export class DnsSyncProcessor {
     private readonly queue: Queue,
     @Inject(DNS_PROVIDER)
     private readonly dnsProvider: IDnsProvider,
+    private readonly deadLetterProcessor: DeadLetterProcessor,
   ) {}
 
   /** Create a worker that processes DNS sync jobs */
   createWorker(): Worker<DnsSyncJob> {
-    return new Worker<DnsSyncJob>(
+    const worker = new Worker<DnsSyncJob>(
       QUEUE_NAMES.DNS_SYNC,
       async (job: Job<DnsSyncJob>) => {
         const { action, domainName, type, name, value, ttl, priority } = job.data;
@@ -45,6 +47,22 @@ export class DnsSyncProcessor {
         concurrency: 10,
       },
     );
+
+    // Handle permanent failures - move to DLQ after all retries exhausted
+    worker.on('failed', async (job: Job<DnsSyncJob> | undefined, error: Error) => {
+      if (job && job.attemptsMade >= (job.opts.attempts ?? 3)) {
+        this.logger.error(
+          `Job ${job.id} failed permanently after ${job.attemptsMade} attempts: ${error.message}`,
+        );
+        await this.deadLetterProcessor.moveToDeadLetter(
+          QUEUE_NAMES.DNS_SYNC,
+          job,
+          error,
+        );
+      }
+    });
+
+    return worker;
   }
 
   /** Enqueue a DNS sync job */

@@ -5,6 +5,7 @@ import { InjectQueue } from '@nestjs/bullmq';
 import { QUEUE_NAMES, type RenewalReminderJob } from '../queue.types.js';
 import { sendRenewalReminderEmail } from '../../lib/mailer.js';
 import { createRedisConnection } from '../redis.connection.js';
+import { DeadLetterProcessor } from './dead-letter.processor.js';
 
 @Injectable()
 export class RenewalReminderProcessor {
@@ -13,11 +14,12 @@ export class RenewalReminderProcessor {
   constructor(
     @InjectQueue(QUEUE_NAMES.RENEWAL_REMINDERS)
     private readonly queue: Queue,
+    private readonly deadLetterProcessor: DeadLetterProcessor,
   ) {}
 
   /** Create a worker that processes renewal reminder jobs */
   createWorker(): Worker<RenewalReminderJob> {
-    return new Worker<RenewalReminderJob>(
+    const worker = new Worker<RenewalReminderJob>(
       QUEUE_NAMES.RENEWAL_REMINDERS,
       async (job: Job<RenewalReminderJob>) => {
         this.logger.log(`Processing renewal reminder for ${job.data.serviceName} (${job.data.domainOrHost})`);
@@ -40,6 +42,22 @@ export class RenewalReminderProcessor {
         limiter: { max: 10, duration: 60000 }, // Max 10 emails/minute
       },
     );
+
+    // Handle permanent failures - move to DLQ after all retries exhausted
+    worker.on('failed', async (job: Job<RenewalReminderJob> | undefined, error: Error) => {
+      if (job && job.attemptsMade >= (job.opts.attempts ?? 3)) {
+        this.logger.error(
+          `Job ${job.id} failed permanently after ${job.attemptsMade} attempts: ${error.message}`,
+        );
+        await this.deadLetterProcessor.moveToDeadLetter(
+          QUEUE_NAMES.RENEWAL_REMINDERS,
+          job,
+          error,
+        );
+      }
+    });
+
+    return worker;
   }
 
   /** Enqueue a renewal reminder job */

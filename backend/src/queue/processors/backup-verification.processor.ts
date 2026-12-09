@@ -5,6 +5,7 @@ import { InjectQueue } from '@nestjs/bullmq';
 import { QUEUE_NAMES, type BackupVerificationJob } from '../queue.types.js';
 import { PortalRepository } from '../../portal/portal.repository.js';
 import { createRedisConnection } from '../redis.connection.js';
+import { DeadLetterProcessor } from './dead-letter.processor.js';
 
 @Injectable()
 export class BackupVerificationProcessor {
@@ -14,11 +15,12 @@ export class BackupVerificationProcessor {
     @InjectQueue(QUEUE_NAMES.BACKUP_VERIFICATION)
     private readonly queue: Queue,
     private readonly portalRepository: PortalRepository,
+    private readonly deadLetterProcessor: DeadLetterProcessor,
   ) {}
 
   /** Create a worker that processes backup verification jobs */
   createWorker(): Worker<BackupVerificationJob> {
-    return new Worker<BackupVerificationJob>(
+    const worker = new Worker<BackupVerificationJob>(
       QUEUE_NAMES.BACKUP_VERIFICATION,
       async (job: Job<BackupVerificationJob>) => {
         const { backupId, customerId, serviceName } = job.data;
@@ -50,6 +52,22 @@ export class BackupVerificationProcessor {
         concurrency: 5,
       },
     );
+
+    // Handle permanent failures - move to DLQ after all retries exhausted
+    worker.on('failed', async (job: Job<BackupVerificationJob> | undefined, error: Error) => {
+      if (job && job.attemptsMade >= (job.opts.attempts ?? 3)) {
+        this.logger.error(
+          `Job ${job.id} failed permanently after ${job.attemptsMade} attempts: ${error.message}`,
+        );
+        await this.deadLetterProcessor.moveToDeadLetter(
+          QUEUE_NAMES.BACKUP_VERIFICATION,
+          job,
+          error,
+        );
+      }
+    });
+
+    return worker;
   }
 
   /** Enqueue a backup verification job */

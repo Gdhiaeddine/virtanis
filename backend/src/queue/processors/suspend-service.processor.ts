@@ -7,6 +7,7 @@ import { suspendHostingAccount } from '../../lib/providers/hosting-panel.js';
 import type { IVpsHypervisor } from '../../lib/providers/vps-hypervisor.interface.js';
 import { VPS_HYPERVISOR } from '../../lib/providers/providers.module.js';
 import { createRedisConnection } from '../redis.connection.js';
+import { DeadLetterProcessor } from './dead-letter.processor.js';
 
 @Injectable()
 export class SuspendServiceProcessor {
@@ -17,11 +18,12 @@ export class SuspendServiceProcessor {
     private readonly queue: Queue,
     @Inject(VPS_HYPERVISOR)
     private readonly vpsHypervisor: IVpsHypervisor,
+    private readonly deadLetterProcessor: DeadLetterProcessor,
   ) {}
 
   /** Create a worker that processes suspend service jobs */
   createWorker(): Worker<SuspendServiceJob> {
-    return new Worker<SuspendServiceJob>(
+    const worker = new Worker<SuspendServiceJob>(
       QUEUE_NAMES.SUSPEND_SERVICES,
       async (job: Job<SuspendServiceJob>) => {
         const { username, serviceType, reason } = job.data;
@@ -41,6 +43,22 @@ export class SuspendServiceProcessor {
         concurrency: 3,
       },
     );
+
+    // Handle permanent failures - move to DLQ after all retries exhausted
+    worker.on('failed', async (job: Job<SuspendServiceJob> | undefined, error: Error) => {
+      if (job && job.attemptsMade >= (job.opts.attempts ?? 3)) {
+        this.logger.error(
+          `Job ${job.id} failed permanently after ${job.attemptsMade} attempts: ${error.message}`,
+        );
+        await this.deadLetterProcessor.moveToDeadLetter(
+          QUEUE_NAMES.SUSPEND_SERVICES,
+          job,
+          error,
+        );
+      }
+    });
+
+    return worker;
   }
 
   /** Enqueue a suspend service job */

@@ -5,6 +5,7 @@ import { InjectQueue } from '@nestjs/bullmq';
 import { QUEUE_NAMES, type ProvisionServiceJob } from '../queue.types.js';
 import { ProvisionService } from '../../provision/provision.service.js';
 import { createRedisConnection } from '../redis.connection.js';
+import { DeadLetterProcessor } from './dead-letter.processor.js';
 
 @Injectable()
 export class ProvisionServiceProcessor {
@@ -14,11 +15,12 @@ export class ProvisionServiceProcessor {
     @InjectQueue(QUEUE_NAMES.PROVISION_SERVICES)
     private readonly queue: Queue,
     private readonly provisionService: ProvisionService,
+    private readonly deadLetterProcessor: DeadLetterProcessor,
   ) {}
 
   /** Create a worker that processes provision service jobs */
   createWorker(): Worker<ProvisionServiceJob> {
-    return new Worker<ProvisionServiceJob>(
+    const worker = new Worker<ProvisionServiceJob>(
       QUEUE_NAMES.PROVISION_SERVICES,
       async (job: Job<ProvisionServiceJob>) => {
         this.logger.log(`Provisioning order ${job.data.orderId} (${job.data.planName})`);
@@ -44,6 +46,22 @@ export class ProvisionServiceProcessor {
         limiter: { max: 5, duration: 60000 }, // Max 5 provisions/minute
       },
     );
+
+    // Handle permanent failures - move to DLQ after all retries exhausted
+    worker.on('failed', async (job: Job<ProvisionServiceJob> | undefined, error: Error) => {
+      if (job && job.attemptsMade >= (job.opts.attempts ?? 5)) {
+        this.logger.error(
+          `Job ${job.id} failed permanently after ${job.attemptsMade} attempts: ${error.message}`,
+        );
+        await this.deadLetterProcessor.moveToDeadLetter(
+          QUEUE_NAMES.PROVISION_SERVICES,
+          job,
+          error,
+        );
+      }
+    });
+
+    return worker;
   }
 
   /** Enqueue a provision service job */

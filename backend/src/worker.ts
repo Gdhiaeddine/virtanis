@@ -6,9 +6,13 @@ import { SuspendServiceProcessor } from './queue/processors/suspend-service.proc
 import { ProvisionServiceProcessor } from './queue/processors/provision-service.processor.js';
 import { DnsSyncProcessor } from './queue/processors/dns-sync.processor.js';
 import { BackupVerificationProcessor } from './queue/processors/backup-verification.processor.js';
+import { DeadLetterProcessor } from './queue/processors/dead-letter.processor.js';
 
 async function bootstrap() {
   const app = await NestFactory.create(QueueProcessorsModule);
+
+  // Initialize DeadLetterProcessor to start DLQ workers
+  app.get(DeadLetterProcessor);
 
   // Start all workers
   const workers = [
@@ -31,6 +35,9 @@ async function bootstrap() {
   const shutdown = async (signal: string) => {
     console.log(`\n[Worker] Received ${signal}, shutting down workers...`);
     await Promise.all(workers.map((w) => w.close()));
+    // Close DLQ workers
+    const dlqProcessor = app.get(DeadLetterProcessor);
+    await dlqProcessor.onModuleDestroy();
     await app.close();
     process.exit(0);
   };
@@ -38,8 +45,7 @@ async function bootstrap() {
   process.on('SIGTERM', () => shutdown('SIGTERM'));
   process.on('SIGINT', () => shutdown('SIGINT'));
 
-  console.log('[Worker] All BullMQ workers started');
-  console.log('[Worker] Queues:', Object.values(QueueProcessorsModule).join(', '));
+  console.log('[Worker] All BullMQ workers started (including DLQ workers)');
 }
 
 bootstrap().catch((err) => {

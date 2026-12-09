@@ -5,6 +5,12 @@ export const QUEUE_NAMES = {
   PROVISION_SERVICES: 'provision-services',
   DNS_SYNC: 'dns-sync',
   BACKUP_VERIFICATION: 'backup-verification',
+  // Dead Letter Queues (one per primary queue)
+  RENEWAL_REMINDERS_DLQ: 'renewal-reminders-dlq',
+  SUSPEND_SERVICES_DLQ: 'suspend-services-dlq',
+  PROVISION_SERVICES_DLQ: 'provision-services-dlq',
+  DNS_SYNC_DLQ: 'dns-sync-dlq',
+  BACKUP_VERIFICATION_DLQ: 'backup-verification-dlq',
 } as const;
 
 export type QueueName = (typeof QUEUE_NAMES)[keyof typeof QUEUE_NAMES];
@@ -54,4 +60,15 @@ export interface BackupVerificationJob {
   customerId: string;
   serviceName: string;
   provider: string;
+}
+
+/** DLQ job payload - wraps original job with failure metadata */
+export interface DeadLetterJob<T = unknown> {
+  originalQueue: string;
+  originalJobId: string;
+  originalData: T;
+  failureReason: string;
+  failedAt: string;
+  attemptsMade: number;
+  stackTrace?: string;
 }

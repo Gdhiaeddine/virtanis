@@ -9,6 +9,7 @@ import { SuspendServiceProcessor } from './processors/suspend-service.processor.
 import { ProvisionServiceProcessor } from './processors/provision-service.processor.js';
 import { DnsSyncProcessor } from './processors/dns-sync.processor.js';
 import { BackupVerificationProcessor } from './processors/backup-verification.processor.js';
+import { DeadLetterProcessor } from './processors/dead-letter.processor.js';
 import { bullmqModuleOptions } from './bullmq.options.js';
 import { QueueErrorLogger } from './queue-error-logger.js';
 import { QUEUE_NAMES } from './queue.types.js';
@@ -26,10 +27,17 @@ import { QUEUE_NAMES } from './queue.types.js';
       { name: QUEUE_NAMES.PROVISION_SERVICES },
       { name: QUEUE_NAMES.DNS_SYNC },
       { name: QUEUE_NAMES.BACKUP_VERIFICATION },
+      // Dead Letter Queues
+      { name: QUEUE_NAMES.RENEWAL_REMINDERS_DLQ },
+      { name: QUEUE_NAMES.SUSPEND_SERVICES_DLQ },
+      { name: QUEUE_NAMES.PROVISION_SERVICES_DLQ },
+      { name: QUEUE_NAMES.DNS_SYNC_DLQ },
+      { name: QUEUE_NAMES.BACKUP_VERIFICATION_DLQ },
     ),
   ],
   providers: [
     QueueErrorLogger,
+    DeadLetterProcessor,
     RenewalReminderProcessor,
     SuspendServiceProcessor,
     ProvisionServiceProcessor,
@@ -38,6 +46,7 @@ import { QUEUE_NAMES } from './queue.types.js';
   ],
   exports: [
     BullModule,
+    DeadLetterProcessor,
     RenewalReminderProcessor,
     SuspendServiceProcessor,
     ProvisionServiceProcessor,
