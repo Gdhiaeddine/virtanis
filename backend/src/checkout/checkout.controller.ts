@@ -27,10 +27,12 @@ export class CheckoutController {
       throw new BadRequestException('Invalid JSON payload.');
     }
     const session = verifySessionToken(token);
+    const idempotencyKey = req.headers['idempotency-key'] as string | undefined;
     return this.checkout.submit(
       body as Parameters<CheckoutService['submit']>[0],
       session,
       getRequestOrigin(req),
+      idempotencyKey,
     );
   }
 }

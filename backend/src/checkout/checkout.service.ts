@@ -20,6 +20,8 @@ import type {
   PaymentMethod,
 } from './checkout.dto.js';
 import { CheckoutRepository } from './checkout.repository.js';
+import { readJsonFile, writeJsonFile, DATA_DIR } from '../common/json-file.js';
+import path from 'node:path';
 
 const RECIPIENT_EMAIL = 'guettafdhiaeddine@gmail.com';
 const FROM_EMAIL = 'onboarding@resend.dev';
@@ -63,6 +65,43 @@ function generateOrderId() {
   return `VRT-${datePart}-${randPart}`;
 }
 
+const IDEMPOTENCY_FILE = path.join(DATA_DIR, 'checkout-idempotency.json');
+const IDEMPOTENCY_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
+
+interface IdempotencyRecord {
+  key: string;
+  orderId: string;
+  createdAt: string;
+  response: unknown;
+}
+
+async function readIdempotencyStore(): Promise<Record<string, IdempotencyRecord>> {
+  return readJsonFile(IDEMPOTENCY_FILE, () => ({}));
+}
+
+async function writeIdempotencyStore(store: Record<string, IdempotencyRecord>): Promise<void> {
+  await writeJsonFile(IDEMPOTENCY_FILE, store);
+}
+
+async function checkIdempotency(key: string): Promise<{ orderId: string; response: unknown } | null> {
+  const store = await readIdempotencyStore();
+  const record = store[key];
+  if (!record) return null;
+  // Check TTL
+  if (Date.now() - new Date(record.createdAt).getTime() > IDEMPOTENCY_TTL_MS) {
+    delete store[key];
+    await writeIdempotencyStore(store);
+    return null;
+  }
+  return { orderId: record.orderId, response: record.response };
+}
+
+async function saveIdempotency(key: string, orderId: string, response: unknown): Promise<void> {
+  const store = await readIdempotencyStore();
+  store[key] = { key, orderId, createdAt: new Date().toISOString(), response };
+  await writeIdempotencyStore(store);
+}
+
 @Injectable()
 export class CheckoutService {
   constructor(private readonly checkoutRepository: CheckoutRepository) {}
@@ -71,6 +110,7 @@ export class CheckoutService {
     body: CheckoutPayload,
     session: SessionPayload | null,
     origin: string,
+    idempotencyKey?: string,
   ) {
     const plan = findPlan(body.planId);
     if (!plan) {
@@ -98,6 +138,14 @@ export class CheckoutService {
       throw new BadRequestException(
         'Please enter your BaridiMob / CCP transfer reference.',
       );
+    }
+
+    // Idempotency check - return existing response if key already processed
+    if (idempotencyKey) {
+      const existing = await checkIdempotency(idempotencyKey);
+      if (existing) {
+        return existing.response;
+      }
     }
 
     let domainPriceDzd = 0;
@@ -190,12 +238,16 @@ export class CheckoutService {
               status: 'pending_verification',
             });
 
-            return {
+            const chargilyResponse = {
               ok: true,
               mode: 'chargily',
               orderId,
               checkoutUrl: data.checkout_url,
             };
+            if (idempotencyKey) {
+              await saveIdempotency(idempotencyKey, orderId, chargilyResponse);
+            }
+            return chargilyResponse;
           }
         }
       } catch (err) {
@@ -259,7 +311,7 @@ export class CheckoutService {
       status: 'pending_verification',
     });
 
-    return {
+    const manualResponse = {
       ok: true,
       mode: 'manual',
       orderId,
@@ -269,5 +321,9 @@ export class CheckoutService {
       period: plan.period,
       status: 'pending_verification',
     };
+    if (idempotencyKey) {
+      await saveIdempotency(idempotencyKey, orderId, manualResponse);
+    }
+    return manualResponse;
   }
 }

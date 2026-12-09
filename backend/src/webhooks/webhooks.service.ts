@@ -4,6 +4,8 @@ import { Resend } from 'resend';
 import { ProvisionServiceProcessor } from '../queue/processors/provision-service.processor.js';
 import type { ChargilyWebhookEvent } from './webhooks.dto.js';
 import type { ProvisionServiceJob } from '../queue/queue.types.js';
+import { readJsonFile, writeJsonFile, DATA_DIR } from '../common/json-file.js';
+import path from 'node:path';
 
 const RECIPIENT_EMAIL = 'guettafdhiaeddine@gmail.com';
 const FROM_EMAIL = 'onboarding@resend.dev';
@@ -23,6 +25,41 @@ function verifySignature(
   const compBuf = Buffer.from(computed, 'utf8');
   if (sigBuf.length !== compBuf.length) return false;
   return crypto.timingSafeEqual(sigBuf, compBuf);
+}
+
+const WEBHOOK_IDEMPOTENCY_FILE = path.join(DATA_DIR, 'webhook-idempotency.json');
+const WEBHOOK_IDEMPOTENCY_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
+
+interface WebhookIdempotencyRecord {
+  eventId: string;
+  processedAt: string;
+}
+
+async function readWebhookIdempotencyStore(): Promise<Record<string, WebhookIdempotencyRecord>> {
+  return readJsonFile(WEBHOOK_IDEMPOTENCY_FILE, () => ({}));
+}
+
+async function writeWebhookIdempotencyStore(store: Record<string, WebhookIdempotencyRecord>): Promise<void> {
+  await writeJsonFile(WEBHOOK_IDEMPOTENCY_FILE, store);
+}
+
+async function checkWebhookIdempotency(eventId: string): Promise<boolean> {
+  const store = await readWebhookIdempotencyStore();
+  const record = store[eventId];
+  if (!record) return false;
+  // Check TTL
+  if (Date.now() - new Date(record.processedAt).getTime() > WEBHOOK_IDEMPOTENCY_TTL_MS) {
+    delete store[eventId];
+    await writeWebhookIdempotencyStore(store);
+    return false;
+  }
+  return true;
+}
+
+async function saveWebhookIdempotency(eventId: string): Promise<void> {
+  const store = await readWebhookIdempotencyStore();
+  store[eventId] = { eventId, processedAt: new Date().toISOString() };
+  await writeWebhookIdempotencyStore(store);
 }
 
 @Injectable()
@@ -57,6 +94,13 @@ export class WebhooksService {
     }
 
     if (event.type === 'checkout.paid') {
+      // Use Chargily's checkout ID as idempotency key
+      const checkoutId = event.data?.id;
+      if (checkoutId && await checkWebhookIdempotency(checkoutId)) {
+        // Already processed this checkout - return success without reprocessing
+        return { received: true, duplicate: true };
+      }
+
       const meta = event.data?.metadata ?? {};
       const orderId = meta.orderId ?? event.data?.id ?? 'N/A';
       const planId = meta.planId ?? 'v-business';
@@ -87,6 +131,11 @@ export class WebhooksService {
           'Failed to enqueue provisioning job on Chargily webhook:',
           err,
         );
+      }
+
+      // Mark as processed after successful provisioning enqueue
+      if (checkoutId) {
+        await saveWebhookIdempotency(checkoutId);
       }
 
       if (process.env.RESEND_API_KEY) {
