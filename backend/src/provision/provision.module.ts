@@ -1,11 +1,12 @@
 import { Module } from '@nestjs/common';
 import { PortalModule } from '../portal/portal.module.js';
+import { ProvidersModule } from '../lib/providers/providers.module.js';
 import { UsersModule } from '../users/users.module.js';
 import { ProvisionController } from './provision.controller.js';
 import { ProvisionService } from './provision.service.js';
 
 @Module({
-  imports: [UsersModule, PortalModule],
+  imports: [UsersModule, PortalModule, ProvidersModule],
   controllers: [ProvisionController],
   providers: [ProvisionService],
   exports: [ProvisionService],

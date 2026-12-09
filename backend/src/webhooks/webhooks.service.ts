@@ -1,8 +1,9 @@
 import crypto from 'node:crypto';
 import { HttpException, Injectable } from '@nestjs/common';
 import { Resend } from 'resend';
-import { ProvisionService } from '../provision/provision.service.js';
+import { ProvisionServiceProcessor } from '../queue/processors/provision-service.processor.js';
 import type { ChargilyWebhookEvent } from './webhooks.dto.js';
+import type { ProvisionServiceJob } from '../queue/queue.types.js';
 
 const RECIPIENT_EMAIL = 'guettafdhiaeddine@gmail.com';
 const FROM_EMAIL = 'onboarding@resend.dev';
@@ -26,7 +27,9 @@ function verifySignature(
 
 @Injectable()
 export class WebhooksService {
-  constructor(private readonly provision: ProvisionService) {}
+  constructor(
+    private readonly provisionProcessor: ProvisionServiceProcessor,
+  ) {}
 
   async handleChargily(rawBody: Buffer | undefined, signature?: string) {
     const apiKey = process.env.CHARGILY_API_KEY;
@@ -65,21 +68,23 @@ export class WebhooksService {
         meta.totalAmountDzd ?? event.data?.amount ?? 0,
       );
 
+      const provisionJob: ProvisionServiceJob = {
+        orderId,
+        email: customerEmail || 'demo@virtanis.com',
+        fullName: customerName,
+        planId,
+        planName,
+        category: planId.includes('vps') ? 'vps' : 'web',
+        domainName,
+        totalAmountDzd,
+        paymentMethod: 'chargily',
+      };
+
       try {
-        await this.provision.provisionPaidOrder({
-          orderId,
-          email: customerEmail || 'demo@virtanis.com',
-          fullName: customerName,
-          planId,
-          planName,
-          category: planId.includes('vps') ? 'vps' : 'web',
-          domainName,
-          totalAmountDzd,
-          paymentMethod: 'chargily',
-        });
+        await this.provisionProcessor.scheduleProvision(provisionJob);
       } catch (err) {
         console.error(
-          'Automated provisioning failed on Chargily webhook:',
+          'Failed to enqueue provisioning job on Chargily webhook:',
           err,
         );
       }
@@ -94,7 +99,7 @@ export class WebhooksService {
             html: `
             <div style="background:#050505;color:#ffffff;padding:24px;font-family:Arial,sans-serif;">
               <p style="color:#ef4444;font-weight:700;text-transform:uppercase;">Chargily Pay Confirmed</p>
-              <h2>Order ${orderId} Paid &amp; Provisioned</h2>
+              <h2>Order ${orderId} Paid &amp; Provisioning Queued</h2>
               <p>Plan: ${planName}</p>
               <p>Amount: ${event.data?.amount ?? ''} ${event.data?.currency ?? 'DZD'}</p>
               <p>Customer: ${customerName} (${customerEmail})</p>

@@ -7,6 +7,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft, ArrowUpRight, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { getTranslations, Locale } from "../data/translations";
+import { api } from "@/lib/api-client";
 
 interface AuthContentProps {
   locale?: Locale;
@@ -28,24 +29,14 @@ export default function AuthContent({ locale = "en" }: AuthContentProps) {
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
 
-  const submitAuth = async (payload: Record<string, string>, endpoint: string) => {
+  const submitLogin = async (email: string, password: string, redirectOverride?: string) => {
     setSubmitting(true);
     setErrorMsg("");
     try {
-      const res = await fetch(endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-      const data = (await res.json()) as {
-        ok?: boolean;
-        error?: string;
-        redirectTo?: string;
-      };
-      if (!res.ok || !data.ok) {
-        throw new Error(data.error || "Authentication failed.");
-      }
-      router.push(explicitNext || data.redirectTo || defaultNext);
+      const data = await api.login(email, password);
+      const loginData = data as Record<string, unknown>;
+      const redirectTo = redirectOverride ?? (typeof loginData.redirectTo === 'string' ? loginData.redirectTo : defaultNext);
+      router.push(explicitNext || redirectTo);
       router.refresh();
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : "Authentication failed.");
@@ -54,43 +45,41 @@ export default function AuthContent({ locale = "en" }: AuthContentProps) {
     }
   };
 
+  const submitRegister = async (data: { fullName: string; email: string; phone: string; password: string }) => {
+    setSubmitting(true);
+    setErrorMsg("");
+    try {
+      const res = await api.register(data);
+      const regData = res as Record<string, unknown>;
+      router.push(explicitNext || (typeof regData.redirectTo === 'string' ? regData.redirectTo : defaultNext));
+      router.refresh();
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : "Registration failed.");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (mode === "login") {
-      void submitAuth({ email, password }, "/api/auth/login");
+      void submitLogin(email, password);
     } else {
-      void submitAuth(
-        { fullName, email, phone, password },
-        "/api/auth/register"
-      );
+      void submitRegister({ fullName, email, phone, password });
     }
   };
 
   const handleDemoLogin = () => {
-    void submitAuth(
-      { email: "demo@virtanis.com", password: "Virtanis2026!" },
-      "/api/auth/login"
-    );
+    void submitLogin("demo@virtanis.com", "Virtanis2026!");
   };
 
   const handleDemoAdminLogin = async () => {
     setErrorMsg("");
     setSubmitting(true);
     try {
-      const res = await fetch("/api/auth/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          email: "admin@virtanis.net",
-          password: "VirtanisAdmin2026!",
-        }),
-      });
-      const json = (await res.json()) as { error?: string; redirectTo?: string };
-      if (!res.ok) {
-        setErrorMsg(json.error ?? "Authentication failed. Please try again.");
-        return;
-      }
-      router.push(json.redirectTo ?? "/admin/dashboard");
+      const data = await api.login("admin@virtanis.net", "VirtanisAdmin2026!");
+      const loginData = data as Record<string, unknown>;
+      router.push((typeof loginData.redirectTo === 'string' ? loginData.redirectTo : "/admin/dashboard") ?? "/admin/dashboard");
       router.refresh();
     } catch {
       setErrorMsg("Authentication failed. Please try again.");

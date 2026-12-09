@@ -18,6 +18,7 @@ import type {
   SupportTicketRecord,
 } from "@/lib/store";
 import styles from "./DashboardContent.module.css";
+import { api, type DashboardResponse, type TicketCreateResponse } from "@/lib/api-client";
 
 interface DashboardContentProps {
   locale?: Locale;
@@ -49,25 +50,27 @@ export default function DashboardContent({
   useEffect(() => {
     let cancelled = false;
 
-    fetch("/api/dashboard", { cache: "no-store" })
-      .then(async (res) => {
-        if (res.status === 401) {
-          router.replace(loginPath);
-          return null;
-        }
-        return (await res.json()) as {
-          user: PublicUser;
-          subscriptions: SubscriptionRecord[];
-          orders: OrderRecord[];
-          tickets: SupportTicketRecord[];
-        };
-      })
+    api.dashboard()
       .then((data) => {
         if (!cancelled && data) {
-          setUser(data.user);
-          setSubscriptions(data.subscriptions);
-          setOrders(data.orders);
-          setTickets(data.tickets);
+          const typed = data as Record<string, unknown>;
+          const user = typed.user as PublicUser | undefined;
+          const subscriptions = typed.subscriptions as SubscriptionRecord[] | undefined;
+          const orders = typed.orders as OrderRecord[] | undefined;
+          const tickets = typed.tickets as SupportTicketRecord[] | undefined;
+          if (user) setUser(user);
+          if (subscriptions) setSubscriptions(subscriptions);
+          if (orders) setOrders(orders);
+          if (tickets) setTickets(tickets);
+        }
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          const message = err instanceof Error ? err.message : "Failed to load";
+          if (message.includes("401") || message.includes("Unauthorized")) {
+            router.replace(loginPath);
+            return;
+          }
         }
       })
       .finally(() => {
@@ -80,7 +83,7 @@ export default function DashboardContent({
   }, [loginPath, router]);
 
   const handleLogout = async () => {
-    await fetch("/api/auth/logout", { method: "POST" });
+    await api.logout();
     router.push(loginPath);
     router.refresh();
   };
@@ -90,20 +93,11 @@ export default function DashboardContent({
     if (!ticketSubject.trim() || !ticketMessage.trim()) return;
     setCreatingTicket(true);
     try {
-      const res = await fetch("/api/tickets", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          subject: ticketSubject,
-          message: ticketMessage,
-        }),
-      });
-      const data = (await res.json()) as {
-        ok?: boolean;
-        ticket?: SupportTicketRecord;
-      };
-      if (res.ok && data.ticket) {
-        setTickets((prev) => [data.ticket!, ...prev]);
+      const data = await api.tickets.create({ subject: ticketSubject, message: ticketMessage });
+      const typed = data as Record<string, unknown>;
+      const ticket = typed.ticket as SupportTicketRecord | undefined;
+      if (ticket) {
+        setTickets((prev) => [ticket, ...prev]);
         setTicketSubject("");
         setTicketMessage("");
       }

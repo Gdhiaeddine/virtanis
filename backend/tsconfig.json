@@ -18,6 +18,13 @@
     "skipLibCheck": true,
     "strict": true,
     "strictPropertyInitialization": false,
+    "ignoreDeprecations": "6.0",
+    "paths": {
+      "@lib/*": ["./src/lib/*"],
+      "@queue/*": ["./src/queue/*"],
+      "@health/*": ["./src/health/*"],
+      "@prisma/*": ["./src/prisma/*"]
+    },
     "types": [
       "vitest/globals",
       "node"

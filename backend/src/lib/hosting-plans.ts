@@ -297,3 +297,17 @@ export function getDomainPriceDzd(domain: string): number {
 export function formatPriceDzd(price: number): string {
   return price.toLocaleString('en-US');
 }
+
+export function mapPlanToPanelPackage(planId: string) {
+  const plan = HOSTING_PLANS.find((p) => p.id === (planId as PlanId)) ?? HOSTING_PLANS[0];
+  return {
+    packageName: `virtanis_${plan.id.replace(/-/g, '_')}`,
+    diskGb: plan.specs.diskGb,
+    mailboxes: plan.specs.mailboxes,
+    databases: plan.specs.databases,
+    subdomains: plan.specs.subdomains,
+    php: plan.specs.php,
+    nodejs: plan.specs.nodejs,
+    redis: plan.specs.redis,
+  };
+}

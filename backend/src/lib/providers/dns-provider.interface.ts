@@ -1,0 +1,156 @@
+import type { DnsRecordType } from '../../portal/portal.types.js';
+
+/** Interface for DNS provider operations */
+export interface IDnsProvider {
+  readonly providerName: string;
+  readonly isConfigured: boolean;
+
+  upsertRecord(input: {
+    domainName: string;
+    type: DnsRecordType;
+    name: string;
+    value: string;
+    ttl: number;
+    priority?: number;
+  }): Promise<void>;
+
+  deleteRecord(input: {
+    domainName: string;
+    type: DnsRecordType;
+    name: string;
+    value: string;
+    ttl: number;
+    priority?: number;
+  }): Promise<void>;
+}
+
+/** Sandbox implementation for local development */
+export class SandboxDnsProvider implements IDnsProvider {
+  readonly providerName = 'sandbox';
+  readonly isConfigured = false;
+
+  async upsertRecord(): Promise<void> {
+    console.log('[Sandbox DNS] upsertRecord called');
+  }
+
+  async deleteRecord(): Promise<void> {
+    console.log('[Sandbox DNS] deleteRecord called');
+  }
+}
+
+/** PowerDNS implementation */
+export class PowerDnsProvider implements IDnsProvider {
+  readonly providerName = 'powerdns';
+  readonly isConfigured: boolean;
+
+  private readonly apiUrl: string;
+  private readonly apiKey: string;
+
+  constructor(config: { apiUrl: string; apiKey: string }) {
+    this.apiUrl = config.apiUrl;
+    this.apiKey = config.apiKey;
+    this.isConfigured = Boolean(config.apiUrl && config.apiKey);
+  }
+
+  async upsertRecord(input: {
+    domainName: string;
+    type: DnsRecordType;
+    name: string;
+    value: string;
+    ttl: number;
+    priority?: number;
+  }): Promise<void> {
+    if (!this.isConfigured) throw new Error('PowerDNS not configured');
+
+    const fqdn =
+      input.name === '@'
+        ? `${input.domainName}.`
+        : `${input.name}.${input.domainName}.`;
+    const content =
+      input.type === 'MX' && input.priority !== undefined
+        ? `${input.priority} ${input.value}`
+        : input.value;
+
+    const res = await fetch(
+      `${this.apiUrl.replace(/\/$/, '')}/api/v1/servers/localhost/zones/${input.domainName}.`,
+      {
+        method: 'PATCH',
+        headers: {
+          'X-API-Key': this.apiKey,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          rrsets: [
+            {
+              name: fqdn,
+              type: input.type,
+              ttl: input.ttl,
+              changetype: 'REPLACE',
+              records: [{ content, disabled: false }],
+            },
+          ],
+        }),
+      },
+    );
+
+    if (!res.ok) {
+      throw new Error(`PowerDNS API error (${res.status})`);
+    }
+  }
+
+  async deleteRecord(input: {
+    domainName: string;
+    type: DnsRecordType;
+    name: string;
+    value: string;
+    ttl: number;
+    priority?: number;
+  }): Promise<void> {
+    if (!this.isConfigured) throw new Error('PowerDNS not configured');
+
+    const fqdn =
+      input.name === '@'
+        ? `${input.domainName}.`
+        : `${input.name}.${input.domainName}.`;
+
+    const res = await fetch(
+      `${this.apiUrl.replace(/\/$/, '')}/api/v1/servers/localhost/zones/${input.domainName}.`,
+      {
+        method: 'PATCH',
+        headers: {
+          'X-API-Key': this.apiKey,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          rrsets: [
+            {
+              name: fqdn,
+              type: input.type,
+              ttl: input.ttl,
+              changetype: 'DELETE',
+              records: [],
+            },
+          ],
+        }),
+      },
+    );
+
+    if (!res.ok) {
+      throw new Error(`PowerDNS API error (${res.status})`);
+    }
+  }
+}
+
+/** Cloudflare implementation (placeholder for future) */
+export class CloudflareDnsProvider implements IDnsProvider {
+  readonly providerName = 'cloudflare';
+  readonly isConfigured = false;
+
+  async upsertRecord(): Promise<void> {
+    throw new Error('Cloudflare DNS provider not yet implemented');
+  }
+
+  async deleteRecord(): Promise<void> {
+    throw new Error('Cloudflare DNS provider not yet implemented');
+  }
+}

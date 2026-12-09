@@ -1,0 +1,64 @@
+import { Injectable, Logger } from '@nestjs/common';
+import { Queue, Worker, Job } from 'bullmq';
+import { InjectQueue } from '@nestjs/bullmq';
+
+import { QUEUE_NAMES, type RenewalReminderJob } from '../queue.types.js';
+import { sendRenewalReminderEmail } from '../../lib/mailer.js';
+import { createRedisConnection } from '../redis.connection.js';
+
+@Injectable()
+export class RenewalReminderProcessor {
+  private readonly logger = new Logger(RenewalReminderProcessor.name);
+
+  constructor(
+    @InjectQueue(QUEUE_NAMES.RENEWAL_REMINDERS)
+    private readonly queue: Queue,
+  ) {}
+
+  /** Create a worker that processes renewal reminder jobs */
+  createWorker(): Worker<RenewalReminderJob> {
+    return new Worker<RenewalReminderJob>(
+      QUEUE_NAMES.RENEWAL_REMINDERS,
+      async (job: Job<RenewalReminderJob>) => {
+        this.logger.log(`Processing renewal reminder for ${job.data.serviceName} (${job.data.domainOrHost})`);
+
+        await sendRenewalReminderEmail({
+          to: job.data.email,
+          customerName: job.data.fullName,
+          serviceName: job.data.serviceName,
+          domainOrHost: job.data.domainOrHost,
+          renewsAt: job.data.renewsAt,
+          amountDzd: job.data.amountDzd,
+        });
+
+        this.logger.log(`Renewal reminder sent to ${job.data.email}`);
+        return { sent: true, email: job.data.email };
+      },
+      {
+        connection: createRedisConnection(),
+        concurrency: 5,
+        limiter: { max: 10, duration: 60000 }, // Max 10 emails/minute
+      },
+    );
+  }
+
+  /** Enqueue a renewal reminder job */
+  async scheduleReminder(data: RenewalReminderJob, delayMs?: number): Promise<void> {
+    await this.queue.add('send-reminder', data, {
+      delay: delayMs ?? 0,
+      jobId: `renewal-${data.serviceId}-${data.renewsAt}`,
+    });
+  }
+
+  /** Enqueue multiple reminders */
+  async scheduleBulkReminders(reminders: RenewalReminderJob[]): Promise<void> {
+    const jobs = reminders.map((r) => ({
+      name: 'send-reminder',
+      data: r,
+      opts: {
+        jobId: `renewal-${r.serviceId}-${r.renewsAt}`,
+      },
+    }));
+    await this.queue.addBulk(jobs);
+  }
+}

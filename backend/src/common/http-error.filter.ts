@@ -4,14 +4,18 @@ import {
   ExceptionFilter,
   HttpException,
   HttpStatus,
-  Logger,
+  Inject,
 } from '@nestjs/common';
 import type { Response } from 'express';
+import { PinoLogger } from './pino-logger.js';
+import { REQUEST_ID_HEADER } from './request-id.middleware.js';
 
 /**
  * The API contract fixes error bodies as `{ error: string }`, so every
  * `HttpException` is mapped to that shape here (validation pipes and guards
- * throw `HttpException`s too, so they are covered as well).
+ * throw `HttpException`s too, so they are covered as well). The request id
+ * stays out of the body and rides in the `X-Request-ID` response header that
+ * `RequestIdMiddleware` sets on every response.
  *
  * A body the JSON parser cannot read reaches this filter as a 400; the
  * original Next.js routes answered each of those with their own wording.
@@ -34,21 +38,47 @@ function messageOf(body: unknown, exception: HttpException): string {
   return exception.message;
 }
 
+/**
+ * Terminus answers a failed probe with the full health-check result
+ * (`{ status, info, error }`). That body is the point of the endpoint, so it
+ * passes through untouched instead of being flattened to `{ error }`.
+ */
+function isHealthCheckResult(body: unknown): boolean {
+  if (typeof body !== 'object' || body === null) return false;
+  const status = (body as { status?: unknown }).status;
+  return status === 'ok' || status === 'error' || status === 'degraded';
+}
+
+function getRequestId(host: ArgumentsHost): string | undefined {
+  const req = host.switchToHttp().getRequest<{ requestId?: string; headers?: Record<string, string | string[] | undefined> }>();
+  return req.requestId ?? (req.headers?.[REQUEST_ID_HEADER] as string | undefined);
+}
+
 @Catch()
 export class HttpErrorFilter implements ExceptionFilter {
-  private readonly logger = new Logger(HttpErrorFilter.name);
+  constructor(@Inject(PinoLogger) private readonly logger: PinoLogger) {}
 
   catch(exception: unknown, host: ArgumentsHost) {
     const res = host.switchToHttp().getResponse<Response>();
+    const requestId = getRequestId(host);
+    const path = host.switchToHttp().getRequest<{ path?: string }>().path;
+    const pino = this.logger.getLogger();
 
     if (exception instanceof HttpException) {
       const status = exception.getStatus();
-      let message = messageOf(exception.getResponse(), exception);
+      const body = exception.getResponse();
+      if (isHealthCheckResult(body)) {
+        pino.warn({ requestId, path, status }, `HTTP ${status}: health check failed`);
+        res.status(status).json(body);
+        return;
+      }
+      let message = messageOf(body, exception);
       if (status === 400 && JSON_PARSE_FAILURE.test(message)) {
         message =
-          JSON_PARSE_MESSAGE_BY_PATH[res.req?.path ?? ''] ??
+          JSON_PARSE_MESSAGE_BY_PATH[path ?? ''] ??
           'Invalid request body.';
       }
+      pino.warn({ requestId, path, status }, `HTTP ${status}: ${message}`);
       res.status(status).json({ error: message });
       return;
     }
@@ -67,16 +97,16 @@ export class HttpErrorFilter implements ExceptionFilter {
         JSON_PARSE_FAILURE.test(message)
       ) {
         message =
-          JSON_PARSE_MESSAGE_BY_PATH[res.req?.path ?? ''] ??
+          JSON_PARSE_MESSAGE_BY_PATH[path ?? ''] ??
           'Invalid request body.';
       }
+      pino.warn({ requestId, path, status }, `HTTP ${status}: ${message}`);
       res.status(status).json({ error: message });
       return;
     }
 
-    this.logger.error(
-      exception instanceof Error ? exception.stack : String(exception),
-    );
+    const stack = exception instanceof Error ? exception.stack : String(exception);
+    pino.error({ requestId, path, stack, err: exception }, `Internal server error: ${error.message ?? 'Unknown error'}`);
     res
       .status(HttpStatus.INTERNAL_SERVER_ERROR)
       .json({ error: 'Internal server error' });

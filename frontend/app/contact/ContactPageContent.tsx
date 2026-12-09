@@ -21,6 +21,7 @@ import {
   ContactPageTranslation,
 } from "../data/translations";
 import styles from "./ContactPageContent.module.css";
+import { api, type ContactSubmitResponse } from "@/lib/api-client";
 
 const fadeUp = {
   initial: { opacity: 0, y: 28 },
@@ -205,16 +206,12 @@ function ContactHub({
     const formData = new FormData(form);
 
     try {
-      const res = await fetch("/api/contact", {
-        method: "POST",
-        headers: { "x-contact-form": "virtanis-contact-form" },
-        body: formData,
-      });
+      const data = await api.contact.submit(formData);
+      const typed = data as Record<string, unknown>;
+      const errorMsg = typeof typed.error === 'string' ? typed.error : undefined;
 
-      const data = await res.json();
-
-      if (!res.ok) {
-        throw new Error(data.error || t.form.status.error);
+      if (errorMsg) {
+        throw new Error(errorMsg || t.form.status.error);
       }
 
       setSubmitStatus("success");

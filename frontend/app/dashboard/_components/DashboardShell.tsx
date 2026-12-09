@@ -34,6 +34,7 @@ import {
   X,
 } from "lucide-react";
 import { usePortal } from "./PortalContext";
+import { api } from "@/lib/api-client";
 
 interface NavItem {
   label: string;
@@ -299,7 +300,7 @@ export default function DashboardShell({
   }, [data, searchQuery]);
 
   const handleLogout = async () => {
-    await fetch("/api/auth/logout", { method: "POST" });
+    await api.logout();
     router.replace("/login");
   };
 

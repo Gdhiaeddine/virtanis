@@ -131,6 +131,21 @@ describe('API contract', () => {
     expect(Array.isArray(res.body.services)).toBe(true);
   });
 
+  it('answers the ping probe without a session', async () => {
+    const res = await request(app.getHttpServer()).get('/api/health/ping');
+
+    expect(res.status).toBe(200);
+    expect(res.body.status).toBe('ok');
+    expect(typeof res.body.timestamp).toBe('string');
+  });
+
+  it('serves the liveness probe without a session', async () => {
+    const res = await request(app.getHttpServer()).get('/api/health/live');
+
+    expect(res.status).toBe(200);
+    expect(res.body.status).toBe('ok');
+  });
+
   describe('Chargily webhook', () => {
     const payload = JSON.stringify({
       type: 'checkout.failed',

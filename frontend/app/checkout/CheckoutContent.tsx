@@ -12,6 +12,7 @@ import {
   formatPriceDzd,
 } from "../data/hosting-plans";
 import styles from "./CheckoutContent.module.css";
+import { api, type DomainCheckResponse, type CheckoutSubmitResponse } from "@/lib/api-client";
 
 interface CheckoutContentProps {
   locale?: Locale;
@@ -106,35 +107,34 @@ export default function CheckoutContent({ locale = "en" }: CheckoutContentProps)
     setCheckingDomain(true);
     setErrorMsg("");
     try {
-      const res = await fetch(
-        `/api/domains/check?domain=${encodeURIComponent(trimmed)}`
-      );
-      const data = (await res.json()) as {
+      const data = await api.checkDomain(trimmed);
+      // The typed response matches the structure we need
+      const typed = data as {
         queryType?: "name" | "domain";
         primary?: CheckoutDomainItem;
         alternatives?: CheckoutDomainItem[];
         results?: CheckoutDomainItem[];
         error?: string;
       };
-      if (res.ok && data.primary) {
-        setDomainQueryType(data.queryType ?? "domain");
-        if (data.queryType === "name") {
+      if (typed.primary) {
+        setDomainQueryType(typed.queryType ?? "domain");
+        if (typed.queryType === "name") {
           setDomainStatus(null);
           setDomainSuggestions(
-            (data.results ?? []).filter((item) => item.status === "available")
+            (typed.results ?? []).filter((item) => item.status === "available")
           );
         } else {
-          setDomainStatus(data.primary);
+          setDomainStatus(typed.primary);
           setDomainSuggestions(
-            (data.alternatives ?? []).filter(
+            (typed.alternatives ?? []).filter(
               (item) => item.status === "available"
             )
           );
         }
-      } else if (data.error) {
+      } else if (typed.error) {
         setDomainStatus(null);
         setDomainSuggestions([]);
-        setErrorMsg(data.error);
+        setErrorMsg(typed.error);
       }
     } catch {
       setErrorMsg("Unable to check domain right now.");
@@ -148,9 +148,8 @@ export default function CheckoutContent({ locale = "en" }: CheckoutContentProps)
     if (!trimmed) return;
     let cancelled = false;
 
-    fetch(`/api/domains/check?domain=${encodeURIComponent(trimmed)}`)
-      .then((res) => res.json().then((data) => ({ ok: res.ok, data })))
-      .then(({ ok, data }) => {
+    api.checkDomain(trimmed)
+      .then((data) => {
         if (cancelled) return;
         const typed = data as {
           queryType?: "name" | "domain";
@@ -159,7 +158,7 @@ export default function CheckoutContent({ locale = "en" }: CheckoutContentProps)
           results?: CheckoutDomainItem[];
           error?: string;
         };
-        if (ok && typed.primary) {
+        if (typed.primary) {
           setDomainQueryType(typed.queryType ?? "domain");
           if (typed.queryType === "name") {
             setDomainStatus(null);
@@ -217,48 +216,37 @@ export default function CheckoutContent({ locale = "en" }: CheckoutContentProps)
     setErrorMsg("");
 
     try {
-      const res = await fetch("/api/checkout", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          planId: activePlan.id,
-          locale,
-          fullName,
-          email,
-          phone,
-          company,
-          domainOption,
-          domainName,
-          paymentMethod,
-          receiptRef,
-          notes,
-        }),
+      const data = await api.checkout({
+        planId: activePlan.id,
+        locale,
+        fullName,
+        email,
+        phone,
+        company,
+        domainOption,
+        domainName,
+        paymentMethod,
+        receiptRef,
+        notes,
       });
 
-      const data = (await res.json()) as {
-        ok?: boolean;
-        mode?: string;
-        checkoutUrl?: string;
-        orderId?: string;
-        planName?: string;
-        amountDzd?: number;
-        error?: string;
-      };
+      const typed = data as Record<string, unknown>;
 
-      if (!res.ok) {
-        throw new Error(data.error || "Order submission failed.");
-      }
-
-      if (data.mode === "chargily" && data.checkoutUrl) {
-        window.location.href = data.checkoutUrl;
+      const mode = typeof typed.mode === 'string' ? typed.mode : undefined;
+      const checkoutUrl = typeof typed.checkoutUrl === 'string' ? typed.checkoutUrl : undefined;
+      if (mode === "chargily" && checkoutUrl) {
+        window.location.href = checkoutUrl;
         return;
       }
 
-      if (data.orderId) {
+      const orderId = typeof typed.orderId === 'string' ? typed.orderId : undefined;
+      const planName = typeof typed.planName === 'string' ? typed.planName : undefined;
+      const amountDzd = typeof typed.amountDzd === 'number' ? typed.amountDzd : undefined;
+      if (orderId) {
         setOrderResult({
-          orderId: data.orderId,
-          planName: data.planName,
-          amountDzd: data.amountDzd,
+          orderId,
+          planName,
+          amountDzd,
         });
       }
     } catch (err) {

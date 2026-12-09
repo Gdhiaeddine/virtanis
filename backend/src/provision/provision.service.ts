@@ -1,17 +1,15 @@
 import crypto from 'node:crypto';
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, Inject, Injectable } from '@nestjs/common';
 import type { SessionPayload } from '../auth/session.js';
-import { HOSTING_PLANS, VPS_PLANS } from '../lib/hosting-plans.js';
+import { HOSTING_PLANS, VPS_PLANS, mapPlanToPanelPackage } from '../lib/hosting-plans.js';
 import { sendProvisionedWelcomeEmail } from '../lib/mailer.js';
-import {
-  createHostingAccount,
-  issuePanelSsl,
-  mapPlanToPanelPackage,
-} from '../lib/providers/hosting-panel.js';
-import { provisionVpsInstance } from '../lib/providers/vps-hypervisor.js';
 import { addActivity } from '../portal/portal.helpers.js';
 import { PortalRepository } from '../portal/portal.repository.js';
 import { UsersRepository } from '../users/users.repository.js';
+import { DNS_PROVIDER, HOSTING_PANEL, VPS_HYPERVISOR } from '../lib/providers/providers.module.js';
+import type { IDnsProvider } from '../lib/providers/dns-provider.interface.js';
+import type { IHostingPanel, ProvisionedHostingResult } from '../lib/providers/hosting-panel.interface.js';
+import type { IVpsHypervisor, ProvisionedVpsResult } from '../lib/providers/vps-hypervisor.interface.js';
 import type {
   ProvisionBody,
   ProvisionOrderInput,
@@ -22,6 +20,9 @@ export class ProvisionService {
   constructor(
     private readonly users: UsersRepository,
     private readonly portal: PortalRepository,
+    @Inject(HOSTING_PANEL) private readonly hostingPanel: IHostingPanel,
+    @Inject(VPS_HYPERVISOR) private readonly vpsHypervisor: IVpsHypervisor,
+    @Inject(DNS_PROVIDER) private readonly dnsProvider: IDnsProvider,
   ) {}
 
   async run(body: ProvisionBody, session: SessionPayload | null) {
@@ -63,7 +64,7 @@ export class ProvisionService {
     if (input.category === 'vps') {
       const vpsPlan =
         VPS_PLANS.find((p) => p.id === input.planId) ?? VPS_PLANS[0];
-      const provisioned = await provisionVpsInstance({
+      const provisioned: ProvisionedVpsResult = await this.vpsHypervisor.provisionInstance({
         planId: vpsPlan.id,
         hostname: cleanDomain,
       });
@@ -134,12 +135,14 @@ export class ProvisionService {
     const webPlan =
       HOSTING_PLANS.find((p) => p.id === input.planId) ?? HOSTING_PLANS[0];
     const pkg = mapPlanToPanelPackage(webPlan.id);
-    const provisioned = await createHostingAccount({
+
+    const provisioned: ProvisionedHostingResult = await this.hostingPanel.createAccount({
       domain: cleanDomain,
       email: input.email,
       planId: webPlan.id,
     });
-    await issuePanelSsl(provisioned.username, cleanDomain);
+
+    await this.hostingPanel.issueSsl(provisioned.username, cleanDomain);
 
     const renew = new Date(now);
     renew.setFullYear(renew.getFullYear() + 1);

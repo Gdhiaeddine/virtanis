@@ -9,8 +9,10 @@ import {
 } from '@nestjs/common';
 import { HttpAdapterHost } from '@nestjs/core';
 import type { Response } from 'express';
+import { Throttle } from '@nestjs/throttler';
 import { SESSION_COOKIE_NAME, getSessionCookieOptions } from './session.js';
 import { AuthService } from './auth.service.js';
+import { Public } from './public.decorator.js';
 
 @Controller('auth')
 export class AuthController {
@@ -19,8 +21,10 @@ export class AuthController {
     private readonly adapterHost: HttpAdapterHost,
   ) {}
 
+  @Public()
   @Post('login')
   @HttpCode(200)
+  @Throttle({ short: { limit: 5, ttl: 60000 } }) // 5 requests per minute
   async login(
     @Body() body: { email?: string; password?: string } | undefined,
     @Res({ passthrough: true }) res: Response,
@@ -30,7 +34,9 @@ export class AuthController {
     return response;
   }
 
+  @Public()
   @Post('register')
+  @Throttle({ short: { limit: 3, ttl: 3600000 } }) // 3 requests per hour
   async register(
     @Body()
     body:
@@ -43,11 +49,14 @@ export class AuthController {
     return response;
   }
 
+  // The session probe answers anonymous visitors too: `{ user: null }`.
+  @Public()
   @Get('me')
   me(@Cookies(SESSION_COOKIE_NAME) token?: string) {
     return this.auth.me(token);
   }
 
+  @Public()
   @Post('logout')
   @HttpCode(200)
   logout(@Res({ passthrough: true }) res: Response) {

@@ -12,6 +12,7 @@ import {
   formatPriceDzd,
 } from "../data/hosting-plans";
 import styles from "./Hero.module.css";
+import { api, type DomainCheckResponse } from "@/lib/api-client";
 
 interface HeroSectionProps {
   locale?: Locale;
@@ -166,25 +167,19 @@ export default function HeroSection({ locale = "en" }: HeroSectionProps) {
     setCheckingDomain(true);
     setDomainError("");
     try {
-      const res = await fetch(
-        `/api/domains/check?domain=${encodeURIComponent(trimmed)}&exclude=dz`
-      );
-      const data = (await res.json()) as {
-        queryType?: "name" | "domain";
-        primary?: DomainItem;
-        alternatives?: DomainItem[];
-        results?: DomainItem[];
-        error?: string;
-      };
-      if (!res.ok || !data.primary) {
+      const data = await api.checkDomain(trimmed, "dz");
+      const typed = data as Record<string, unknown>;
+      const primary = typed.primary as DomainItem | undefined;
+      const errorMsg = typeof typed.error === 'string' ? typed.error : undefined;
+      if (!primary) {
         setDomainResult(null);
-        setDomainError(data.error || "Invalid domain name.");
+        setDomainError(errorMsg || "Invalid domain name.");
       } else {
         setDomainResult({
-          queryType: data.queryType ?? "domain",
-          primary: data.primary,
-          alternatives: data.alternatives ?? [],
-          results: data.results ?? [data.primary, ...(data.alternatives ?? [])],
+          queryType: (typeof typed.queryType === 'string' ? typed.queryType : "domain") as "name" | "domain",
+          primary,
+          alternatives: (typed.alternatives as DomainItem[]) ?? [],
+          results: (typed.results as DomainItem[]) ?? [primary, ...((typed.alternatives as DomainItem[]) ?? [])],
         });
       }
     } catch {

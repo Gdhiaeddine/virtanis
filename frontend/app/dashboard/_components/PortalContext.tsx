@@ -10,6 +10,7 @@ import React, {
 import { useRouter } from "next/navigation";
 import { CheckCircle2, AlertCircle, X } from "lucide-react";
 import type { PortalSnapshot } from "@/lib/portal-types";
+import { api, type PortalSnapshotResponse, type PortalActionResponse } from "@/lib/api-client";
 
 interface ToastItem {
   id: string;
@@ -49,18 +50,15 @@ export function PortalProvider({ children }: { children: React.ReactNode }) {
   const refresh = useCallback(async () => {
     try {
       setError(null);
-      const res = await fetch("/api/portal", { cache: "no-store" });
-      if (res.status === 401) {
+      const json = await api.portal.getSnapshot();
+      setData(json as PortalSnapshot);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "Failed to load data";
+      if (message.includes("401") || message.includes("Unauthorized")) {
         router.replace("/login?next=/dashboard");
         return;
       }
-      if (!res.ok) {
-        throw new Error("Unable to load dashboard data");
-      }
-      const json = (await res.json()) as PortalSnapshot;
-      setData(json);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load data");
+      setError(message);
     } finally {
       setLoading(false);
     }
@@ -73,30 +71,19 @@ export function PortalProvider({ children }: { children: React.ReactNode }) {
   const runAction = useCallback(
     async (payload: Record<string, unknown>): Promise<boolean> => {
       try {
-        const res = await fetch("/api/portal/action", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        });
-        const json = (await res.json()) as {
-          ok?: boolean;
-          message?: string;
-          error?: string;
-          snapshot?: PortalSnapshot;
-        };
-        if (!res.ok) {
-          showToast(json.error || "Operation failed", "error");
+        const data = await api.portal.action(payload);
+        const json = data as Record<string, unknown>;
+        const errorMsg = typeof json.error === 'string' ? json.error : undefined;
+        if (errorMsg) {
+          showToast(errorMsg || "Operation failed", "error");
           return false;
         }
-        if (json.snapshot) {
-          setData(json.snapshot);
-        }
-        if (json.message) {
-          showToast(json.message, "success");
-        }
+        if (json.snapshot && typeof json.snapshot === 'object') setData(json.snapshot as PortalSnapshot);
+        const successMsg = typeof json.message === 'string' ? json.message : undefined;
+        if (successMsg) showToast(successMsg, "success");
         return true;
-      } catch {
-        showToast("Network error. Please try again.", "error");
+      } catch (err) {
+        showToast(err instanceof Error ? err.message : "Network error. Please try again.", "error");
         return false;
       }
     },

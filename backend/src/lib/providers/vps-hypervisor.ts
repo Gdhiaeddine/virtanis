@@ -37,18 +37,21 @@ async function callProxmox(
   const cfg = getProxmoxConfig();
   if (!cfg.enabled) return null;
 
-  const res = await fetch(`${cfg.apiUrl.replace(/\/$/, '')}${path}`, {
+  const init: RequestInit = {
     method,
     headers: {
       Authorization: `PVEAPIToken=${cfg.tokenId}=${cfg.tokenSecret}`,
       'Content-Type': 'application/x-www-form-urlencoded',
     },
-    body: body
-      ? new URLSearchParams(
-          Object.entries(body).map(([k, v]) => [k, String(v)]),
-        ).toString()
-      : undefined,
-  });
+  };
+  // fetch rejects a body on GET, so only requests that carry one set it.
+  if (body && method !== 'GET') {
+    init.body = new URLSearchParams(
+      Object.entries(body).map(([k, v]) => [k, String(v)]),
+    ).toString();
+  }
+
+  const res = await fetch(`${cfg.apiUrl.replace(/\/$/, '')}${path}`, init);
 
   if (!res.ok) {
     throw new Error(`Proxmox API error (${res.status}) on ${path}`);

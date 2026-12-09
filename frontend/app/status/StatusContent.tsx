@@ -4,27 +4,32 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { Activity, CheckCircle2, RefreshCw, Server, ShieldAlert } from "lucide-react";
 import type { Locale } from "../data/translations";
+import { api } from "@/lib/api-client";
+
+interface StatusNode {
+  id: string;
+  name: string;
+  location: string;
+  type: string;
+  status: string;
+  cpuPercent: number | null;
+  ramPercent: number | null;
+  lastCheck: string;
+}
+
+interface StatusService {
+  name: string;
+  status: string;
+  uptime: string;
+}
 
 interface StatusPayload {
   overall: "operational" | "warning" | "maintenance" | "degraded";
   uptimeSla: string;
   checkedAt: string;
   source: string;
-  nodes: {
-    id: string;
-    name: string;
-    location: string;
-    type: string;
-    status: string;
-    cpuPercent: number | null;
-    ramPercent: number | null;
-    lastCheck: string;
-  }[];
-  services: {
-    name: string;
-    status: string;
-    uptime: string;
-  }[];
+  nodes: StatusNode[];
+  services: StatusService[];
 }
 
 export default function StatusContent({ locale = "en" }: { locale?: Locale }) {
@@ -36,11 +41,10 @@ export default function StatusContent({ locale = "en" }: { locale?: Locale }) {
   const loadStatus = useCallback(async (isManual = false) => {
     if (isManual) setRefreshing(true);
     try {
-      const res = await fetch("/api/status", { cache: "no-store" });
-      if (res.ok) {
-        const json = (await res.json()) as StatusPayload;
-        setData(json);
-      }
+      const json = await api.status();
+      setData(json as StatusPayload);
+    } catch {
+      // handle error silently
     } finally {
       setLoading(false);
       setRefreshing(false);

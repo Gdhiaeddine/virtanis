@@ -51,6 +51,7 @@ import {
   X,
 } from "lucide-react";
 import { useAdmin } from "./AdminContext";
+import { api } from "@/lib/api-client";
 
 interface NavItem {
   label: string;
@@ -350,7 +351,7 @@ export default function AdminShell({
   };
 
   const handleLogout = async () => {
-    await fetch("/api/auth/logout", { method: "POST" });
+    await api.logout();
     router.replace("/login");
   };
 
