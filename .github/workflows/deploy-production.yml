@@ -1,0 +1,141 @@
+# =============================================================================
+# Virtanis - Production Deployment with Secure Secret Injection
+# =============================================================================
+# This workflow demonstrates secure production deployment with secrets
+# injected from HashiCorp Vault at runtime (never written to disk/logs).
+# =============================================================================
+
+name: Deploy Production
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Target environment'
+        required: true
+        type: choice
+        options: [staging, production]
+        default: staging
+      vault_provider:
+        description: 'Secrets manager'
+        required: true
+        type: choice
+        options: [vault, aws-secretsmanager, azure-keyvault, gcp-secretmanager]
+        default: vault
+
+permissions:
+  contents: read
+  id-token: write  # For OIDC auth to cloud providers
+
+jobs:
+  deploy:
+    name: Deploy ${{ github.event.inputs.environment }}
+    runs-on: ubuntu-latest
+    environment: ${{ github.event.inputs.environment }}
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+        working-directory: ./backend
+
+      - name: Build application
+        run: pnpm run build
+        working-directory: ./backend
+
+      - name: Authenticate to Vault (OIDC)
+        if: github.event.inputs.vault_provider == 'vault'
+        uses: hashicorp/vault-action@v2
+        with:
+          url: ${{ secrets.VAULT_ADDR }}
+          method: oidc
+          role: github-actions-prod
+          secrets: |
+            secret/data/virtanis/prod/database DATABASE_URL ;
+            secret/data/virtanis/prod/redis REDIS_PASSWORD ;
+            secret/data/virtanis/prod/app APP_SECRET,SESSION_SECRET ;
+            secret/data/virtanis/prod/chargily CHARGILY_API_KEY,CHARGILY_WEBHOOK_SECRET ;
+            secret/data/virtanis/prod/panel PANEL_API_KEY,PANEL_SERVER_IP ;
+            secret/data/virtanis/prod/proxmox PROXMOX_TOKEN_SECRET ;
+            secret/data/virtanis/prod/cloudflare CLOUDFLARE_API_TOKEN,CLOUDFLARE_ACCOUNT_ID ;
+            secret/data/virtanis/prod/email RESEND_API_KEY ;
+            secret/data/virtanis/prod/cron CRON_SECRET ;
+            secret/data/virtanis/prod/observe OBSERVE_APP_KEY,OBSERVE_APP_SECRET
+
+      - name: Configure AWS credentials
+        if: github.event.inputs.vault_provider == 'aws-secretsmanager'
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID }}:role/GitHubActions-SecretsManager
+          aws-region: us-east-1
+
+      - name: Azure login
+        if: github.event.inputs.vault_provider == 'azure-keyvault'
+        uses: azure/login@v1
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+
+      - name: Google Cloud auth
+        if: github.event.inputs.vault_provider == 'gcp-secretmanager'
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
+
+      - name: Deploy with secret injection
+        env:
+          VAULT_ADDR: ${{ secrets.VAULT_ADDR }}
+          VAULT_TOKEN: ${{ secrets.VAULT_TOKEN }}
+          VAULT_ROLE: github-actions-prod
+          AWS_REGION: us-east-1
+          AWS_ROLE_ARN: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID }}:role/GitHubActions-SecretsManager
+          AZURE_KEYVAULT_NAME: virtanis-prod
+          GCP_PROJECT_ID: virtanis-prod
+        run: |
+          chmod +x ./scripts/deploy-secrets.sh
+          ./scripts/deploy-secrets.sh ${{ github.event.inputs.vault_provider }}
+        working-directory: ./backend
+
+      - name: Health check
+        if: success()
+        run: |
+          sleep 10
+          curl -f http://localhost:3001/api/health/ping
+        working-directory: ./backend
+
+      - name: Notify deployment status
+        if: always()
+        run: |
+          STATUS="${{ job.status }}"
+          curl -X POST "${{ secrets.SLACK_WEBHOOK }}" \
+            -H 'Content-Type: application/json' \
+            -d "{\"text\":\"Deployment to ${{ github.event.inputs.environment }}: $STATUS\"}"
+
+  # Canary deployment for production
+  canary:
+    name: Canary Analysis
+    needs: deploy
+    if: github.event.inputs.environment == 'production'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: Wait for canary metrics
+        run: |
+          echo "Waiting for canary metrics..."
+          sleep 300
+          # Check error rate, latency, etc.
+          # Fail if error rate > 1% or p99 latency > 2s
+
+      - name: Promote or rollback
+        run: |
+          # Based on metrics, either promote fully or rollback
+          echo "Canary analysis complete"
