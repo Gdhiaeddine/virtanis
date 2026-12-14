@@ -1,0 +1,637 @@
+[
+  {
+    "id": "column.AdminInvoice.protected",
+    "label": "Add column protected on AdminInvoice",
+    "summary": "Adds column protected on AdminInvoice",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "protected",
+        "table": "AdminInvoice"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"protected\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "AdminInvoice",
+          "protected"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"protected\" on \"AdminInvoice\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"protected\"",
+        "sql": "ALTER TABLE \"AdminInvoice\" ADD COLUMN \"protected\" INTEGER DEFAULT 1 NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"protected\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "AdminInvoice",
+          "protected"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"protected\" on \"AdminInvoice\""
+        }
+      },
+      {
+        "description": "verify column \"protected\" on \"AdminInvoice\" has type INTEGER and is required",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('AdminInvoice') WHERE name = 'protected' AND LOWER(type) = 'integer' AND \"notnull\" = 1"
+      }
+    ]
+  },
+  {
+    "id": "column.AdminTransaction.protected",
+    "label": "Add column protected on AdminTransaction",
+    "summary": "Adds column protected on AdminTransaction",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "protected",
+        "table": "AdminTransaction"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"protected\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "AdminTransaction",
+          "protected"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"protected\" on \"AdminTransaction\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"protected\"",
+        "sql": "ALTER TABLE \"AdminTransaction\" ADD COLUMN \"protected\" INTEGER DEFAULT 1 NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"protected\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "AdminTransaction",
+          "protected"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"protected\" on \"AdminTransaction\""
+        }
+      },
+      {
+        "description": "verify column \"protected\" on \"AdminTransaction\" has type INTEGER and is required",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('AdminTransaction') WHERE name = 'protected' AND LOWER(type) = 'integer' AND \"notnull\" = 1"
+      }
+    ]
+  },
+  {
+    "id": "column.Invoice.protected",
+    "label": "Add column protected on Invoice",
+    "summary": "Adds column protected on Invoice",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "protected",
+        "table": "Invoice"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"protected\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "Invoice",
+          "protected"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"protected\" on \"Invoice\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"protected\"",
+        "sql": "ALTER TABLE \"Invoice\" ADD COLUMN \"protected\" INTEGER DEFAULT 1 NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"protected\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "Invoice",
+          "protected"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"protected\" on \"Invoice\""
+        }
+      },
+      {
+        "description": "verify column \"protected\" on \"Invoice\" has type INTEGER and is required",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('Invoice') WHERE name = 'protected' AND LOWER(type) = 'integer' AND \"notnull\" = 1"
+      }
+    ]
+  },
+  {
+    "id": "column.InvoiceItem.protected",
+    "label": "Add column protected on InvoiceItem",
+    "summary": "Adds column protected on InvoiceItem",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "protected",
+        "table": "InvoiceItem"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"protected\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "InvoiceItem",
+          "protected"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"protected\" on \"InvoiceItem\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"protected\"",
+        "sql": "ALTER TABLE \"InvoiceItem\" ADD COLUMN \"protected\" INTEGER DEFAULT 1 NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"protected\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "InvoiceItem",
+          "protected"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"protected\" on \"InvoiceItem\""
+        }
+      },
+      {
+        "description": "verify column \"protected\" on \"InvoiceItem\" has type INTEGER and is required",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('InvoiceItem') WHERE name = 'protected' AND LOWER(type) = 'integer' AND \"notnull\" = 1"
+      }
+    ]
+  },
+  {
+    "id": "column.Payment.protected",
+    "label": "Add column protected on Payment",
+    "summary": "Adds column protected on Payment",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "protected",
+        "table": "Payment"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"protected\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "Payment",
+          "protected"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"protected\" on \"Payment\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"protected\"",
+        "sql": "ALTER TABLE \"Payment\" ADD COLUMN \"protected\" INTEGER DEFAULT 1 NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"protected\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "Payment",
+          "protected"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"protected\" on \"Payment\""
+        }
+      },
+      {
+        "description": "verify column \"protected\" on \"Payment\" has type INTEGER and is required",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('Payment') WHERE name = 'protected' AND LOWER(type) = 'integer' AND \"notnull\" = 1"
+      }
+    ]
+  },
+  {
+    "id": "column.PaymentAttempt.protected",
+    "label": "Add column protected on PaymentAttempt",
+    "summary": "Adds column protected on PaymentAttempt",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "protected",
+        "table": "PaymentAttempt"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"protected\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "PaymentAttempt",
+          "protected"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"protected\" on \"PaymentAttempt\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"protected\"",
+        "sql": "ALTER TABLE \"PaymentAttempt\" ADD COLUMN \"protected\" INTEGER DEFAULT 1 NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"protected\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "PaymentAttempt",
+          "protected"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"protected\" on \"PaymentAttempt\""
+        }
+      },
+      {
+        "description": "verify column \"protected\" on \"PaymentAttempt\" has type INTEGER and is required",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('PaymentAttempt') WHERE name = 'protected' AND LOWER(type) = 'integer' AND \"notnull\" = 1"
+      }
+    ]
+  },
+  {
+    "id": "column.PaymentVerification.protected",
+    "label": "Add column protected on PaymentVerification",
+    "summary": "Adds column protected on PaymentVerification",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "protected",
+        "table": "PaymentVerification"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"protected\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "PaymentVerification",
+          "protected"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"protected\" on \"PaymentVerification\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"protected\"",
+        "sql": "ALTER TABLE \"PaymentVerification\" ADD COLUMN \"protected\" INTEGER DEFAULT 1 NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"protected\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "PaymentVerification",
+          "protected"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"protected\" on \"PaymentVerification\""
+        }
+      },
+      {
+        "description": "verify column \"protected\" on \"PaymentVerification\" has type INTEGER and is required",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('PaymentVerification') WHERE name = 'protected' AND LOWER(type) = 'integer' AND \"notnull\" = 1"
+      }
+    ]
+  },
+  {
+    "id": "column.PaymentVerificationItem.protected",
+    "label": "Add column protected on PaymentVerificationItem",
+    "summary": "Adds column protected on PaymentVerificationItem",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "protected",
+        "table": "PaymentVerificationItem"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"protected\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "PaymentVerificationItem",
+          "protected"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"protected\" on \"PaymentVerificationItem\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"protected\"",
+        "sql": "ALTER TABLE \"PaymentVerificationItem\" ADD COLUMN \"protected\" INTEGER DEFAULT 1 NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"protected\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "PaymentVerificationItem",
+          "protected"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"protected\" on \"PaymentVerificationItem\""
+        }
+      },
+      {
+        "description": "verify column \"protected\" on \"PaymentVerificationItem\" has type INTEGER and is required",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('PaymentVerificationItem') WHERE name = 'protected' AND LOWER(type) = 'integer' AND \"notnull\" = 1"
+      }
+    ]
+  },
+  {
+    "id": "column.RefundRequest.protected",
+    "label": "Add column protected on RefundRequest",
+    "summary": "Adds column protected on RefundRequest",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "protected",
+        "table": "RefundRequest"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"protected\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "RefundRequest",
+          "protected"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"protected\" on \"RefundRequest\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"protected\"",
+        "sql": "ALTER TABLE \"RefundRequest\" ADD COLUMN \"protected\" INTEGER DEFAULT 1 NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"protected\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "RefundRequest",
+          "protected"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"protected\" on \"RefundRequest\""
+        }
+      },
+      {
+        "description": "verify column \"protected\" on \"RefundRequest\" has type INTEGER and is required",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('RefundRequest') WHERE name = 'protected' AND LOWER(type) = 'integer' AND \"notnull\" = 1"
+      }
+    ]
+  },
+  {
+    "id": "column.Transaction.protected",
+    "label": "Add column protected on Transaction",
+    "summary": "Adds column protected on Transaction",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "protected",
+        "table": "Transaction"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"protected\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "Transaction",
+          "protected"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"protected\" on \"Transaction\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"protected\"",
+        "sql": "ALTER TABLE \"Transaction\" ADD COLUMN \"protected\" INTEGER DEFAULT 1 NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"protected\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "Transaction",
+          "protected"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"protected\" on \"Transaction\""
+        }
+      },
+      {
+        "description": "verify column \"protected\" on \"Transaction\" has type INTEGER and is required",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('Transaction') WHERE name = 'protected' AND LOWER(type) = 'integer' AND \"notnull\" = 1"
+      }
+    ]
+  },
+  {
+    "id": "recreateTable.CreditNote",
+    "label": "Recreate table CreditNote",
+    "summary": "Recreates table CreditNote to apply schema changes: database/CreditNote/foreign-key:invoiceId->.Invoice(id); database/CreditNote/column:protected",
+    "operationClass": "widening",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "CreditNote"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"CreditNote\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "CreditNote"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"CreditNote\""
+        }
+      },
+      {
+        "description": "ensure temp table \"_prisma_new_CreditNote\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "_prisma_new_CreditNote"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "temp table \"_prisma_new_CreditNote\""
+        }
+      },
+      {
+        "description": "ensure table \"CreditNote\" has exactly the columns the rebuild copies or leaves out (amountDzd, appliedAt, appliedToInvoiceId, createdAt, creditNoteNumber, currency, id, invoiceId, issuedAt, reason, status, updatedAt, userId, uuid)",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('CreditNote')) = 14 AND (SELECT COUNT(*) FROM pragma_table_info('CreditNote') WHERE name IN ('amountDzd', 'appliedAt', 'appliedToInvoiceId', 'createdAt', 'creditNoteNumber', 'currency', 'id', 'invoiceId', 'issuedAt', 'reason', 'status', 'updatedAt', 'userId', 'uuid')) = 14"
+      }
+    ],
+    "execute": [
+      {
+        "description": "create new table \"_prisma_new_CreditNote\" with desired schema",
+        "sql": "CREATE TABLE \"_prisma_new_CreditNote\" (\n  \"amountDzd\" TEXT NOT NULL,\n  \"appliedAt\" TEXT,\n  \"appliedToInvoiceId\" INTEGER,\n  \"createdAt\" TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL,\n  \"creditNoteNumber\" TEXT NOT NULL,\n  \"currency\" TEXT DEFAULT 'DZD' NOT NULL,\n  \"id\" TEXT NOT NULL,\n  \"invoiceId\" INTEGER NOT NULL,\n  \"issuedAt\" TEXT,\n  \"protected\" INTEGER DEFAULT 1 NOT NULL,\n  \"reason\" TEXT NOT NULL,\n  \"status\" TEXT DEFAULT 'Draft' NOT NULL,\n  \"updatedAt\" TEXT NOT NULL,\n  \"userId\" INTEGER NOT NULL,\n  \"uuid\" TEXT NOT NULL,\n  PRIMARY KEY (\"id\"),\n  UNIQUE (\"creditNoteNumber\"),\n  UNIQUE (\"uuid\"),\n  FOREIGN KEY (\"invoiceId\") REFERENCES \"Invoice\" (\"id\") ON DELETE RESTRICT\n)"
+      },
+      {
+        "description": "copy data from \"CreditNote\" to \"_prisma_new_CreditNote\"",
+        "sql": "INSERT INTO \"_prisma_new_CreditNote\" (\"amountDzd\", \"appliedAt\", \"appliedToInvoiceId\", \"createdAt\", \"creditNoteNumber\", \"currency\", \"id\", \"invoiceId\", \"issuedAt\", \"reason\", \"status\", \"updatedAt\", \"userId\", \"uuid\") SELECT \"amountDzd\", \"appliedAt\", \"appliedToInvoiceId\", \"createdAt\", \"creditNoteNumber\", \"currency\", \"id\", \"invoiceId\", \"issuedAt\", \"reason\", \"status\", \"updatedAt\", \"userId\", \"uuid\" FROM \"CreditNote\""
+      },
+      {
+        "description": "drop old table \"CreditNote\"",
+        "sql": "DROP TABLE \"CreditNote\""
+      },
+      {
+        "description": "rename \"_prisma_new_CreditNote\" to \"CreditNote\"",
+        "sql": "ALTER TABLE \"_prisma_new_CreditNote\" RENAME TO \"CreditNote\""
+      },
+      {
+        "description": "recreate index \"CreditNote_invoiceId_idx_d5c4f70e\" on \"CreditNote\"",
+        "sql": "CREATE INDEX \"CreditNote_invoiceId_idx_d5c4f70e\" ON \"CreditNote\" (\"invoiceId\")"
+      },
+      {
+        "description": "recreate index \"CreditNote_status_idx_e98638ab\" on \"CreditNote\"",
+        "sql": "CREATE INDEX \"CreditNote_status_idx_e98638ab\" ON \"CreditNote\" (\"status\")"
+      },
+      {
+        "description": "recreate index \"CreditNote_userId_idx_a489d58a\" on \"CreditNote\"",
+        "sql": "CREATE INDEX \"CreditNote_userId_idx_a489d58a\" ON \"CreditNote\" (\"userId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"CreditNote\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "CreditNote"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"CreditNote\""
+        }
+      },
+      {
+        "description": "verify temp table \"_prisma_new_CreditNote\" is gone",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "_prisma_new_CreditNote"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "temp table \"_prisma_new_CreditNote\""
+        }
+      },
+      {
+        "description": "verify \"CreditNote\" is stored as the rebuilt table",
+        "sql": "SELECT (SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'CreditNote') = 'CREATE TABLE \"CreditNote\" (\n  \"amountDzd\" TEXT NOT NULL,\n  \"appliedAt\" TEXT,\n  \"appliedToInvoiceId\" INTEGER,\n  \"createdAt\" TEXT DEFAULT (strftime(''%Y-%m-%dT%H:%M:%fZ'',''now'')) NOT NULL,\n  \"creditNoteNumber\" TEXT NOT NULL,\n  \"currency\" TEXT DEFAULT ''DZD'' NOT NULL,\n  \"id\" TEXT NOT NULL,\n  \"invoiceId\" INTEGER NOT NULL,\n  \"issuedAt\" TEXT,\n  \"protected\" INTEGER DEFAULT 1 NOT NULL,\n  \"reason\" TEXT NOT NULL,\n  \"status\" TEXT DEFAULT ''Draft'' NOT NULL,\n  \"updatedAt\" TEXT NOT NULL,\n  \"userId\" INTEGER NOT NULL,\n  \"uuid\" TEXT NOT NULL,\n  PRIMARY KEY (\"id\"),\n  UNIQUE (\"creditNoteNumber\"),\n  UNIQUE (\"uuid\"),\n  FOREIGN KEY (\"invoiceId\") REFERENCES \"Invoice\" (\"id\") ON DELETE RESTRICT\n)'"
+      },
+      {
+        "description": "verify \"protected\" nullability on \"CreditNote\"",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('CreditNote') WHERE name = 'protected' AND \"notnull\" = 1"
+      },
+      {
+        "description": "verify foreign key (invoiceId) → Invoice(id) on \"CreditNote\"",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_foreign_key_list('CreditNote') f WHERE f.\"table\" = 'Invoice' AND f.on_delete = 'RESTRICT' AND f.on_update = 'NO ACTION' GROUP BY f.id HAVING COUNT(*) = 1 AND SUM(CASE WHEN (f.\"from\", f.\"to\") IN (('invoiceId', 'id')) THEN 1 ELSE 0 END) = 1)"
+      },
+      {
+        "description": "verify \"CreditNote\" has exactly 1 foreign keys",
+        "sql": "SELECT (SELECT COUNT(DISTINCT id) FROM pragma_foreign_key_list('CreditNote')) = 1"
+      }
+    ]
+  }
+]

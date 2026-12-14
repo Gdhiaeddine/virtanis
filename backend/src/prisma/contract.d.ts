@@ -16,7 +16,7 @@ import type {
 } from '@prisma/orm-sqlite/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'302bf1917047b92d95fe80503fb0b19249dc1f7329b60fa70c17a408238aacab'>;
+  StorageHashBase<'423c419093311e394b103069c23cc56392abb751718a673e4befe7fedcf787d8'>;
 export type ExecutionHash =
   ExecutionHashBase<'35055c74eedc3e60a7ce798ee10a67abd76c111c491c64fc2b62623379b6482a'>;
 export type ProfileHash =
@@ -1174,6 +1174,7 @@ export namespace Models {
     invoiceNumber: FieldOutputTypes['__unbound__']['AdminInvoice']['invoiceNumber'];
     issueDate: FieldOutputTypes['__unbound__']['AdminInvoice']['issueDate'];
     paymentEvidence: FieldOutputTypes['__unbound__']['AdminInvoice']['paymentEvidence'];
+    protected: FieldOutputTypes['__unbound__']['AdminInvoice']['protected'];
     status: FieldOutputTypes['__unbound__']['AdminInvoice']['status'];
     subtotalDzd: FieldOutputTypes['__unbound__']['AdminInvoice']['subtotalDzd'];
     taxDzd: FieldOutputTypes['__unbound__']['AdminInvoice']['taxDzd'];
@@ -1276,6 +1277,7 @@ export namespace Models {
     id: FieldOutputTypes['__unbound__']['AdminTransaction']['id'];
     invoiceNumber: FieldOutputTypes['__unbound__']['AdminTransaction']['invoiceNumber'];
     paymentMethod: FieldOutputTypes['__unbound__']['AdminTransaction']['paymentMethod'];
+    protected: FieldOutputTypes['__unbound__']['AdminTransaction']['protected'];
     reference: FieldOutputTypes['__unbound__']['AdminTransaction']['reference'];
     status: FieldOutputTypes['__unbound__']['AdminTransaction']['status'];
     updatedAt: FieldOutputTypes['__unbound__']['AdminTransaction']['updatedAt'];
@@ -1425,6 +1427,7 @@ export namespace Models {
     id: FieldOutputTypes['__unbound__']['CreditNote']['id'];
     invoiceId: FieldOutputTypes['__unbound__']['CreditNote']['invoiceId'];
     issuedAt: FieldOutputTypes['__unbound__']['CreditNote']['issuedAt'];
+    protected: FieldOutputTypes['__unbound__']['CreditNote']['protected'];
     reason: FieldOutputTypes['__unbound__']['CreditNote']['reason'];
     status: FieldOutputTypes['__unbound__']['CreditNote']['status'];
     updatedAt: FieldOutputTypes['__unbound__']['CreditNote']['updatedAt'];
@@ -1720,6 +1723,7 @@ export namespace Models {
     paidAt: FieldOutputTypes['__unbound__']['Invoice']['paidAt'];
     paymentEvidence: FieldOutputTypes['__unbound__']['Invoice']['paymentEvidence'];
     paymentMethod: FieldOutputTypes['__unbound__']['Invoice']['paymentMethod'];
+    protected: FieldOutputTypes['__unbound__']['Invoice']['protected'];
     status: FieldOutputTypes['__unbound__']['Invoice']['status'];
     subtotalDzd: FieldOutputTypes['__unbound__']['Invoice']['subtotalDzd'];
     taxDzd: FieldOutputTypes['__unbound__']['Invoice']['taxDzd'];
@@ -1740,6 +1744,7 @@ export namespace Models {
     id: FieldOutputTypes['__unbound__']['InvoiceItem']['id'];
     invoiceId: FieldOutputTypes['__unbound__']['InvoiceItem']['invoiceId'];
     orderItemId: FieldOutputTypes['__unbound__']['InvoiceItem']['orderItemId'];
+    protected: FieldOutputTypes['__unbound__']['InvoiceItem']['protected'];
     quantity: FieldOutputTypes['__unbound__']['InvoiceItem']['quantity'];
     sortOrder: FieldOutputTypes['__unbound__']['InvoiceItem']['sortOrder'];
     taxDzd: FieldOutputTypes['__unbound__']['InvoiceItem']['taxDzd'];
@@ -1862,6 +1867,7 @@ export namespace Models {
     method: FieldOutputTypes['__unbound__']['Payment']['method'];
     orderId: FieldOutputTypes['__unbound__']['Payment']['orderId'];
     paidAt: FieldOutputTypes['__unbound__']['Payment']['paidAt'];
+    protected: FieldOutputTypes['__unbound__']['Payment']['protected'];
     providerRef: FieldOutputTypes['__unbound__']['Payment']['providerRef'];
     reference: FieldOutputTypes['__unbound__']['Payment']['reference'];
     status: FieldOutputTypes['__unbound__']['Payment']['status'];
@@ -1882,6 +1888,7 @@ export namespace Models {
     currency: FieldOutputTypes['__unbound__']['PaymentAttempt']['currency'];
     id: FieldOutputTypes['__unbound__']['PaymentAttempt']['id'];
     paymentId: FieldOutputTypes['__unbound__']['PaymentAttempt']['paymentId'];
+    protected: FieldOutputTypes['__unbound__']['PaymentAttempt']['protected'];
     providerRef: FieldOutputTypes['__unbound__']['PaymentAttempt']['providerRef'];
     rawResponse: FieldOutputTypes['__unbound__']['PaymentAttempt']['rawResponse'];
     responseCode: FieldOutputTypes['__unbound__']['PaymentAttempt']['responseCode'];
@@ -1901,6 +1908,7 @@ export namespace Models {
     orderId: FieldOutputTypes['__unbound__']['PaymentVerification']['orderId'];
     paymentId: FieldOutputTypes['__unbound__']['PaymentVerification']['paymentId'];
     paymentMethod: FieldOutputTypes['__unbound__']['PaymentVerification']['paymentMethod'];
+    protected: FieldOutputTypes['__unbound__']['PaymentVerification']['protected'];
     receiptFile: FieldOutputTypes['__unbound__']['PaymentVerification']['receiptFile'];
     receiptMime: FieldOutputTypes['__unbound__']['PaymentVerification']['receiptMime'];
     reference: FieldOutputTypes['__unbound__']['PaymentVerification']['reference'];
@@ -1923,6 +1931,7 @@ export namespace Models {
     invoiceId: FieldOutputTypes['__unbound__']['PaymentVerificationItem']['invoiceId'];
     orderId: FieldOutputTypes['__unbound__']['PaymentVerificationItem']['orderId'];
     paymentMethod: FieldOutputTypes['__unbound__']['PaymentVerificationItem']['paymentMethod'];
+    protected: FieldOutputTypes['__unbound__']['PaymentVerificationItem']['protected'];
     receiptFile: FieldOutputTypes['__unbound__']['PaymentVerificationItem']['receiptFile'];
     reference: FieldOutputTypes['__unbound__']['PaymentVerificationItem']['reference'];
     status: FieldOutputTypes['__unbound__']['PaymentVerificationItem']['status'];
@@ -2122,6 +2131,7 @@ export namespace Models {
     evidence: FieldOutputTypes['__unbound__']['RefundRequest']['evidence'];
     id: FieldOutputTypes['__unbound__']['RefundRequest']['id'];
     processedAt: FieldOutputTypes['__unbound__']['RefundRequest']['processedAt'];
+    protected: FieldOutputTypes['__unbound__']['RefundRequest']['protected'];
     reason: FieldOutputTypes['__unbound__']['RefundRequest']['reason'];
     requestDate: FieldOutputTypes['__unbound__']['RefundRequest']['requestDate'];
     status: FieldOutputTypes['__unbound__']['RefundRequest']['status'];
@@ -2396,6 +2406,7 @@ export namespace Models {
     invoiceNumber: FieldOutputTypes['__unbound__']['Transaction']['invoiceNumber'];
     orderId: FieldOutputTypes['__unbound__']['Transaction']['orderId'];
     paymentMethod: FieldOutputTypes['__unbound__']['Transaction']['paymentMethod'];
+    protected: FieldOutputTypes['__unbound__']['Transaction']['protected'];
     reference: FieldOutputTypes['__unbound__']['Transaction']['reference'];
     status: FieldOutputTypes['__unbound__']['Transaction']['status'];
     userId: FieldOutputTypes['__unbound__']['Transaction']['userId'];
@@ -3475,6 +3486,16 @@ type ContractBase = Omit<
                   readonly nullable: true;
                   readonly many: false;
                 };
+                readonly protected: {
+                  readonly dataType: 'sqlite/boolean';
+                  readonly codecId: 'sqlite/boolean@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/boolean@1', true>;
+                  };
+                  readonly many: false;
+                };
                 readonly status: {
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
@@ -4181,6 +4202,16 @@ type ContractBase = Omit<
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly protected: {
+                  readonly dataType: 'sqlite/boolean';
+                  readonly codecId: 'sqlite/boolean@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/boolean@1', true>;
+                  };
                   readonly many: false;
                 };
                 readonly reference: {
@@ -5241,6 +5272,16 @@ type ContractBase = Omit<
                   readonly dataType: 'sqlite/datetime';
                   readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly protected: {
+                  readonly dataType: 'sqlite/boolean';
+                  readonly codecId: 'sqlite/boolean@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/boolean@1', true>;
+                  };
                   readonly many: false;
                 };
                 readonly reason: {
@@ -7363,6 +7404,16 @@ type ContractBase = Omit<
                   readonly nullable: true;
                   readonly many: false;
                 };
+                readonly protected: {
+                  readonly dataType: 'sqlite/boolean';
+                  readonly codecId: 'sqlite/boolean@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/boolean@1', true>;
+                  };
+                  readonly many: false;
+                };
                 readonly status: {
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
@@ -7514,6 +7565,16 @@ type ContractBase = Omit<
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
                   readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly protected: {
+                  readonly dataType: 'sqlite/boolean';
+                  readonly codecId: 'sqlite/boolean@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/boolean@1', true>;
+                  };
                   readonly many: false;
                 };
                 readonly quantity: {
@@ -8403,6 +8464,16 @@ type ContractBase = Omit<
                   readonly nullable: true;
                   readonly many: false;
                 };
+                readonly protected: {
+                  readonly dataType: 'sqlite/boolean';
+                  readonly codecId: 'sqlite/boolean@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/boolean@1', true>;
+                  };
+                  readonly many: false;
+                };
                 readonly providerRef: {
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
@@ -8551,6 +8622,16 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly protected: {
+                  readonly dataType: 'sqlite/boolean';
+                  readonly codecId: 'sqlite/boolean@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/boolean@1', true>;
+                  };
+                  readonly many: false;
+                };
                 readonly providerRef: {
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
@@ -8678,6 +8759,16 @@ type ContractBase = Omit<
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly protected: {
+                  readonly dataType: 'sqlite/boolean';
+                  readonly codecId: 'sqlite/boolean@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/boolean@1', true>;
+                  };
                   readonly many: false;
                 };
                 readonly receiptFile: {
@@ -8839,6 +8930,16 @@ type ContractBase = Omit<
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly protected: {
+                  readonly dataType: 'sqlite/boolean';
+                  readonly codecId: 'sqlite/boolean@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/boolean@1', true>;
+                  };
                   readonly many: false;
                 };
                 readonly receiptFile: {
@@ -10094,6 +10195,16 @@ type ContractBase = Omit<
                   readonly dataType: 'sqlite/datetime';
                   readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly protected: {
+                  readonly dataType: 'sqlite/boolean';
+                  readonly codecId: 'sqlite/boolean@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/boolean@1', true>;
+                  };
                   readonly many: false;
                 };
                 readonly reason: {
@@ -12177,6 +12288,16 @@ type ContractBase = Omit<
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly protected: {
+                  readonly dataType: 'sqlite/boolean';
+                  readonly codecId: 'sqlite/boolean@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/boolean@1', true>;
+                  };
                   readonly many: false;
                 };
                 readonly reference: {
@@ -14370,6 +14491,10 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
+              readonly protected: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/boolean@1' };
+              };
               readonly status: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
@@ -14405,6 +14530,7 @@ type ContractBase = Omit<
                 readonly invoiceNumber: { readonly column: 'invoiceNumber' };
                 readonly issueDate: { readonly column: 'issueDate' };
                 readonly paymentEvidence: { readonly column: 'paymentEvidence' };
+                readonly protected: { readonly column: 'protected' };
                 readonly status: { readonly column: 'status' };
                 readonly subtotalDzd: { readonly column: 'subtotalDzd' };
                 readonly taxDzd: { readonly column: 'taxDzd' };
@@ -14905,6 +15031,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
+              readonly protected: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/boolean@1' };
+              };
               readonly reference: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
@@ -14933,6 +15063,7 @@ type ContractBase = Omit<
                 readonly id: { readonly column: 'id' };
                 readonly invoiceNumber: { readonly column: 'invoiceNumber' };
                 readonly paymentMethod: { readonly column: 'paymentMethod' };
+                readonly protected: { readonly column: 'protected' };
                 readonly reference: { readonly column: 'reference' };
                 readonly status: { readonly column: 'status' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
@@ -15713,6 +15844,10 @@ type ContractBase = Omit<
                   readonly codecId: 'sqlite/datetime-temporal@1';
                 };
               };
+              readonly protected: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/boolean@1' };
+              };
               readonly reason: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
@@ -15761,6 +15896,7 @@ type ContractBase = Omit<
                 readonly id: { readonly column: 'id' };
                 readonly invoiceId: { readonly column: 'invoiceId' };
                 readonly issuedAt: { readonly column: 'issuedAt' };
+                readonly protected: { readonly column: 'protected' };
                 readonly reason: { readonly column: 'reason' };
                 readonly status: { readonly column: 'status' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
@@ -17386,6 +17522,10 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
+              readonly protected: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/boolean@1' };
+              };
               readonly status: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
@@ -17478,6 +17618,7 @@ type ContractBase = Omit<
                 readonly paidAt: { readonly column: 'paidAt' };
                 readonly paymentEvidence: { readonly column: 'paymentEvidence' };
                 readonly paymentMethod: { readonly column: 'paymentMethod' };
+                readonly protected: { readonly column: 'protected' };
                 readonly status: { readonly column: 'status' };
                 readonly subtotalDzd: { readonly column: 'subtotalDzd' };
                 readonly taxDzd: { readonly column: 'taxDzd' };
@@ -17516,6 +17657,10 @@ type ContractBase = Omit<
               readonly orderItemId: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly protected: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/boolean@1' };
               };
               readonly quantity: {
                 readonly nullable: false;
@@ -17562,6 +17707,7 @@ type ContractBase = Omit<
                 readonly id: { readonly column: 'id' };
                 readonly invoiceId: { readonly column: 'invoiceId' };
                 readonly orderItemId: { readonly column: 'orderItemId' };
+                readonly protected: { readonly column: 'protected' };
                 readonly quantity: { readonly column: 'quantity' };
                 readonly sortOrder: { readonly column: 'sortOrder' };
                 readonly taxDzd: { readonly column: 'taxDzd' };
@@ -18186,6 +18332,10 @@ type ContractBase = Omit<
                   readonly codecId: 'sqlite/datetime-temporal@1';
                 };
               };
+              readonly protected: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/boolean@1' };
+              };
               readonly providerRef: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
@@ -18275,6 +18425,7 @@ type ContractBase = Omit<
                 readonly method: { readonly column: 'method' };
                 readonly orderId: { readonly column: 'orderId' };
                 readonly paidAt: { readonly column: 'paidAt' };
+                readonly protected: { readonly column: 'protected' };
                 readonly providerRef: { readonly column: 'providerRef' };
                 readonly reference: { readonly column: 'reference' };
                 readonly status: { readonly column: 'status' };
@@ -18319,6 +18470,10 @@ type ContractBase = Omit<
               readonly paymentId: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly protected: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/boolean@1' };
               };
               readonly providerRef: {
                 readonly nullable: true;
@@ -18366,6 +18521,7 @@ type ContractBase = Omit<
                 readonly currency: { readonly column: 'currency' };
                 readonly id: { readonly column: 'id' };
                 readonly paymentId: { readonly column: 'paymentId' };
+                readonly protected: { readonly column: 'protected' };
                 readonly providerRef: { readonly column: 'providerRef' };
                 readonly rawResponse: { readonly column: 'rawResponse' };
                 readonly responseCode: { readonly column: 'responseCode' };
@@ -18418,6 +18574,10 @@ type ContractBase = Omit<
               readonly paymentMethod: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly protected: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/boolean@1' };
               };
               readonly receiptFile: {
                 readonly nullable: false;
@@ -18490,6 +18650,7 @@ type ContractBase = Omit<
                 readonly orderId: { readonly column: 'orderId' };
                 readonly paymentId: { readonly column: 'paymentId' };
                 readonly paymentMethod: { readonly column: 'paymentMethod' };
+                readonly protected: { readonly column: 'protected' };
                 readonly receiptFile: { readonly column: 'receiptFile' };
                 readonly receiptMime: { readonly column: 'receiptMime' };
                 readonly reference: { readonly column: 'reference' };
@@ -18543,6 +18704,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
+              readonly protected: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/boolean@1' };
+              };
               readonly receiptFile: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
@@ -18578,6 +18743,7 @@ type ContractBase = Omit<
                 readonly invoiceId: { readonly column: 'invoiceId' };
                 readonly orderId: { readonly column: 'orderId' };
                 readonly paymentMethod: { readonly column: 'paymentMethod' };
+                readonly protected: { readonly column: 'protected' };
                 readonly receiptFile: { readonly column: 'receiptFile' };
                 readonly reference: { readonly column: 'reference' };
                 readonly status: { readonly column: 'status' };
@@ -19626,6 +19792,10 @@ type ContractBase = Omit<
                   readonly codecId: 'sqlite/datetime-temporal@1';
                 };
               };
+              readonly protected: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/boolean@1' };
+              };
               readonly reason: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
@@ -19683,6 +19853,7 @@ type ContractBase = Omit<
                 readonly evidence: { readonly column: 'evidence' };
                 readonly id: { readonly column: 'id' };
                 readonly processedAt: { readonly column: 'processedAt' };
+                readonly protected: { readonly column: 'protected' };
                 readonly reason: { readonly column: 'reason' };
                 readonly requestDate: { readonly column: 'requestDate' };
                 readonly status: { readonly column: 'status' };
@@ -21239,6 +21410,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
+              readonly protected: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/boolean@1' };
+              };
               readonly reference: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
@@ -21295,6 +21470,7 @@ type ContractBase = Omit<
                 readonly invoiceNumber: { readonly column: 'invoiceNumber' };
                 readonly orderId: { readonly column: 'orderId' };
                 readonly paymentMethod: { readonly column: 'paymentMethod' };
+                readonly protected: { readonly column: 'protected' };
                 readonly reference: { readonly column: 'reference' };
                 readonly status: { readonly column: 'status' };
                 readonly userId: { readonly column: 'userId' };

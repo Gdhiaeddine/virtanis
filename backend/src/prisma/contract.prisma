@@ -755,6 +755,7 @@ model Invoice {
   paidAt DatetimeTemporal?
   createdAt DatetimeTemporal      @default(now())
   updatedAt       temporal.UpdatedAt
+  protected       Boolean       @default(true)
 
   itemsNormalized InvoiceItem[]
   payments        Payment[]
@@ -781,6 +782,7 @@ model InvoiceItem {
   currency      String       @default("DZD")
   sortOrder     Int      @default(0)
   createdAt DatetimeTemporal @default(now())
+  protected     Boolean       @default(true)
 
   @@index([invoiceId])
   @@index([orderItemId])
@@ -802,6 +804,7 @@ model Transaction {
   status        String       // Succeeded, Pending, Failed
   reference     String
   createdAt DatetimeTemporal     @default(now())
+  protected   Boolean       @default(true)
 
   @@index([userId])
   @@index([status])
@@ -828,6 +831,7 @@ model Payment {
   failureReason   String?
   createdAt DatetimeTemporal      @default(now())
   updatedAt       temporal.UpdatedAt
+  protected       Boolean       @default(true)
 
   attempts        PaymentAttempt[]
   verification    PaymentVerification?
@@ -854,6 +858,7 @@ model PaymentAttempt {
   rawResponse     Json?
   attemptedAt DatetimeTemporal          @default(now())
   completedAt DatetimeTemporal?
+  protected   Boolean       @default(true)
 
   @@index([paymentId])
   @@index([status])
@@ -880,6 +885,7 @@ model PaymentVerification {
   reviewNotes     String?
   createdAt DatetimeTemporal              @default(now())
   updatedAt       temporal.UpdatedAt
+  protected       Boolean       @default(true)
 
   @@index([customerId])
   @@index([status])
@@ -891,7 +897,7 @@ model CreditNote {
   uuid            String           @unique @onCreate(uuid())
   creditNoteNumber String          @unique
   invoiceId       Int
-  invoice         Invoice          @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  invoice         Invoice          @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
   userId          Int
   amountDzd       Decimal
   currency        String       @default("DZD")
@@ -902,6 +908,7 @@ model CreditNote {
   appliedToInvoiceId Int?
   createdAt DatetimeTemporal         @default(now())
   updatedAt       temporal.UpdatedAt
+  protected       Boolean       @default(true)
 
   @@index([invoiceId])
   @@index([userId])
@@ -925,6 +932,7 @@ model RefundRequest {
   processedAt DatetimeTemporal?
   createdAt DatetimeTemporal  @default(now())
   updatedAt     temporal.UpdatedAt
+  protected       Boolean       @default(true)
 
   @@index([userId])
   @@index([status])
@@ -1151,6 +1159,7 @@ model AdminInvoice {
   updatedAt           temporal.UpdatedAt
   deletedAt           DatetimeTemporal?
   deletedBy           Int?
+  protected           Boolean       @default(true)
 
   @@index([customerId])
   @@index([status])
@@ -1171,6 +1180,7 @@ model PaymentVerificationItem {
   status            String    // Pending, Approved, Rejected, Info Requested
   createdAt DatetimeTemporal  @default(now())
   updatedAt         temporal.UpdatedAt
+  protected       Boolean       @default(true)
 
   @@index([customerId])
   @@index([status])
@@ -1190,6 +1200,7 @@ model AdminTransaction {
   updatedAt       temporal.UpdatedAt
   deletedAt       DatetimeTemporal?
   deletedBy       Int?
+  protected       Boolean       @default(true)
 
   @@index([customerName])
   @@index([status])

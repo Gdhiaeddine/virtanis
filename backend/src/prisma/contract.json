@@ -2471,6 +2471,13 @@
                   "kind": "scalar"
                 }
               },
+              "protected": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/boolean@1",
+                  "kind": "scalar"
+                }
+              },
               "status": {
                 "nullable": false,
                 "type": {
@@ -2541,6 +2548,9 @@
                 },
                 "paymentEvidence": {
                   "column": "paymentEvidence"
+                },
+                "protected": {
+                  "column": "protected"
                 },
                 "status": {
                   "column": "status"
@@ -3418,6 +3428,13 @@
                   "kind": "scalar"
                 }
               },
+              "protected": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/boolean@1",
+                  "kind": "scalar"
+                }
+              },
               "reference": {
                 "nullable": false,
                 "type": {
@@ -3472,6 +3489,9 @@
                 },
                 "paymentMethod": {
                   "column": "paymentMethod"
+                },
+                "protected": {
+                  "column": "protected"
                 },
                 "reference": {
                   "column": "reference"
@@ -4786,6 +4806,13 @@
                   "kind": "scalar"
                 }
               },
+              "protected": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/boolean@1",
+                  "kind": "scalar"
+                }
+              },
               "reason": {
                 "nullable": false,
                 "type": {
@@ -4874,6 +4901,9 @@
                 },
                 "issuedAt": {
                   "column": "issuedAt"
+                },
+                "protected": {
+                  "column": "protected"
                 },
                 "reason": {
                   "column": "reason"
@@ -7588,6 +7618,13 @@
                   "kind": "scalar"
                 }
               },
+              "protected": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/boolean@1",
+                  "kind": "scalar"
+                }
+              },
               "status": {
                 "nullable": false,
                 "type": {
@@ -7745,6 +7782,9 @@
                 "paymentMethod": {
                   "column": "paymentMethod"
                 },
+                "protected": {
+                  "column": "protected"
+                },
                 "status": {
                   "column": "status"
                 },
@@ -7812,6 +7852,13 @@
                 "nullable": true,
                 "type": {
                   "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "protected": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/boolean@1",
                   "kind": "scalar"
                 }
               },
@@ -7888,6 +7935,9 @@
                 },
                 "orderItemId": {
                   "column": "orderItemId"
+                },
+                "protected": {
+                  "column": "protected"
                 },
                 "quantity": {
                   "column": "quantity"
@@ -8944,6 +8994,13 @@
                   "kind": "scalar"
                 }
               },
+              "protected": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/boolean@1",
+                  "kind": "scalar"
+                }
+              },
               "providerRef": {
                 "nullable": true,
                 "type": {
@@ -9093,6 +9150,9 @@
                 "paidAt": {
                   "column": "paidAt"
                 },
+                "protected": {
+                  "column": "protected"
+                },
                 "providerRef": {
                   "column": "providerRef"
                 },
@@ -9164,6 +9224,13 @@
                 "nullable": false,
                 "type": {
                   "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "protected": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/boolean@1",
                   "kind": "scalar"
                 }
               },
@@ -9249,6 +9316,9 @@
                 },
                 "paymentId": {
                   "column": "paymentId"
+                },
+                "protected": {
+                  "column": "protected"
                 },
                 "providerRef": {
                   "column": "providerRef"
@@ -9339,6 +9409,13 @@
                 "nullable": false,
                 "type": {
                   "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "protected": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/boolean@1",
                   "kind": "scalar"
                 }
               },
@@ -9462,6 +9539,9 @@
                 "paymentMethod": {
                   "column": "paymentMethod"
                 },
+                "protected": {
+                  "column": "protected"
+                },
                 "receiptFile": {
                   "column": "receiptFile"
                 },
@@ -9559,6 +9639,13 @@
                   "kind": "scalar"
                 }
               },
+              "protected": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/boolean@1",
+                  "kind": "scalar"
+                }
+              },
               "receiptFile": {
                 "nullable": false,
                 "type": {
@@ -9624,6 +9711,9 @@
                 },
                 "paymentMethod": {
                   "column": "paymentMethod"
+                },
+                "protected": {
+                  "column": "protected"
                 },
                 "receiptFile": {
                   "column": "receiptFile"
@@ -11354,6 +11444,13 @@
                   "kind": "scalar"
                 }
               },
+              "protected": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/boolean@1",
+                  "kind": "scalar"
+                }
+              },
               "reason": {
                 "nullable": false,
                 "type": {
@@ -11444,6 +11541,9 @@
                 },
                 "processedAt": {
                   "column": "processedAt"
+                },
+                "protected": {
+                  "column": "protected"
                 },
                 "reason": {
                   "column": "reason"
@@ -14065,6 +14165,13 @@
                   "plane": "domain"
                 }
               },
+              "protected": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/boolean@1",
+                  "kind": "scalar"
+                }
+              },
               "reference": {
                 "nullable": false,
                 "type": {
@@ -14156,6 +14263,9 @@
                 },
                 "paymentMethod": {
                   "column": "paymentMethod"
+                },
+                "protected": {
+                  "column": "protected"
                 },
                 "reference": {
                   "column": "reference"
@@ -16259,6 +16369,15 @@
                   "dataType": "sqlite/text",
                   "nullable": true
                 },
+                "protected": {
+                  "codecId": "sqlite/boolean@1",
+                  "dataType": "sqlite/boolean",
+                  "default": {
+                    "kind": "literal",
+                    "value": true
+                  },
+                  "nullable": false
+                },
                 "status": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
@@ -16977,6 +17096,15 @@
                 "paymentMethod": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "protected": {
+                  "codecId": "sqlite/boolean@1",
+                  "dataType": "sqlite/boolean",
+                  "default": {
+                    "kind": "literal",
+                    "value": true
+                  },
                   "nullable": false
                 },
                 "reference": {
@@ -18078,6 +18206,15 @@
                   "dataType": "sqlite/datetime",
                   "nullable": true
                 },
+                "protected": {
+                  "codecId": "sqlite/boolean@1",
+                  "dataType": "sqlite/boolean",
+                  "default": {
+                    "kind": "literal",
+                    "value": true
+                  },
+                  "nullable": false
+                },
                 "reason": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
@@ -18119,7 +18256,7 @@
                   "index": {
                     "name": "CreditNote_invoiceId_idx_d5c4f70e"
                   },
-                  "onDelete": "cascade",
+                  "onDelete": "restrict",
                   "source": {
                     "columns": [
                       "invoiceId"
@@ -20428,6 +20565,15 @@
                   "dataType": "sqlite/text",
                   "nullable": true
                 },
+                "protected": {
+                  "codecId": "sqlite/boolean@1",
+                  "dataType": "sqlite/boolean",
+                  "default": {
+                    "kind": "literal",
+                    "value": true
+                  },
+                  "nullable": false
+                },
                 "status": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
@@ -20618,6 +20764,15 @@
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
                   "nullable": true
+                },
+                "protected": {
+                  "codecId": "sqlite/boolean@1",
+                  "dataType": "sqlite/boolean",
+                  "default": {
+                    "kind": "literal",
+                    "value": true
+                  },
+                  "nullable": false
                 },
                 "quantity": {
                   "codecId": "sqlite/integer@1",
@@ -21597,6 +21752,15 @@
                   "dataType": "sqlite/datetime",
                   "nullable": true
                 },
+                "protected": {
+                  "codecId": "sqlite/boolean@1",
+                  "dataType": "sqlite/boolean",
+                  "default": {
+                    "kind": "literal",
+                    "value": true
+                  },
+                  "nullable": false
+                },
                 "providerRef": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
@@ -21777,6 +21941,15 @@
                   "dataType": "sqlite/text",
                   "nullable": false
                 },
+                "protected": {
+                  "codecId": "sqlite/boolean@1",
+                  "dataType": "sqlite/boolean",
+                  "default": {
+                    "kind": "literal",
+                    "value": true
+                  },
+                  "nullable": false
+                },
                 "providerRef": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
@@ -21914,6 +22087,15 @@
                 "paymentMethod": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "protected": {
+                  "codecId": "sqlite/boolean@1",
+                  "dataType": "sqlite/boolean",
+                  "default": {
+                    "kind": "literal",
+                    "value": true
+                  },
                   "nullable": false
                 },
                 "receiptFile": {
@@ -22092,6 +22274,15 @@
                 "paymentMethod": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "protected": {
+                  "codecId": "sqlite/boolean@1",
+                  "dataType": "sqlite/boolean",
+                  "default": {
+                    "kind": "literal",
+                    "value": true
+                  },
                   "nullable": false
                 },
                 "receiptFile": {
@@ -23436,6 +23627,15 @@
                   "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "nullable": true
+                },
+                "protected": {
+                  "codecId": "sqlite/boolean@1",
+                  "dataType": "sqlite/boolean",
+                  "default": {
+                    "kind": "literal",
+                    "value": true
+                  },
+                  "nullable": false
                 },
                 "reason": {
                   "codecId": "sqlite/text@1",
@@ -25866,6 +26066,15 @@
                     "plane": "storage"
                   }
                 },
+                "protected": {
+                  "codecId": "sqlite/boolean@1",
+                  "dataType": "sqlite/boolean",
+                  "default": {
+                    "kind": "literal",
+                    "value": true
+                  },
+                  "nullable": false
+                },
                 "reference": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
@@ -27383,7 +27592,7 @@
         "id": "__unbound__"
       }
     },
-    "storageHash": "302bf1917047b92d95fe80503fb0b19249dc1f7329b60fa70c17a408238aacab"
+    "storageHash": "423c419093311e394b103069c23cc56392abb751718a673e4befe7fedcf787d8"
   },
   "execution": {
     "executionHash": "35055c74eedc3e60a7ce798ee10a67abd76c111c491c64fc2b62623379b6482a",
