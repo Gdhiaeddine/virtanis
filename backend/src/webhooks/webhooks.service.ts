@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import { HttpException, Injectable } from '@nestjs/common';
 import { Resend } from 'resend';
 import { ProvisionServiceProcessor } from '../queue/processors/provision-service.processor.js';
+import { PrismaService } from '../prisma/prisma.service.js';
 import type { ChargilyWebhookEvent } from './webhooks.dto.js';
 import type { ProvisionServiceJob } from '../queue/queue.types.js';
 import { readJsonFile, writeJsonFile, DATA_DIR } from '../common/json-file.js';
@@ -66,6 +67,7 @@ async function saveWebhookIdempotency(eventId: string): Promise<void> {
 export class WebhooksService {
   constructor(
     private readonly provisionProcessor: ProvisionServiceProcessor,
+    private readonly prisma: PrismaService,
   ) {}
 
   async handleChargily(rawBody: Buffer | undefined, signature?: string) {
@@ -124,6 +126,25 @@ export class WebhooksService {
         paymentMethod: 'chargily',
       };
 
+      // Commit the payment confirmation first: the audit row, the order
+      // status and the payment ledger move together, so a crash can never
+      // leave an order marked Paid without its ledger entry.
+      try {
+        await this.recordPaymentConfirmation({
+          orderId,
+          checkoutId,
+          amountDzd: totalAmountDzd,
+          eventType: event.type,
+          rawPayload: payload,
+        });
+      } catch (err) {
+        // Nothing was committed, so a 5xx lets Chargily retry cleanly.
+        console.error('Failed to record Chargily payment confirmation:', err);
+        throw new HttpException('Unable to record payment confirmation.', 500);
+      }
+
+      // Enqueue only after the commit — the worker must never pick up an
+      // order that is still Pending_Payment.
       try {
         await this.provisionProcessor.scheduleProvision(provisionJob);
       } catch (err) {
@@ -162,5 +183,100 @@ export class WebhooksService {
     }
 
     return { received: true };
+  }
+
+  /**
+   * Commits a confirmed payment as one unit: the inbound-event audit row,
+   * the order flipping to `Paid`, and the `Payment` + `Transaction` ledger
+   * rows all land together or not at all.
+   *
+   * Each ledger write is guarded by its own natural key, so a delivery that
+   * slips past the JSON idempotency store cannot double-record. The whole
+   * block runs before the provisioning job is enqueued, so the worker never
+   * picks up an order that is still `Pending_Payment`.
+   */
+  private async recordPaymentConfirmation(input: {
+    orderId: string;
+    checkoutId: string | undefined;
+    amountDzd: number;
+    eventType: string;
+    /** The raw, already-signature-verified request body. */
+    rawPayload: string;
+  }): Promise<void> {
+    await this.prisma.db.transaction(
+      async (tx) => {
+        const webhookEvent = await tx.orm.WebhookEvent.create({
+          source: 'chargily',
+          eventType: input.eventType,
+          // Re-parsing the body we already verified yields a plain JSON
+          // value; the event interface has no index signature and so is not
+          // assignable to the column's JSON type.
+          payload: JSON.parse(input.rawPayload),
+          processed: false,
+        });
+
+        const order = await tx.orm.Order.where({
+          orderId: input.orderId,
+        }).first();
+
+        if (order) {
+          await tx.orm.Order.where({ orderId: order.orderId }).update({
+            status: 'Paid',
+          });
+
+          // One row per provider checkout, falling back to the order when
+          // the delivery carries no checkout id.
+          const dedupeKey = input.checkoutId ?? order.orderId;
+          const payment = input.checkoutId
+            ? await tx.orm.Payment.where({
+                providerRef: input.checkoutId,
+              }).first()
+            : await tx.orm.Payment.where({ reference: order.orderId }).first();
+          if (!payment) {
+            await tx.orm.Payment.create({
+              uuid: crypto.randomUUID(),
+              userId: order.userId,
+              orderId: order.id,
+              amountDzd: input.amountDzd,
+              currency: 'DZD',
+              method: 'Chargily',
+              status: 'Succeeded',
+              reference: order.orderId,
+              providerRef: input.checkoutId ?? null,
+              metadata: { eventType: input.eventType },
+              paidAt: new Date(),
+            });
+          }
+
+          const ledgered = await tx.orm.Transaction.where({
+            reference: dedupeKey,
+          }).first();
+          if (!ledgered) {
+            await tx.orm.Transaction.create({
+              uuid: crypto.randomUUID(),
+              userId: order.userId,
+              date: new Date(),
+              // This flow does not issue an Invoice row yet, so the ledger
+              // entry borrows the order id as its document number.
+              invoiceNumber: `INV-${order.orderId}`,
+              orderId: order.id,
+              paymentMethod: 'Chargily',
+              amountDzd: input.amountDzd,
+              status: 'Succeeded',
+              reference: dedupeKey,
+            });
+          }
+        }
+
+        await tx.orm.WebhookEvent.where({ id: webhookEvent.id }).update({
+          processed: true,
+          processedAt: new Date(),
+        });
+      },
+      {
+        isolationLevel: 'Serializable',
+        timeout: 5000,
+      },
+    );
   }
 }

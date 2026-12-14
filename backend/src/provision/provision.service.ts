@@ -14,12 +14,14 @@ import type {
   ProvisionBody,
   ProvisionOrderInput,
 } from './provision.dto.js';
+import { PrismaService } from '../prisma/prisma.service.js';
 
 @Injectable()
 export class ProvisionService {
   constructor(
     private readonly users: UsersRepository,
     private readonly portal: PortalRepository,
+    private readonly prisma: PrismaService,
     @Inject(HOSTING_PANEL) private readonly hostingPanel: IHostingPanel,
     @Inject(VPS_HYPERVISOR) private readonly vpsHypervisor: IVpsHypervisor,
     @Inject(DNS_PROVIDER) private readonly dnsProvider: IDnsProvider,
@@ -72,6 +74,19 @@ export class ProvisionService {
       const renew = new Date(now);
       renew.setMonth(renew.getMonth() + 1);
       const serviceId = `vps_${crypto.randomBytes(4).toString('hex')}`;
+
+      await this.recordProvisionedService({
+        orderId: input.orderId,
+        domain: cleanDomain,
+        planId: vpsPlan.id,
+        planName: vpsPlan.name,
+        priceDzd: vpsPlan.priceDzd,
+        renewsAt: renew,
+        vps: {
+          provisioned,
+          backupSchedule: 'Daily at 03:00 UTC (7-day retention)',
+        },
+      });
 
       await this.portal.mutateSnapshot(targetUserId, input.email, (snap) => {
         snap.vps.unshift({
@@ -148,6 +163,23 @@ export class ProvisionService {
     renew.setFullYear(renew.getFullYear() + 1);
     const serviceId = `hst_${crypto.randomBytes(4).toString('hex')}`;
 
+    await this.recordProvisionedService({
+      orderId: input.orderId,
+      domain: cleanDomain,
+      planId: webPlan.id,
+      planName: `${webPlan.name} Hosting`,
+      priceDzd: webPlan.priceDzd,
+      renewsAt: renew,
+      hosting: {
+        provisioned,
+        diskLimitGb: pkg.diskGb,
+        mailboxesLimit: pkg.mailboxes,
+        databasesLimit: pkg.databases,
+        trafficLimitGb: pkg.diskGb * 30,
+        phpVersion: pkg.nodejs ? 'PHP 8.3 + Node 20' : 'PHP 8.3',
+      },
+    });
+
     await this.portal.mutateSnapshot(targetUserId, input.email, (snap) => {
       snap.hosting.unshift({
         id: serviceId,
@@ -216,5 +248,164 @@ export class ProvisionService {
     });
 
     return { status: 'active', serviceId, ipAddress: provisioned.ipAddress };
+  }
+
+  /**
+   * Mirrors a completed provisioning into Prisma as one unit: the order
+   * flips to `Active`, the subscription is activated with the credentials the
+   * provider handed back, and the concrete service row is created — all or
+   * nothing, so a crash can never leave an Active order without the service
+   * it paid for.
+   *
+   * Both lookups key off the order id, which checkout writes onto the
+   * subscription, so the three rows are tied to the same purchase rather than
+   * guessed from plan + domain.
+   *
+   * The provider call that precedes this cannot be rolled back, so a failure
+   * here is logged rather than thrown: the portal snapshot and the welcome
+   * email must still reflect the account that now exists at the provider.
+   * Each service write is guarded, so a BullMQ retry does not duplicate a
+   * row that already landed.
+   */
+  private async recordProvisionedService(input: {
+    orderId: string;
+    domain: string;
+    planId: string;
+    planName: string;
+    priceDzd: number;
+    renewsAt: Date;
+    vps?: { provisioned: ProvisionedVpsResult; backupSchedule: string };
+    hosting?: {
+      provisioned: ProvisionedHostingResult;
+      diskLimitGb: number;
+      mailboxesLimit: number;
+      databasesLimit: number;
+      trafficLimitGb: number;
+      phpVersion: string;
+    };
+  }): Promise<void> {
+    try {
+      await this.prisma.db.transaction(
+        async (tx) => {
+          const order = await tx.orm.Order.where({
+            orderId: input.orderId,
+          }).first();
+
+          if (order) {
+            await tx.orm.Order.where({ orderId: order.orderId }).update({
+              status: 'Active',
+            });
+          }
+
+          const subscription = await tx.orm.Subscription.where({
+            orderId: input.orderId,
+          }).first();
+
+          if (subscription && input.hosting) {
+            const { provisioned, ...limits } = input.hosting;
+            await tx.orm.Subscription.where({ id: subscription.id }).update({
+              status: 'Active',
+              username: provisioned.username,
+              ftpHost: `ftp.${provisioned.serverName}`,
+              ftpPort: 21,
+              controlPanelUrl: provisioned.controlPanelUrl,
+              nameservers: provisioned.nameservers,
+              diskLimitGb: limits.diskLimitGb,
+              mailboxesLimit: limits.mailboxesLimit,
+              databasesLimit: limits.databasesLimit,
+              trafficLimitGb: limits.trafficLimitGb,
+              websites: [
+                {
+                  id: `web_${crypto.randomBytes(4).toString('hex')}`,
+                  domain: input.domain,
+                  kind: 'Primary',
+                  documentRoot: '/public_html',
+                  phpVersion: limits.phpVersion,
+                  status: 'Active',
+                },
+              ],
+            });
+          } else if (subscription) {
+            await tx.orm.Subscription.where({ id: subscription.id }).update({
+              status: 'Active',
+            });
+          }
+
+          if (input.vps) {
+            const existing = await tx.orm.VpsServer.where({
+              hostname: input.vps.provisioned.hostname,
+            }).first();
+
+            if (!existing) {
+              await tx.orm.VpsServer.create({
+                uuid: crypto.randomUUID(),
+                userId: subscription?.userId ?? null,
+                name: `vps-${input.vps.provisioned.vmId}`,
+                hostname: input.vps.provisioned.hostname,
+                planName: input.planName,
+                os: input.vps.provisioned.os,
+                location: input.vps.provisioned.location,
+                publicIp: input.vps.provisioned.publicIp,
+                additionalIps: [],
+                reverseDns: input.vps.provisioned.hostname,
+                vcpu: input.vps.provisioned.vcpu,
+                ramGb: input.vps.provisioned.ramGb,
+                diskGb: input.vps.provisioned.diskGb,
+                diskUsedGb: 2,
+                bandwidthTb: input.vps.provisioned.bandwidthTb,
+                bandwidthUsedGb: 0,
+                cpuPercent: 4,
+                ramPercent: 12,
+                sshUser: 'root',
+                sshPort: 22,
+                status: 'Active',
+                powerState: 'Running',
+                priceDzd: input.priceDzd,
+                renewsAt: input.renewsAt,
+                backupSchedule: input.vps.backupSchedule,
+              });
+            }
+          }
+
+          if (input.hosting && subscription) {
+            const existing = await tx.orm.HostingService.where({
+              subscriptionId: subscription.id,
+              name: input.domain,
+            }).first();
+
+            if (!existing) {
+              await tx.orm.HostingService.create({
+                subscriptionId: subscription.id,
+                serviceType: 'WEBSITE',
+                name: input.domain,
+                status: 'Active',
+                providerId: null,
+                providerRef: input.hosting.provisioned.username,
+                config: {
+                  provider: input.hosting.provisioned.provider,
+                  packageName: input.hosting.provisioned.packageName,
+                  serverName: input.hosting.provisioned.serverName,
+                  ipAddress: input.hosting.provisioned.ipAddress,
+                  controlPanelUrl: input.hosting.provisioned.controlPanelUrl,
+                  documentRoot: '/public_html',
+                  phpVersion: input.hosting.phpVersion,
+                },
+                metadata: {
+                  orderId: input.orderId,
+                  planId: input.planId,
+                  planName: input.planName,
+                },
+              });
+            }
+          }
+        },
+        {
+          isolationLevel: 'Serializable',
+          timeout: 5000,
+        },
+      );
+    } catch (err) {
+      console.error('Failed to mirror provisioning into Prisma:', err);
+    }
   }
 }

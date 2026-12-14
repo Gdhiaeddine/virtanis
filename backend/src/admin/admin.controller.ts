@@ -13,7 +13,7 @@ import { requireSession } from '../auth/session.js';
 import { isAdminRole, SESSION_COOKIE_NAME } from '../auth/session.js';
 import { AdminService } from './admin.service.js';
 import { DeadLetterProcessor } from '../queue/processors/dead-letter.processor.js';
-import { QUEUE_NAMES, type QueueName } from '../queue/queue.types.js';
+import { type QueueName } from '../queue/queue.types.js';
 
 @Controller('admin')
 export class AdminController {

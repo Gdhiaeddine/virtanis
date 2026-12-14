@@ -20,9 +20,37 @@ describe('PrismaService', () => {
     expect(service.db).toBe(db);
   });
 
-  it('exposes the emitted contract with its starter models', () => {
+  it('exposes the emitted contract with the full entity set', () => {
     const roots = contract.roots as Record<string, unknown>;
-    expect(Object.keys(roots).sort()).toEqual(['Post', 'User']);
+    const models = Object.keys(roots).sort();
+
+    // Core entities required by the 5.2 database-entity audit
+    for (const required of [
+      'User',
+      'UserSession',
+      'Role',
+      'Permission',
+      'RolePermission',
+      'CustomerAddress',
+      'Subscription',
+      'Order',
+      'Invoice',
+      'Transaction',
+      'Ticket',
+      'TicketReply',
+      'StaffMember',
+      'Domain',
+      'DnsRecord',
+      'ProvisioningJob',
+      'ActivityEvent',
+      'AuditLogEntry',
+      'WebhookEvent',
+    ]) {
+      expect(models).toContain(required);
+    }
+
+    // No leftover starter models from the original contract
+    expect(models).not.toContain('Post');
   });
 
   it('closes the client on shutdown without requiring a connection', async () => {

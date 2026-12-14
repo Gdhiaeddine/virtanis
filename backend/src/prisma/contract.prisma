@@ -1,21 +1,2111 @@
 // use prisma-8
+// Virtanis Platform - Complete Database Schema (Prisma 8 Contract Format)
+// Matches the JSON file store interfaces in portal.types.ts, admin.types.ts, users.dto.ts, auth/session.ts
+
+// ============================================================================
+// ENUMS
+// ============================================================================
+
+enum UserRole {
+  customer
+  super_admin
+  admin
+  tech_support
+  billing
+  support_agent
+}
+
+enum ServiceStatus {
+  Active
+  Pending
+  Suspended
+  Expired
+  Provisioning
+}
+
+enum DomainStatus {
+  Active
+  Expiring_Soon
+  Pending
+  Expired
+}
+
+enum InvoiceStatus {
+  Paid
+  Unpaid
+  Overdue
+  Cancelled
+  Refunded
+}
+
+enum OrderStatus {
+  Pending_Payment
+  Payment_Review
+  Paid
+  Provisioning
+  Active
+  Failed
+  Cancelled
+}
+
+enum TicketStatus {
+  Open
+  Waiting_for_Customer
+  Answered
+  Closed
+}
+
+enum TicketPriority {
+  Low
+  Normal
+  High
+  Urgent
+}
+
+enum TicketDepartment {
+  Technical_Support
+  Billing
+  Domains
+  VPS
+  Sales
+}
+
+enum SslStatus {
+  Active
+  Pending
+  Expiring_Soon
+  Expired
+  Error
+}
+
+enum PaymentMethod {
+  CIB
+  Edahabia
+  Bank_Transfer
+  BaridiMob
+  Chargily
+}
+
+enum PaymentStatus {
+  Pending
+  Processing
+  Succeeded
+  Failed
+  Cancelled
+  Refunded
+  Partially_Refunded
+}
+
+enum VerificationStatus {
+  Pending
+  Approved
+  Rejected
+  Info_Requested
+}
+
+enum CreditNoteStatus {
+  Draft
+  Issued
+  Applied
+  Cancelled
+}
+
+enum DnsRecordType {
+  A
+  AAAA
+  CNAME
+  MX
+  TXT
+  SRV
+  CAA
+}
+
+enum ProviderType {
+  Web_Hosting_Panel
+  KVM_Cloud
+  Domain_Registrar
+  DNS
+}
+
+enum ServerType {
+  Shared_Web
+  KVM_Hypervisor
+  Mail_DNS
+}
+
+enum ProvisioningOperation {
+  create_account
+  provision_vps
+  issue_ssl
+  register_domain
+}
+
+enum ProvisioningStatus {
+  Queued
+  Processing
+  Completed
+  Failed
+  Retrying
+  Cancelled
+}
+
+enum DnsProviderKind {
+  PowerDNS
+  Cloudflare
+}
+
+enum PanelProviderKind {
+  hestiacp
+  cyberpanel
+  directadmin
+  sandbox
+}
+
+enum VpsProviderKind {
+  proxmox
+  sandbox
+}
+
+// ============================================================================
+// AUTHENTICATION & USERS
+// ============================================================================
 
 model User {
-  id        Int                @id @default(autoincrement())
-  email     String             @unique
-  username  String?
-  name      String?
-  posts     Post[]
-  createdAt DateTime           @default(now()) @onCreate(now())
+  id            Int       @id @default(autoincrement())
+  uuid          String    @unique @onCreate(uuid())
+  email         String    @unique
+  username      String?   @unique
+  fullName      String?
+  phone         String?
+  passwordHash  String
+  role          UserRole  @default(customer)
+  twoFactorEnabled Boolean @default(false)
+  isVerified    Boolean   @default(false)
+  lastLoginAt   DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     temporal.UpdatedAt
+
+  // Relations
+  sessions           UserSession[]
+  passwordResetTokens PasswordResetToken[]
+  emailVerificationTokens EmailVerificationToken[]
+  addresses          CustomerAddress[]
+  subscriptions      Subscription[]
+  orders             Order[]
+  tickets            Ticket[]
+  portalProfile      PortalProfile?
+  adminProfile       StaffMember? @relation("StaffAdminProfile")
+  groupMemberships   UserGroupMembership[] @relation("UserGroupMemberships")
+  roleAssignments    UserRoleAssignment[] @relation("UserRoleAssignments")
+}
+
+model CustomerAddress {
+  id          Int      @id @default(autoincrement())
+  userId      Int
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type        String   // billing, shipping, mailing
+  companyName String?
+  address     String
+  city        String
+  country     String
+  postalCode  String?
+  nifOrTaxId  String?
+  isDefault   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   temporal.UpdatedAt
+
+  @@index([userId])
+}
+
+model PortalProfile {
+  id              Int      @id @default(autoincrement())
+  userId          Int      @unique
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fullName        String
+  email           String
+  phone           String
+  companyName     String?
+  address         String?
+  country         String?  @default("Algeria")
+  city            String?
+  postalCode      String?
+  nifOrTaxId      String?
+  twoFactorEnabled Boolean  @default(false)
+  notifications   Json     // notification preferences
+  createdAt       DateTime @default(now())
+  updatedAt       temporal.UpdatedAt
+
+  @@index([userId])
+}
+
+model CustomerProfile {
+  id               Int      @id @default(autoincrement())
+  userId           Int      @unique
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fullName         String
+  email            String
+  phone            String
+  companyName      String?
+  address          String?
+  country          String?  @default("Algeria")
+  city             String?
+  postalCode       String?
+  nifOrTaxId       String?
+  twoFactorEnabled Boolean  @default(false)
+  notifications    Json     // notification preferences
+  createdAt        DateTime @default(now())
+  updatedAt        temporal.UpdatedAt
+
+  @@index([userId])
+}
+
+model CustomerGroup {
+  id              Int      @id @default(autoincrement())
+  name            String
+  description     String?
+  discountPercent Float    @default(0)
+  customerCount   Int      @default(0)
+  createdAt       DateTime @default(now())
+  updatedAt       temporal.UpdatedAt
+
+  memberships     UserGroupMembership[] @relation("UserGroupMemberships")
+}
+
+model UserGroupMembership {
+  id              Int      @id @default(autoincrement())
+  userId          Int
+  user            User     @relation("UserGroupMemberships", fields: [userId], references: [id], onDelete: Cascade)
+  groupId         Int
+  group           CustomerGroup @relation("UserGroupMemberships", fields: [groupId], references: [id], onDelete: Cascade)
+  joinedAt        DateTime @default(now())
+
+  @@unique([userId, groupId])
+  @@index([userId])
+  @@index([groupId])
+}
+
+model UserSession {
+  id            String   @id @onCreate(uuid())
+  userId        Int
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  device        String
+  browser       String
+  ipAddress     String
+  lastActivity  DateTime @default(now())
+  current       Boolean  @default(false)
+  createdAt     DateTime @default(now())
+  expiresAt     DateTime
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model PasswordResetToken {
+  id        String   @id @onCreate(uuid())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token     String   @unique
+  expiresAt DateTime
+  used      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([token])
+  @@index([expiresAt])
+}
+
+model EmailVerificationToken {
+  id        String   @id @onCreate(uuid())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token     String   @unique
+  expiresAt DateTime
+  used      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([token])
+  @@index([expiresAt])
+}
+
+model StaffMember {
+  id          Int       @id @default(autoincrement())
+  email       String    @unique
+  name        String
+  role        UserRole
+  roleLabel   String
+  mfaEnabled  Boolean   @default(true)
+  lastLoginAt DateTime?
+  status      String    @default("Active") // Active, Suspended
+  createdAt   DateTime  @default(now())
+  updatedAt   temporal.UpdatedAt
+
+  // Relations
+  auditLogs       AuditLogEntry[] @relation("StaffAuditLogs")
+  assignedTickets AdminTicket[] @relation("AssignedTickets")
+  userId          Int?    @unique
+  user            User?   @relation("StaffAdminProfile", fields: [userId], references: [id], onDelete: SetNull)
+}
+
+model Role {
+  id          String   @id @onCreate(uuid())
+  name        String   @unique
+  label       String
+  description String?
+  permissions   Json     // array of permission strings
+  isSystem    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   temporal.UpdatedAt
+
+  roleAssignments    UserRoleAssignment[] @relation("UserRoleAssignments")
+  permissionLinks    RolePermission[] @relation("RolePermissionLinks")
+}
+
+model UserRoleAssignment {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  user      User     @relation("UserRoleAssignments", fields: [userId], references: [id], onDelete: Cascade)
+  roleId    String
+  role      Role     @relation("UserRoleAssignments", fields: [roleId], references: [id], onDelete: Cascade)
+  assignedAt DateTime @default(now())
+
+  @@unique([userId, roleId])
+  @@index([userId])
+  @@index([roleId])
+}
+
+model Permission {
+  id          String   @id @onCreate(uuid())
+  name        String   @unique
+  resource    String   // e.g., "customers", "orders", "tickets"
+  action      String   // e.g., "read", "write", "delete", "manage"
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   temporal.UpdatedAt
+
+  roleLinks RolePermission[] @relation("PermissionRoleLinks")
+}
+
+model RolePermission {
+  id         Int      @id @default(autoincrement())
+  roleId     String
+  role       Role     @relation("RolePermissionLinks", fields: [roleId], references: [id], onDelete: Cascade)
+  permissionId String
+  permission Permission @relation("PermissionRoleLinks", fields: [permissionId], references: [id], onDelete: Cascade)
+  assignedAt DateTime @default(now())
+
+  @@unique([roleId, permissionId])
+  @@index([roleId])
+  @@index([permissionId])
+}
+
+// ============================================================================
+// SUBSCRIPTIONS & SERVICES
+// ============================================================================
+
+model Subscription {
+  id              Int          @id @default(autoincrement())
+  uuid            String       @unique @onCreate(uuid())
+  userId          Int?
+  user            User?        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  // One order pays for exactly one subscription; nullable for rows created
+  // outside checkout (imported, seeded, or guest orders written before this
+  // link existed).
+  orderId         String?      @unique
+  order           Order?       @relation(fields: [orderId], references: [orderId], onDelete: SetNull)
+  planId          String
+  planName        String
+  category        String       // web, vps
+  domain          String
+  status          ServiceStatus @default(Pending)
+  priceDzd        Int
+  billingPeriod   String       // year, month
+  renewsAt        DateTime
+  username        String?
+  ftpHost         String?
+  ftpPort         Int?
+  controlPanelUrl String?
+  nameservers     Json
+  diskUsedGb      Float        @default(0)
+  diskLimitGb     Int          @default(0)
+  mailboxesUsed   Int          @default(0)
+  mailboxesLimit  Int          @default(0)
+  databasesUsed   Int          @default(0)
+  databasesLimit  Int          @default(0)
+  trafficUsedGb   Float        @default(0)
+  trafficLimitGb  Float        @default(0)
+  websites        Json?        // HostingWebsite[]
+  createdAt       DateTime     @default(now())
+  updatedAt       temporal.UpdatedAt
+
+  websiteRecords  HostingWebsite[]
+  mailboxes       EmailMailbox[]
+  databases       HostingDatabase[]
+
+  @@index([userId])
+  @@index([status])
+  @@index([renewsAt])
+  @@index([userId, status])
+  @@index([status, renewsAt])
+  @@index([userId, status, renewsAt])
+}
+
+model HostingWebsite {
+  id            Int      @id @default(autoincrement())
+  subscriptionId  Int
+  subscription    Subscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+  domain        String
+  kind          String   // Primary, Addon, Subdomain
+  documentRoot  String
+  phpVersion    String
+  status        String
+  createdAt     DateTime @default(now())
+  updatedAt     temporal.UpdatedAt
+
+  @@index([subscriptionId])
+}
+
+model EmailMailbox {
+  id            Int      @id @default(autoincrement())
+  subscriptionId  Int
+  subscription    Subscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+  address       String
+  domain        String
+  quotaMb       Int
+  usedMb        Int      @default(0)
+  status        String   @default("Active")
+  createdAt     DateTime @default(now())
+  updatedAt     temporal.UpdatedAt
+
+  @@index([subscriptionId])
+  @@unique([address])
+}
+
+model HostingDatabase {
+  id            Int      @id @default(autoincrement())
+  subscriptionId  Int
+  subscription    Subscription @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+  name          String
+  type          String   // MySQL 8.0, PostgreSQL 16, Redis 7
+  username      String
+  createdAt     DateTime @default(now())
+  updatedAt     temporal.UpdatedAt
+
+  @@index([subscriptionId])
+}
+
+// ============================================================================
+// VPS
+// ============================================================================
+
+model VpsServer {
+  id              Int          @id @default(autoincrement())
+  uuid            String       @unique @onCreate(uuid())
+  userId          Int?
+  user            User?        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name            String
+  hostname        String
+  planName        String
+  os              String
+  location        String
+  publicIp        String
+  additionalIps   Json
+  reverseDns      String?
+  vcpu            Int
+  ramGb           Int
+  diskGb          Int
+  diskUsedGb      Float        @default(0)
+  bandwidthTb     Float
+  bandwidthUsedGb Float        @default(0)
+  cpuPercent      Float        @default(0)
+  ramPercent      Float        @default(0)
+  sshUser         String       @default("root")
+  sshPort         Int          @default(22)
+  status          ServiceStatus @default(Active)
+  powerState      String       @default("Running") // Running, Stopped, Restarting
+  priceDzd        Int
+  renewsAt        DateTime
+  backupSchedule  String?
+  createdAt       DateTime     @default(now())
+  updatedAt       temporal.UpdatedAt
+
+  @@index([userId])
+  @@index([status])
+  @@index([renewsAt])
+  @@index([userId, status])
+  @@index([status, renewsAt])
+  @@index([userId, status, renewsAt])
+}
+
+// ============================================================================
+// DOMAINS & DNS
+// ============================================================================
+
+model Domain {
+  id                Int          @id @default(autoincrement())
+  uuid              String       @unique @onCreate(uuid())
+  userId            Int
+  user              User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name              String
+  tld               String
+  registrar         String
+  registeredAt      DateTime
+  expiresAt         DateTime
+  autoRenew         Boolean      @default(true)
+  transferLock      Boolean      @default(true)
+  status            DomainStatus @default(Pending)
+  renewalPriceDzd   Int
+  nameservers       Json
+  usingVirtanisNs   Boolean      @default(true)
+  contacts          Json         // registrant, admin, tech contacts
+  isDemo            Boolean      @default(false)
+  createdAt         DateTime     @default(now())
+  updatedAt         temporal.UpdatedAt
+
+  dnsRecords        DnsRecord[]
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@index([status])
+  @@unique([name, tld])
+  @@index([userId, status])
+  @@index([status, expiresAt])
+  @@index([userId, status, expiresAt])
+}
+
+model DnsRecord {
+  id            Int       @id @default(autoincrement())
+  domainId      Int
+  domain        Domain    @relation(fields: [domainId], references: [id], onDelete: Cascade)
+  zoneId        String?
+  zone          DNSZone?  @relation(fields: [zoneId], references: [id], onDelete: SetNull)
+  userId        Int
+  type          DnsRecordType
+  name          String
+  value         String
+  ttl           Int
+  priority      Int?
+  protected     Boolean   @default(false)
+  isDemo        Boolean   @default(false)
+  createdAt     DateTime  @default(now())
+  updatedAt     temporal.UpdatedAt
+
+  @@index([domainId])
+  @@index([zoneId])
+  @@index([userId])
+  @@unique([domainId, type, name])
+}
+
+// ============================================================================
+// SSL CERTIFICATES
+// ============================================================================
+
+model SslCertificate {
+  id            Int        @id @default(autoincrement())
+  uuid          String     @unique @onCreate(uuid())
+  userId        Int
+  user          User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subscriptionId Int?
+  subscription  Subscription? @relation(fields: [subscriptionId], references: [id], onDelete: SetNull)
+  domain        String
+  issuer        String
+  type          String
+  issuedAt      DateTime
+  expiresAt     DateTime
+  status        SslStatus  @default(Pending)
+  autoRenew     Boolean    @default(true)
+  isDemo        Boolean    @default(false)
+  createdAt     DateTime   @default(now())
+  updatedAt     temporal.UpdatedAt
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@index([status])
+  @@index([userId, status])
+  @@index([status, expiresAt])
+  @@index([domain, status])
+}
+
+// ============================================================================
+// BACKUPS
+// ============================================================================
+
+model BackupRecord {
+  id              Int      @id @default(autoincrement())
+  uuid            String   @unique @onCreate(uuid())
+  userId          Int
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  serviceId       String
+  serviceName     String
+  targetName      String
+  serviceType     String   // Web Hosting, VPS
+  backupType      String   // Automated Daily, Pre-Update Snapshot, Manual
+  sizeGb          Float
+  retentionUntil  DateTime
+  status          String   // Available, Restoring, Archived
+  downloadSupported Boolean @default(false)
+  isDemo          Boolean  @default(false)
+  createdAt       DateTime @default(now())
+  updatedAt       temporal.UpdatedAt
+
+  @@index([userId])
+  @@index([status])
+  @@index([retentionUntil])
+}
+
+// ============================================================================
+// ORDERS & BILLING
+// ============================================================================
+
+model Order {
+  id                Int          @id @default(autoincrement())
+  uuid              String       @unique @onCreate(uuid())
+  orderId           String       @unique
+  userId            Int?
+  user              User?        @relation(fields: [userId], references: [id], onDelete: SetNull)
+  email             String
+  fullName          String?
+  phone             String?
+  planId            String
+  planName          String
+  category          String       // web, vps
+  domainOption      String       // new, existing, subdomain
+  domainName        String?
+  domainPriceDzd    Int          @default(0)
+  totalAmountDzd    Int
+  paymentMethod     PaymentMethod
+  receiptRef        String?
+  status            OrderStatus  @default(Pending_Payment)
+  notes             String?
+  createdAt         DateTime     @default(now())
+  updatedAt         temporal.UpdatedAt
+
+  invoice           Invoice?
+  transactions      Transaction[] @relation("OrderTransactions")
+  subscription      Subscription?
+
+  @@index([userId])
+  @@index([status])
+  @@index([orderId])
+  @@index([createdAt])
+  @@index([userId, status])
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+}
+
+model OrderItem {
+  id            String   @id @onCreate(uuid())
+  orderId       Int
+  order         Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId     String?
+  productName   String
+  productType   String   // hosting, vps, domain, addon
+  quantity      Int      @default(1)
+  unitPriceDzd  Int
+  totalPriceDzd Int
+  domainName    String?
+  config        Json?    // plan-specific config (disk, bandwidth, etc.)
+  createdAt     DateTime @default(now())
+
+  @@index([orderId])
+  @@index([productId])
+}
+
+model Invoice {
+  id              Int           @id @default(autoincrement())
+  uuid            String        @unique @onCreate(uuid())
+  invoiceNumber   String        @unique
+  orderId         Int           @unique
+  order           Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  userId          Int
+  description     String
+  items           Json          // { label, qty, unitPriceDzd }[] (legacy)
+  subtotalDzd     Int
+  taxDzd          Int           @default(0)
+  totalDzd        Int
+  status          InvoiceStatus @default(Unpaid)
+  paymentMethod   String?
+  paymentEvidence String?
+  issueDate       DateTime
+  dueDate         DateTime
+  paidAt          DateTime?
+  createdAt       DateTime      @default(now())
+  updatedAt       temporal.UpdatedAt
+
+  itemsNormalized InvoiceItem[]
+  payments        Payment[]
+  creditNotes     CreditNote[]
+
+  @@index([userId])
+  @@index([status])
+  @@index([dueDate])
+  @@index([userId, status])
+  @@index([status, dueDate])
+  @@index([userId, status, dueDate])
+}
+
+model InvoiceItem {
+  id            String   @id @onCreate(uuid())
+  invoiceId     Int
+  invoice       Invoice  @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  orderItemId   String?
+  description   String
+  quantity      Int      @default(1)
+  unitPriceDzd  Int
+  taxDzd        Int      @default(0)
+  totalDzd      Int
+  sortOrder     Int      @default(0)
+  createdAt     DateTime @default(now())
+
+  @@index([invoiceId])
+  @@index([orderItemId])
+}
+
+model Transaction {
+  id            Int          @id @default(autoincrement())
+  uuid          String       @unique @onCreate(uuid())
+  userId        Int?
+  date          DateTime
+  invoiceNumber String
+  invoiceId     Int?
+  invoice       Invoice?     @relation(fields: [invoiceId], references: [id], onDelete: SetNull)
+  orderId       Int?
+  order         Order?       @relation("OrderTransactions", fields: [orderId], references: [id], onDelete: SetNull)
+  paymentMethod PaymentMethod
+  amountDzd     Int
+  status        String       // Succeeded, Pending, Failed
+  reference     String
+  createdAt     DateTime     @default(now())
+
+  @@index([userId])
+  @@index([status])
+  @@index([date])
+}
+
+model Payment {
+  id              String        @id @onCreate(uuid())
+  uuid            String        @unique @onCreate(uuid())
+  userId          Int?
+  invoiceId       Int?
+  invoice         Invoice?      @relation(fields: [invoiceId], references: [id], onDelete: SetNull)
+  orderId         Int?
+  order           Order?        @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  amountDzd       Int
+  currency        String        @default("DZD")
+  method          PaymentMethod
+  status          PaymentStatus @default(Pending)
+  reference       String?
+  providerRef     String?       // Chargily pay_id, etc.
+  metadata        Json?
+  paidAt          DateTime?
+  failedAt        DateTime?
+  failureReason   String?
+  createdAt       DateTime      @default(now())
+  updatedAt       temporal.UpdatedAt
+
+  attempts        PaymentAttempt[]
+  verification    PaymentVerification?
+
+  @@index([userId])
+  @@index([invoiceId])
+  @@index([orderId])
+  @@index([status])
+  @@index([providerRef])
+  @@unique([providerRef])
+}
+
+model PaymentAttempt {
+  id              String            @id @onCreate(uuid())
+  paymentId       String
+  payment         Payment           @relation(fields: [paymentId], references: [id], onDelete: Cascade)
+  attemptNumber   Int
+  providerRef     String?
+  status          PaymentStatus
+  amountDzd       Int
+  responseCode    String?
+  responseMessage String?
+  rawResponse     Json?
+  attemptedAt     DateTime          @default(now())
+  completedAt     DateTime?
+
+  @@index([paymentId])
+  @@index([status])
+}
+
+model PaymentVerification {
+  id              String                @id @onCreate(uuid())
+  paymentId       String                @unique
+  payment         Payment               @relation(fields: [paymentId], references: [id], onDelete: Cascade)
+  customerId      Int
+  customerName    String
+  orderId         String?
+  invoiceId       String?
+  paymentMethod   String
+  amountDzd       Int
+  submittedAt     DateTime
+  receiptFile     String
+  receiptMime     String?
+  reference       String
+  status          VerificationStatus    @default(Pending)
+  reviewedBy      Int?
+  reviewedAt      DateTime?
+  reviewNotes     String?
+  createdAt       DateTime              @default(now())
+  updatedAt       temporal.UpdatedAt
+
+  @@index([customerId])
+  @@index([status])
+  @@index([submittedAt])
+}
+
+model CreditNote {
+  id              String           @id @onCreate(uuid())
+  uuid            String           @unique @onCreate(uuid())
+  creditNoteNumber String          @unique
+  invoiceId       Int
+  invoice         Invoice          @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  userId          Int
+  amountDzd       Int
+  reason          String           // Refund, Adjustment, Cancellation, Goodwill
+  status          CreditNoteStatus @default(Draft)
+  issuedAt        DateTime?
+  appliedAt       DateTime?
+  appliedToInvoiceId Int?
+  createdAt       DateTime         @default(now())
+  updatedAt       temporal.UpdatedAt
+
+  @@index([invoiceId])
+  @@index([userId])
+  @@index([status])
+  @@index([creditNoteNumber])
+}
+
+model RefundRequest {
+  id            Int       @id @default(autoincrement())
+  uuid          String    @unique @onCreate(uuid())
+  userId        Int
+  customerName  String
+  transactionId String?
+  transaction   Transaction? @relation(fields: [transactionId], references: [id], onDelete: SetNull)
+  amountDzd     Int
+  reason        String
+  requestDate   DateTime
+  status        String    // Pending, Approved, Rejected, Processed
+  evidence      String?
+  processedAt   DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     temporal.UpdatedAt
+
+  @@index([userId])
+  @@index([status])
+}
+
+// ============================================================================
+// TICKETS & SUPPORT
+// ============================================================================
+
+model Ticket {
+  id              Int             @id @default(autoincrement())
+  uuid            String          @unique @onCreate(uuid())
+  ticketNumber    String          @unique
+  userId          Int
+  user            User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subject         String
+  department      TicketDepartment
+  relatedService  String?
+  priority        TicketPriority  @default(Normal)
+  status          TicketStatus    @default(Open)
+  createdAt       DateTime        @default(now())
+  updatedAt       temporal.UpdatedAt
+
+  replies         TicketReply[]
+  adminTicket     AdminTicket?    @relation("AdminTicketCustomer")
+
+  @@index([userId])
+  @@index([status])
+  @@index([ticketNumber])
+  @@index([userId, status])
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+  @@index([department, status])
+}
+
+model TicketReply {
+  id            Int       @id @default(autoincrement())
+  ticketId      Int
+  ticket        Ticket    @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  authorName    String
+  authorRole    String    // customer, support
+  message       String
+  attachmentName String?
+  createdAt     DateTime  @default(now())
+
+  attachments   TicketAttachment[]
+
+  @@index([ticketId])
+}
+
+model TicketAttachment {
+  id            String   @id @onCreate(uuid())
+  replyId       Int
+  reply         TicketReply @relation(fields: [replyId], references: [id], onDelete: Cascade)
+  fileName      String
+  fileSize      Int
+  mimeType      String
+  storagePath   String
+  uploadedBy    Int
+  createdAt     DateTime @default(now())
+
+  @@index([replyId])
+  @@index([uploadedBy])
+}
+
+// ============================================================================
+// ADMIN PANEL
+// ============================================================================
+
+model AdminCustomer {
+  id                  Int      @id @default(autoincrement())
+  name                String
+  email               String
+  phone               String
+  company             String?
+  country             String    @default("Algeria")
+  address             String?
+  groupId             String?
+  groupName           String?
+  registeredAt        DateTime
+  lastLogin           String?
+  activeServices      Int       @default(0)
+  totalSpendingDzd    Int       @default(0)
+  status              String    @default("Active") // Active, Inactive, Suspended, Unverified
+  riskFlag            String    @default("None")   // None, Low, High
+  internalNotes       Json
+  createdAt           DateTime  @default(now())
+  updatedAt           temporal.UpdatedAt
+
+  @@index([email])
+  @@index([status])
+}
+
+model AdminService {
+  id                  Int      @id @default(autoincrement())
+  providerResourceId  String
+  customerId          String
+  customerName        String
+  name                String
+  type                String    // Web Hosting, VPS, Domain, Email
+  providerName        String
+  serverName          String
+  domainOrHost        String
+  startDate           String
+  nextDueDate         String
+  sellingPriceDzd     Int
+  supplierCostDzd     Int
+  diskUsedGb          Float?
+  diskLimitGb         Float?
+  softQuota           Boolean?
+  status              String    // Active, Pending, Suspended, Expired, Provisioning
+  createdAt           DateTime  @default(now())
+  updatedAt           temporal.UpdatedAt
+
+  @@index([customerId])
+  @@index([status])
+}
+
+model AdminDomain {
+  id                  Int      @id @default(autoincrement())
+  registrarDomainId   String
+  domain              String
+  customerId          String
+  customerName        String
+  registrar           String
+  registeredAt        String
+  expiresAt           String
+  autoRenew           Boolean
+  locked              Boolean
+  nameservers         Json
+  dnsProvider         String
+  dnssecEnabled       Boolean
+  purchasePriceDzd    Int
+  sellingPriceDzd     Int
+  renewalPriceDzd     Int
+  status              String    // Active, Expiring Soon, Pending, Failed
+  createdAt           DateTime  @default(now())
+  updatedAt           temporal.UpdatedAt
+
+  @@index([domain])
+  @@index([customerId])
+  @@index([status])
+}
+
+model AdminVps {
+  id                  Int      @id @default(autoincrement())
+  providerResourceId  String
+  customerId          String
+  customerName        String
+  hostname            String
+  provider            String
+  location            String
+  ipAddress           String
+  cpu                 Int
+  ramGb               Int
+  storageGb           Int
+  os                  String
+  powerState          String    // Online, Offline
+  status              String    // Active, Suspended, Pending
+  renewalDate         String
+  sellingPriceDzd     Int
+  supplierCostDzd     Int
+  createdAt           DateTime  @default(now())
+  updatedAt           temporal.UpdatedAt
+
+  @@index([customerId])
+  @@index([status])
+}
+
+model AdminOrder {
+  id                    Int      @id @default(autoincrement())
+  orderId               String   @unique
+  customerId            String
+  customerName          String
+  product               String
+  domain                String
+  amountDzd             Int
+  paymentMethod         String
+  paymentStatus         String    // Paid, Pending, Verification, Failed
+  provisioningStatus    String    // Completed, Queued, Processing, Failed, Cancelled
+  orderDate             String
+  providerResponse      String?
+  internalNotes         String?
+  createdAt             DateTime  @default(now())
+  updatedAt             temporal.UpdatedAt
+
+  @@index([customerId])
+  @@index([paymentStatus])
+  @@index([provisioningStatus])
+}
+
+model AdminInvoice {
+  id                  Int      @id @default(autoincrement())
+  invoiceNumber       String   @unique
+  customerId          String
+  customerName        String
+  description         String
+  issueDate           String
+  dueDate             String
+  subtotalDzd         Int
+  taxDzd              Int       @default(0)
+  amountDzd           Int
+  status              String    // Paid, Unpaid, Overdue, Cancelled
+  paymentEvidence     String?
+  createdAt           DateTime  @default(now())
+  updatedAt           temporal.UpdatedAt
+
+  @@index([customerId])
+  @@index([status])
+}
+
+model PaymentVerificationItem {
+  id                Int      @id @default(autoincrement())
+  customerId        String
+  customerName      String
+  orderId           String
+  invoiceId         String
+  paymentMethod     String
+  amountDzd         Int
+  submittedAt       String
+  receiptFile       String
+  reference         String
+  status            String    // Pending, Approved, Rejected, Info Requested
+  createdAt         DateTime  @default(now())
+  updatedAt         temporal.UpdatedAt
+
+  @@index([customerId])
+  @@index([status])
+}
+
+model AdminTransaction {
+  id              Int      @id @default(autoincrement())
+  customerName    String
+  invoiceNumber   String
+  paymentMethod   String
+  amountDzd       Int
+  date            String
+  status          String    // Paid, Pending, Failed
+  reference       String
+  createdAt       DateTime  @default(now())
+  updatedAt       temporal.UpdatedAt
+
+  @@index([customerName])
+  @@index([status])
+}
+
+model AdminProduct {
+  id                Int      @id @default(autoincrement())
+  name              String
+  category          String    // Shared Hosting, Domains, VPS, Email Services, Add-ons
+  description       String
+  sellingPriceDzd   Int
+  billingPeriod     String    // year, month
+  supplierCostDzd   Int
+  providerName      String
+  activeSubscribers Int       @default(0)
+  enabled           Boolean   @default(true)
+  specsSummary      String
+  createdAt         DateTime  @default(now())
+  updatedAt         temporal.UpdatedAt
+
+  @@index([category])
+  @@index([enabled])
+}
+
+model ProductCategory {
+  id          String   @id @onCreate(uuid())
+  name        String   @unique
+  label       String
+  description String?
+  sortOrder   Int      @default(0)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   temporal.UpdatedAt
+
+  products    Product[]
+
+  @@index([isActive])
+}
+
+model Product {
+  id              String   @id @onCreate(uuid())
+  name            String
+  slug            String   @unique
+  categoryId      String
+  category        ProductCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  description     String?
+  shortDescription String?
+  billingPeriod   String   // month, year, onetime
+  basePriceDzd    Int
+  currency        String   @default("DZD")
+  features        Json     // ProductFeature[]
+  specs           Json     // key-value specs
+  isActive        Boolean  @default(true)
+  sortOrder       Int      @default(0)
+  createdAt       DateTime @default(now())
+  updatedAt       temporal.UpdatedAt
+
+  featuresList    ProductFeature[]
+  hostingPackages HostingPackage[]
+  vpsPackages     VPSPackage[]
+  domainPricing   DomainPricing[]
+  addonProducts   AddonProduct[]
+  priceHistory    PriceHistory[]
+
+  @@index([categoryId])
+  @@index([isActive])
+  @@index([slug])
+}
+
+model ProductFeature {
+  id          String   @id @onCreate(uuid())
+  productId   String
+  product     Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  name        String
+  value       String
+  isHighlight Boolean  @default(false)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+
+  @@index([productId])
+}
+
+model HostingPackage {
+  id                String   @id @onCreate(uuid())
+  productId         String
+  product           Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  diskLimitGb       Int
+  bandwidthLimitGb  Int
+  mailboxesLimit    Int
+  databasesLimit    Int
+  subdomainsLimit   Int
+  ftpAccountsLimit  Int
+  controlPanel      String   // cPanel, DirectAdmin, Plesk
+  phpVersions       Json     // string[]
+  nodeVersions      Json?
+  sslIncluded       Boolean  @default(true)
+  backupIncluded    Boolean  @default(false)
+  createdAt         DateTime @default(now())
+  updatedAt         temporal.UpdatedAt
+
+  @@index([productId])
+}
+
+model VPSPackage {
+  id              String   @id @onCreate(uuid())
+  productId       String
+  product         Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  vcpu            Int
+  ramGb           Int
+  diskGb          Int
+  diskType        String   // SSD, NVMe
+  bandwidthTb     Float
+  ipv4Count       Int      @default(1)
+  ipv6Count       Int      @default(0)
+  virtualization  String   // KVM, OpenVZ
+  osOptions       Json     // string[]
+  controlPanel    String?  // cPanel, Plesk, None
+  managed         Boolean  @default(false)
+  backupOption    String?  // None, Daily, Weekly
+  createdAt       DateTime @default(now())
+  updatedAt       temporal.UpdatedAt
+
+  @@index([productId])
+}
+
+model DomainPricing {
+  id              String   @id @onCreate(uuid())
+  productId       String
+  product         Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  tld             String
+  registerPriceDzd Int
+  renewPriceDzd   Int
+  transferPriceDzd Int
+  minYears        Int      @default(1)
+  maxYears        Int      @default(10)
+  whoisPrivacy    Boolean  @default(true)
+  dnsManagement   Boolean  @default(true)
+  emailForwarding Boolean  @default(false)
+  createdAt       DateTime @default(now())
+  updatedAt       temporal.UpdatedAt
+
+  @@unique([productId, tld])
+  @@index([tld])
+}
+
+model AddonProduct {
+  id              String   @id @onCreate(uuid())
+  productId       String
+  product         Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  addonType       String   // SSL, Backup, Email, DNS, Migration
+  name            String
+  description     String?
+  priceDzd        Int
+  billingPeriod   String   // month, year, onetime
+  isRequired      Boolean  @default(false)
+  maxQuantity     Int?
+  createdAt       DateTime @default(now())
+  updatedAt       temporal.UpdatedAt
+
+  @@index([productId])
+  @@index([addonType])
+}
+
+model Coupon {
+  id              Int      @id @default(autoincrement())
+  uuid            String   @unique @onCreate(uuid())
+  code            String   @unique
+  name            String
+  description     String?
+  discountType    String   // Percentage, Fixed DZD
+  discountValue   Float
+  validFrom       DateTime
+  validUntil      DateTime
+  maxUses         Int?
+  usedCount       Int      @default(0)
+  minOrderDzd     Int      @default(0)
+  applicableProducts Json?  // Product[] or null for all
+  applicableCategories Json? // ProductCategory[] or null for all
+  customerGroups  Json?    // CustomerGroup[] or null for all
+  isActive        Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       temporal.UpdatedAt
+
+  @@index([code])
+  @@index([isActive])
+  @@index([validFrom, validUntil])
+}
+
+model Promotion {
+  id              Int      @id @default(autoincrement())
+  uuid            String   @unique @onCreate(uuid())
+  name            String
+  description     String?
+  discountType    String   // Percentage, Fixed DZD, FreeMonth, FreeSetup
+  discountValue   Float
+  validFrom       DateTime
+  validUntil      DateTime
+  applicableProducts Json?  // Product[] or null for all
+  applicableCategories Json? // ProductCategory[] or null for all
+  customerGroups  Json?    // CustomerGroup[] or null for all
+  isActive        Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       temporal.UpdatedAt
+
+  @@index([isActive])
+  @@index([validFrom, validUntil])
+}
+
+model PriceHistory {
+  id          String   @id @onCreate(uuid())
+  productId   String
+  product     Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  oldPriceDzd Int
+  newPriceDzd Int
+  changedAt   DateTime @default(now())
+  changedBy   String?  // admin user id or system
+  reason      String?
+
+  @@index([productId])
+  @@index([changedAt])
+}
+
+model CouponPromotion {
+  id              Int      @id @default(autoincrement())
+  uuid            String   @unique @onCreate(uuid())
+  code            String   @unique
+  discountType    String    // Percentage, Fixed DZD
+  discountValue   Float
+  validUntil      DateTime
+  maxUses         Int
+  usedCount       Int       @default(0)
+  productScope    String
+  groupScope      String
+  minOrderDzd     Int
+  active          Boolean   @default(true)
+  createdAt       DateTime  @default(now())
+  updatedAt       temporal.UpdatedAt
+
+  @@index([code])
+  @@index([active])
+}
+
+model HostingProvider {
+  id                  Int      @id @default(autoincrement())
+  name                String
+  type                String    // Web Hosting Panel, KVM / Cloud, Domain Registrar, DNS
+  location            String
+  website             String?
+  endpoint            String
+  authMethod          String
+  maskedSecret        String
+  connectionStatus    String    // Online, Warning, Offline
+  apiStatus           String    // Healthy, Degraded
+  activeServices      Int       @default(0)
+  lastSync            String?
+  createdAt           DateTime  @default(now())
+  updatedAt           temporal.UpdatedAt
+
+  @@index([type])
+  @@index([connectionStatus])
+}
+
+model ProviderServer {
+  id                  Int      @id @default(autoincrement())
+  name                String
+  providerId          Int
+  provider            HostingProvider @relation(fields: [providerId], references: [id], onDelete: Cascade)
+  location            String
+  ipAddress           String
+  serverType          String    // Shared Web, KVM Hypervisor, Mail / DNS
+  activeServices      Int       @default(0)
+  cpuPercent          Float?
+  ramPercent          Float?
+  storagePercent      Float?
+  acceptingOrders     Boolean   @default(true)
+  status              String    // Online, Warning, Offline, Maintenance
+  lastCheck           String?
+  createdAt           DateTime  @default(now())
+  updatedAt           temporal.UpdatedAt
+
+  @@index([providerId])
+  @@index([status])
+}
+
+model ProviderCredential {
+  id              Int      @id @default(autoincrement())
+  providerId      Int
+  provider        HostingProvider @relation(fields: [providerId], references: [id], onDelete: Cascade)
+  name            String   // api_key, api_secret, username, password, token
+  valueEncrypted  String
+  description     String?
+  isActive        Boolean  @default(true)
+  expiresAt       DateTime?
+  createdAt       DateTime @default(now())
+  updatedAt       temporal.UpdatedAt
+
+  @@index([providerId])
+  @@index([name])
+  @@unique([providerId, name])
+}
+
+model DNSZone {
+  id              String   @id @onCreate(uuid())
+  domainId        Int      @unique
+  domain          Domain   @relation(fields: [domainId], references: [id], onDelete: Cascade)
+  providerId      Int?
+  provider        HostingProvider? @relation(fields: [providerId], references: [id], onDelete: SetNull)
+  providerZoneId  String?
+  nameservers     Json     // string[]
+  dnssecEnabled   Boolean  @default(false)
+  dnssecKeys      Json?
+  soaSerial       Int      @default(1)
+  status          ZoneStatus @default(Active)
+  lastSyncedAt    DateTime?
+  createdAt       DateTime @default(now())
+  updatedAt       temporal.UpdatedAt
+
+  records         DnsRecord[]
+
+  @@index([providerId])
+  @@index([status])
+  @@unique([providerId, providerZoneId])
+}
+
+enum ZoneStatus {
+  Active
+  Syncing
+  Error
+  Pending
+}
+
+model HostingService {
+  id              String        @id @onCreate(uuid())
+  subscriptionId  Int
+  subscription    Subscription  @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+  serviceType     ServiceType
+  name            String        // website domain, email address, db name, vps hostname
+  status          ServiceStatus @default(Active)
+  providerId      Int?
+  provider        HostingProvider? @relation(fields: [providerId], references: [id], onDelete: SetNull)
+  providerRef     String?       // external ID at provider
+  config          Json          // type-specific config
+  metadata        Json?
+  createdAt       DateTime      @default(now())
+  updatedAt       temporal.UpdatedAt
+
+  usageRecords    ServiceUsage[]
+  events          ServiceEvent[]
+
+  @@index([subscriptionId])
+  @@index([serviceType])
+  @@index([status])
+  @@index([providerId])
+  @@index([providerRef])
+  @@unique([providerId, providerRef])
+}
+
+enum ServiceType {
+  WEBSITE
+  EMAIL_MAILBOX
+  DATABASE
+  VPS
+  DOMAIN
+  DNS_ZONE
+  SSL_CERTIFICATE
+  BACKUP
+}
+
+model ServiceUsage {
+  id              String        @id @onCreate(uuid())
+  serviceId       String
+  service         HostingService @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  metric          String        // disk_gb, bandwidth_gb, cpu_percent, ram_percent, mailbox_count, db_count
+  value           Float
+  unit            String        // GB, TB, %, count, Mbps
+  recordedAt      DateTime      @default(now())
+
+  @@index([serviceId])
+  @@index([metric])
+  @@index([recordedAt])
+  @@unique([serviceId, metric, recordedAt])
+}
+
+model ServiceEvent {
+  id              String           @id @onCreate(uuid())
+  serviceId       String?
+  service         HostingService?  @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+  userId          Int?
+  eventType       ServiceEventType
+  title           String
+  description     String?
+  severity        EventSeverity    @default(Info)
+  source          EventSource      @default(System)
+  providerRef     String?
+  metadata        Json?
+  createdAt       DateTime         @default(now())
+
+  @@index([serviceId])
+  @@index([userId])
+  @@index([eventType])
+  @@index([severity])
+  @@index([createdAt])
+}
+
+enum ServiceEventType {
+  PROVISIONING_STARTED
+  PROVISIONING_COMPLETED
+  PROVISIONING_FAILED
+  PROVISIONING_RETRYING
+  CONFIGURATION_CHANGED
+  STATUS_CHANGED
+  USAGE_THRESHOLD
+  BACKUP_STARTED
+  BACKUP_COMPLETED
+  BACKUP_FAILED
+  SSL_ISSUED
+  SSL_RENEWED
+  SSL_EXPIRING
+  DOMAIN_REGISTERED
+  DOMAIN_RENEWED
+  DOMAIN_EXPIRING
+  DNS_CHANGED
+  DNS_SYNCED
+  MANUAL_ACTION
+  ERROR
+}
+
+enum EventSeverity {
+  Debug
+  Info
+  Warning
+  Error
+  Critical
+}
+
+enum EventSource {
+  System
+  Provider
+  User
+  Admin
+  Scheduled
+}
+
+model ProvisioningJob {
+  id                  Int      @id @default(autoincrement())
+  customerName        String
+  orderId             String
+  serviceName         String
+  providerName        String
+  operation           String    // create_account, provision_vps, issue_ssl, register_domain
+  status              String    // Queued, Processing, Completed, Failed, Retrying, Cancelled
+  attempts            Int       @default(0)
+  createdAt           DateTime  @default(now())
+  errorMessage        String?
+  providerResponse    String?
+  updatedAt           temporal.UpdatedAt
+
+  @@index([orderId])
+  @@index([status])
+}
+
+model ProvisioningAttempt {
+  id              String            @id @onCreate(uuid())
+  jobId           Int
+  job             ProvisioningJob   @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  attemptNumber   Int
+  status          AttemptStatus
+  startedAt       DateTime          @default(now())
+  completedAt     DateTime?
+  errorMessage    String?
+  providerRequest Json?
+  providerResponse Json?
+  durationMs      Int?
+
+  @@index([jobId])
+  @@index([status])
+  @@unique([jobId, attemptNumber])
+}
+
+model RenewalJob {
+  id              String           @id @onCreate(uuid())
+  subscriptionId  Int
+  subscription    Subscription     @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+  serviceType     RenewalServiceType
+  scheduledAt     DateTime
+  status          RenewalJobStatus @default(Pending)
+  attempts        Int              @default(0)
+  maxAttempts     Int              @default(3)
+  lastAttemptAt   DateTime?
+  nextAttemptAt   DateTime?
+  errorMessage    String?
+  providerRef     String?
+  invoiceId       Int?
+  invoice         Invoice?         @relation(fields: [invoiceId], references: [id], onDelete: SetNull)
+  completedAt     DateTime?
+  createdAt       DateTime         @default(now())
+  updatedAt       temporal.UpdatedAt
+
+  @@index([subscriptionId])
+  @@index([status])
+  @@index([scheduledAt])
+  @@index([nextAttemptAt])
+}
+
+model SuspensionJob {
+  id              String             @id @onCreate(uuid())
+  subscriptionId  Int
+  subscription    Subscription       @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
+  serviceType     SuspensionServiceType
+  reason          String             // Non-payment, TOS violation, Abuse, Expired, Manual
+  scheduledAt     DateTime
+  status          SuspensionJobStatus @default(Pending)
+  attempts        Int                @default(0)
+  maxAttempts     Int                @default(3)
+  lastAttemptAt   DateTime?
+  nextAttemptAt   DateTime?
+  errorMessage    String?
+  providerRef     String?
+  executedAt      DateTime?
+  createdAt       DateTime           @default(now())
+  updatedAt       temporal.UpdatedAt
+
+  @@index([subscriptionId])
+  @@index([status])
+  @@index([scheduledAt])
+  @@index([nextAttemptAt])
+}
+
+model ScheduledTask {
+  id              String           @id @onCreate(uuid())
+  name            String
+  description     String?
+  taskType        ScheduledTaskType
+  cronExpression  String?
+  runAt           DateTime?        // for one-time tasks
+  payload         Json
+  status          ScheduledTaskStatus @default(Pending)
+  priority        Int              @default(0)
+  maxRetries      Int              @default(3)
+  retryCount      Int              @default(0)
+  lastRunAt       DateTime?
+  nextRunAt       DateTime?
+  lastError       String?
+  isActive        Boolean          @default(true)
+  createdAt       DateTime         @default(now())
+  updatedAt       temporal.UpdatedAt
+
+  @@index([taskType])
+  @@index([status])
+  @@index([runAt])
+  @@index([nextRunAt])
+  @@index([isActive])
+}
+
+enum AttemptStatus {
+  Started
+  Succeeded
+  Failed
+  Cancelled
+}
+
+enum RenewalServiceType {
+  HOSTING
+  VPS
+  DOMAIN
+  SSL
+  EMAIL
+  ADDON
+}
+
+enum RenewalJobStatus {
+  Pending
+  Processing
+  Payment_Pending
+  Payment_Completed
+  Provisioning
+  Completed
+  Failed
+  Cancelled
+  Skipped
+}
+
+enum SuspensionServiceType {
+  HOSTING
+  VPS
+  DOMAIN
+  EMAIL
+  DNS
+  ALL
+}
+
+enum SuspensionJobStatus {
+  Pending
+  Processing
+  Notifying
+  Suspending
+  Completed
+  Failed
+  Cancelled
+  Reversed
+}
+
+enum ScheduledTaskType {
+  OneTime
+  Recurring
+  EventDriven
+}
+
+enum ScheduledTaskStatus {
+  Pending
+  Running
+  Completed
+  Failed
+  Cancelled
+  Skipped
+}
+
+model AdminDnsZone {
+  id                  Int      @id @default(autoincrement())
+  domain              String   @unique
+  provider            String    // PowerDNS, Cloudflare
+  recordsCount        Int
+  dnssecStatus        String    // Enabled, Disabled
+  zoneStatus          String    // Active, Syncing
+  lastSync            String?
+  createdAt           DateTime  @default(now())
+  updatedAt           temporal.UpdatedAt
+
+  @@index([provider])
+  @@index([zoneStatus])
+}
+
+model AdminTicket {
+  id                  Int      @id @default(autoincrement())
+  ticketNumber        String   @unique
+  customerId          String
+  customerName        String
+  subject             String
+  department          String
+  assignedStaffId     Int?
+  assignedStaff       StaffMember? @relation("AssignedTickets", fields: [assignedStaffId], references: [id], onDelete: SetNull)
+  priority            String
+  status              String
+  relatedService      String?
+  lastUpdate          String
+  messages            Json
+  ticketId            Int?     @unique
+  ticket              Ticket?  @relation("AdminTicketCustomer", fields: [ticketId], references: [id], onDelete: SetNull)
+  createdAt           DateTime  @default(now())
+  updatedAt           temporal.UpdatedAt
+
+  @@index([customerId])
+  @@index([assignedStaffId])
+  @@index([status])
+  @@index([ticketNumber])
+}
+
+model SupportDepartment {
+  id                  Int      @id @default(autoincrement())
+  name                String
+  recipientEmail      String
+  targetResponseMins  Int
+  assignedStaffCount  Int
+  createdAt           DateTime @default(now())
+  updatedAt           temporal.UpdatedAt
+}
+
+model KnowledgeArticle {
+  id          Int      @id @default(autoincrement())
+  title       String
+  category    String
+  published   Boolean  @default(false)
+  summary     String
+  createdAt   DateTime @default(now())
+  updatedAt   temporal.UpdatedAt
+
+  @@index([category])
+  @@index([published])
+}
+
+model AutomatedTask {
+  id                  Int      @id @default(autoincrement())
+  name                String
+  frequency           String
+  lastExecution       String?
+  nextExecution       String?
+  enabled             Boolean  @default(true)
+  status              String   // Active, Failed, Processing
+  createdAt           DateTime @default(now())
+  updatedAt           temporal.UpdatedAt
+
+  @@index([enabled])
+  @@index([nextExecution])
+}
+
+model NotificationTemplate {
+  id          Int      @id @default(autoincrement())
+  name        String
+  subject     String
+  body        String
+  variables   Json
+  createdAt   DateTime @default(now())
+  updatedAt   temporal.UpdatedAt
+}
+
+model AuditLogEntry {
+  id          Int         @id @default(autoincrement())
+  timestamp   DateTime    @default(now())
+  staffName   String
+  staffId     Int?
+  staff       StaffMember? @relation("StaffAuditLogs", fields: [staffId], references: [id], onDelete: SetNull)
+  action      String
+  resource    String
+  ipAddress   String
+  result      String   // Success, Denied, Failed
+  details     Json?
+  createdAt   DateTime   @default(now())
+
+  @@index([staffName])
+  @@index([staffId])
+  @@index([timestamp])
+  @@index([action])
+}
+
+model LoginAttempt {
+  id              String          @id @onCreate(uuid())
+  userId          Int?
+  user            User?           @relation(fields: [userId], references: [id], onDelete: SetNull)
+  email           String
+  ipAddress       String
+  userAgent       String?
+  status          LoginStatus
+  failureReason   String?         // Invalid credentials, Account locked, 2FA required, etc.
+  twoFactorUsed   Boolean         @default(false)
+  countryCode     String?
+  city            String?
+  createdAt       DateTime        @default(now())
+
+  @@index([userId])
+  @@index([email])
+  @@index([ipAddress])
+  @@index([status])
+  @@index([createdAt])
+}
+
+model SecurityEvent {
+  id              String             @id @onCreate(uuid())
+  userId          Int?
+  user            User?              @relation(fields: [userId], references: [id], onDelete: SetNull)
+  staffId         Int?
+  staff           StaffMember?       @relation(fields: [staffId], references: [id], onDelete: SetNull)
+  eventType       SecurityEventType
+  severity        SecuritySeverity   @default(Medium)
+  ipAddress       String
+  userAgent       String?
+  description     String
+  metadata        Json?
+  acknowledged    Boolean            @default(false)
+  acknowledgedBy  Int?
+  acknowledgedAt  DateTime?
+  createdAt       DateTime           @default(now())
+
+  @@index([userId])
+  @@index([staffId])
+  @@index([eventType])
+  @@index([severity])
+  @@index([acknowledged])
+  @@index([createdAt])
+}
+
+model ApiKey {
+  id              String       @id @onCreate(uuid())
+  name            String
+  userId          Int?
+  user            User?        @relation(fields: [userId], references: [id], onDelete: SetNull)
+  staffId         Int?
+  staff           StaffMember? @relation(fields: [staffId], references: [id], onDelete: SetNull)
+  keyHash         String       @unique
+  keyPrefix       String       // first 8 chars for identification
+  scopes          Json         // string[] of permissions
+  expiresAt       DateTime?
+  lastUsedAt      DateTime?
+  lastUsedIp      String?
+  isActive        Boolean      @default(true)
+  revokedAt       DateTime?
+  revokedBy       Int?
+  createdAt       DateTime     @default(now())
+  updatedAt       temporal.UpdatedAt
+
+  @@index([userId])
+  @@index([staffId])
+  @@index([keyHash])
+  @@index([isActive])
+  @@index([expiresAt])
+}
+
+model AdminAction {
+  id              String        @id @onCreate(uuid())
+  staffId         Int
+  staff           StaffMember   @relation(fields: [staffId], references: [id], onDelete: Cascade)
+  action          String
+  resourceType    String        // User, Order, Invoice, Subscription, Ticket, etc.
+  resourceId      String?
+  resourceUuid    String?
+  ipAddress       String
+  userAgent       String?
+  requestId       String?
+  beforeState     Json?
+  afterState      Json?
+  metadata        Json?
+  createdAt       DateTime      @default(now())
+
+  @@index([staffId])
+  @@index([action])
+  @@index([resourceType])
+  @@index([resourceId])
+  @@index([createdAt])
+}
+
+enum LoginStatus {
+  Success
+  Failed_Credentials
+  Failed_2FA
+  Failed_Locked
+  Failed_Expired
+  Failed_Suspended
+  Blocked_IP
+  Blocked_Country
+}
+
+enum SecurityEventType {
+  LOGIN_SUCCESS
+  LOGIN_FAILED
+  LOGIN_2FA_FAILED
+  LOGOUT
+  PASSWORD_CHANGED
+  PASSWORD_RESET_REQUESTED
+  PASSWORD_RESET_COMPLETED
+  EMAIL_CHANGED
+  EMAIL_VERIFIED
+  TWO_FACTOR_ENABLED
+  TWO_FACTOR_DISABLED
+  TWO_FACTOR_FAILED
+  ACCOUNT_LOCKED
+  ACCOUNT_UNLOCKED
+  ACCOUNT_SUSPENDED
+  ACCOUNT_UNSUSPENDED
+  API_KEY_CREATED
+  API_KEY_REVOKED
+  API_KEY_USED
+  SUSPICIOUS_ACTIVITY
+  BRUTE_FORCE_DETECTED
+  UNUSUAL_LOCATION
+  PERMISSION_CHANGED
+  ROLE_CHANGED
+  DATA_EXPORT
+  DATA_DELETION
+  SETTINGS_CHANGED
+}
+
+enum SecuritySeverity {
+  Low
+  Medium
+  High
+  Critical
+}
+
+model IntegrationItem {
+  id        Int      @id @default(autoincrement())
+  name      String
+  category  String
+  status    String   // Connected, Configured, Disconnected
+  lastSync  String?
+  config    Json?
+  createdAt DateTime @default(now())
   updatedAt temporal.UpdatedAt
 }
 
-model Post {
-  id        Int                @id @default(autoincrement())
+model WebhookEvent {
+  id          Int      @id @default(autoincrement())
+  source      String   // chargily, cloudflare, etc.
+  eventType   String
+  payload     Json
+  processed   Boolean  @default(false)
+  error       String?
+  createdAt   DateTime @default(now())
+  processedAt DateTime?
+
+  @@index([source])
+  @@index([eventType])
+  @@index([processed])
+  @@index([createdAt])
+}
+
+// ============================================================================
+// ACTIVITY & NOTIFICATIONS
+// ============================================================================
+
+model ActivityEvent {
+  id        Int      @id @default(autoincrement())
+  userId    Int?
+  type      String   // domain, hosting, invoice, dns, ticket, security
   title     String
-  content   String?
-  author    User               @relation(fields: [authorId], references: [id])
-  authorId  Int
-  createdAt DateTime           @default(now()) @onCreate(now())
-  updatedAt temporal.UpdatedAt
+  detail    String
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([type])
+  @@index([createdAt])
+}
+
+model Notification {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  type      String
+  title     String
+  message   String
+  read      Boolean  @default(false)
+  data      Json?
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([read])
+  @@index([createdAt])
+}
+
+model EmailLog {
+  id            String        @id @onCreate(uuid())
+  userId        Int?
+  toEmail       String
+  toName        String?
+  fromEmail     String
+  fromName      String?
+  subject       String
+  bodyText      String?
+  bodyHtml      String?
+  templateId    Int?
+  template      NotificationTemplate? @relation(fields: [templateId], references: [id], onDelete: SetNull)
+  status        EmailStatus   @default(Queued)
+  provider      String?       // sendgrid, mailgun, smtp
+  providerId    String?       // message ID from provider
+  errorMessage  String?
+  sentAt        DateTime?
+  deliveredAt   DateTime?
+  openedAt      DateTime?
+  clickedAt     DateTime?
+  bouncedAt     DateTime?
+  complainedAt  DateTime?
+  headers       Json?
+  metadata      Json?
+  createdAt     DateTime      @default(now())
+  updatedAt     temporal.UpdatedAt
+
+  @@index([userId])
+  @@index([toEmail])
+  @@index([status])
+  @@index([provider])
+  @@index([providerId])
+  @@index([createdAt])
+  @@unique([provider, providerId])
+}
+
+enum EmailStatus {
+  Queued
+  Sent
+  Delivered
+  Opened
+  Clicked
+  Bounced
+  Complained
+  Failed
+  Suppressed
 }

@@ -20,6 +20,7 @@ import type {
   PaymentMethod,
 } from './checkout.dto.js';
 import { CheckoutRepository } from './checkout.repository.js';
+import { PrismaService } from '../prisma/prisma.service.js';
 import { readJsonFile, writeJsonFile, DATA_DIR } from '../common/json-file.js';
 import path from 'node:path';
 
@@ -104,7 +105,10 @@ async function saveIdempotency(key: string, orderId: string, response: unknown):
 
 @Injectable()
 export class CheckoutService {
-  constructor(private readonly checkoutRepository: CheckoutRepository) {}
+  constructor(
+    private readonly checkoutRepository: CheckoutRepository,
+    private readonly prisma: PrismaService,
+  ) {}
 
   async submit(
     body: CheckoutPayload,
@@ -218,6 +222,27 @@ export class CheckoutService {
         if (chargilyRes.ok) {
           const data = (await chargilyRes.json()) as { checkout_url?: string };
           if (data.checkout_url) {
+            // Write to Prisma in transaction
+            await this.createOrderAndSubscriptionInTransaction({
+              orderId,
+              email,
+              fullName,
+              phone,
+              planId: plan.id,
+              planName: plan.name,
+              category: plan.category === 'KVM VPS' ? 'vps' : 'web',
+              domainOption,
+              domainName,
+              domainPriceDzd,
+              totalAmountDzd,
+              paymentMethod,
+              receiptRef,
+              priceDzd: plan.priceDzd,
+              billingPeriod: plan.period,
+              status: 'pending_verification',
+            });
+
+            // Keep JSON portal snapshot in sync
             await this.checkoutRepository.recordOrderAndSubscription({
               orderId,
               userId: session?.userId,
@@ -291,6 +316,27 @@ export class CheckoutService {
       }
     }
 
+    // Write to Prisma in transaction
+    await this.createOrderAndSubscriptionInTransaction({
+      orderId,
+      email,
+      fullName,
+      phone,
+      planId: plan.id,
+      planName: plan.name,
+      category: plan.category === 'KVM VPS' ? 'vps' : 'web',
+      domainOption,
+      domainName,
+      domainPriceDzd,
+      totalAmountDzd,
+      paymentMethod,
+      receiptRef,
+      priceDzd: plan.priceDzd,
+      billingPeriod: plan.period,
+      status: 'pending_verification',
+    });
+
+    // Keep JSON portal snapshot in sync
     await this.checkoutRepository.recordOrderAndSubscription({
       orderId,
       userId: session?.userId,
@@ -325,5 +371,109 @@ export class CheckoutService {
       await saveIdempotency(idempotencyKey, orderId, manualResponse);
     }
     return manualResponse;
+  }
+
+  /**
+   * Creates Order + Subscription in a single database transaction.
+   * Keeps JSON portal snapshot in sync via CheckoutRepository (separate).
+   *
+   * Session ids are JSON-store strings (`usr_…`) and do not map to Prisma's
+   * numeric `User.id`, so the row is resolved by email inside the transaction
+   * (same fallback CheckoutRepository uses). Guest checkouts link nothing.
+   */
+  private async createOrderAndSubscriptionInTransaction(input: {
+    orderId: string;
+    email: string;
+    fullName: string;
+    phone: string;
+    planId: string;
+    planName: string;
+    category: 'web' | 'vps';
+    domainOption: string;
+    domainName: string;
+    domainPriceDzd: number;
+    totalAmountDzd: number;
+    paymentMethod: PaymentMethod;
+    receiptRef: string;
+    priceDzd: number;
+    billingPeriod: string;
+    status: string;
+  }): Promise<void> {
+    const now = new Date();
+    const renew = new Date(now);
+    if (input.billingPeriod === 'year') {
+      renew.setFullYear(renew.getFullYear() + 1);
+    } else {
+      renew.setMonth(renew.getMonth() + 1);
+    }
+
+    await this.prisma.db.transaction(async (tx) => {
+      // Map checkout PaymentMethod to Prisma PaymentMethod enum
+      const prismaPaymentMethod =
+        input.paymentMethod === 'chargily'
+          ? 'Chargily'
+          : input.paymentMethod === 'baridimob'
+            ? 'BaridiMob'
+            : 'Bank_Transfer';
+
+      // Link to the Prisma user when one exists for this email.
+      const prismaUser = await tx.orm.User.where({
+        email: input.email.trim().toLowerCase(),
+      }).first();
+      const prismaUserId = prismaUser?.id ?? null;
+
+      // Create Order
+      await tx.orm.Order.create({
+        uuid: crypto.randomUUID(),
+        orderId: input.orderId,
+        userId: prismaUserId,
+        email: input.email,
+        fullName: input.fullName,
+        phone: input.phone,
+        planId: input.planId,
+        planName: input.planName,
+        category: input.category,
+        domainOption: input.domainOption,
+        domainName: input.domainName || null,
+        domainPriceDzd: input.domainPriceDzd,
+        totalAmountDzd: input.totalAmountDzd,
+        paymentMethod: prismaPaymentMethod,
+        receiptRef: input.receiptRef || null,
+        status: input.status as any,
+        notes: null,
+      });
+
+      // Create Subscription
+      await tx.orm.Subscription.create({
+        uuid: crypto.randomUUID(),
+        userId: prismaUserId,
+        orderId: input.orderId,
+        planId: input.planId,
+        planName: input.planName,
+        category: input.category,
+        domain: input.domainName || 'app.virtanis.dz',
+        status: (input.status === 'paid' ? 'Active' : 'Pending') as any,
+        priceDzd: input.priceDzd,
+        billingPeriod: input.billingPeriod,
+        renewsAt: renew,
+        username: null,
+        ftpHost: null,
+        ftpPort: null,
+        controlPanelUrl: null,
+        nameservers: [],
+        diskUsedGb: 0,
+        diskLimitGb: 0,
+        mailboxesUsed: 0,
+        mailboxesLimit: 0,
+        databasesUsed: 0,
+        databasesLimit: 0,
+        trafficUsedGb: 0,
+        trafficLimitGb: 0,
+        websites: [],
+      });
+    }, {
+      isolationLevel: 'Serializable',
+      timeout: 5000,
+    });
   }
 }
