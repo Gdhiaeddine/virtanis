@@ -1,0 +1,2602 @@
+[
+  {
+    "id": "column.AdminCustomer.deletedAt",
+    "label": "Add column deletedAt on AdminCustomer",
+    "summary": "Adds column deletedAt on AdminCustomer",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "deletedAt",
+        "table": "AdminCustomer"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"deletedAt\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "AdminCustomer",
+          "deletedAt"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"deletedAt\" on \"AdminCustomer\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"deletedAt\"",
+        "sql": "ALTER TABLE \"AdminCustomer\" ADD COLUMN \"deletedAt\" TEXT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"deletedAt\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "AdminCustomer",
+          "deletedAt"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"deletedAt\" on \"AdminCustomer\""
+        }
+      },
+      {
+        "description": "verify column \"deletedAt\" on \"AdminCustomer\" has type TEXT and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('AdminCustomer') WHERE name = 'deletedAt' AND LOWER(type) = 'text' AND \"notnull\" = 0"
+      }
+    ]
+  },
+  {
+    "id": "column.AdminCustomer.deletedBy",
+    "label": "Add column deletedBy on AdminCustomer",
+    "summary": "Adds column deletedBy on AdminCustomer",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "deletedBy",
+        "table": "AdminCustomer"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"deletedBy\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "AdminCustomer",
+          "deletedBy"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"deletedBy\" on \"AdminCustomer\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"deletedBy\"",
+        "sql": "ALTER TABLE \"AdminCustomer\" ADD COLUMN \"deletedBy\" INTEGER"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"deletedBy\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "AdminCustomer",
+          "deletedBy"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"deletedBy\" on \"AdminCustomer\""
+        }
+      },
+      {
+        "description": "verify column \"deletedBy\" on \"AdminCustomer\" has type INTEGER and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('AdminCustomer') WHERE name = 'deletedBy' AND LOWER(type) = 'integer' AND \"notnull\" = 0"
+      }
+    ]
+  },
+  {
+    "id": "column.AdminDomain.deletedAt",
+    "label": "Add column deletedAt on AdminDomain",
+    "summary": "Adds column deletedAt on AdminDomain",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "deletedAt",
+        "table": "AdminDomain"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"deletedAt\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "AdminDomain",
+          "deletedAt"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"deletedAt\" on \"AdminDomain\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"deletedAt\"",
+        "sql": "ALTER TABLE \"AdminDomain\" ADD COLUMN \"deletedAt\" TEXT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"deletedAt\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "AdminDomain",
+          "deletedAt"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"deletedAt\" on \"AdminDomain\""
+        }
+      },
+      {
+        "description": "verify column \"deletedAt\" on \"AdminDomain\" has type TEXT and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('AdminDomain') WHERE name = 'deletedAt' AND LOWER(type) = 'text' AND \"notnull\" = 0"
+      }
+    ]
+  },
+  {
+    "id": "column.AdminDomain.deletedBy",
+    "label": "Add column deletedBy on AdminDomain",
+    "summary": "Adds column deletedBy on AdminDomain",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "deletedBy",
+        "table": "AdminDomain"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"deletedBy\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "AdminDomain",
+          "deletedBy"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"deletedBy\" on \"AdminDomain\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"deletedBy\"",
+        "sql": "ALTER TABLE \"AdminDomain\" ADD COLUMN \"deletedBy\" INTEGER"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"deletedBy\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "AdminDomain",
+          "deletedBy"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"deletedBy\" on \"AdminDomain\""
+        }
+      },
+      {
+        "description": "verify column \"deletedBy\" on \"AdminDomain\" has type INTEGER and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('AdminDomain') WHERE name = 'deletedBy' AND LOWER(type) = 'integer' AND \"notnull\" = 0"
+      }
+    ]
+  },
+  {
+    "id": "column.AdminInvoice.deletedAt",
+    "label": "Add column deletedAt on AdminInvoice",
+    "summary": "Adds column deletedAt on AdminInvoice",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "deletedAt",
+        "table": "AdminInvoice"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"deletedAt\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "AdminInvoice",
+          "deletedAt"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"deletedAt\" on \"AdminInvoice\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"deletedAt\"",
+        "sql": "ALTER TABLE \"AdminInvoice\" ADD COLUMN \"deletedAt\" TEXT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"deletedAt\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "AdminInvoice",
+          "deletedAt"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"deletedAt\" on \"AdminInvoice\""
+        }
+      },
+      {
+        "description": "verify column \"deletedAt\" on \"AdminInvoice\" has type TEXT and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('AdminInvoice') WHERE name = 'deletedAt' AND LOWER(type) = 'text' AND \"notnull\" = 0"
+      }
+    ]
+  },
+  {
+    "id": "column.AdminInvoice.deletedBy",
+    "label": "Add column deletedBy on AdminInvoice",
+    "summary": "Adds column deletedBy on AdminInvoice",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "deletedBy",
+        "table": "AdminInvoice"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"deletedBy\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "AdminInvoice",
+          "deletedBy"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"deletedBy\" on \"AdminInvoice\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"deletedBy\"",
+        "sql": "ALTER TABLE \"AdminInvoice\" ADD COLUMN \"deletedBy\" INTEGER"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"deletedBy\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "AdminInvoice",
+          "deletedBy"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"deletedBy\" on \"AdminInvoice\""
+        }
+      },
+      {
+        "description": "verify column \"deletedBy\" on \"AdminInvoice\" has type INTEGER and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('AdminInvoice') WHERE name = 'deletedBy' AND LOWER(type) = 'integer' AND \"notnull\" = 0"
+      }
+    ]
+  },
+  {
+    "id": "column.AdminOrder.deletedAt",
+    "label": "Add column deletedAt on AdminOrder",
+    "summary": "Adds column deletedAt on AdminOrder",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "deletedAt",
+        "table": "AdminOrder"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"deletedAt\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "AdminOrder",
+          "deletedAt"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"deletedAt\" on \"AdminOrder\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"deletedAt\"",
+        "sql": "ALTER TABLE \"AdminOrder\" ADD COLUMN \"deletedAt\" TEXT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"deletedAt\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "AdminOrder",
+          "deletedAt"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"deletedAt\" on \"AdminOrder\""
+        }
+      },
+      {
+        "description": "verify column \"deletedAt\" on \"AdminOrder\" has type TEXT and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('AdminOrder') WHERE name = 'deletedAt' AND LOWER(type) = 'text' AND \"notnull\" = 0"
+      }
+    ]
+  },
+  {
+    "id": "column.AdminOrder.deletedBy",
+    "label": "Add column deletedBy on AdminOrder",
+    "summary": "Adds column deletedBy on AdminOrder",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "deletedBy",
+        "table": "AdminOrder"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"deletedBy\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "AdminOrder",
+          "deletedBy"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"deletedBy\" on \"AdminOrder\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"deletedBy\"",
+        "sql": "ALTER TABLE \"AdminOrder\" ADD COLUMN \"deletedBy\" INTEGER"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"deletedBy\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "AdminOrder",
+          "deletedBy"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"deletedBy\" on \"AdminOrder\""
+        }
+      },
+      {
+        "description": "verify column \"deletedBy\" on \"AdminOrder\" has type INTEGER and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('AdminOrder') WHERE name = 'deletedBy' AND LOWER(type) = 'integer' AND \"notnull\" = 0"
+      }
+    ]
+  },
+  {
+    "id": "column.AdminProduct.deletedAt",
+    "label": "Add column deletedAt on AdminProduct",
+    "summary": "Adds column deletedAt on AdminProduct",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "deletedAt",
+        "table": "AdminProduct"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"deletedAt\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "AdminProduct",
+          "deletedAt"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"deletedAt\" on \"AdminProduct\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"deletedAt\"",
+        "sql": "ALTER TABLE \"AdminProduct\" ADD COLUMN \"deletedAt\" TEXT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"deletedAt\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "AdminProduct",
+          "deletedAt"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"deletedAt\" on \"AdminProduct\""
+        }
+      },
+      {
+        "description": "verify column \"deletedAt\" on \"AdminProduct\" has type TEXT and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('AdminProduct') WHERE name = 'deletedAt' AND LOWER(type) = 'text' AND \"notnull\" = 0"
+      }
+    ]
+  },
+  {
+    "id": "column.AdminProduct.deletedBy",
+    "label": "Add column deletedBy on AdminProduct",
+    "summary": "Adds column deletedBy on AdminProduct",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "deletedBy",
+        "table": "AdminProduct"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"deletedBy\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "AdminProduct",
+          "deletedBy"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"deletedBy\" on \"AdminProduct\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"deletedBy\"",
+        "sql": "ALTER TABLE \"AdminProduct\" ADD COLUMN \"deletedBy\" INTEGER"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"deletedBy\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "AdminProduct",
+          "deletedBy"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"deletedBy\" on \"AdminProduct\""
+        }
+      },
+      {
+        "description": "verify column \"deletedBy\" on \"AdminProduct\" has type INTEGER and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('AdminProduct') WHERE name = 'deletedBy' AND LOWER(type) = 'integer' AND \"notnull\" = 0"
+      }
+    ]
+  },
+  {
+    "id": "column.AdminService.deletedAt",
+    "label": "Add column deletedAt on AdminService",
+    "summary": "Adds column deletedAt on AdminService",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "deletedAt",
+        "table": "AdminService"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"deletedAt\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "AdminService",
+          "deletedAt"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"deletedAt\" on \"AdminService\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"deletedAt\"",
+        "sql": "ALTER TABLE \"AdminService\" ADD COLUMN \"deletedAt\" TEXT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"deletedAt\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "AdminService",
+          "deletedAt"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"deletedAt\" on \"AdminService\""
+        }
+      },
+      {
+        "description": "verify column \"deletedAt\" on \"AdminService\" has type TEXT and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('AdminService') WHERE name = 'deletedAt' AND LOWER(type) = 'text' AND \"notnull\" = 0"
+      }
+    ]
+  },
+  {
+    "id": "column.AdminService.deletedBy",
+    "label": "Add column deletedBy on AdminService",
+    "summary": "Adds column deletedBy on AdminService",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "deletedBy",
+        "table": "AdminService"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"deletedBy\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "AdminService",
+          "deletedBy"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"deletedBy\" on \"AdminService\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"deletedBy\"",
+        "sql": "ALTER TABLE \"AdminService\" ADD COLUMN \"deletedBy\" INTEGER"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"deletedBy\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "AdminService",
+          "deletedBy"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"deletedBy\" on \"AdminService\""
+        }
+      },
+      {
+        "description": "verify column \"deletedBy\" on \"AdminService\" has type INTEGER and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('AdminService') WHERE name = 'deletedBy' AND LOWER(type) = 'integer' AND \"notnull\" = 0"
+      }
+    ]
+  },
+  {
+    "id": "column.AdminTransaction.deletedAt",
+    "label": "Add column deletedAt on AdminTransaction",
+    "summary": "Adds column deletedAt on AdminTransaction",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "deletedAt",
+        "table": "AdminTransaction"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"deletedAt\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "AdminTransaction",
+          "deletedAt"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"deletedAt\" on \"AdminTransaction\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"deletedAt\"",
+        "sql": "ALTER TABLE \"AdminTransaction\" ADD COLUMN \"deletedAt\" TEXT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"deletedAt\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "AdminTransaction",
+          "deletedAt"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"deletedAt\" on \"AdminTransaction\""
+        }
+      },
+      {
+        "description": "verify column \"deletedAt\" on \"AdminTransaction\" has type TEXT and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('AdminTransaction') WHERE name = 'deletedAt' AND LOWER(type) = 'text' AND \"notnull\" = 0"
+      }
+    ]
+  },
+  {
+    "id": "column.AdminTransaction.deletedBy",
+    "label": "Add column deletedBy on AdminTransaction",
+    "summary": "Adds column deletedBy on AdminTransaction",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "deletedBy",
+        "table": "AdminTransaction"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"deletedBy\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "AdminTransaction",
+          "deletedBy"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"deletedBy\" on \"AdminTransaction\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"deletedBy\"",
+        "sql": "ALTER TABLE \"AdminTransaction\" ADD COLUMN \"deletedBy\" INTEGER"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"deletedBy\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "AdminTransaction",
+          "deletedBy"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"deletedBy\" on \"AdminTransaction\""
+        }
+      },
+      {
+        "description": "verify column \"deletedBy\" on \"AdminTransaction\" has type INTEGER and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('AdminTransaction') WHERE name = 'deletedBy' AND LOWER(type) = 'integer' AND \"notnull\" = 0"
+      }
+    ]
+  },
+  {
+    "id": "column.AdminVps.deletedAt",
+    "label": "Add column deletedAt on AdminVps",
+    "summary": "Adds column deletedAt on AdminVps",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "deletedAt",
+        "table": "AdminVps"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"deletedAt\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "AdminVps",
+          "deletedAt"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"deletedAt\" on \"AdminVps\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"deletedAt\"",
+        "sql": "ALTER TABLE \"AdminVps\" ADD COLUMN \"deletedAt\" TEXT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"deletedAt\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "AdminVps",
+          "deletedAt"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"deletedAt\" on \"AdminVps\""
+        }
+      },
+      {
+        "description": "verify column \"deletedAt\" on \"AdminVps\" has type TEXT and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('AdminVps') WHERE name = 'deletedAt' AND LOWER(type) = 'text' AND \"notnull\" = 0"
+      }
+    ]
+  },
+  {
+    "id": "column.AdminVps.deletedBy",
+    "label": "Add column deletedBy on AdminVps",
+    "summary": "Adds column deletedBy on AdminVps",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "deletedBy",
+        "table": "AdminVps"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"deletedBy\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "AdminVps",
+          "deletedBy"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"deletedBy\" on \"AdminVps\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"deletedBy\"",
+        "sql": "ALTER TABLE \"AdminVps\" ADD COLUMN \"deletedBy\" INTEGER"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"deletedBy\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "AdminVps",
+          "deletedBy"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"deletedBy\" on \"AdminVps\""
+        }
+      },
+      {
+        "description": "verify column \"deletedBy\" on \"AdminVps\" has type INTEGER and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('AdminVps') WHERE name = 'deletedBy' AND LOWER(type) = 'integer' AND \"notnull\" = 0"
+      }
+    ]
+  },
+  {
+    "id": "column.Coupon.deletedAt",
+    "label": "Add column deletedAt on Coupon",
+    "summary": "Adds column deletedAt on Coupon",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "deletedAt",
+        "table": "Coupon"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"deletedAt\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "Coupon",
+          "deletedAt"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"deletedAt\" on \"Coupon\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"deletedAt\"",
+        "sql": "ALTER TABLE \"Coupon\" ADD COLUMN \"deletedAt\" TEXT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"deletedAt\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "Coupon",
+          "deletedAt"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"deletedAt\" on \"Coupon\""
+        }
+      },
+      {
+        "description": "verify column \"deletedAt\" on \"Coupon\" has type TEXT and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('Coupon') WHERE name = 'deletedAt' AND LOWER(type) = 'text' AND \"notnull\" = 0"
+      }
+    ]
+  },
+  {
+    "id": "column.Coupon.deletedBy",
+    "label": "Add column deletedBy on Coupon",
+    "summary": "Adds column deletedBy on Coupon",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "deletedBy",
+        "table": "Coupon"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"deletedBy\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "Coupon",
+          "deletedBy"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"deletedBy\" on \"Coupon\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"deletedBy\"",
+        "sql": "ALTER TABLE \"Coupon\" ADD COLUMN \"deletedBy\" INTEGER"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"deletedBy\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "Coupon",
+          "deletedBy"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"deletedBy\" on \"Coupon\""
+        }
+      },
+      {
+        "description": "verify column \"deletedBy\" on \"Coupon\" has type INTEGER and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('Coupon') WHERE name = 'deletedBy' AND LOWER(type) = 'integer' AND \"notnull\" = 0"
+      }
+    ]
+  },
+  {
+    "id": "column.CouponPromotion.deletedAt",
+    "label": "Add column deletedAt on CouponPromotion",
+    "summary": "Adds column deletedAt on CouponPromotion",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "deletedAt",
+        "table": "CouponPromotion"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"deletedAt\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "CouponPromotion",
+          "deletedAt"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"deletedAt\" on \"CouponPromotion\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"deletedAt\"",
+        "sql": "ALTER TABLE \"CouponPromotion\" ADD COLUMN \"deletedAt\" TEXT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"deletedAt\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "CouponPromotion",
+          "deletedAt"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"deletedAt\" on \"CouponPromotion\""
+        }
+      },
+      {
+        "description": "verify column \"deletedAt\" on \"CouponPromotion\" has type TEXT and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('CouponPromotion') WHERE name = 'deletedAt' AND LOWER(type) = 'text' AND \"notnull\" = 0"
+      }
+    ]
+  },
+  {
+    "id": "column.CouponPromotion.deletedBy",
+    "label": "Add column deletedBy on CouponPromotion",
+    "summary": "Adds column deletedBy on CouponPromotion",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "deletedBy",
+        "table": "CouponPromotion"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"deletedBy\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "CouponPromotion",
+          "deletedBy"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"deletedBy\" on \"CouponPromotion\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"deletedBy\"",
+        "sql": "ALTER TABLE \"CouponPromotion\" ADD COLUMN \"deletedBy\" INTEGER"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"deletedBy\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "CouponPromotion",
+          "deletedBy"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"deletedBy\" on \"CouponPromotion\""
+        }
+      },
+      {
+        "description": "verify column \"deletedBy\" on \"CouponPromotion\" has type INTEGER and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('CouponPromotion') WHERE name = 'deletedBy' AND LOWER(type) = 'integer' AND \"notnull\" = 0"
+      }
+    ]
+  },
+  {
+    "id": "column.CustomerAddress.deletedAt",
+    "label": "Add column deletedAt on CustomerAddress",
+    "summary": "Adds column deletedAt on CustomerAddress",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "deletedAt",
+        "table": "CustomerAddress"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"deletedAt\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "CustomerAddress",
+          "deletedAt"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"deletedAt\" on \"CustomerAddress\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"deletedAt\"",
+        "sql": "ALTER TABLE \"CustomerAddress\" ADD COLUMN \"deletedAt\" TEXT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"deletedAt\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "CustomerAddress",
+          "deletedAt"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"deletedAt\" on \"CustomerAddress\""
+        }
+      },
+      {
+        "description": "verify column \"deletedAt\" on \"CustomerAddress\" has type TEXT and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('CustomerAddress') WHERE name = 'deletedAt' AND LOWER(type) = 'text' AND \"notnull\" = 0"
+      }
+    ]
+  },
+  {
+    "id": "column.CustomerAddress.deletedBy",
+    "label": "Add column deletedBy on CustomerAddress",
+    "summary": "Adds column deletedBy on CustomerAddress",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "deletedBy",
+        "table": "CustomerAddress"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"deletedBy\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "CustomerAddress",
+          "deletedBy"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"deletedBy\" on \"CustomerAddress\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"deletedBy\"",
+        "sql": "ALTER TABLE \"CustomerAddress\" ADD COLUMN \"deletedBy\" INTEGER"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"deletedBy\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "CustomerAddress",
+          "deletedBy"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"deletedBy\" on \"CustomerAddress\""
+        }
+      },
+      {
+        "description": "verify column \"deletedBy\" on \"CustomerAddress\" has type INTEGER and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('CustomerAddress') WHERE name = 'deletedBy' AND LOWER(type) = 'integer' AND \"notnull\" = 0"
+      }
+    ]
+  },
+  {
+    "id": "column.DNSZone.deletedAt",
+    "label": "Add column deletedAt on DNSZone",
+    "summary": "Adds column deletedAt on DNSZone",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "deletedAt",
+        "table": "DNSZone"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"deletedAt\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "DNSZone",
+          "deletedAt"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"deletedAt\" on \"DNSZone\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"deletedAt\"",
+        "sql": "ALTER TABLE \"DNSZone\" ADD COLUMN \"deletedAt\" TEXT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"deletedAt\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "DNSZone",
+          "deletedAt"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"deletedAt\" on \"DNSZone\""
+        }
+      },
+      {
+        "description": "verify column \"deletedAt\" on \"DNSZone\" has type TEXT and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('DNSZone') WHERE name = 'deletedAt' AND LOWER(type) = 'text' AND \"notnull\" = 0"
+      }
+    ]
+  },
+  {
+    "id": "column.DNSZone.deletedBy",
+    "label": "Add column deletedBy on DNSZone",
+    "summary": "Adds column deletedBy on DNSZone",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "deletedBy",
+        "table": "DNSZone"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"deletedBy\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "DNSZone",
+          "deletedBy"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"deletedBy\" on \"DNSZone\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"deletedBy\"",
+        "sql": "ALTER TABLE \"DNSZone\" ADD COLUMN \"deletedBy\" INTEGER"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"deletedBy\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "DNSZone",
+          "deletedBy"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"deletedBy\" on \"DNSZone\""
+        }
+      },
+      {
+        "description": "verify column \"deletedBy\" on \"DNSZone\" has type INTEGER and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('DNSZone') WHERE name = 'deletedBy' AND LOWER(type) = 'integer' AND \"notnull\" = 0"
+      }
+    ]
+  },
+  {
+    "id": "column.DnsRecord.deletedAt",
+    "label": "Add column deletedAt on DnsRecord",
+    "summary": "Adds column deletedAt on DnsRecord",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "deletedAt",
+        "table": "DnsRecord"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"deletedAt\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "DnsRecord",
+          "deletedAt"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"deletedAt\" on \"DnsRecord\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"deletedAt\"",
+        "sql": "ALTER TABLE \"DnsRecord\" ADD COLUMN \"deletedAt\" TEXT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"deletedAt\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "DnsRecord",
+          "deletedAt"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"deletedAt\" on \"DnsRecord\""
+        }
+      },
+      {
+        "description": "verify column \"deletedAt\" on \"DnsRecord\" has type TEXT and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('DnsRecord') WHERE name = 'deletedAt' AND LOWER(type) = 'text' AND \"notnull\" = 0"
+      }
+    ]
+  },
+  {
+    "id": "column.DnsRecord.deletedBy",
+    "label": "Add column deletedBy on DnsRecord",
+    "summary": "Adds column deletedBy on DnsRecord",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "deletedBy",
+        "table": "DnsRecord"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"deletedBy\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "DnsRecord",
+          "deletedBy"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"deletedBy\" on \"DnsRecord\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"deletedBy\"",
+        "sql": "ALTER TABLE \"DnsRecord\" ADD COLUMN \"deletedBy\" INTEGER"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"deletedBy\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "DnsRecord",
+          "deletedBy"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"deletedBy\" on \"DnsRecord\""
+        }
+      },
+      {
+        "description": "verify column \"deletedBy\" on \"DnsRecord\" has type INTEGER and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('DnsRecord') WHERE name = 'deletedBy' AND LOWER(type) = 'integer' AND \"notnull\" = 0"
+      }
+    ]
+  },
+  {
+    "id": "column.Domain.deletedAt",
+    "label": "Add column deletedAt on Domain",
+    "summary": "Adds column deletedAt on Domain",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "deletedAt",
+        "table": "Domain"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"deletedAt\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "Domain",
+          "deletedAt"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"deletedAt\" on \"Domain\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"deletedAt\"",
+        "sql": "ALTER TABLE \"Domain\" ADD COLUMN \"deletedAt\" TEXT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"deletedAt\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "Domain",
+          "deletedAt"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"deletedAt\" on \"Domain\""
+        }
+      },
+      {
+        "description": "verify column \"deletedAt\" on \"Domain\" has type TEXT and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('Domain') WHERE name = 'deletedAt' AND LOWER(type) = 'text' AND \"notnull\" = 0"
+      }
+    ]
+  },
+  {
+    "id": "column.Domain.deletedBy",
+    "label": "Add column deletedBy on Domain",
+    "summary": "Adds column deletedBy on Domain",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "deletedBy",
+        "table": "Domain"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"deletedBy\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "Domain",
+          "deletedBy"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"deletedBy\" on \"Domain\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"deletedBy\"",
+        "sql": "ALTER TABLE \"Domain\" ADD COLUMN \"deletedBy\" INTEGER"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"deletedBy\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "Domain",
+          "deletedBy"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"deletedBy\" on \"Domain\""
+        }
+      },
+      {
+        "description": "verify column \"deletedBy\" on \"Domain\" has type INTEGER and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('Domain') WHERE name = 'deletedBy' AND LOWER(type) = 'integer' AND \"notnull\" = 0"
+      }
+    ]
+  },
+  {
+    "id": "column.HostingService.deletedAt",
+    "label": "Add column deletedAt on HostingService",
+    "summary": "Adds column deletedAt on HostingService",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "deletedAt",
+        "table": "HostingService"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"deletedAt\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "HostingService",
+          "deletedAt"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"deletedAt\" on \"HostingService\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"deletedAt\"",
+        "sql": "ALTER TABLE \"HostingService\" ADD COLUMN \"deletedAt\" TEXT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"deletedAt\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "HostingService",
+          "deletedAt"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"deletedAt\" on \"HostingService\""
+        }
+      },
+      {
+        "description": "verify column \"deletedAt\" on \"HostingService\" has type TEXT and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('HostingService') WHERE name = 'deletedAt' AND LOWER(type) = 'text' AND \"notnull\" = 0"
+      }
+    ]
+  },
+  {
+    "id": "column.HostingService.deletedBy",
+    "label": "Add column deletedBy on HostingService",
+    "summary": "Adds column deletedBy on HostingService",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "deletedBy",
+        "table": "HostingService"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"deletedBy\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "HostingService",
+          "deletedBy"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"deletedBy\" on \"HostingService\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"deletedBy\"",
+        "sql": "ALTER TABLE \"HostingService\" ADD COLUMN \"deletedBy\" INTEGER"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"deletedBy\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "HostingService",
+          "deletedBy"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"deletedBy\" on \"HostingService\""
+        }
+      },
+      {
+        "description": "verify column \"deletedBy\" on \"HostingService\" has type INTEGER and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('HostingService') WHERE name = 'deletedBy' AND LOWER(type) = 'integer' AND \"notnull\" = 0"
+      }
+    ]
+  },
+  {
+    "id": "column.Order.deletedAt",
+    "label": "Add column deletedAt on Order",
+    "summary": "Adds column deletedAt on Order",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "deletedAt",
+        "table": "Order"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"deletedAt\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "Order",
+          "deletedAt"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"deletedAt\" on \"Order\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"deletedAt\"",
+        "sql": "ALTER TABLE \"Order\" ADD COLUMN \"deletedAt\" TEXT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"deletedAt\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "Order",
+          "deletedAt"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"deletedAt\" on \"Order\""
+        }
+      },
+      {
+        "description": "verify column \"deletedAt\" on \"Order\" has type TEXT and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('Order') WHERE name = 'deletedAt' AND LOWER(type) = 'text' AND \"notnull\" = 0"
+      }
+    ]
+  },
+  {
+    "id": "column.Order.deletedBy",
+    "label": "Add column deletedBy on Order",
+    "summary": "Adds column deletedBy on Order",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "deletedBy",
+        "table": "Order"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"deletedBy\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "Order",
+          "deletedBy"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"deletedBy\" on \"Order\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"deletedBy\"",
+        "sql": "ALTER TABLE \"Order\" ADD COLUMN \"deletedBy\" INTEGER"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"deletedBy\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "Order",
+          "deletedBy"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"deletedBy\" on \"Order\""
+        }
+      },
+      {
+        "description": "verify column \"deletedBy\" on \"Order\" has type INTEGER and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('Order') WHERE name = 'deletedBy' AND LOWER(type) = 'integer' AND \"notnull\" = 0"
+      }
+    ]
+  },
+  {
+    "id": "column.PortalProfile.deletedAt",
+    "label": "Add column deletedAt on PortalProfile",
+    "summary": "Adds column deletedAt on PortalProfile",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "deletedAt",
+        "table": "PortalProfile"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"deletedAt\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "PortalProfile",
+          "deletedAt"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"deletedAt\" on \"PortalProfile\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"deletedAt\"",
+        "sql": "ALTER TABLE \"PortalProfile\" ADD COLUMN \"deletedAt\" TEXT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"deletedAt\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "PortalProfile",
+          "deletedAt"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"deletedAt\" on \"PortalProfile\""
+        }
+      },
+      {
+        "description": "verify column \"deletedAt\" on \"PortalProfile\" has type TEXT and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('PortalProfile') WHERE name = 'deletedAt' AND LOWER(type) = 'text' AND \"notnull\" = 0"
+      }
+    ]
+  },
+  {
+    "id": "column.PortalProfile.deletedBy",
+    "label": "Add column deletedBy on PortalProfile",
+    "summary": "Adds column deletedBy on PortalProfile",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "deletedBy",
+        "table": "PortalProfile"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"deletedBy\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "PortalProfile",
+          "deletedBy"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"deletedBy\" on \"PortalProfile\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"deletedBy\"",
+        "sql": "ALTER TABLE \"PortalProfile\" ADD COLUMN \"deletedBy\" INTEGER"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"deletedBy\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "PortalProfile",
+          "deletedBy"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"deletedBy\" on \"PortalProfile\""
+        }
+      },
+      {
+        "description": "verify column \"deletedBy\" on \"PortalProfile\" has type INTEGER and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('PortalProfile') WHERE name = 'deletedBy' AND LOWER(type) = 'integer' AND \"notnull\" = 0"
+      }
+    ]
+  },
+  {
+    "id": "column.Product.deletedAt",
+    "label": "Add column deletedAt on Product",
+    "summary": "Adds column deletedAt on Product",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "deletedAt",
+        "table": "Product"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"deletedAt\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "Product",
+          "deletedAt"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"deletedAt\" on \"Product\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"deletedAt\"",
+        "sql": "ALTER TABLE \"Product\" ADD COLUMN \"deletedAt\" TEXT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"deletedAt\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "Product",
+          "deletedAt"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"deletedAt\" on \"Product\""
+        }
+      },
+      {
+        "description": "verify column \"deletedAt\" on \"Product\" has type TEXT and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('Product') WHERE name = 'deletedAt' AND LOWER(type) = 'text' AND \"notnull\" = 0"
+      }
+    ]
+  },
+  {
+    "id": "column.Product.deletedBy",
+    "label": "Add column deletedBy on Product",
+    "summary": "Adds column deletedBy on Product",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "deletedBy",
+        "table": "Product"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"deletedBy\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "Product",
+          "deletedBy"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"deletedBy\" on \"Product\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"deletedBy\"",
+        "sql": "ALTER TABLE \"Product\" ADD COLUMN \"deletedBy\" INTEGER"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"deletedBy\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "Product",
+          "deletedBy"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"deletedBy\" on \"Product\""
+        }
+      },
+      {
+        "description": "verify column \"deletedBy\" on \"Product\" has type INTEGER and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('Product') WHERE name = 'deletedBy' AND LOWER(type) = 'integer' AND \"notnull\" = 0"
+      }
+    ]
+  },
+  {
+    "id": "column.ProductCategory.deletedAt",
+    "label": "Add column deletedAt on ProductCategory",
+    "summary": "Adds column deletedAt on ProductCategory",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "deletedAt",
+        "table": "ProductCategory"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"deletedAt\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "ProductCategory",
+          "deletedAt"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"deletedAt\" on \"ProductCategory\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"deletedAt\"",
+        "sql": "ALTER TABLE \"ProductCategory\" ADD COLUMN \"deletedAt\" TEXT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"deletedAt\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "ProductCategory",
+          "deletedAt"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"deletedAt\" on \"ProductCategory\""
+        }
+      },
+      {
+        "description": "verify column \"deletedAt\" on \"ProductCategory\" has type TEXT and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('ProductCategory') WHERE name = 'deletedAt' AND LOWER(type) = 'text' AND \"notnull\" = 0"
+      }
+    ]
+  },
+  {
+    "id": "column.ProductCategory.deletedBy",
+    "label": "Add column deletedBy on ProductCategory",
+    "summary": "Adds column deletedBy on ProductCategory",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "deletedBy",
+        "table": "ProductCategory"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"deletedBy\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "ProductCategory",
+          "deletedBy"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"deletedBy\" on \"ProductCategory\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"deletedBy\"",
+        "sql": "ALTER TABLE \"ProductCategory\" ADD COLUMN \"deletedBy\" INTEGER"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"deletedBy\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "ProductCategory",
+          "deletedBy"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"deletedBy\" on \"ProductCategory\""
+        }
+      },
+      {
+        "description": "verify column \"deletedBy\" on \"ProductCategory\" has type INTEGER and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('ProductCategory') WHERE name = 'deletedBy' AND LOWER(type) = 'integer' AND \"notnull\" = 0"
+      }
+    ]
+  },
+  {
+    "id": "column.Promotion.deletedAt",
+    "label": "Add column deletedAt on Promotion",
+    "summary": "Adds column deletedAt on Promotion",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "deletedAt",
+        "table": "Promotion"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"deletedAt\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "Promotion",
+          "deletedAt"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"deletedAt\" on \"Promotion\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"deletedAt\"",
+        "sql": "ALTER TABLE \"Promotion\" ADD COLUMN \"deletedAt\" TEXT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"deletedAt\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "Promotion",
+          "deletedAt"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"deletedAt\" on \"Promotion\""
+        }
+      },
+      {
+        "description": "verify column \"deletedAt\" on \"Promotion\" has type TEXT and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('Promotion') WHERE name = 'deletedAt' AND LOWER(type) = 'text' AND \"notnull\" = 0"
+      }
+    ]
+  },
+  {
+    "id": "column.Promotion.deletedBy",
+    "label": "Add column deletedBy on Promotion",
+    "summary": "Adds column deletedBy on Promotion",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "deletedBy",
+        "table": "Promotion"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"deletedBy\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "Promotion",
+          "deletedBy"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"deletedBy\" on \"Promotion\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"deletedBy\"",
+        "sql": "ALTER TABLE \"Promotion\" ADD COLUMN \"deletedBy\" INTEGER"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"deletedBy\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "Promotion",
+          "deletedBy"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"deletedBy\" on \"Promotion\""
+        }
+      },
+      {
+        "description": "verify column \"deletedBy\" on \"Promotion\" has type INTEGER and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('Promotion') WHERE name = 'deletedBy' AND LOWER(type) = 'integer' AND \"notnull\" = 0"
+      }
+    ]
+  },
+  {
+    "id": "column.StaffMember.deletedAt",
+    "label": "Add column deletedAt on StaffMember",
+    "summary": "Adds column deletedAt on StaffMember",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "deletedAt",
+        "table": "StaffMember"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"deletedAt\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "StaffMember",
+          "deletedAt"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"deletedAt\" on \"StaffMember\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"deletedAt\"",
+        "sql": "ALTER TABLE \"StaffMember\" ADD COLUMN \"deletedAt\" TEXT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"deletedAt\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "StaffMember",
+          "deletedAt"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"deletedAt\" on \"StaffMember\""
+        }
+      },
+      {
+        "description": "verify column \"deletedAt\" on \"StaffMember\" has type TEXT and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('StaffMember') WHERE name = 'deletedAt' AND LOWER(type) = 'text' AND \"notnull\" = 0"
+      }
+    ]
+  },
+  {
+    "id": "column.StaffMember.deletedBy",
+    "label": "Add column deletedBy on StaffMember",
+    "summary": "Adds column deletedBy on StaffMember",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "deletedBy",
+        "table": "StaffMember"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"deletedBy\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "StaffMember",
+          "deletedBy"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"deletedBy\" on \"StaffMember\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"deletedBy\"",
+        "sql": "ALTER TABLE \"StaffMember\" ADD COLUMN \"deletedBy\" INTEGER"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"deletedBy\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "StaffMember",
+          "deletedBy"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"deletedBy\" on \"StaffMember\""
+        }
+      },
+      {
+        "description": "verify column \"deletedBy\" on \"StaffMember\" has type INTEGER and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('StaffMember') WHERE name = 'deletedBy' AND LOWER(type) = 'integer' AND \"notnull\" = 0"
+      }
+    ]
+  },
+  {
+    "id": "column.Subscription.deletedAt",
+    "label": "Add column deletedAt on Subscription",
+    "summary": "Adds column deletedAt on Subscription",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "deletedAt",
+        "table": "Subscription"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"deletedAt\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "Subscription",
+          "deletedAt"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"deletedAt\" on \"Subscription\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"deletedAt\"",
+        "sql": "ALTER TABLE \"Subscription\" ADD COLUMN \"deletedAt\" TEXT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"deletedAt\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "Subscription",
+          "deletedAt"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"deletedAt\" on \"Subscription\""
+        }
+      },
+      {
+        "description": "verify column \"deletedAt\" on \"Subscription\" has type TEXT and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('Subscription') WHERE name = 'deletedAt' AND LOWER(type) = 'text' AND \"notnull\" = 0"
+      }
+    ]
+  },
+  {
+    "id": "column.Subscription.deletedBy",
+    "label": "Add column deletedBy on Subscription",
+    "summary": "Adds column deletedBy on Subscription",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "deletedBy",
+        "table": "Subscription"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"deletedBy\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "Subscription",
+          "deletedBy"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"deletedBy\" on \"Subscription\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"deletedBy\"",
+        "sql": "ALTER TABLE \"Subscription\" ADD COLUMN \"deletedBy\" INTEGER"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"deletedBy\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "Subscription",
+          "deletedBy"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"deletedBy\" on \"Subscription\""
+        }
+      },
+      {
+        "description": "verify column \"deletedBy\" on \"Subscription\" has type INTEGER and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('Subscription') WHERE name = 'deletedBy' AND LOWER(type) = 'integer' AND \"notnull\" = 0"
+      }
+    ]
+  },
+  {
+    "id": "column.Ticket.deletedAt",
+    "label": "Add column deletedAt on Ticket",
+    "summary": "Adds column deletedAt on Ticket",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "deletedAt",
+        "table": "Ticket"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"deletedAt\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "Ticket",
+          "deletedAt"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"deletedAt\" on \"Ticket\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"deletedAt\"",
+        "sql": "ALTER TABLE \"Ticket\" ADD COLUMN \"deletedAt\" TEXT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"deletedAt\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "Ticket",
+          "deletedAt"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"deletedAt\" on \"Ticket\""
+        }
+      },
+      {
+        "description": "verify column \"deletedAt\" on \"Ticket\" has type TEXT and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('Ticket') WHERE name = 'deletedAt' AND LOWER(type) = 'text' AND \"notnull\" = 0"
+      }
+    ]
+  },
+  {
+    "id": "column.Ticket.deletedBy",
+    "label": "Add column deletedBy on Ticket",
+    "summary": "Adds column deletedBy on Ticket",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "deletedBy",
+        "table": "Ticket"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"deletedBy\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "Ticket",
+          "deletedBy"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"deletedBy\" on \"Ticket\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"deletedBy\"",
+        "sql": "ALTER TABLE \"Ticket\" ADD COLUMN \"deletedBy\" INTEGER"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"deletedBy\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "Ticket",
+          "deletedBy"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"deletedBy\" on \"Ticket\""
+        }
+      },
+      {
+        "description": "verify column \"deletedBy\" on \"Ticket\" has type INTEGER and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('Ticket') WHERE name = 'deletedBy' AND LOWER(type) = 'integer' AND \"notnull\" = 0"
+      }
+    ]
+  },
+  {
+    "id": "column.User.deletedAt",
+    "label": "Add column deletedAt on User",
+    "summary": "Adds column deletedAt on User",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "deletedAt",
+        "table": "User"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"deletedAt\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "User",
+          "deletedAt"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"deletedAt\" on \"User\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"deletedAt\"",
+        "sql": "ALTER TABLE \"User\" ADD COLUMN \"deletedAt\" TEXT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"deletedAt\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "User",
+          "deletedAt"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"deletedAt\" on \"User\""
+        }
+      },
+      {
+        "description": "verify column \"deletedAt\" on \"User\" has type TEXT and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('User') WHERE name = 'deletedAt' AND LOWER(type) = 'text' AND \"notnull\" = 0"
+      }
+    ]
+  },
+  {
+    "id": "column.User.deletedBy",
+    "label": "Add column deletedBy on User",
+    "summary": "Adds column deletedBy on User",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "deletedBy",
+        "table": "User"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"deletedBy\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "User",
+          "deletedBy"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"deletedBy\" on \"User\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"deletedBy\"",
+        "sql": "ALTER TABLE \"User\" ADD COLUMN \"deletedBy\" INTEGER"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"deletedBy\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "User",
+          "deletedBy"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"deletedBy\" on \"User\""
+        }
+      },
+      {
+        "description": "verify column \"deletedBy\" on \"User\" has type INTEGER and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('User') WHERE name = 'deletedBy' AND LOWER(type) = 'integer' AND \"notnull\" = 0"
+      }
+    ]
+  },
+  {
+    "id": "column.VpsServer.deletedAt",
+    "label": "Add column deletedAt on VpsServer",
+    "summary": "Adds column deletedAt on VpsServer",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "deletedAt",
+        "table": "VpsServer"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"deletedAt\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "VpsServer",
+          "deletedAt"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"deletedAt\" on \"VpsServer\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"deletedAt\"",
+        "sql": "ALTER TABLE \"VpsServer\" ADD COLUMN \"deletedAt\" TEXT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"deletedAt\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "VpsServer",
+          "deletedAt"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"deletedAt\" on \"VpsServer\""
+        }
+      },
+      {
+        "description": "verify column \"deletedAt\" on \"VpsServer\" has type TEXT and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('VpsServer') WHERE name = 'deletedAt' AND LOWER(type) = 'text' AND \"notnull\" = 0"
+      }
+    ]
+  },
+  {
+    "id": "column.VpsServer.deletedBy",
+    "label": "Add column deletedBy on VpsServer",
+    "summary": "Adds column deletedBy on VpsServer",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "deletedBy",
+        "table": "VpsServer"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"deletedBy\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "VpsServer",
+          "deletedBy"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"deletedBy\" on \"VpsServer\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"deletedBy\"",
+        "sql": "ALTER TABLE \"VpsServer\" ADD COLUMN \"deletedBy\" INTEGER"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"deletedBy\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "VpsServer",
+          "deletedBy"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"deletedBy\" on \"VpsServer\""
+        }
+      },
+      {
+        "description": "verify column \"deletedBy\" on \"VpsServer\" has type INTEGER and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('VpsServer') WHERE name = 'deletedBy' AND LOWER(type) = 'integer' AND \"notnull\" = 0"
+      }
+    ]
+  }
+]

@@ -184,6 +184,8 @@ model User {
   lastLoginAt   DatetimeTemporal?
   createdAt     DatetimeTemporal  @default(now())
   updatedAt     temporal.UpdatedAt
+  deletedAt     DatetimeTemporal?
+  deletedBy     Int?
 
   // Relations
   sessions           UserSession[]
@@ -213,6 +215,8 @@ model CustomerAddress {
   isDefault   Boolean  @default(false)
   createdAt   DatetimeTemporal @default(now())
   updatedAt   temporal.UpdatedAt
+  deletedAt   DatetimeTemporal?
+  deletedBy   Int?
 
   @@index([userId])
 }
@@ -234,6 +238,8 @@ model PortalProfile {
   notifications   Json     // notification preferences
   createdAt DatetimeTemporal @default(now())
   updatedAt       temporal.UpdatedAt
+  deletedAt       DatetimeTemporal?
+  deletedBy       Int?
 
   @@index([userId])
 }
@@ -339,6 +345,8 @@ model StaffMember {
   status      String    @default("Active") // Active, Suspended
   createdAt DatetimeTemporal  @default(now())
   updatedAt   temporal.UpdatedAt
+  deletedAt   DatetimeTemporal?
+  deletedBy   Int?
 
   // Relations
   auditLogs       AuditLogEntry[] @relation("StaffAuditLogs")
@@ -438,6 +446,8 @@ model Subscription {
   websites        Json?        // HostingWebsite[]
   createdAt DatetimeTemporal     @default(now())
   updatedAt       temporal.UpdatedAt
+  deletedAt       DatetimeTemporal?
+  deletedBy       Int?
 
   websiteRecords  HostingWebsite[]
   mailboxes       EmailMailbox[]
@@ -530,6 +540,8 @@ model VpsServer {
   backupSchedule  String?
   createdAt DatetimeTemporal     @default(now())
   updatedAt       temporal.UpdatedAt
+  deletedAt       DatetimeTemporal?
+  deletedBy       Int?
 
   @@index([userId])
   @@index([status])
@@ -564,6 +576,8 @@ model Domain {
   isDemo            Boolean      @default(false)
   createdAt DatetimeTemporal     @default(now())
   updatedAt         temporal.UpdatedAt
+  deletedAt         DatetimeTemporal?
+  deletedBy         Int?
 
   dnsRecords        DnsRecord[]
 
@@ -592,6 +606,8 @@ model DnsRecord {
   isDemo        Boolean   @default(false)
   createdAt DatetimeTemporal  @default(now())
   updatedAt     temporal.UpdatedAt
+  deletedAt     DatetimeTemporal?
+  deletedBy     Int?
 
   @@index([domainId])
   @@index([zoneId])
@@ -683,6 +699,8 @@ model Order {
   notes             String?
   createdAt DatetimeTemporal     @default(now())
   updatedAt         temporal.UpdatedAt
+  deletedAt         DatetimeTemporal?
+  deletedBy         Int?
 
   invoice           Invoice?
   transactions      Transaction[] @relation("OrderTransactions")
@@ -929,6 +947,8 @@ model Ticket {
   status          TicketStatus    @default(Open)
   createdAt DatetimeTemporal        @default(now())
   updatedAt       temporal.UpdatedAt
+  deletedAt       DatetimeTemporal?
+  deletedBy       Int?
 
   replies         TicketReply[]
   adminTicket     AdminTicket?    @relation("AdminTicketCustomer")
@@ -996,6 +1016,8 @@ model AdminCustomer {
   internalNotes       Json
   createdAt DatetimeTemporal  @default(now())
   updatedAt           temporal.UpdatedAt
+  deletedAt           DatetimeTemporal?
+  deletedBy           Int?
 
   @@index([email])
   @@index([status])
@@ -1022,6 +1044,8 @@ model AdminService {
   status              String    // Active, Pending, Suspended, Expired, Provisioning
   createdAt DatetimeTemporal  @default(now())
   updatedAt           temporal.UpdatedAt
+  deletedAt           DatetimeTemporal?
+  deletedBy           Int?
 
   @@index([customerId])
   @@index([status])
@@ -1048,6 +1072,8 @@ model AdminDomain {
   status              String    // Active, Expiring Soon, Pending, Failed
   createdAt DatetimeTemporal  @default(now())
   updatedAt           temporal.UpdatedAt
+  deletedAt           DatetimeTemporal?
+  deletedBy           Int?
 
   @@index([domain])
   @@index([customerId])
@@ -1075,6 +1101,8 @@ model AdminVps {
   currency            String       @default("DZD")
   createdAt DatetimeTemporal  @default(now())
   updatedAt           temporal.UpdatedAt
+  deletedAt           DatetimeTemporal?
+  deletedBy           Int?
 
   @@index([customerId])
   @@index([status])
@@ -1097,6 +1125,8 @@ model AdminOrder {
   internalNotes         String?
   createdAt DatetimeTemporal  @default(now())
   updatedAt             temporal.UpdatedAt
+  deletedAt             DatetimeTemporal?
+  deletedBy             Int?
 
   @@index([customerId])
   @@index([paymentStatus])
@@ -1119,6 +1149,8 @@ model AdminInvoice {
   paymentEvidence     String?
   createdAt DatetimeTemporal  @default(now())
   updatedAt           temporal.UpdatedAt
+  deletedAt           DatetimeTemporal?
+  deletedBy           Int?
 
   @@index([customerId])
   @@index([status])
@@ -1156,6 +1188,8 @@ model AdminTransaction {
   reference       String
   createdAt DatetimeTemporal  @default(now())
   updatedAt       temporal.UpdatedAt
+  deletedAt       DatetimeTemporal?
+  deletedBy       Int?
 
   @@index([customerName])
   @@index([status])
@@ -1176,6 +1210,8 @@ model AdminProduct {
   specsSummary      String
   createdAt DatetimeTemporal  @default(now())
   updatedAt         temporal.UpdatedAt
+  deletedAt         DatetimeTemporal?
+  deletedBy         Int?
 
   @@index([category])
   @@index([enabled])
@@ -1190,6 +1226,8 @@ model ProductCategory {
   isActive    Boolean  @default(true)
   createdAt DatetimeTemporal @default(now())
   updatedAt   temporal.UpdatedAt
+  deletedAt   DatetimeTemporal?
+  deletedBy   Int?
 
   products    Product[]
 
@@ -1213,6 +1251,8 @@ model Product {
   sortOrder       Int      @default(0)
   createdAt DatetimeTemporal @default(now())
   updatedAt       temporal.UpdatedAt
+  deletedAt       DatetimeTemporal?
+  deletedBy       Int?
 
   featuresList    ProductFeature[]
   hostingPackages HostingPackage[]
@@ -1342,6 +1382,8 @@ model Coupon {
   isActive        Boolean  @default(true)
   createdAt DatetimeTemporal @default(now())
   updatedAt       temporal.UpdatedAt
+  deletedAt       DatetimeTemporal?
+  deletedBy       Int?
 
   @@index([code])
   @@index([isActive])
@@ -1364,6 +1406,8 @@ model Promotion {
   isActive        Boolean  @default(true)
   createdAt DatetimeTemporal @default(now())
   updatedAt       temporal.UpdatedAt
+  deletedAt       DatetimeTemporal?
+  deletedBy       Int?
 
   @@index([isActive])
   @@index([validFrom, validUntil])
@@ -1400,6 +1444,8 @@ model CouponPromotion {
   active          Boolean   @default(true)
   createdAt DatetimeTemporal  @default(now())
   updatedAt       temporal.UpdatedAt
+  deletedAt       DatetimeTemporal?
+  deletedBy       Int?
 
   @@index([code])
   @@index([active])
@@ -1479,6 +1525,8 @@ model DNSZone {
   lastSyncedAt DatetimeTemporal?
   createdAt DatetimeTemporal @default(now())
   updatedAt       temporal.UpdatedAt
+  deletedAt       DatetimeTemporal?
+  deletedBy       Int?
 
   records         DnsRecord[]
 
@@ -1508,6 +1556,8 @@ model HostingService {
   metadata        Json?
   createdAt DatetimeTemporal      @default(now())
   updatedAt       temporal.UpdatedAt
+  deletedAt       DatetimeTemporal?
+  deletedBy       Int?
 
   usageRecords    ServiceUsage[]
   events          ServiceEvent[]

@@ -1869,6 +1869,20 @@
                   "kind": "scalar"
                 }
               },
+              "deletedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/datetime-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "deletedBy": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/integer@1",
+                  "kind": "scalar"
+                }
+              },
               "email": {
                 "nullable": false,
                 "type": {
@@ -1981,6 +1995,12 @@
                 },
                 "currency": {
                   "column": "currency"
+                },
+                "deletedAt": {
+                  "column": "deletedAt"
+                },
+                "deletedBy": {
+                  "column": "deletedBy"
                 },
                 "email": {
                   "column": "email"
@@ -2164,6 +2184,20 @@
                   "kind": "scalar"
                 }
               },
+              "deletedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/datetime-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "deletedBy": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/integer@1",
+                  "kind": "scalar"
+                }
+              },
               "dnsProvider": {
                 "nullable": false,
                 "type": {
@@ -2288,6 +2322,12 @@
                 "customerName": {
                   "column": "customerName"
                 },
+                "deletedAt": {
+                  "column": "deletedAt"
+                },
+                "deletedBy": {
+                  "column": "deletedBy"
+                },
                 "dnsProvider": {
                   "column": "dnsProvider"
                 },
@@ -2372,6 +2412,20 @@
                 "nullable": false,
                 "type": {
                   "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "deletedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/datetime-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "deletedBy": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/integer@1",
                   "kind": "scalar"
                 }
               },
@@ -2464,6 +2518,12 @@
                 "customerName": {
                   "column": "customerName"
                 },
+                "deletedAt": {
+                  "column": "deletedAt"
+                },
+                "deletedBy": {
+                  "column": "deletedBy"
+                },
                 "description": {
                   "column": "description"
                 },
@@ -2533,6 +2593,20 @@
                 "nullable": false,
                 "type": {
                   "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "deletedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/datetime-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "deletedBy": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/integer@1",
                   "kind": "scalar"
                 }
               },
@@ -2632,6 +2706,12 @@
                 "customerName": {
                   "column": "customerName"
                 },
+                "deletedAt": {
+                  "column": "deletedAt"
+                },
+                "deletedBy": {
+                  "column": "deletedBy"
+                },
                 "domain": {
                   "column": "domain"
                 },
@@ -2704,6 +2784,20 @@
                 "nullable": false,
                 "type": {
                   "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "deletedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/datetime-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "deletedBy": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/integer@1",
                   "kind": "scalar"
                 }
               },
@@ -2789,6 +2883,12 @@
                 "currency": {
                   "column": "currency"
                 },
+                "deletedAt": {
+                  "column": "deletedAt"
+                },
+                "deletedBy": {
+                  "column": "deletedBy"
+                },
                 "description": {
                   "column": "description"
                 },
@@ -2848,6 +2948,20 @@
                 "nullable": false,
                 "type": {
                   "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "deletedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/datetime-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "deletedBy": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/integer@1",
                   "kind": "scalar"
                 }
               },
@@ -2978,6 +3092,12 @@
                 },
                 "customerName": {
                   "column": "customerName"
+                },
+                "deletedAt": {
+                  "column": "deletedAt"
+                },
+                "deletedBy": {
+                  "column": "deletedBy"
                 },
                 "diskLimitGb": {
                   "column": "diskLimitGb"
@@ -3263,6 +3383,20 @@
                   "kind": "scalar"
                 }
               },
+              "deletedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/datetime-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "deletedBy": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/integer@1",
+                  "kind": "scalar"
+                }
+              },
               "id": {
                 "nullable": false,
                 "type": {
@@ -3324,6 +3458,12 @@
                 "date": {
                   "column": "date"
                 },
+                "deletedAt": {
+                  "column": "deletedAt"
+                },
+                "deletedBy": {
+                  "column": "deletedBy"
+                },
                 "id": {
                   "column": "id"
                 },
@@ -3381,6 +3521,20 @@
                 "nullable": false,
                 "type": {
                   "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "deletedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/datetime-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "deletedBy": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/integer@1",
                   "kind": "scalar"
                 }
               },
@@ -3507,6 +3661,12 @@
                 },
                 "customerName": {
                   "column": "customerName"
+                },
+                "deletedAt": {
+                  "column": "deletedAt"
+                },
+                "deletedBy": {
+                  "column": "deletedBy"
                 },
                 "hostname": {
                   "column": "hostname"
@@ -4203,6 +4363,20 @@
                   "kind": "scalar"
                 }
               },
+              "deletedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/datetime-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "deletedBy": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/integer@1",
+                  "kind": "scalar"
+                }
+              },
               "description": {
                 "nullable": true,
                 "type": {
@@ -4316,6 +4490,12 @@
                 "customerGroups": {
                   "column": "customerGroups"
                 },
+                "deletedAt": {
+                  "column": "deletedAt"
+                },
+                "deletedBy": {
+                  "column": "deletedBy"
+                },
                 "description": {
                   "column": "description"
                 },
@@ -4387,6 +4567,20 @@
                 "nullable": false,
                 "type": {
                   "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "deletedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/datetime-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "deletedBy": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/integer@1",
                   "kind": "scalar"
                 }
               },
@@ -4482,6 +4676,12 @@
                 },
                 "currency": {
                   "column": "currency"
+                },
+                "deletedAt": {
+                  "column": "deletedAt"
+                },
+                "deletedBy": {
+                  "column": "deletedBy"
                 },
                 "discountType": {
                   "column": "discountType"
@@ -4732,6 +4932,20 @@
                   "kind": "scalar"
                 }
               },
+              "deletedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/datetime-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "deletedBy": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/integer@1",
+                  "kind": "scalar"
+                }
+              },
               "id": {
                 "nullable": false,
                 "type": {
@@ -4816,6 +5030,12 @@
                 },
                 "createdAt": {
                   "column": "createdAt"
+                },
+                "deletedAt": {
+                  "column": "deletedAt"
+                },
+                "deletedBy": {
+                  "column": "deletedBy"
                 },
                 "id": {
                   "column": "id"
@@ -5127,6 +5347,20 @@
                   "kind": "scalar"
                 }
               },
+              "deletedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/datetime-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "deletedBy": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/integer@1",
+                  "kind": "scalar"
+                }
+              },
               "dnssecEnabled": {
                 "nullable": false,
                 "type": {
@@ -5265,6 +5499,12 @@
                 "createdAt": {
                   "column": "createdAt"
                 },
+                "deletedAt": {
+                  "column": "deletedAt"
+                },
+                "deletedBy": {
+                  "column": "deletedBy"
+                },
                 "dnssecEnabled": {
                   "column": "dnssecEnabled"
                 },
@@ -5309,6 +5549,20 @@
                 "nullable": false,
                 "type": {
                   "codecId": "sqlite/datetime-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "deletedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/datetime-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "deletedBy": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/integer@1",
                   "kind": "scalar"
                 }
               },
@@ -5442,6 +5696,12 @@
                 "createdAt": {
                   "column": "createdAt"
                 },
+                "deletedAt": {
+                  "column": "deletedAt"
+                },
+                "deletedBy": {
+                  "column": "deletedBy"
+                },
                 "domainId": {
                   "column": "domainId"
                 },
@@ -5510,6 +5770,20 @@
                 "nullable": false,
                 "type": {
                   "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "deletedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/datetime-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "deletedBy": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/integer@1",
                   "kind": "scalar"
                 }
               },
@@ -5671,6 +5945,12 @@
                 },
                 "currency": {
                   "column": "currency"
+                },
+                "deletedAt": {
+                  "column": "deletedAt"
+                },
+                "deletedBy": {
+                  "column": "deletedBy"
                 },
                 "expiresAt": {
                   "column": "expiresAt"
@@ -6813,6 +7093,20 @@
                   "kind": "scalar"
                 }
               },
+              "deletedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/datetime-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "deletedBy": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/integer@1",
+                  "kind": "scalar"
+                }
+              },
               "id": {
                 "nullable": false,
                 "type": {
@@ -6960,6 +7254,12 @@
                 },
                 "createdAt": {
                   "column": "createdAt"
+                },
+                "deletedAt": {
+                  "column": "deletedAt"
+                },
+                "deletedBy": {
+                  "column": "deletedBy"
                 },
                 "id": {
                   "column": "id"
@@ -8029,6 +8329,20 @@
                   "kind": "scalar"
                 }
               },
+              "deletedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/datetime-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "deletedBy": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/integer@1",
+                  "kind": "scalar"
+                }
+              },
               "domainName": {
                 "nullable": true,
                 "type": {
@@ -8243,6 +8557,12 @@
                 },
                 "currency": {
                   "column": "currency"
+                },
+                "deletedAt": {
+                  "column": "deletedAt"
+                },
+                "deletedBy": {
+                  "column": "deletedBy"
                 },
                 "domainName": {
                   "column": "domainName"
@@ -9459,6 +9779,20 @@
                   "kind": "scalar"
                 }
               },
+              "deletedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/datetime-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "deletedBy": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/integer@1",
+                  "kind": "scalar"
+                }
+              },
               "email": {
                 "nullable": false,
                 "type": {
@@ -9564,6 +9898,12 @@
                 },
                 "createdAt": {
                   "column": "createdAt"
+                },
+                "deletedAt": {
+                  "column": "deletedAt"
+                },
+                "deletedBy": {
+                  "column": "deletedBy"
                 },
                 "email": {
                   "column": "email"
@@ -9742,6 +10082,20 @@
                 "nullable": false,
                 "type": {
                   "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "deletedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/datetime-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "deletedBy": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/integer@1",
                   "kind": "scalar"
                 }
               },
@@ -9941,6 +10295,12 @@
                 "currency": {
                   "column": "currency"
                 },
+                "deletedAt": {
+                  "column": "deletedAt"
+                },
+                "deletedBy": {
+                  "column": "deletedBy"
+                },
                 "description": {
                   "column": "description"
                 },
@@ -9982,6 +10342,20 @@
                 "nullable": false,
                 "type": {
                   "codecId": "sqlite/datetime-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "deletedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/datetime-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "deletedBy": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/integer@1",
                   "kind": "scalar"
                 }
               },
@@ -10056,6 +10430,12 @@
               "fields": {
                 "createdAt": {
                   "column": "createdAt"
+                },
+                "deletedAt": {
+                  "column": "deletedAt"
+                },
+                "deletedBy": {
+                  "column": "deletedBy"
                 },
                 "description": {
                   "column": "description"
@@ -10218,6 +10598,20 @@
                   "kind": "scalar"
                 }
               },
+              "deletedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/datetime-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "deletedBy": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/integer@1",
+                  "kind": "scalar"
+                }
+              },
               "description": {
                 "nullable": true,
                 "type": {
@@ -10306,6 +10700,12 @@
                 },
                 "customerGroups": {
                   "column": "customerGroups"
+                },
+                "deletedAt": {
+                  "column": "deletedAt"
+                },
+                "deletedBy": {
+                  "column": "deletedBy"
                 },
                 "description": {
                   "column": "description"
@@ -12305,6 +12705,20 @@
                   "kind": "scalar"
                 }
               },
+              "deletedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/datetime-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "deletedBy": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/integer@1",
+                  "kind": "scalar"
+                }
+              },
               "email": {
                 "nullable": false,
                 "type": {
@@ -12435,6 +12849,12 @@
                 "createdAt": {
                   "column": "createdAt"
                 },
+                "deletedAt": {
+                  "column": "deletedAt"
+                },
+                "deletedBy": {
+                  "column": "deletedBy"
+                },
                 "email": {
                   "column": "email"
                 },
@@ -12516,6 +12936,20 @@
               },
               "databasesUsed": {
                 "nullable": false,
+                "type": {
+                  "codecId": "sqlite/integer@1",
+                  "kind": "scalar"
+                }
+              },
+              "deletedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/datetime-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "deletedBy": {
+                "nullable": true,
                 "type": {
                   "codecId": "sqlite/integer@1",
                   "kind": "scalar"
@@ -12783,6 +13217,12 @@
                 },
                 "databasesUsed": {
                   "column": "databasesUsed"
+                },
+                "deletedAt": {
+                  "column": "deletedAt"
+                },
+                "deletedBy": {
+                  "column": "deletedBy"
                 },
                 "diskLimitGb": {
                   "column": "diskLimitGb"
@@ -13135,6 +13575,20 @@
                   "kind": "scalar"
                 }
               },
+              "deletedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/datetime-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "deletedBy": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/integer@1",
+                  "kind": "scalar"
+                }
+              },
               "department": {
                 "nullable": false,
                 "type": {
@@ -13277,6 +13731,12 @@
               "fields": {
                 "createdAt": {
                   "column": "createdAt"
+                },
+                "deletedAt": {
+                  "column": "deletedAt"
+                },
+                "deletedBy": {
+                  "column": "deletedBy"
                 },
                 "department": {
                   "column": "department"
@@ -13723,6 +14183,20 @@
                   "kind": "scalar"
                 }
               },
+              "deletedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/datetime-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "deletedBy": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/integer@1",
+                  "kind": "scalar"
+                }
+              },
               "email": {
                 "nullable": false,
                 "type": {
@@ -13987,6 +14461,12 @@
               "fields": {
                 "createdAt": {
                   "column": "createdAt"
+                },
+                "deletedAt": {
+                  "column": "deletedAt"
+                },
+                "deletedBy": {
+                  "column": "deletedBy"
                 },
                 "email": {
                   "column": "email"
@@ -14554,6 +15034,20 @@
                   "kind": "scalar"
                 }
               },
+              "deletedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/datetime-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "deletedBy": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/integer@1",
+                  "kind": "scalar"
+                }
+              },
               "diskGb": {
                 "nullable": false,
                 "type": {
@@ -14755,6 +15249,12 @@
                 },
                 "currency": {
                   "column": "currency"
+                },
+                "deletedAt": {
+                  "column": "deletedAt"
+                },
+                "deletedBy": {
+                  "column": "deletedBy"
                 },
                 "diskGb": {
                   "column": "diskGb"
@@ -15315,6 +15815,16 @@
                   },
                   "nullable": false
                 },
+                "deletedAt": {
+                  "codecId": "sqlite/datetime-temporal@1",
+                  "dataType": "sqlite/datetime",
+                  "nullable": true
+                },
+                "deletedBy": {
+                  "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
+                  "nullable": true
+                },
                 "email": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
@@ -15546,6 +16056,16 @@
                   "dataType": "sqlite/text",
                   "nullable": false
                 },
+                "deletedAt": {
+                  "codecId": "sqlite/datetime-temporal@1",
+                  "dataType": "sqlite/datetime",
+                  "nullable": true
+                },
+                "deletedBy": {
+                  "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
+                  "nullable": true
+                },
                 "dnsProvider": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
@@ -15695,6 +16215,16 @@
                   "dataType": "sqlite/text",
                   "nullable": false
                 },
+                "deletedAt": {
+                  "codecId": "sqlite/datetime-temporal@1",
+                  "dataType": "sqlite/datetime",
+                  "nullable": true
+                },
+                "deletedBy": {
+                  "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
+                  "nullable": true
+                },
                 "description": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
@@ -15820,6 +16350,16 @@
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
                   "nullable": false
+                },
+                "deletedAt": {
+                  "codecId": "sqlite/datetime-temporal@1",
+                  "dataType": "sqlite/datetime",
+                  "nullable": true
+                },
+                "deletedBy": {
+                  "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
+                  "nullable": true
                 },
                 "domain": {
                   "codecId": "sqlite/text@1",
@@ -15960,6 +16500,16 @@
                   },
                   "nullable": false
                 },
+                "deletedAt": {
+                  "codecId": "sqlite/datetime-temporal@1",
+                  "dataType": "sqlite/datetime",
+                  "nullable": true
+                },
+                "deletedBy": {
+                  "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
+                  "nullable": true
+                },
                 "description": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
@@ -16069,6 +16619,16 @@
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
                   "nullable": false
+                },
+                "deletedAt": {
+                  "codecId": "sqlite/datetime-temporal@1",
+                  "dataType": "sqlite/datetime",
+                  "nullable": true
+                },
+                "deletedBy": {
+                  "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
+                  "nullable": true
                 },
                 "diskLimitGb": {
                   "codecId": "sqlite/real@1",
@@ -16390,6 +16950,16 @@
                   "dataType": "sqlite/text",
                   "nullable": false
                 },
+                "deletedAt": {
+                  "codecId": "sqlite/datetime-temporal@1",
+                  "dataType": "sqlite/datetime",
+                  "nullable": true
+                },
+                "deletedBy": {
+                  "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
+                  "nullable": true
+                },
                 "id": {
                   "codecId": "sqlite/integer@1",
                   "dataType": "sqlite/integer",
@@ -16485,6 +17055,16 @@
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
                   "nullable": false
+                },
+                "deletedAt": {
+                  "codecId": "sqlite/datetime-temporal@1",
+                  "dataType": "sqlite/datetime",
+                  "nullable": true
+                },
+                "deletedBy": {
+                  "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
+                  "nullable": true
                 },
                 "hostname": {
                   "codecId": "sqlite/text@1",
@@ -17176,6 +17756,16 @@
                   "dataType": "sqlite/json",
                   "nullable": true
                 },
+                "deletedAt": {
+                  "codecId": "sqlite/datetime-temporal@1",
+                  "dataType": "sqlite/datetime",
+                  "nullable": true
+                },
+                "deletedBy": {
+                  "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
+                  "nullable": true
+                },
                 "description": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
@@ -17329,6 +17919,16 @@
                     "value": "DZD"
                   },
                   "nullable": false
+                },
+                "deletedAt": {
+                  "codecId": "sqlite/datetime-temporal@1",
+                  "dataType": "sqlite/datetime",
+                  "nullable": true
+                },
+                "deletedBy": {
+                  "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
+                  "nullable": true
                 },
                 "discountType": {
                   "codecId": "sqlite/text@1",
@@ -17610,6 +18210,16 @@
                     "kind": "function"
                   },
                   "nullable": false
+                },
+                "deletedAt": {
+                  "codecId": "sqlite/datetime-temporal@1",
+                  "dataType": "sqlite/datetime",
+                  "nullable": true
+                },
+                "deletedBy": {
+                  "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
+                  "nullable": true
                 },
                 "id": {
                   "codecId": "sqlite/integer@1",
@@ -17900,6 +18510,16 @@
                   },
                   "nullable": false
                 },
+                "deletedAt": {
+                  "codecId": "sqlite/datetime-temporal@1",
+                  "dataType": "sqlite/datetime",
+                  "nullable": true
+                },
+                "deletedBy": {
+                  "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
+                  "nullable": true
+                },
                 "dnssecEnabled": {
                   "codecId": "sqlite/boolean@1",
                   "dataType": "sqlite/boolean",
@@ -18065,6 +18685,16 @@
                     "kind": "function"
                   },
                   "nullable": false
+                },
+                "deletedAt": {
+                  "codecId": "sqlite/datetime-temporal@1",
+                  "dataType": "sqlite/datetime",
+                  "nullable": true
+                },
+                "deletedBy": {
+                  "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
+                  "nullable": true
                 },
                 "domainId": {
                   "codecId": "sqlite/integer@1",
@@ -18261,6 +18891,16 @@
                     "value": "DZD"
                   },
                   "nullable": false
+                },
+                "deletedAt": {
+                  "codecId": "sqlite/datetime-temporal@1",
+                  "dataType": "sqlite/datetime",
+                  "nullable": true
+                },
+                "deletedBy": {
+                  "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
+                  "nullable": true
                 },
                 "expiresAt": {
                   "codecId": "sqlite/datetime-temporal@1",
@@ -19389,6 +20029,16 @@
                   },
                   "nullable": false
                 },
+                "deletedAt": {
+                  "codecId": "sqlite/datetime-temporal@1",
+                  "dataType": "sqlite/datetime",
+                  "nullable": true
+                },
+                "deletedBy": {
+                  "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
+                  "nullable": true
+                },
                 "id": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
@@ -20441,6 +21091,16 @@
                     "value": "DZD"
                   },
                   "nullable": false
+                },
+                "deletedAt": {
+                  "codecId": "sqlite/datetime-temporal@1",
+                  "dataType": "sqlite/datetime",
+                  "nullable": true
+                },
+                "deletedBy": {
+                  "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
+                  "nullable": true
                 },
                 "domainName": {
                   "codecId": "sqlite/text@1",
@@ -21578,6 +22238,16 @@
                   },
                   "nullable": false
                 },
+                "deletedAt": {
+                  "codecId": "sqlite/datetime-temporal@1",
+                  "dataType": "sqlite/datetime",
+                  "nullable": true
+                },
+                "deletedBy": {
+                  "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
+                  "nullable": true
+                },
                 "email": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
@@ -21808,6 +22478,16 @@
                   },
                   "nullable": false
                 },
+                "deletedAt": {
+                  "codecId": "sqlite/datetime-temporal@1",
+                  "dataType": "sqlite/datetime",
+                  "nullable": true
+                },
+                "deletedBy": {
+                  "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
+                  "nullable": true
+                },
                 "description": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
@@ -21930,6 +22610,16 @@
                     "kind": "function"
                   },
                   "nullable": false
+                },
+                "deletedAt": {
+                  "codecId": "sqlite/datetime-temporal@1",
+                  "dataType": "sqlite/datetime",
+                  "nullable": true
+                },
+                "deletedBy": {
+                  "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
+                  "nullable": true
                 },
                 "description": {
                   "codecId": "sqlite/text@1",
@@ -22121,6 +22811,16 @@
                 "customerGroups": {
                   "codecId": "sqlite/json@1",
                   "dataType": "sqlite/json",
+                  "nullable": true
+                },
+                "deletedAt": {
+                  "codecId": "sqlite/datetime-temporal@1",
+                  "dataType": "sqlite/datetime",
+                  "nullable": true
+                },
+                "deletedBy": {
+                  "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
                   "nullable": true
                 },
                 "description": {
@@ -24052,6 +24752,16 @@
                   },
                   "nullable": false
                 },
+                "deletedAt": {
+                  "codecId": "sqlite/datetime-temporal@1",
+                  "dataType": "sqlite/datetime",
+                  "nullable": true
+                },
+                "deletedBy": {
+                  "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
+                  "nullable": true
+                },
                 "email": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
@@ -24216,6 +24926,16 @@
                     "value": "0"
                   },
                   "nullable": false
+                },
+                "deletedAt": {
+                  "codecId": "sqlite/datetime-temporal@1",
+                  "dataType": "sqlite/datetime",
+                  "nullable": true
+                },
+                "deletedBy": {
+                  "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
+                  "nullable": true
                 },
                 "diskLimitGb": {
                   "codecId": "sqlite/integer@1",
@@ -24716,6 +25436,16 @@
                     "kind": "function"
                   },
                   "nullable": false
+                },
+                "deletedAt": {
+                  "codecId": "sqlite/datetime-temporal@1",
+                  "dataType": "sqlite/datetime",
+                  "nullable": true
+                },
+                "deletedBy": {
+                  "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
+                  "nullable": true
                 },
                 "department": {
                   "codecId": "sqlite/text@1",
@@ -25264,6 +25994,16 @@
                     "kind": "function"
                   },
                   "nullable": false
+                },
+                "deletedAt": {
+                  "codecId": "sqlite/datetime-temporal@1",
+                  "dataType": "sqlite/datetime",
+                  "nullable": true
+                },
+                "deletedBy": {
+                  "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
+                  "nullable": true
                 },
                 "email": {
                   "codecId": "sqlite/text@1",
@@ -25880,6 +26620,16 @@
                     "value": "DZD"
                   },
                   "nullable": false
+                },
+                "deletedAt": {
+                  "codecId": "sqlite/datetime-temporal@1",
+                  "dataType": "sqlite/datetime",
+                  "nullable": true
+                },
+                "deletedBy": {
+                  "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
+                  "nullable": true
                 },
                 "diskGb": {
                   "codecId": "sqlite/integer@1",
@@ -26633,7 +27383,7 @@
         "id": "__unbound__"
       }
     },
-    "storageHash": "a08df42e202211e0b0d5679383f23a52a58e916fb5fa9dfc2c65f884e878cb57"
+    "storageHash": "302bf1917047b92d95fe80503fb0b19249dc1f7329b60fa70c17a408238aacab"
   },
   "execution": {
     "executionHash": "35055c74eedc3e60a7ce798ee10a67abd76c111c491c64fc2b62623379b6482a",

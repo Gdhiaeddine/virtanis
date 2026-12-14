@@ -16,7 +16,7 @@ import type {
 } from '@prisma/orm-sqlite/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'a08df42e202211e0b0d5679383f23a52a58e916fb5fa9dfc2c65f884e878cb57'>;
+  StorageHashBase<'302bf1917047b92d95fe80503fb0b19249dc1f7329b60fa70c17a408238aacab'>;
 export type ExecutionHash =
   ExecutionHashBase<'35055c74eedc3e60a7ce798ee10a67abd76c111c491c64fc2b62623379b6482a'>;
 export type ProfileHash =
@@ -1106,6 +1106,8 @@ export namespace Models {
     country: FieldOutputTypes['__unbound__']['AdminCustomer']['country'];
     createdAt: FieldOutputTypes['__unbound__']['AdminCustomer']['createdAt'];
     currency: FieldOutputTypes['__unbound__']['AdminCustomer']['currency'];
+    deletedAt: FieldOutputTypes['__unbound__']['AdminCustomer']['deletedAt'];
+    deletedBy: FieldOutputTypes['__unbound__']['AdminCustomer']['deletedBy'];
     email: FieldOutputTypes['__unbound__']['AdminCustomer']['email'];
     groupId: FieldOutputTypes['__unbound__']['AdminCustomer']['groupId'];
     groupName: FieldOutputTypes['__unbound__']['AdminCustomer']['groupName'];
@@ -1139,6 +1141,8 @@ export namespace Models {
     currency: FieldOutputTypes['__unbound__']['AdminDomain']['currency'];
     customerId: FieldOutputTypes['__unbound__']['AdminDomain']['customerId'];
     customerName: FieldOutputTypes['__unbound__']['AdminDomain']['customerName'];
+    deletedAt: FieldOutputTypes['__unbound__']['AdminDomain']['deletedAt'];
+    deletedBy: FieldOutputTypes['__unbound__']['AdminDomain']['deletedBy'];
     dnsProvider: FieldOutputTypes['__unbound__']['AdminDomain']['dnsProvider'];
     dnssecEnabled: FieldOutputTypes['__unbound__']['AdminDomain']['dnssecEnabled'];
     domain: FieldOutputTypes['__unbound__']['AdminDomain']['domain'];
@@ -1162,6 +1166,8 @@ export namespace Models {
     currency: FieldOutputTypes['__unbound__']['AdminInvoice']['currency'];
     customerId: FieldOutputTypes['__unbound__']['AdminInvoice']['customerId'];
     customerName: FieldOutputTypes['__unbound__']['AdminInvoice']['customerName'];
+    deletedAt: FieldOutputTypes['__unbound__']['AdminInvoice']['deletedAt'];
+    deletedBy: FieldOutputTypes['__unbound__']['AdminInvoice']['deletedBy'];
     description: FieldOutputTypes['__unbound__']['AdminInvoice']['description'];
     dueDate: FieldOutputTypes['__unbound__']['AdminInvoice']['dueDate'];
     id: FieldOutputTypes['__unbound__']['AdminInvoice']['id'];
@@ -1180,6 +1186,8 @@ export namespace Models {
     currency: FieldOutputTypes['__unbound__']['AdminOrder']['currency'];
     customerId: FieldOutputTypes['__unbound__']['AdminOrder']['customerId'];
     customerName: FieldOutputTypes['__unbound__']['AdminOrder']['customerName'];
+    deletedAt: FieldOutputTypes['__unbound__']['AdminOrder']['deletedAt'];
+    deletedBy: FieldOutputTypes['__unbound__']['AdminOrder']['deletedBy'];
     domain: FieldOutputTypes['__unbound__']['AdminOrder']['domain'];
     id: FieldOutputTypes['__unbound__']['AdminOrder']['id'];
     internalNotes: FieldOutputTypes['__unbound__']['AdminOrder']['internalNotes'];
@@ -1199,6 +1207,8 @@ export namespace Models {
     category: FieldOutputTypes['__unbound__']['AdminProduct']['category'];
     createdAt: FieldOutputTypes['__unbound__']['AdminProduct']['createdAt'];
     currency: FieldOutputTypes['__unbound__']['AdminProduct']['currency'];
+    deletedAt: FieldOutputTypes['__unbound__']['AdminProduct']['deletedAt'];
+    deletedBy: FieldOutputTypes['__unbound__']['AdminProduct']['deletedBy'];
     description: FieldOutputTypes['__unbound__']['AdminProduct']['description'];
     enabled: FieldOutputTypes['__unbound__']['AdminProduct']['enabled'];
     id: FieldOutputTypes['__unbound__']['AdminProduct']['id'];
@@ -1215,6 +1225,8 @@ export namespace Models {
     currency: FieldOutputTypes['__unbound__']['AdminService']['currency'];
     customerId: FieldOutputTypes['__unbound__']['AdminService']['customerId'];
     customerName: FieldOutputTypes['__unbound__']['AdminService']['customerName'];
+    deletedAt: FieldOutputTypes['__unbound__']['AdminService']['deletedAt'];
+    deletedBy: FieldOutputTypes['__unbound__']['AdminService']['deletedBy'];
     diskLimitGb: FieldOutputTypes['__unbound__']['AdminService']['diskLimitGb'];
     diskUsedGb: FieldOutputTypes['__unbound__']['AdminService']['diskUsedGb'];
     domainOrHost: FieldOutputTypes['__unbound__']['AdminService']['domainOrHost'];
@@ -1259,6 +1271,8 @@ export namespace Models {
     currency: FieldOutputTypes['__unbound__']['AdminTransaction']['currency'];
     customerName: FieldOutputTypes['__unbound__']['AdminTransaction']['customerName'];
     date: FieldOutputTypes['__unbound__']['AdminTransaction']['date'];
+    deletedAt: FieldOutputTypes['__unbound__']['AdminTransaction']['deletedAt'];
+    deletedBy: FieldOutputTypes['__unbound__']['AdminTransaction']['deletedBy'];
     id: FieldOutputTypes['__unbound__']['AdminTransaction']['id'];
     invoiceNumber: FieldOutputTypes['__unbound__']['AdminTransaction']['invoiceNumber'];
     paymentMethod: FieldOutputTypes['__unbound__']['AdminTransaction']['paymentMethod'];
@@ -1273,6 +1287,8 @@ export namespace Models {
     currency: FieldOutputTypes['__unbound__']['AdminVps']['currency'];
     customerId: FieldOutputTypes['__unbound__']['AdminVps']['customerId'];
     customerName: FieldOutputTypes['__unbound__']['AdminVps']['customerName'];
+    deletedAt: FieldOutputTypes['__unbound__']['AdminVps']['deletedAt'];
+    deletedBy: FieldOutputTypes['__unbound__']['AdminVps']['deletedBy'];
     hostname: FieldOutputTypes['__unbound__']['AdminVps']['hostname'];
     id: FieldOutputTypes['__unbound__']['AdminVps']['id'];
     ipAddress: FieldOutputTypes['__unbound__']['AdminVps']['ipAddress'];
@@ -1362,6 +1378,8 @@ export namespace Models {
     createdAt: FieldOutputTypes['__unbound__']['Coupon']['createdAt'];
     currency: FieldOutputTypes['__unbound__']['Coupon']['currency'];
     customerGroups: FieldOutputTypes['__unbound__']['Coupon']['customerGroups'];
+    deletedAt: FieldOutputTypes['__unbound__']['Coupon']['deletedAt'];
+    deletedBy: FieldOutputTypes['__unbound__']['Coupon']['deletedBy'];
     description: FieldOutputTypes['__unbound__']['Coupon']['description'];
     discountType: FieldOutputTypes['__unbound__']['Coupon']['discountType'];
     discountValue: FieldOutputTypes['__unbound__']['Coupon']['discountValue'];
@@ -1382,6 +1400,8 @@ export namespace Models {
     code: FieldOutputTypes['__unbound__']['CouponPromotion']['code'];
     createdAt: FieldOutputTypes['__unbound__']['CouponPromotion']['createdAt'];
     currency: FieldOutputTypes['__unbound__']['CouponPromotion']['currency'];
+    deletedAt: FieldOutputTypes['__unbound__']['CouponPromotion']['deletedAt'];
+    deletedBy: FieldOutputTypes['__unbound__']['CouponPromotion']['deletedBy'];
     discountType: FieldOutputTypes['__unbound__']['CouponPromotion']['discountType'];
     discountValue: FieldOutputTypes['__unbound__']['CouponPromotion']['discountValue'];
     groupScope: FieldOutputTypes['__unbound__']['CouponPromotion']['groupScope'];
@@ -1419,6 +1439,8 @@ export namespace Models {
     companyName: FieldOutputTypes['__unbound__']['CustomerAddress']['companyName'];
     country: FieldOutputTypes['__unbound__']['CustomerAddress']['country'];
     createdAt: FieldOutputTypes['__unbound__']['CustomerAddress']['createdAt'];
+    deletedAt: FieldOutputTypes['__unbound__']['CustomerAddress']['deletedAt'];
+    deletedBy: FieldOutputTypes['__unbound__']['CustomerAddress']['deletedBy'];
     id: FieldOutputTypes['__unbound__']['CustomerAddress']['id'];
     isDefault: FieldOutputTypes['__unbound__']['CustomerAddress']['isDefault'];
     nifOrTaxId: FieldOutputTypes['__unbound__']['CustomerAddress']['nifOrTaxId'];
@@ -1461,6 +1483,8 @@ export namespace Models {
   };
   export type DNSZone = {
     createdAt: FieldOutputTypes['__unbound__']['DNSZone']['createdAt'];
+    deletedAt: FieldOutputTypes['__unbound__']['DNSZone']['deletedAt'];
+    deletedBy: FieldOutputTypes['__unbound__']['DNSZone']['deletedBy'];
     dnssecEnabled: FieldOutputTypes['__unbound__']['DNSZone']['dnssecEnabled'];
     dnssecKeys: FieldOutputTypes['__unbound__']['DNSZone']['dnssecKeys'];
     domainId: FieldOutputTypes['__unbound__']['DNSZone']['domainId'];
@@ -1479,6 +1503,8 @@ export namespace Models {
   };
   export type DnsRecord = {
     createdAt: FieldOutputTypes['__unbound__']['DnsRecord']['createdAt'];
+    deletedAt: FieldOutputTypes['__unbound__']['DnsRecord']['deletedAt'];
+    deletedBy: FieldOutputTypes['__unbound__']['DnsRecord']['deletedBy'];
     domainId: FieldOutputTypes['__unbound__']['DnsRecord']['domainId'];
     id: FieldOutputTypes['__unbound__']['DnsRecord']['id'];
     isDemo: FieldOutputTypes['__unbound__']['DnsRecord']['isDemo'];
@@ -1500,6 +1526,8 @@ export namespace Models {
     contacts: FieldOutputTypes['__unbound__']['Domain']['contacts'];
     createdAt: FieldOutputTypes['__unbound__']['Domain']['createdAt'];
     currency: FieldOutputTypes['__unbound__']['Domain']['currency'];
+    deletedAt: FieldOutputTypes['__unbound__']['Domain']['deletedAt'];
+    deletedBy: FieldOutputTypes['__unbound__']['Domain']['deletedBy'];
     expiresAt: FieldOutputTypes['__unbound__']['Domain']['expiresAt'];
     id: FieldOutputTypes['__unbound__']['Domain']['id'];
     isDemo: FieldOutputTypes['__unbound__']['Domain']['isDemo'];
@@ -1638,6 +1666,8 @@ export namespace Models {
   export type HostingService = {
     config: FieldOutputTypes['__unbound__']['HostingService']['config'];
     createdAt: FieldOutputTypes['__unbound__']['HostingService']['createdAt'];
+    deletedAt: FieldOutputTypes['__unbound__']['HostingService']['deletedAt'];
+    deletedBy: FieldOutputTypes['__unbound__']['HostingService']['deletedBy'];
     id: FieldOutputTypes['__unbound__']['HostingService']['id'];
     metadata: FieldOutputTypes['__unbound__']['HostingService']['metadata'];
     name: FieldOutputTypes['__unbound__']['HostingService']['name'];
@@ -1768,6 +1798,8 @@ export namespace Models {
     category: FieldOutputTypes['__unbound__']['Order']['category'];
     createdAt: FieldOutputTypes['__unbound__']['Order']['createdAt'];
     currency: FieldOutputTypes['__unbound__']['Order']['currency'];
+    deletedAt: FieldOutputTypes['__unbound__']['Order']['deletedAt'];
+    deletedBy: FieldOutputTypes['__unbound__']['Order']['deletedBy'];
     domainName: FieldOutputTypes['__unbound__']['Order']['domainName'];
     domainOption: FieldOutputTypes['__unbound__']['Order']['domainOption'];
     domainPriceDzd: FieldOutputTypes['__unbound__']['Order']['domainPriceDzd'];
@@ -1915,6 +1947,8 @@ export namespace Models {
     companyName: FieldOutputTypes['__unbound__']['PortalProfile']['companyName'];
     country: FieldOutputTypes['__unbound__']['PortalProfile']['country'];
     createdAt: FieldOutputTypes['__unbound__']['PortalProfile']['createdAt'];
+    deletedAt: FieldOutputTypes['__unbound__']['PortalProfile']['deletedAt'];
+    deletedBy: FieldOutputTypes['__unbound__']['PortalProfile']['deletedBy'];
     email: FieldOutputTypes['__unbound__']['PortalProfile']['email'];
     fullName: FieldOutputTypes['__unbound__']['PortalProfile']['fullName'];
     id: FieldOutputTypes['__unbound__']['PortalProfile']['id'];
@@ -1946,6 +1980,8 @@ export namespace Models {
     categoryId: FieldOutputTypes['__unbound__']['Product']['categoryId'];
     createdAt: FieldOutputTypes['__unbound__']['Product']['createdAt'];
     currency: FieldOutputTypes['__unbound__']['Product']['currency'];
+    deletedAt: FieldOutputTypes['__unbound__']['Product']['deletedAt'];
+    deletedBy: FieldOutputTypes['__unbound__']['Product']['deletedBy'];
     description: FieldOutputTypes['__unbound__']['Product']['description'];
     features: FieldOutputTypes['__unbound__']['Product']['features'];
     id: FieldOutputTypes['__unbound__']['Product']['id'];
@@ -1974,6 +2010,8 @@ export namespace Models {
   };
   export type ProductCategory = {
     createdAt: FieldOutputTypes['__unbound__']['ProductCategory']['createdAt'];
+    deletedAt: FieldOutputTypes['__unbound__']['ProductCategory']['deletedAt'];
+    deletedBy: FieldOutputTypes['__unbound__']['ProductCategory']['deletedBy'];
     description: FieldOutputTypes['__unbound__']['ProductCategory']['description'];
     id: FieldOutputTypes['__unbound__']['ProductCategory']['id'];
     isActive: FieldOutputTypes['__unbound__']['ProductCategory']['isActive'];
@@ -2001,6 +2039,8 @@ export namespace Models {
     createdAt: FieldOutputTypes['__unbound__']['Promotion']['createdAt'];
     currency: FieldOutputTypes['__unbound__']['Promotion']['currency'];
     customerGroups: FieldOutputTypes['__unbound__']['Promotion']['customerGroups'];
+    deletedAt: FieldOutputTypes['__unbound__']['Promotion']['deletedAt'];
+    deletedBy: FieldOutputTypes['__unbound__']['Promotion']['deletedBy'];
     description: FieldOutputTypes['__unbound__']['Promotion']['description'];
     discountType: FieldOutputTypes['__unbound__']['Promotion']['discountType'];
     discountValue: FieldOutputTypes['__unbound__']['Promotion']['discountValue'];
@@ -2218,6 +2258,8 @@ export namespace Models {
   };
   export type StaffMember = {
     createdAt: FieldOutputTypes['__unbound__']['StaffMember']['createdAt'];
+    deletedAt: FieldOutputTypes['__unbound__']['StaffMember']['deletedAt'];
+    deletedBy: FieldOutputTypes['__unbound__']['StaffMember']['deletedBy'];
     email: FieldOutputTypes['__unbound__']['StaffMember']['email'];
     id: FieldOutputTypes['__unbound__']['StaffMember']['id'];
     lastLoginAt: FieldOutputTypes['__unbound__']['StaffMember']['lastLoginAt'];
@@ -2241,6 +2283,8 @@ export namespace Models {
     currency: FieldOutputTypes['__unbound__']['Subscription']['currency'];
     databasesLimit: FieldOutputTypes['__unbound__']['Subscription']['databasesLimit'];
     databasesUsed: FieldOutputTypes['__unbound__']['Subscription']['databasesUsed'];
+    deletedAt: FieldOutputTypes['__unbound__']['Subscription']['deletedAt'];
+    deletedBy: FieldOutputTypes['__unbound__']['Subscription']['deletedBy'];
     diskLimitGb: FieldOutputTypes['__unbound__']['Subscription']['diskLimitGb'];
     diskUsedGb: FieldOutputTypes['__unbound__']['Subscription']['diskUsedGb'];
     domain: FieldOutputTypes['__unbound__']['Subscription']['domain'];
@@ -2301,6 +2345,8 @@ export namespace Models {
   };
   export type Ticket = {
     createdAt: FieldOutputTypes['__unbound__']['Ticket']['createdAt'];
+    deletedAt: FieldOutputTypes['__unbound__']['Ticket']['deletedAt'];
+    deletedBy: FieldOutputTypes['__unbound__']['Ticket']['deletedBy'];
     department: FieldOutputTypes['__unbound__']['Ticket']['department'];
     id: FieldOutputTypes['__unbound__']['Ticket']['id'];
     priority: FieldOutputTypes['__unbound__']['Ticket']['priority'];
@@ -2360,6 +2406,8 @@ export namespace Models {
   };
   export type User = {
     createdAt: FieldOutputTypes['__unbound__']['User']['createdAt'];
+    deletedAt: FieldOutputTypes['__unbound__']['User']['deletedAt'];
+    deletedBy: FieldOutputTypes['__unbound__']['User']['deletedBy'];
     email: FieldOutputTypes['__unbound__']['User']['email'];
     fullName: FieldOutputTypes['__unbound__']['User']['fullName'];
     id: FieldOutputTypes['__unbound__']['User']['id'];
@@ -2455,6 +2503,8 @@ export namespace Models {
     cpuPercent: FieldOutputTypes['__unbound__']['VpsServer']['cpuPercent'];
     createdAt: FieldOutputTypes['__unbound__']['VpsServer']['createdAt'];
     currency: FieldOutputTypes['__unbound__']['VpsServer']['currency'];
+    deletedAt: FieldOutputTypes['__unbound__']['VpsServer']['deletedAt'];
+    deletedBy: FieldOutputTypes['__unbound__']['VpsServer']['deletedBy'];
     diskGb: FieldOutputTypes['__unbound__']['VpsServer']['diskGb'];
     diskUsedGb: FieldOutputTypes['__unbound__']['VpsServer']['diskUsedGb'];
     hostname: FieldOutputTypes['__unbound__']['VpsServer']['hostname'];
@@ -2963,6 +3013,18 @@ type ContractBase = Omit<
                   };
                   readonly many: false;
                 };
+                readonly deletedAt: {
+                  readonly dataType: 'sqlite/datetime';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly deletedBy: {
+                  readonly dataType: 'sqlite/integer';
+                  readonly codecId: 'sqlite/integer@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly email: {
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
@@ -3193,6 +3255,18 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly deletedAt: {
+                  readonly dataType: 'sqlite/datetime';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly deletedBy: {
+                  readonly dataType: 'sqlite/integer';
+                  readonly codecId: 'sqlite/integer@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly dnsProvider: {
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
@@ -3349,6 +3423,18 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly deletedAt: {
+                  readonly dataType: 'sqlite/datetime';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly deletedBy: {
+                  readonly dataType: 'sqlite/integer';
+                  readonly codecId: 'sqlite/integer@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly description: {
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
@@ -3471,6 +3557,18 @@ type ContractBase = Omit<
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly deletedAt: {
+                  readonly dataType: 'sqlite/datetime';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly deletedBy: {
+                  readonly dataType: 'sqlite/integer';
+                  readonly codecId: 'sqlite/integer@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly domain: {
@@ -3609,6 +3707,18 @@ type ContractBase = Omit<
                   };
                   readonly many: false;
                 };
+                readonly deletedAt: {
+                  readonly dataType: 'sqlite/datetime';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly deletedBy: {
+                  readonly dataType: 'sqlite/integer';
+                  readonly codecId: 'sqlite/integer@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly description: {
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
@@ -3719,6 +3829,18 @@ type ContractBase = Omit<
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly deletedAt: {
+                  readonly dataType: 'sqlite/datetime';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly deletedBy: {
+                  readonly dataType: 'sqlite/integer';
+                  readonly codecId: 'sqlite/integer@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly diskLimitGb: {
@@ -4027,6 +4149,18 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly deletedAt: {
+                  readonly dataType: 'sqlite/datetime';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly deletedBy: {
+                  readonly dataType: 'sqlite/integer';
+                  readonly codecId: 'sqlite/integer@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly id: {
                   readonly dataType: 'sqlite/integer';
                   readonly codecId: 'sqlite/integer@1';
@@ -4121,6 +4255,18 @@ type ContractBase = Omit<
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly deletedAt: {
+                  readonly dataType: 'sqlite/datetime';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly deletedBy: {
+                  readonly dataType: 'sqlite/integer';
+                  readonly codecId: 'sqlite/integer@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly hostname: {
@@ -4771,6 +4917,18 @@ type ContractBase = Omit<
                   readonly nullable: true;
                   readonly many: false;
                 };
+                readonly deletedAt: {
+                  readonly dataType: 'sqlite/datetime';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly deletedBy: {
+                  readonly dataType: 'sqlite/integer';
+                  readonly codecId: 'sqlite/integer@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly description: {
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
@@ -4920,6 +5078,18 @@ type ContractBase = Omit<
                     readonly kind: 'literal';
                     readonly value: DefaultLiteralValue<'sqlite/text@1', 'DZD'>;
                   };
+                  readonly many: false;
+                };
+                readonly deletedAt: {
+                  readonly dataType: 'sqlite/datetime';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly deletedBy: {
+                  readonly dataType: 'sqlite/integer';
+                  readonly codecId: 'sqlite/integer@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly discountType: {
@@ -5179,6 +5349,18 @@ type ContractBase = Omit<
                   readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly many: false;
+                };
+                readonly deletedAt: {
+                  readonly dataType: 'sqlite/datetime';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly deletedBy: {
+                  readonly dataType: 'sqlite/integer';
+                  readonly codecId: 'sqlite/integer@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly id: {
@@ -5453,6 +5635,18 @@ type ContractBase = Omit<
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
                 };
+                readonly deletedAt: {
+                  readonly dataType: 'sqlite/datetime';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly deletedBy: {
+                  readonly dataType: 'sqlite/integer';
+                  readonly codecId: 'sqlite/integer@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly dnssecEnabled: {
                   readonly dataType: 'sqlite/boolean';
                   readonly codecId: 'sqlite/boolean@1';
@@ -5585,6 +5779,18 @@ type ContractBase = Omit<
                   readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly many: false;
+                };
+                readonly deletedAt: {
+                  readonly dataType: 'sqlite/datetime';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly deletedBy: {
+                  readonly dataType: 'sqlite/integer';
+                  readonly codecId: 'sqlite/integer@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly domainId: {
@@ -5754,6 +5960,18 @@ type ContractBase = Omit<
                     readonly kind: 'literal';
                     readonly value: DefaultLiteralValue<'sqlite/text@1', 'DZD'>;
                   };
+                  readonly many: false;
+                };
+                readonly deletedAt: {
+                  readonly dataType: 'sqlite/datetime';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly deletedBy: {
+                  readonly dataType: 'sqlite/integer';
+                  readonly codecId: 'sqlite/integer@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly expiresAt: {
@@ -6782,6 +7000,18 @@ type ContractBase = Omit<
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
                 };
+                readonly deletedAt: {
+                  readonly dataType: 'sqlite/datetime';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly deletedBy: {
+                  readonly dataType: 'sqlite/integer';
+                  readonly codecId: 'sqlite/integer@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly id: {
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
@@ -7717,6 +7947,18 @@ type ContractBase = Omit<
                     readonly kind: 'literal';
                     readonly value: DefaultLiteralValue<'sqlite/text@1', 'DZD'>;
                   };
+                  readonly many: false;
+                };
+                readonly deletedAt: {
+                  readonly dataType: 'sqlite/datetime';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly deletedBy: {
+                  readonly dataType: 'sqlite/integer';
+                  readonly codecId: 'sqlite/integer@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly domainName: {
@@ -8736,6 +8978,18 @@ type ContractBase = Omit<
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
                 };
+                readonly deletedAt: {
+                  readonly dataType: 'sqlite/datetime';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly deletedBy: {
+                  readonly dataType: 'sqlite/integer';
+                  readonly codecId: 'sqlite/integer@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly email: {
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
@@ -8947,6 +9201,18 @@ type ContractBase = Omit<
                   };
                   readonly many: false;
                 };
+                readonly deletedAt: {
+                  readonly dataType: 'sqlite/datetime';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly deletedBy: {
+                  readonly dataType: 'sqlite/integer';
+                  readonly codecId: 'sqlite/integer@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly description: {
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
@@ -9054,6 +9320,18 @@ type ContractBase = Omit<
                   readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly many: false;
+                };
+                readonly deletedAt: {
+                  readonly dataType: 'sqlite/datetime';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly deletedBy: {
+                  readonly dataType: 'sqlite/integer';
+                  readonly codecId: 'sqlite/integer@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly description: {
@@ -9232,6 +9510,18 @@ type ContractBase = Omit<
                 readonly customerGroups: {
                   readonly dataType: 'sqlite/json';
                   readonly codecId: 'sqlite/json@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly deletedAt: {
+                  readonly dataType: 'sqlite/datetime';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly deletedBy: {
+                  readonly dataType: 'sqlite/integer';
+                  readonly codecId: 'sqlite/integer@1';
                   readonly nullable: true;
                   readonly many: false;
                 };
@@ -10900,6 +11190,18 @@ type ContractBase = Omit<
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
                 };
+                readonly deletedAt: {
+                  readonly dataType: 'sqlite/datetime';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly deletedBy: {
+                  readonly dataType: 'sqlite/integer';
+                  readonly codecId: 'sqlite/integer@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly email: {
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
@@ -11049,6 +11351,18 @@ type ContractBase = Omit<
                     readonly kind: 'literal';
                     readonly value: DefaultLiteralValue<'sqlite/integer@1', '0'>;
                   };
+                  readonly many: false;
+                };
+                readonly deletedAt: {
+                  readonly dataType: 'sqlite/datetime';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly deletedBy: {
+                  readonly dataType: 'sqlite/integer';
+                  readonly codecId: 'sqlite/integer@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly diskLimitGb: {
@@ -11499,6 +11813,18 @@ type ContractBase = Omit<
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
                 };
+                readonly deletedAt: {
+                  readonly dataType: 'sqlite/datetime';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly deletedBy: {
+                  readonly dataType: 'sqlite/integer';
+                  readonly codecId: 'sqlite/integer@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly department: {
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
@@ -11946,6 +12272,18 @@ type ContractBase = Omit<
                   readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly many: false;
+                };
+                readonly deletedAt: {
+                  readonly dataType: 'sqlite/datetime';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly deletedBy: {
+                  readonly dataType: 'sqlite/integer';
+                  readonly codecId: 'sqlite/integer@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly email: {
@@ -12482,6 +12820,18 @@ type ContractBase = Omit<
                     readonly kind: 'literal';
                     readonly value: DefaultLiteralValue<'sqlite/text@1', 'DZD'>;
                   };
+                  readonly many: false;
+                };
+                readonly deletedAt: {
+                  readonly dataType: 'sqlite/datetime';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly deletedBy: {
+                  readonly dataType: 'sqlite/integer';
+                  readonly codecId: 'sqlite/integer@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly diskGb: {
@@ -13678,6 +14028,17 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
+              readonly deletedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
+              };
+              readonly deletedBy: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+              };
               readonly email: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
@@ -13745,6 +14106,8 @@ type ContractBase = Omit<
                 readonly country: { readonly column: 'country' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly currency: { readonly column: 'currency' };
+                readonly deletedAt: { readonly column: 'deletedAt' };
+                readonly deletedBy: { readonly column: 'deletedBy' };
                 readonly email: { readonly column: 'email' };
                 readonly groupId: { readonly column: 'groupId' };
                 readonly groupName: { readonly column: 'groupName' };
@@ -13845,6 +14208,17 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
+              readonly deletedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
+              };
+              readonly deletedBy: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+              };
               readonly dnsProvider: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
@@ -13916,6 +14290,8 @@ type ContractBase = Omit<
                 readonly currency: { readonly column: 'currency' };
                 readonly customerId: { readonly column: 'customerId' };
                 readonly customerName: { readonly column: 'customerName' };
+                readonly deletedAt: { readonly column: 'deletedAt' };
+                readonly deletedBy: { readonly column: 'deletedBy' };
                 readonly dnsProvider: { readonly column: 'dnsProvider' };
                 readonly dnssecEnabled: { readonly column: 'dnssecEnabled' };
                 readonly domain: { readonly column: 'domain' };
@@ -13958,6 +14334,17 @@ type ContractBase = Omit<
               readonly customerName: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly deletedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
+              };
+              readonly deletedBy: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
               };
               readonly description: {
                 readonly nullable: false;
@@ -14010,6 +14397,8 @@ type ContractBase = Omit<
                 readonly currency: { readonly column: 'currency' };
                 readonly customerId: { readonly column: 'customerId' };
                 readonly customerName: { readonly column: 'customerName' };
+                readonly deletedAt: { readonly column: 'deletedAt' };
+                readonly deletedBy: { readonly column: 'deletedBy' };
                 readonly description: { readonly column: 'description' };
                 readonly dueDate: { readonly column: 'dueDate' };
                 readonly id: { readonly column: 'id' };
@@ -14047,6 +14436,17 @@ type ContractBase = Omit<
               readonly customerName: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly deletedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
+              };
+              readonly deletedBy: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
               };
               readonly domain: {
                 readonly nullable: false;
@@ -14103,6 +14503,8 @@ type ContractBase = Omit<
                 readonly currency: { readonly column: 'currency' };
                 readonly customerId: { readonly column: 'customerId' };
                 readonly customerName: { readonly column: 'customerName' };
+                readonly deletedAt: { readonly column: 'deletedAt' };
+                readonly deletedBy: { readonly column: 'deletedBy' };
                 readonly domain: { readonly column: 'domain' };
                 readonly id: { readonly column: 'id' };
                 readonly internalNotes: { readonly column: 'internalNotes' };
@@ -14141,6 +14543,17 @@ type ContractBase = Omit<
               readonly currency: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly deletedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
+              };
+              readonly deletedBy: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
               };
               readonly description: {
                 readonly nullable: false;
@@ -14189,6 +14602,8 @@ type ContractBase = Omit<
                 readonly category: { readonly column: 'category' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly currency: { readonly column: 'currency' };
+                readonly deletedAt: { readonly column: 'deletedAt' };
+                readonly deletedBy: { readonly column: 'deletedBy' };
                 readonly description: { readonly column: 'description' };
                 readonly enabled: { readonly column: 'enabled' };
                 readonly id: { readonly column: 'id' };
@@ -14221,6 +14636,17 @@ type ContractBase = Omit<
               readonly customerName: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly deletedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
+              };
+              readonly deletedBy: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
               };
               readonly diskLimitGb: {
                 readonly nullable: true;
@@ -14296,6 +14722,8 @@ type ContractBase = Omit<
                 readonly currency: { readonly column: 'currency' };
                 readonly customerId: { readonly column: 'customerId' };
                 readonly customerName: { readonly column: 'customerName' };
+                readonly deletedAt: { readonly column: 'deletedAt' };
+                readonly deletedBy: { readonly column: 'deletedBy' };
                 readonly diskLimitGb: { readonly column: 'diskLimitGb' };
                 readonly diskUsedGb: { readonly column: 'diskUsedGb' };
                 readonly domainOrHost: { readonly column: 'domainOrHost' };
@@ -14454,6 +14882,17 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
+              readonly deletedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
+              };
+              readonly deletedBy: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+              };
               readonly id: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
@@ -14489,6 +14928,8 @@ type ContractBase = Omit<
                 readonly currency: { readonly column: 'currency' };
                 readonly customerName: { readonly column: 'customerName' };
                 readonly date: { readonly column: 'date' };
+                readonly deletedAt: { readonly column: 'deletedAt' };
+                readonly deletedBy: { readonly column: 'deletedBy' };
                 readonly id: { readonly column: 'id' };
                 readonly invoiceNumber: { readonly column: 'invoiceNumber' };
                 readonly paymentMethod: { readonly column: 'paymentMethod' };
@@ -14522,6 +14963,17 @@ type ContractBase = Omit<
               readonly customerName: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly deletedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
+              };
+              readonly deletedBy: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
               };
               readonly hostname: {
                 readonly nullable: false;
@@ -14594,6 +15046,8 @@ type ContractBase = Omit<
                 readonly currency: { readonly column: 'currency' };
                 readonly customerId: { readonly column: 'customerId' };
                 readonly customerName: { readonly column: 'customerName' };
+                readonly deletedAt: { readonly column: 'deletedAt' };
+                readonly deletedBy: { readonly column: 'deletedBy' };
                 readonly hostname: { readonly column: 'hostname' };
                 readonly id: { readonly column: 'id' };
                 readonly ipAddress: { readonly column: 'ipAddress' };
@@ -15008,6 +15462,17 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/json@1' };
               };
+              readonly deletedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
+              };
+              readonly deletedBy: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+              };
               readonly description: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
@@ -15078,6 +15543,8 @@ type ContractBase = Omit<
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly currency: { readonly column: 'currency' };
                 readonly customerGroups: { readonly column: 'customerGroups' };
+                readonly deletedAt: { readonly column: 'deletedAt' };
+                readonly deletedBy: { readonly column: 'deletedBy' };
                 readonly description: { readonly column: 'description' };
                 readonly discountType: { readonly column: 'discountType' };
                 readonly discountValue: { readonly column: 'discountValue' };
@@ -15114,6 +15581,17 @@ type ContractBase = Omit<
               readonly currency: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly deletedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
+              };
+              readonly deletedBy: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
               };
               readonly discountType: {
                 readonly nullable: false;
@@ -15172,6 +15650,8 @@ type ContractBase = Omit<
                 readonly code: { readonly column: 'code' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly currency: { readonly column: 'currency' };
+                readonly deletedAt: { readonly column: 'deletedAt' };
+                readonly deletedBy: { readonly column: 'deletedBy' };
                 readonly discountType: { readonly column: 'discountType' };
                 readonly discountValue: { readonly column: 'discountValue' };
                 readonly groupScope: { readonly column: 'groupScope' };
@@ -15314,6 +15794,17 @@ type ContractBase = Omit<
                   readonly codecId: 'sqlite/datetime-temporal@1';
                 };
               };
+              readonly deletedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
+              };
+              readonly deletedBy: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+              };
               readonly id: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
@@ -15366,6 +15857,8 @@ type ContractBase = Omit<
                 readonly companyName: { readonly column: 'companyName' };
                 readonly country: { readonly column: 'country' };
                 readonly createdAt: { readonly column: 'createdAt' };
+                readonly deletedAt: { readonly column: 'deletedAt' };
+                readonly deletedBy: { readonly column: 'deletedBy' };
                 readonly id: { readonly column: 'id' };
                 readonly isDefault: { readonly column: 'isDefault' };
                 readonly nifOrTaxId: { readonly column: 'nifOrTaxId' };
@@ -15548,6 +16041,17 @@ type ContractBase = Omit<
                   readonly codecId: 'sqlite/datetime-temporal@1';
                 };
               };
+              readonly deletedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
+              };
+              readonly deletedBy: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+              };
               readonly dnssecEnabled: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/boolean@1' };
@@ -15638,6 +16142,8 @@ type ContractBase = Omit<
               readonly namespaceId: '__unbound__';
               readonly fields: {
                 readonly createdAt: { readonly column: 'createdAt' };
+                readonly deletedAt: { readonly column: 'deletedAt' };
+                readonly deletedBy: { readonly column: 'deletedBy' };
                 readonly dnssecEnabled: { readonly column: 'dnssecEnabled' };
                 readonly dnssecKeys: { readonly column: 'dnssecKeys' };
                 readonly domainId: { readonly column: 'domainId' };
@@ -15660,6 +16166,17 @@ type ContractBase = Omit<
                   readonly kind: 'scalar';
                   readonly codecId: 'sqlite/datetime-temporal@1';
                 };
+              };
+              readonly deletedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
+              };
+              readonly deletedBy: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
               };
               readonly domainId: {
                 readonly nullable: false;
@@ -15741,6 +16258,8 @@ type ContractBase = Omit<
               readonly namespaceId: '__unbound__';
               readonly fields: {
                 readonly createdAt: { readonly column: 'createdAt' };
+                readonly deletedAt: { readonly column: 'deletedAt' };
+                readonly deletedBy: { readonly column: 'deletedBy' };
                 readonly domainId: { readonly column: 'domainId' };
                 readonly id: { readonly column: 'id' };
                 readonly isDemo: { readonly column: 'isDemo' };
@@ -15776,6 +16295,17 @@ type ContractBase = Omit<
               readonly currency: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly deletedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
+              };
+              readonly deletedBy: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
               };
               readonly expiresAt: {
                 readonly nullable: false;
@@ -15877,6 +16407,8 @@ type ContractBase = Omit<
                 readonly contacts: { readonly column: 'contacts' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly currency: { readonly column: 'currency' };
+                readonly deletedAt: { readonly column: 'deletedAt' };
+                readonly deletedBy: { readonly column: 'deletedBy' };
                 readonly expiresAt: { readonly column: 'expiresAt' };
                 readonly id: { readonly column: 'id' };
                 readonly isDemo: { readonly column: 'isDemo' };
@@ -16550,6 +17082,17 @@ type ContractBase = Omit<
                   readonly codecId: 'sqlite/datetime-temporal@1';
                 };
               };
+              readonly deletedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
+              };
+              readonly deletedBy: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+              };
               readonly id: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
@@ -16641,6 +17184,8 @@ type ContractBase = Omit<
               readonly fields: {
                 readonly config: { readonly column: 'config' };
                 readonly createdAt: { readonly column: 'createdAt' };
+                readonly deletedAt: { readonly column: 'deletedAt' };
+                readonly deletedBy: { readonly column: 'deletedBy' };
                 readonly id: { readonly column: 'id' };
                 readonly metadata: { readonly column: 'metadata' };
                 readonly name: { readonly column: 'name' };
@@ -17276,6 +17821,17 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
+              readonly deletedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
+              };
+              readonly deletedBy: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+              };
               readonly domainName: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
@@ -17405,6 +17961,8 @@ type ContractBase = Omit<
                 readonly category: { readonly column: 'category' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly currency: { readonly column: 'currency' };
+                readonly deletedAt: { readonly column: 'deletedAt' };
+                readonly deletedBy: { readonly column: 'deletedBy' };
                 readonly domainName: { readonly column: 'domainName' };
                 readonly domainOption: { readonly column: 'domainOption' };
                 readonly domainPriceDzd: { readonly column: 'domainPriceDzd' };
@@ -18114,6 +18672,17 @@ type ContractBase = Omit<
                   readonly codecId: 'sqlite/datetime-temporal@1';
                 };
               };
+              readonly deletedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
+              };
+              readonly deletedBy: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+              };
               readonly email: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
@@ -18178,6 +18747,8 @@ type ContractBase = Omit<
                 readonly companyName: { readonly column: 'companyName' };
                 readonly country: { readonly column: 'country' };
                 readonly createdAt: { readonly column: 'createdAt' };
+                readonly deletedAt: { readonly column: 'deletedAt' };
+                readonly deletedBy: { readonly column: 'deletedBy' };
                 readonly email: { readonly column: 'email' };
                 readonly fullName: { readonly column: 'fullName' };
                 readonly id: { readonly column: 'id' };
@@ -18282,6 +18853,17 @@ type ContractBase = Omit<
               readonly currency: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly deletedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
+              };
+              readonly deletedBy: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
               };
               readonly description: {
                 readonly nullable: true;
@@ -18413,6 +18995,8 @@ type ContractBase = Omit<
                 readonly categoryId: { readonly column: 'categoryId' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly currency: { readonly column: 'currency' };
+                readonly deletedAt: { readonly column: 'deletedAt' };
+                readonly deletedBy: { readonly column: 'deletedBy' };
                 readonly description: { readonly column: 'description' };
                 readonly features: { readonly column: 'features' };
                 readonly id: { readonly column: 'id' };
@@ -18434,6 +19018,17 @@ type ContractBase = Omit<
                   readonly kind: 'scalar';
                   readonly codecId: 'sqlite/datetime-temporal@1';
                 };
+              };
+              readonly deletedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
+              };
+              readonly deletedBy: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
               };
               readonly description: {
                 readonly nullable: true;
@@ -18482,6 +19077,8 @@ type ContractBase = Omit<
               readonly namespaceId: '__unbound__';
               readonly fields: {
                 readonly createdAt: { readonly column: 'createdAt' };
+                readonly deletedAt: { readonly column: 'deletedAt' };
+                readonly deletedBy: { readonly column: 'deletedBy' };
                 readonly description: { readonly column: 'description' };
                 readonly id: { readonly column: 'id' };
                 readonly isActive: { readonly column: 'isActive' };
@@ -18579,6 +19176,17 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/json@1' };
               };
+              readonly deletedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
+              };
+              readonly deletedBy: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+              };
               readonly description: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
@@ -18636,6 +19244,8 @@ type ContractBase = Omit<
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly currency: { readonly column: 'currency' };
                 readonly customerGroups: { readonly column: 'customerGroups' };
+                readonly deletedAt: { readonly column: 'deletedAt' };
+                readonly deletedBy: { readonly column: 'deletedBy' };
                 readonly description: { readonly column: 'description' };
                 readonly discountType: { readonly column: 'discountType' };
                 readonly discountValue: { readonly column: 'discountValue' };
@@ -19820,6 +20430,17 @@ type ContractBase = Omit<
                   readonly codecId: 'sqlite/datetime-temporal@1';
                 };
               };
+              readonly deletedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
+              };
+              readonly deletedBy: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+              };
               readonly email: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
@@ -19905,6 +20526,8 @@ type ContractBase = Omit<
               readonly namespaceId: '__unbound__';
               readonly fields: {
                 readonly createdAt: { readonly column: 'createdAt' };
+                readonly deletedAt: { readonly column: 'deletedAt' };
+                readonly deletedBy: { readonly column: 'deletedBy' };
                 readonly email: { readonly column: 'email' };
                 readonly id: { readonly column: 'id' };
                 readonly lastLoginAt: { readonly column: 'lastLoginAt' };
@@ -19949,6 +20572,17 @@ type ContractBase = Omit<
               };
               readonly databasesUsed: {
                 readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+              };
+              readonly deletedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
+              };
+              readonly deletedBy: {
+                readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
               };
               readonly diskLimitGb: {
@@ -20113,6 +20747,8 @@ type ContractBase = Omit<
                 readonly currency: { readonly column: 'currency' };
                 readonly databasesLimit: { readonly column: 'databasesLimit' };
                 readonly databasesUsed: { readonly column: 'databasesUsed' };
+                readonly deletedAt: { readonly column: 'deletedAt' };
+                readonly deletedBy: { readonly column: 'deletedBy' };
                 readonly diskLimitGb: { readonly column: 'diskLimitGb' };
                 readonly diskUsedGb: { readonly column: 'diskUsedGb' };
                 readonly domain: { readonly column: 'domain' };
@@ -20310,6 +20946,17 @@ type ContractBase = Omit<
                   readonly codecId: 'sqlite/datetime-temporal@1';
                 };
               };
+              readonly deletedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
+              };
+              readonly deletedBy: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+              };
               readonly department: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
@@ -20393,6 +21040,8 @@ type ContractBase = Omit<
               readonly namespaceId: '__unbound__';
               readonly fields: {
                 readonly createdAt: { readonly column: 'createdAt' };
+                readonly deletedAt: { readonly column: 'deletedAt' };
+                readonly deletedBy: { readonly column: 'deletedBy' };
                 readonly department: { readonly column: 'department' };
                 readonly id: { readonly column: 'id' };
                 readonly priority: { readonly column: 'priority' };
@@ -20662,6 +21311,17 @@ type ContractBase = Omit<
                   readonly codecId: 'sqlite/datetime-temporal@1';
                 };
               };
+              readonly deletedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
+              };
+              readonly deletedBy: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+              };
               readonly email: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
@@ -20844,6 +21504,8 @@ type ContractBase = Omit<
               readonly namespaceId: '__unbound__';
               readonly fields: {
                 readonly createdAt: { readonly column: 'createdAt' };
+                readonly deletedAt: { readonly column: 'deletedAt' };
+                readonly deletedBy: { readonly column: 'deletedBy' };
                 readonly email: { readonly column: 'email' };
                 readonly fullName: { readonly column: 'fullName' };
                 readonly id: { readonly column: 'id' };
@@ -21195,6 +21857,17 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
+              readonly deletedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
+              };
+              readonly deletedBy: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+              };
               readonly diskGb: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
@@ -21312,6 +21985,8 @@ type ContractBase = Omit<
                 readonly cpuPercent: { readonly column: 'cpuPercent' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly currency: { readonly column: 'currency' };
+                readonly deletedAt: { readonly column: 'deletedAt' };
+                readonly deletedBy: { readonly column: 'deletedBy' };
                 readonly diskGb: { readonly column: 'diskGb' };
                 readonly diskUsedGb: { readonly column: 'diskUsedGb' };
                 readonly hostname: { readonly column: 'hostname' };
