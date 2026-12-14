@@ -16,7 +16,7 @@ import type {
 } from '@prisma/orm-sqlite/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'423c419093311e394b103069c23cc56392abb751718a673e4befe7fedcf787d8'>;
+  StorageHashBase<'1793a93e119e557081e229e3bc3b39c3ec6811c9b61ba4315b766464a5550ee6'>;
 export type ExecutionHash =
   ExecutionHashBase<'35055c74eedc3e60a7ce798ee10a67abd76c111c491c64fc2b62623379b6482a'>;
 export type ProfileHash =
@@ -10240,7 +10240,7 @@ type ContractBase = Omit<
                 readonly userId: {
                   readonly dataType: 'sqlite/integer';
                   readonly codecId: 'sqlite/integer@1';
-                  readonly nullable: false;
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly uuid: {
@@ -19820,7 +19820,7 @@ type ContractBase = Omit<
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
               };
               readonly userId: {
-                readonly nullable: false;
+                readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
               };
               readonly uuid: {

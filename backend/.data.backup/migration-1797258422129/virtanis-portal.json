@@ -1,0 +1,869 @@
+{
+  "usr_demo_virtanis": {
+    "user": {
+      "id": "usr_demo_virtanis",
+      "fullName": "Demo Client",
+      "email": "demo@virtanis.com",
+      "phone": "+213 560 84 83 22",
+      "companyName": "Atlas Tech SARL",
+      "address": "Rue Didouche Mourad, Hydra",
+      "country": "Algeria",
+      "city": "Algiers",
+      "postalCode": "16035",
+      "nifOrTaxId": "001916048291044",
+      "twoFactorEnabled": false,
+      "notifications": {
+        "domainExpiration": {
+          "email": true,
+          "dashboard": true
+        },
+        "hostingRenewal": {
+          "email": true,
+          "dashboard": true
+        },
+        "vpsRenewal": {
+          "email": true,
+          "dashboard": true
+        },
+        "invoiceReminders": {
+          "email": true,
+          "dashboard": true,
+          "locked": true
+        },
+        "paymentConfirmation": {
+          "email": true,
+          "dashboard": true,
+          "locked": true
+        },
+        "serviceSuspension": {
+          "email": true,
+          "dashboard": true,
+          "locked": true
+        },
+        "backupNotifications": {
+          "email": true,
+          "dashboard": true
+        },
+        "ticketUpdates": {
+          "email": true,
+          "dashboard": true
+        },
+        "securityAlerts": {
+          "email": true,
+          "dashboard": true,
+          "locked": true
+        }
+      }
+    },
+    "domains": [
+      {
+        "id": "dom_atlas_dz",
+        "userId": "usr_demo_virtanis",
+        "name": "atlas-tech.dz",
+        "tld": ".dz",
+        "registrar": "NIC.DZ / Virtanis Registry Partner",
+        "registeredAt": "2026-05-07",
+        "expiresAt": "2027-05-07",
+        "autoRenew": true,
+        "transferLock": true,
+        "status": "Active",
+        "renewalPriceDzd": 1500,
+        "nameservers": [
+          "ns1.virtanis.net",
+          "ns2.virtanis.net"
+        ],
+        "usingVirtanisNs": true,
+        "contacts": {
+          "registrantName": "Demo Client",
+          "registrantEmail": "demo@virtanis.com",
+          "registrantPhone": "+213 560 84 83 22",
+          "organization": "Atlas Tech SARL",
+          "adminEmail": "demo@virtanis.com",
+          "techEmail": "ops@atlas-tech.dz"
+        },
+        "isDemo": true
+      },
+      {
+        "id": "dom_virtanis_demo_com",
+        "userId": "usr_demo_virtanis",
+        "name": "virtanis-demo.com",
+        "tld": ".com",
+        "registrar": "Virtanis ICANN Accredited Registrar",
+        "registeredAt": "2026-07-16",
+        "expiresAt": "2027-07-16",
+        "autoRenew": true,
+        "transferLock": true,
+        "status": "Active",
+        "renewalPriceDzd": 2500,
+        "nameservers": [
+          "ns1.virtanis.net",
+          "ns2.virtanis.net"
+        ],
+        "usingVirtanisNs": true,
+        "contacts": {
+          "registrantName": "Demo Client",
+          "registrantEmail": "demo@virtanis.com",
+          "registrantPhone": "+213 560 84 83 22",
+          "organization": "Atlas Tech SARL",
+          "adminEmail": "demo@virtanis.com",
+          "techEmail": "demo@virtanis.com"
+        },
+        "isDemo": true
+      },
+      {
+        "id": "dom_maghreb_net",
+        "userId": "usr_demo_virtanis",
+        "name": "maghreb-cloud.net",
+        "tld": ".net",
+        "registrar": "Virtanis ICANN Accredited Registrar",
+        "registeredAt": "2025-12-21",
+        "expiresAt": "2026-12-21",
+        "autoRenew": false,
+        "transferLock": false,
+        "status": "Expiring Soon",
+        "renewalPriceDzd": 2800,
+        "nameservers": [
+          "ns1.virtanis.net",
+          "ns2.virtanis.net"
+        ],
+        "usingVirtanisNs": true,
+        "contacts": {
+          "registrantName": "Demo Client",
+          "registrantEmail": "demo@virtanis.com",
+          "registrantPhone": "+213 560 84 83 22",
+          "organization": "Atlas Tech SARL",
+          "adminEmail": "demo@virtanis.com",
+          "techEmail": "demo@virtanis.com"
+        },
+        "isDemo": true
+      }
+    ],
+    "dnsRecords": [
+      {
+        "id": "dns_1",
+        "userId": "usr_demo_virtanis",
+        "domainId": "dom_atlas_dz",
+        "domainName": "atlas-tech.dz",
+        "type": "A",
+        "name": "@",
+        "value": "197.204.88.14",
+        "ttl": 3600,
+        "isDemo": true
+      },
+      {
+        "id": "dns_2",
+        "userId": "usr_demo_virtanis",
+        "domainId": "dom_atlas_dz",
+        "domainName": "atlas-tech.dz",
+        "type": "A",
+        "name": "api",
+        "value": "197.204.88.42",
+        "ttl": 1800,
+        "isDemo": true
+      },
+      {
+        "id": "dns_3",
+        "userId": "usr_demo_virtanis",
+        "domainId": "dom_atlas_dz",
+        "domainName": "atlas-tech.dz",
+        "type": "CNAME",
+        "name": "www",
+        "value": "atlas-tech.dz",
+        "ttl": 3600,
+        "isDemo": true
+      },
+      {
+        "id": "dns_4",
+        "userId": "usr_demo_virtanis",
+        "domainId": "dom_atlas_dz",
+        "domainName": "atlas-tech.dz",
+        "type": "MX",
+        "name": "@",
+        "value": "mail.virtanis.net",
+        "ttl": 3600,
+        "priority": 10,
+        "protected": true,
+        "isDemo": true
+      },
+      {
+        "id": "dns_5",
+        "userId": "usr_demo_virtanis",
+        "domainId": "dom_atlas_dz",
+        "domainName": "atlas-tech.dz",
+        "type": "TXT",
+        "name": "@",
+        "value": "v=spf1 include:spf.virtanis.net ~all",
+        "ttl": 3600,
+        "protected": true,
+        "isDemo": true
+      },
+      {
+        "id": "dns_6",
+        "userId": "usr_demo_virtanis",
+        "domainId": "dom_atlas_dz",
+        "domainName": "atlas-tech.dz",
+        "type": "TXT",
+        "name": "_dmarc",
+        "value": "v=DMARC1; p=quarantine; rua=mailto:dmarc@atlas-tech.dz",
+        "ttl": 3600,
+        "protected": true,
+        "isDemo": true
+      },
+      {
+        "id": "dns_7",
+        "userId": "usr_demo_virtanis",
+        "domainId": "dom_atlas_dz",
+        "domainName": "atlas-tech.dz",
+        "type": "CAA",
+        "name": "@",
+        "value": "0 issue \"letsencrypt.org\"",
+        "ttl": 3600,
+        "isDemo": true
+      },
+      {
+        "id": "dns_8",
+        "userId": "usr_demo_virtanis",
+        "domainId": "dom_virtanis_demo_com",
+        "domainName": "virtanis-demo.com",
+        "type": "A",
+        "name": "@",
+        "value": "197.204.88.14",
+        "ttl": 3600,
+        "isDemo": true
+      },
+      {
+        "id": "dns_9",
+        "userId": "usr_demo_virtanis",
+        "domainId": "dom_virtanis_demo_com",
+        "domainName": "virtanis-demo.com",
+        "type": "MX",
+        "name": "@",
+        "value": "mail.virtanis.net",
+        "ttl": 3600,
+        "priority": 10,
+        "protected": true,
+        "isDemo": true
+      }
+    ],
+    "hosting": [
+      {
+        "id": "hst_business_1",
+        "userId": "usr_demo_virtanis",
+        "planId": "v-business",
+        "planName": "V-Business Hosting",
+        "primaryDomain": "atlas-tech.dz",
+        "serverName": "dz-alg-web02.virtanis.net",
+        "serverLocation": "Algiers, DZ (Tier III)",
+        "ipAddress": "197.204.88.14",
+        "status": "Active",
+        "createdAt": "2026-05-07",
+        "renewsAt": "2027-05-07",
+        "priceDzd": 7000,
+        "billingPeriod": "year",
+        "username": "atlastech",
+        "ftpHost": "ftp.dz-alg-web02.virtanis.net",
+        "ftpPort": 21,
+        "controlPanelUrl": "https://panel.virtanis.net:8443",
+        "nameservers": [
+          "ns1.virtanis.net",
+          "ns2.virtanis.net"
+        ],
+        "diskUsedGb": 4.8,
+        "diskLimitGb": 15,
+        "softQuota": false,
+        "trafficUsedGb": 64.2,
+        "trafficLimitGb": 500,
+        "mailboxesUsed": 3,
+        "mailboxesLimit": 25,
+        "databasesUsed": 2,
+        "databasesLimit": 10,
+        "websites": [
+          {
+            "id": "web_1",
+            "domain": "atlas-tech.dz",
+            "kind": "Primary",
+            "documentRoot": "/public_html",
+            "phpVersion": "PHP 8.3 + Node 20",
+            "status": "Active"
+          },
+          {
+            "id": "web_2",
+            "domain": "portal.atlas-tech.dz",
+            "kind": "Subdomain",
+            "documentRoot": "/domains/portal.atlas-tech.dz",
+            "phpVersion": "Node 20",
+            "status": "Active"
+          }
+        ],
+        "isDemo": true
+      },
+      {
+        "id": "hst_student_1",
+        "userId": "usr_demo_virtanis",
+        "planId": "v-student",
+        "planName": "V-Student Hosting",
+        "primaryDomain": "virtanis-demo.com",
+        "serverName": "dz-alg-web01.virtanis.net",
+        "serverLocation": "Algiers, DZ (Tier III)",
+        "ipAddress": "197.204.88.14",
+        "status": "Active",
+        "createdAt": "2026-07-16",
+        "renewsAt": "2027-07-16",
+        "priceDzd": 1990,
+        "billingPeriod": "year",
+        "username": "vdemo",
+        "ftpHost": "ftp.dz-alg-web01.virtanis.net",
+        "ftpPort": 21,
+        "controlPanelUrl": "https://panel.virtanis.net:8443",
+        "nameservers": [
+          "ns1.virtanis.net",
+          "ns2.virtanis.net"
+        ],
+        "diskUsedGb": 2.4,
+        "diskLimitGb": 5,
+        "softQuota": true,
+        "trafficUsedGb": 18.5,
+        "trafficLimitGb": 150,
+        "mailboxesUsed": 1,
+        "mailboxesLimit": 5,
+        "databasesUsed": 1,
+        "databasesLimit": 3,
+        "websites": [
+          {
+            "id": "web_3",
+            "domain": "virtanis-demo.com",
+            "kind": "Primary",
+            "documentRoot": "/public_html",
+            "phpVersion": "PHP 8.2",
+            "status": "Active"
+          }
+        ],
+        "isDemo": true
+      }
+    ],
+    "vps": [
+      {
+        "id": "vps_01",
+        "userId": "usr_demo_virtanis",
+        "name": "vps-01",
+        "hostname": "api.atlas-tech.dz",
+        "planName": "V-VPS 2",
+        "os": "Ubuntu 24.04 LTS",
+        "location": "Algiers DC-1",
+        "publicIp": "197.204.88.42",
+        "additionalIps": [
+          "2a0b:4e00:10::42"
+        ],
+        "reverseDns": "api.atlas-tech.dz",
+        "vcpu": 4,
+        "ramGb": 8,
+        "diskGb": 80,
+        "diskUsedGb": 26,
+        "bandwidthTb": 4,
+        "bandwidthUsedGb": 412,
+        "cpuPercent": 28,
+        "ramPercent": 54,
+        "sshUser": "root",
+        "sshPort": 22,
+        "status": "Active",
+        "powerState": "Running",
+        "priceDzd": 4500,
+        "renewsAt": "2026-12-27",
+        "backupSchedule": "Daily at 03:00 UTC (7-day retention)",
+        "isDemo": true
+      },
+      {
+        "id": "vps_02",
+        "userId": "usr_demo_virtanis",
+        "name": "vps-02",
+        "hostname": "worker.atlas-tech.dz",
+        "planName": "V-VPS 1",
+        "os": "Debian 12 Bookworm",
+        "location": "Paris EU-West",
+        "publicIp": "51.159.44.118",
+        "additionalIps": [],
+        "reverseDns": "worker.atlas-tech.dz",
+        "vcpu": 2,
+        "ramGb": 4,
+        "diskGb": 40,
+        "diskUsedGb": 14,
+        "bandwidthTb": 2,
+        "bandwidthUsedGb": 190,
+        "cpuPercent": 16,
+        "ramPercent": 41,
+        "sshUser": "root",
+        "sshPort": 22,
+        "status": "Active",
+        "powerState": "Running",
+        "priceDzd": 2500,
+        "renewsAt": "2026-12-15",
+        "backupSchedule": "Weekly Sunday at 02:00 UTC",
+        "isDemo": true
+      }
+    ],
+    "mailboxes": [
+      {
+        "id": "mb_1",
+        "userId": "usr_demo_virtanis",
+        "hostingId": "hst_business_1",
+        "address": "contact@atlas-tech.dz",
+        "domain": "atlas-tech.dz",
+        "quotaMb": 2048,
+        "usedMb": 480,
+        "status": "Active",
+        "createdAt": "2026-05-17",
+        "isDemo": true
+      },
+      {
+        "id": "mb_2",
+        "userId": "usr_demo_virtanis",
+        "hostingId": "hst_business_1",
+        "address": "billing@atlas-tech.dz",
+        "domain": "atlas-tech.dz",
+        "quotaMb": 1024,
+        "usedMb": 215,
+        "status": "Active",
+        "createdAt": "2026-06-06",
+        "isDemo": true
+      },
+      {
+        "id": "mb_3",
+        "userId": "usr_demo_virtanis",
+        "hostingId": "hst_business_1",
+        "address": "devops@atlas-tech.dz",
+        "domain": "atlas-tech.dz",
+        "quotaMb": 2048,
+        "usedMb": 890,
+        "status": "Active",
+        "createdAt": "2026-08-05",
+        "isDemo": true
+      },
+      {
+        "id": "mb_4",
+        "userId": "usr_demo_virtanis",
+        "hostingId": "hst_student_1",
+        "address": "hello@virtanis-demo.com",
+        "domain": "virtanis-demo.com",
+        "quotaMb": 1024,
+        "usedMb": 92,
+        "status": "Active",
+        "createdAt": "2026-08-15",
+        "isDemo": true
+      }
+    ],
+    "databases": [
+      {
+        "id": "db_1",
+        "userId": "usr_demo_virtanis",
+        "hostingId": "hst_business_1",
+        "name": "atlastech_prod",
+        "type": "PostgreSQL 16",
+        "username": "atlastech_pg",
+        "createdAt": "2026-05-12",
+        "isDemo": true
+      },
+      {
+        "id": "db_2",
+        "userId": "usr_demo_virtanis",
+        "hostingId": "hst_business_1",
+        "name": "atlastech_cache",
+        "type": "Redis 7",
+        "username": "atlastech_rd",
+        "createdAt": "2026-09-04",
+        "isDemo": true
+      },
+      {
+        "id": "db_3",
+        "userId": "usr_demo_virtanis",
+        "hostingId": "hst_student_1",
+        "name": "vdemo_wp",
+        "type": "MySQL 8.0",
+        "username": "vdemo_sql",
+        "createdAt": "2026-07-21",
+        "isDemo": true
+      }
+    ],
+    "sslCertificates": [
+      {
+        "id": "ssl_1",
+        "userId": "usr_demo_virtanis",
+        "hostingId": "hst_business_1",
+        "domain": "atlas-tech.dz",
+        "issuer": "Let's Encrypt R10",
+        "type": "DV Wildcard + SAN",
+        "issuedAt": "2026-10-19",
+        "expiresAt": "2027-01-17",
+        "status": "Active",
+        "autoRenew": true,
+        "isDemo": true
+      },
+      {
+        "id": "ssl_2",
+        "userId": "usr_demo_virtanis",
+        "hostingId": "hst_business_1",
+        "domain": "portal.atlas-tech.dz",
+        "issuer": "Let's Encrypt R10",
+        "type": "DV Single Domain",
+        "issuedAt": "2026-10-19",
+        "expiresAt": "2027-01-17",
+        "status": "Active",
+        "autoRenew": true,
+        "isDemo": true
+      },
+      {
+        "id": "ssl_3",
+        "userId": "usr_demo_virtanis",
+        "hostingId": "hst_student_1",
+        "domain": "virtanis-demo.com",
+        "issuer": "Let's Encrypt E5",
+        "type": "DV Single Domain",
+        "issuedAt": "2026-09-18",
+        "expiresAt": "2026-12-17",
+        "status": "Expiring Soon",
+        "autoRenew": true,
+        "isDemo": true
+      }
+    ],
+    "backups": [
+      {
+        "id": "bkp_1",
+        "userId": "usr_demo_virtanis",
+        "serviceId": "hst_business_1",
+        "serviceName": "V-Business Hosting",
+        "targetName": "atlas-tech.dz",
+        "serviceType": "Web Hosting",
+        "createdAt": "2026-12-03T02:34:53.192Z",
+        "sizeGb": 4.1,
+        "backupType": "Automated Daily",
+        "retentionUntil": "2026-12-17",
+        "status": "Available",
+        "downloadSupported": true,
+        "isDemo": true
+      },
+      {
+        "id": "bkp_2",
+        "userId": "usr_demo_virtanis",
+        "serviceId": "hst_student_1",
+        "serviceName": "V-Student Hosting",
+        "targetName": "virtanis-demo.com",
+        "serviceType": "Web Hosting",
+        "createdAt": "2026-12-02T14:34:53.192Z",
+        "sizeGb": 1.9,
+        "backupType": "Automated Daily",
+        "retentionUntil": "2026-12-10",
+        "status": "Available",
+        "downloadSupported": true,
+        "isDemo": true
+      },
+      {
+        "id": "bkp_3",
+        "userId": "usr_demo_virtanis",
+        "serviceId": "vps_01",
+        "serviceName": "vps-01 (V-VPS 2)",
+        "targetName": "api.atlas-tech.dz",
+        "serviceType": "VPS",
+        "createdAt": "2026-12-02T22:34:53.192Z",
+        "sizeGb": 24.6,
+        "backupType": "Pre-Update Snapshot",
+        "retentionUntil": "2026-12-10",
+        "status": "Available",
+        "downloadSupported": false,
+        "isDemo": true
+      }
+    ],
+    "orders": [
+      {
+        "orderId": "VRT-20261201-A1B2",
+        "userId": "usr_demo_virtanis",
+        "product": "V-Business Hosting + atlas-tech.dz",
+        "category": "Web Hosting",
+        "domainName": "atlas-tech.dz",
+        "amountDzd": 8500,
+        "paymentMethod": "CIB / Edahabia",
+        "paymentStatus": "Paid",
+        "status": "Active",
+        "invoiceId": "inv_1041",
+        "createdAt": "2026-11-19",
+        "steps": [
+          {
+            "label": "Order placed",
+            "completed": true
+          },
+          {
+            "label": "Payment verified",
+            "completed": true
+          },
+          {
+            "label": "Container & SSL provisioned",
+            "completed": true
+          },
+          {
+            "label": "Service active",
+            "completed": true
+          }
+        ],
+        "isDemo": true
+      },
+      {
+        "orderId": "VRT-20261203-C4D9",
+        "userId": "usr_demo_virtanis",
+        "product": "V-VPS 2 Monthly Renewal",
+        "category": "VPS",
+        "domainName": "api.atlas-tech.dz",
+        "amountDzd": 4500,
+        "paymentMethod": "BaridiMob",
+        "paymentStatus": "Review",
+        "status": "Provisioning",
+        "invoiceId": "inv_1042",
+        "createdAt": "2026-12-02",
+        "steps": [
+          {
+            "label": "Order placed",
+            "completed": true
+          },
+          {
+            "label": "Receipt uploaded",
+            "completed": true
+          },
+          {
+            "label": "Finance verification",
+            "completed": false
+          },
+          {
+            "label": "Renewal applied",
+            "completed": false
+          }
+        ],
+        "isDemo": true
+      }
+    ],
+    "invoices": [
+      {
+        "id": "inv_1042",
+        "invoiceNumber": "INV-2026-1042",
+        "userId": "usr_demo_virtanis",
+        "issueDate": "2026-12-02",
+        "dueDate": "2026-12-09",
+        "description": "V-VPS 2 — Monthly Compute Renewal (api.atlas-tech.dz)",
+        "items": [
+          {
+            "label": "V-VPS 2 (4 vCPU, 8 GB RAM, 80 GB NVMe)",
+            "qty": 1,
+            "unitPriceDzd": 4500
+          }
+        ],
+        "subtotalDzd": 4500,
+        "taxDzd": 0,
+        "totalDzd": 4500,
+        "status": "Unpaid",
+        "paymentMethod": "BaridiMob",
+        "isDemo": true
+      },
+      {
+        "id": "inv_1041",
+        "invoiceNumber": "INV-2026-1041",
+        "userId": "usr_demo_virtanis",
+        "issueDate": "2026-11-19",
+        "dueDate": "2026-11-19",
+        "description": "V-Business Hosting (Annual) + .dz Domain Registration",
+        "items": [
+          {
+            "label": "V-Business Hosting — 12 Months",
+            "qty": 1,
+            "unitPriceDzd": 7000
+          },
+          {
+            "label": "Domain Registration: atlas-tech.dz",
+            "qty": 1,
+            "unitPriceDzd": 1500
+          }
+        ],
+        "subtotalDzd": 8500,
+        "taxDzd": 0,
+        "totalDzd": 8500,
+        "status": "Paid",
+        "paymentMethod": "CIB",
+        "isDemo": true
+      },
+      {
+        "id": "inv_1035",
+        "invoiceNumber": "INV-2026-1035",
+        "userId": "usr_demo_virtanis",
+        "issueDate": "2026-10-19",
+        "dueDate": "2026-10-19",
+        "description": "V-Student Hosting (Annual) — virtanis-demo.com",
+        "items": [
+          {
+            "label": "V-Student Hosting — 12 Months",
+            "qty": 1,
+            "unitPriceDzd": 1990
+          }
+        ],
+        "subtotalDzd": 1990,
+        "taxDzd": 0,
+        "totalDzd": 1990,
+        "status": "Paid",
+        "paymentMethod": "Edahabia",
+        "isDemo": true
+      }
+    ],
+    "transactions": [
+      {
+        "id": "txn_9912",
+        "userId": "usr_demo_virtanis",
+        "date": "2026-11-19",
+        "invoiceNumber": "INV-2026-1041",
+        "paymentMethod": "CIB",
+        "amountDzd": 8500,
+        "status": "Succeeded",
+        "reference": "CHG-CIB-884120",
+        "isDemo": true
+      },
+      {
+        "id": "txn_9840",
+        "userId": "usr_demo_virtanis",
+        "date": "2026-10-19",
+        "invoiceNumber": "INV-2026-1035",
+        "paymentMethod": "Edahabia",
+        "amountDzd": 1990,
+        "status": "Succeeded",
+        "reference": "CHG-EDH-772310",
+        "isDemo": true
+      }
+    ],
+    "tickets": [
+      {
+        "id": "tkt_demo_1",
+        "ticketNumber": "TKT-4821",
+        "userId": "usr_demo_virtanis",
+        "subject": "Enable Redis cache for Node.js app",
+        "department": "Technical Support",
+        "relatedService": "V-Business Hosting (atlas-tech.dz)",
+        "priority": "Normal",
+        "status": "Answered",
+        "createdAt": "2026-12-01T08:34:53.192Z",
+        "updatedAt": "2026-12-02T20:34:53.192Z",
+        "replies": [
+          {
+            "id": "rep_1",
+            "authorName": "Demo Client",
+            "authorRole": "customer",
+            "message": "Please confirm the Unix socket / Redis endpoint details for atlas-tech.dz.",
+            "createdAt": "2026-12-01T08:34:53.192Z"
+          },
+          {
+            "id": "rep_2",
+            "authorName": "Karim B. — L2 Infrastructure",
+            "authorRole": "support",
+            "message": "Redis 7 has been enabled on your V-Business container. Connect via 127.0.0.1:6379 or your panel environment variables. Let us know if you need anything else.",
+            "createdAt": "2026-12-02T20:34:53.192Z"
+          }
+        ],
+        "isDemo": true
+      },
+      {
+        "id": "tkt_demo_2",
+        "ticketNumber": "TKT-4849",
+        "userId": "usr_demo_virtanis",
+        "subject": "NIC.DZ registrar contact update verification",
+        "department": "Domains",
+        "relatedService": "atlas-tech.dz",
+        "priority": "High",
+        "status": "Open",
+        "createdAt": "2026-12-03T03:34:53.192Z",
+        "updatedAt": "2026-12-03T03:34:53.192Z",
+        "replies": [
+          {
+            "id": "rep_3",
+            "authorName": "Demo Client",
+            "authorRole": "customer",
+            "message": "We updated our technical contact email for atlas-tech.dz. Please confirm if NIC.DZ requires signed authorization.",
+            "createdAt": "2026-12-03T03:34:53.192Z"
+          }
+        ],
+        "isDemo": true
+      }
+    ],
+    "activities": [
+      {
+        "id": "act_1",
+        "userId": "usr_demo_virtanis",
+        "type": "ticket",
+        "title": "Support ticket answered",
+        "detail": "TKT-4821 — Enable Redis cache for Node.js app",
+        "createdAt": "2026-12-02T20:34:53.192Z",
+        "isDemo": true
+      },
+      {
+        "id": "act_2",
+        "userId": "usr_demo_virtanis",
+        "type": "dns",
+        "title": "DNS record updated",
+        "detail": "Added A record api.atlas-tech.dz -> 197.204.88.42",
+        "createdAt": "2026-12-02T02:34:53.192Z",
+        "isDemo": true
+      },
+      {
+        "id": "act_3",
+        "userId": "usr_demo_virtanis",
+        "type": "invoice",
+        "title": "Invoice paid",
+        "detail": "INV-2026-1041 (8,500 DA via CIB)",
+        "createdAt": "2026-11-19T08:34:53.192Z",
+        "isDemo": true
+      },
+      {
+        "id": "act_4",
+        "userId": "usr_demo_virtanis",
+        "type": "hosting",
+        "title": "Hosting activated",
+        "detail": "V-Business Hosting provisioned on dz-alg-web02",
+        "createdAt": "2026-11-19T07:34:53.192Z",
+        "isDemo": true
+      },
+      {
+        "id": "act_5",
+        "userId": "usr_demo_virtanis",
+        "type": "domain",
+        "title": "Domain registered",
+        "detail": "atlas-tech.dz registered via NIC.DZ partner",
+        "createdAt": "2026-11-19T06:34:53.192Z",
+        "isDemo": true
+      }
+    ],
+    "sessions": [
+      {
+        "id": "sess_current",
+        "device": "Windows Workstation",
+        "browser": "Chrome 131",
+        "ipAddress": "105.235.132.18",
+        "lastActivity": "Active now",
+        "current": true
+      },
+      {
+        "id": "sess_mobile",
+        "device": "iPhone 15 Pro",
+        "browser": "Safari Mobile",
+        "ipAddress": "154.121.44.91",
+        "lastActivity": "2 hours ago",
+        "current": false
+      }
+    ],
+    "securityEvents": [
+      {
+        "id": "sec_1",
+        "event": "Signed in via password",
+        "ipAddress": "105.235.132.18",
+        "location": "Algiers, DZ",
+        "createdAt": "2026-12-03T07:34:53.192Z"
+      },
+      {
+        "id": "sec_2",
+        "event": "API session refreshed",
+        "ipAddress": "154.121.44.91",
+        "location": "Algiers, DZ",
+        "createdAt": "2026-12-02T06:34:53.192Z"
+      }
+    ]
+  }
+}

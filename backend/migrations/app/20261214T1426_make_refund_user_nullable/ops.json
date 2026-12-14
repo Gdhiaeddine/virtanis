@@ -1,0 +1,109 @@
+[
+  {
+    "id": "recreateTable.RefundRequest",
+    "label": "Recreate table RefundRequest",
+    "summary": "Recreates table RefundRequest to apply schema changes: database/RefundRequest/column:userId",
+    "operationClass": "widening",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "RefundRequest"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"RefundRequest\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "RefundRequest"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"RefundRequest\""
+        }
+      },
+      {
+        "description": "ensure temp table \"_prisma_new_RefundRequest\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "_prisma_new_RefundRequest"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "temp table \"_prisma_new_RefundRequest\""
+        }
+      },
+      {
+        "description": "ensure table \"RefundRequest\" has exactly the columns the rebuild copies or leaves out (amountDzd, createdAt, currency, customerName, evidence, id, processedAt, protected, reason, requestDate, status, transactionId, updatedAt, userId, uuid)",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('RefundRequest')) = 15 AND (SELECT COUNT(*) FROM pragma_table_info('RefundRequest') WHERE name IN ('amountDzd', 'createdAt', 'currency', 'customerName', 'evidence', 'id', 'processedAt', 'protected', 'reason', 'requestDate', 'status', 'transactionId', 'updatedAt', 'userId', 'uuid')) = 15"
+      }
+    ],
+    "execute": [
+      {
+        "description": "create new table \"_prisma_new_RefundRequest\" with desired schema",
+        "sql": "CREATE TABLE \"_prisma_new_RefundRequest\" (\n  \"amountDzd\" TEXT NOT NULL,\n  \"createdAt\" TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL,\n  \"currency\" TEXT DEFAULT 'DZD' NOT NULL,\n  \"customerName\" TEXT NOT NULL,\n  \"evidence\" TEXT,\n  \"id\" INTEGER PRIMARY KEY AUTOINCREMENT,\n  \"processedAt\" TEXT,\n  \"protected\" INTEGER DEFAULT 1 NOT NULL,\n  \"reason\" TEXT NOT NULL,\n  \"requestDate\" TEXT NOT NULL,\n  \"status\" TEXT NOT NULL,\n  \"transactionId\" TEXT,\n  \"updatedAt\" TEXT NOT NULL,\n  \"userId\" INTEGER,\n  \"uuid\" TEXT NOT NULL,\n  UNIQUE (\"uuid\"),\n  FOREIGN KEY (\"transactionId\") REFERENCES \"Transaction\" (\"id\") ON DELETE SET NULL\n)"
+      },
+      {
+        "description": "copy data from \"RefundRequest\" to \"_prisma_new_RefundRequest\"",
+        "sql": "INSERT INTO \"_prisma_new_RefundRequest\" (\"amountDzd\", \"createdAt\", \"currency\", \"customerName\", \"evidence\", \"id\", \"processedAt\", \"protected\", \"reason\", \"requestDate\", \"status\", \"transactionId\", \"updatedAt\", \"userId\", \"uuid\") SELECT \"amountDzd\", \"createdAt\", \"currency\", \"customerName\", \"evidence\", \"id\", \"processedAt\", \"protected\", \"reason\", \"requestDate\", \"status\", \"transactionId\", \"updatedAt\", \"userId\", \"uuid\" FROM \"RefundRequest\""
+      },
+      {
+        "description": "drop old table \"RefundRequest\"",
+        "sql": "DROP TABLE \"RefundRequest\""
+      },
+      {
+        "description": "rename \"_prisma_new_RefundRequest\" to \"RefundRequest\"",
+        "sql": "ALTER TABLE \"_prisma_new_RefundRequest\" RENAME TO \"RefundRequest\""
+      },
+      {
+        "description": "recreate index \"RefundRequest_status_idx_e98638ab\" on \"RefundRequest\"",
+        "sql": "CREATE INDEX \"RefundRequest_status_idx_e98638ab\" ON \"RefundRequest\" (\"status\")"
+      },
+      {
+        "description": "recreate index \"RefundRequest_transactionId_idx_d3180832\" on \"RefundRequest\"",
+        "sql": "CREATE INDEX \"RefundRequest_transactionId_idx_d3180832\" ON \"RefundRequest\" (\"transactionId\")"
+      },
+      {
+        "description": "recreate index \"RefundRequest_userId_idx_a489d58a\" on \"RefundRequest\"",
+        "sql": "CREATE INDEX \"RefundRequest_userId_idx_a489d58a\" ON \"RefundRequest\" (\"userId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"RefundRequest\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "RefundRequest"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"RefundRequest\""
+        }
+      },
+      {
+        "description": "verify temp table \"_prisma_new_RefundRequest\" is gone",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "_prisma_new_RefundRequest"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "temp table \"_prisma_new_RefundRequest\""
+        }
+      },
+      {
+        "description": "verify \"RefundRequest\" is stored as the rebuilt table",
+        "sql": "SELECT (SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'RefundRequest') = 'CREATE TABLE \"RefundRequest\" (\n  \"amountDzd\" TEXT NOT NULL,\n  \"createdAt\" TEXT DEFAULT (strftime(''%Y-%m-%dT%H:%M:%fZ'',''now'')) NOT NULL,\n  \"currency\" TEXT DEFAULT ''DZD'' NOT NULL,\n  \"customerName\" TEXT NOT NULL,\n  \"evidence\" TEXT,\n  \"id\" INTEGER PRIMARY KEY AUTOINCREMENT,\n  \"processedAt\" TEXT,\n  \"protected\" INTEGER DEFAULT 1 NOT NULL,\n  \"reason\" TEXT NOT NULL,\n  \"requestDate\" TEXT NOT NULL,\n  \"status\" TEXT NOT NULL,\n  \"transactionId\" TEXT,\n  \"updatedAt\" TEXT NOT NULL,\n  \"userId\" INTEGER,\n  \"uuid\" TEXT NOT NULL,\n  UNIQUE (\"uuid\"),\n  FOREIGN KEY (\"transactionId\") REFERENCES \"Transaction\" (\"id\") ON DELETE SET NULL\n)'"
+      },
+      {
+        "description": "verify \"userId\" nullability on \"RefundRequest\"",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('RefundRequest') WHERE name = 'userId' AND \"notnull\" = 0"
+      }
+    ]
+  }
+]

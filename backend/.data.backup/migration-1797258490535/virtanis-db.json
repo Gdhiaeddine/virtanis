@@ -1,0 +1,93 @@
+{
+  "users": [
+    {
+      "id": "usr_demo_virtanis",
+      "fullName": "Demo Client",
+      "email": "demo@virtanis.com",
+      "phone": "+213 560 84 83 22",
+      "passwordHash": "538b48cebc00410ad2ce8fd54d7d9f02:887f1a388052e3b71e387469470bc41ae0731e4393d562045f53fa0af090197b8346ea8f609720e49e13bda96eb5e3d39e434658791b8b93b20ce94110a8214c",
+      "createdAt": "2026-12-03T08:22:14.488Z"
+    }
+  ],
+  "subscriptions": [
+    {
+      "id": "sub_demo_web_1",
+      "userId": "usr_demo_virtanis",
+      "email": "demo@virtanis.com",
+      "planId": "v-business",
+      "planName": "V-Business",
+      "category": "web",
+      "domain": "atlas-tech.dz",
+      "status": "active",
+      "priceDzd": 7000,
+      "billingPeriod": "year",
+      "renewsAt": "2027-12-03",
+      "usage": {
+        "diskUsedGb": 4.8,
+        "mailboxesUsed": 9,
+        "databasesUsed": 4,
+        "subdomainsUsed": 6
+      },
+      "createdAt": "2026-12-03T08:22:14.488Z"
+    },
+    {
+      "id": "sub_demo_vps_1",
+      "userId": "usr_demo_virtanis",
+      "email": "demo@virtanis.com",
+      "planId": "v-vps-2",
+      "planName": "V-VPS 2",
+      "category": "vps",
+      "domain": "api.atlas-tech.dz",
+      "status": "active",
+      "priceDzd": 4500,
+      "billingPeriod": "month",
+      "renewsAt": "2027-01-03",
+      "usage": {
+        "diskUsedGb": 26,
+        "mailboxesUsed": 0,
+        "databasesUsed": 0,
+        "subdomainsUsed": 0
+      },
+      "createdAt": "2026-12-03T08:22:14.488Z"
+    }
+  ],
+  "orders": [
+    {
+      "orderId": "VRT-20261201-A1B2",
+      "userId": "usr_demo_virtanis",
+      "email": "demo@virtanis.com",
+      "fullName": "Demo Client",
+      "phone": "+213 560 84 83 22",
+      "planId": "v-business",
+      "planName": "V-Business",
+      "category": "web",
+      "domainOption": "new",
+      "domainName": "atlas-tech.dz",
+      "domainPriceDzd": 1500,
+      "totalAmountDzd": 8500,
+      "paymentMethod": "chargily",
+      "status": "paid",
+      "createdAt": "2026-12-03T08:22:14.488Z"
+    }
+  ],
+  "tickets": [
+    {
+      "id": "tkt_bbeb078093",
+      "userId": "usr_demo_virtanis",
+      "email": "demo@virtanis.com",
+      "subject": "SSL renewal check",
+      "message": "Please verify auto-SSL on virtanis.dz.",
+      "status": "open",
+      "createdAt": "2026-12-03T08:22:38.038Z"
+    },
+    {
+      "id": "tkt_demo_1",
+      "userId": "usr_demo_virtanis",
+      "email": "demo@virtanis.com",
+      "subject": "Enable Redis cache for Node.js app",
+      "message": "Please confirm Redis endpoint details for atlas-tech.dz.",
+      "status": "answered",
+      "createdAt": "2026-12-03T08:22:14.488Z"
+    }
+  ]
+}
