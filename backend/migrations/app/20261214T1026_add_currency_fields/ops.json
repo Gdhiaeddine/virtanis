@@ -1,0 +1,1406 @@
+[
+  {
+    "id": "column.AddonProduct.currency",
+    "label": "Add column currency on AddonProduct",
+    "summary": "Adds column currency on AddonProduct",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "currency",
+        "table": "AddonProduct"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"currency\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "AddonProduct",
+          "currency"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"currency\" on \"AddonProduct\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"currency\"",
+        "sql": "ALTER TABLE \"AddonProduct\" ADD COLUMN \"currency\" TEXT DEFAULT 'DZD' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"currency\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "AddonProduct",
+          "currency"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"currency\" on \"AddonProduct\""
+        }
+      },
+      {
+        "description": "verify column \"currency\" on \"AddonProduct\" has type TEXT and is required",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('AddonProduct') WHERE name = 'currency' AND LOWER(type) = 'text' AND \"notnull\" = 1"
+      }
+    ]
+  },
+  {
+    "id": "column.AdminCustomer.currency",
+    "label": "Add column currency on AdminCustomer",
+    "summary": "Adds column currency on AdminCustomer",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "currency",
+        "table": "AdminCustomer"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"currency\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "AdminCustomer",
+          "currency"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"currency\" on \"AdminCustomer\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"currency\"",
+        "sql": "ALTER TABLE \"AdminCustomer\" ADD COLUMN \"currency\" TEXT DEFAULT 'DZD' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"currency\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "AdminCustomer",
+          "currency"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"currency\" on \"AdminCustomer\""
+        }
+      },
+      {
+        "description": "verify column \"currency\" on \"AdminCustomer\" has type TEXT and is required",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('AdminCustomer') WHERE name = 'currency' AND LOWER(type) = 'text' AND \"notnull\" = 1"
+      }
+    ]
+  },
+  {
+    "id": "column.AdminDomain.currency",
+    "label": "Add column currency on AdminDomain",
+    "summary": "Adds column currency on AdminDomain",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "currency",
+        "table": "AdminDomain"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"currency\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "AdminDomain",
+          "currency"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"currency\" on \"AdminDomain\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"currency\"",
+        "sql": "ALTER TABLE \"AdminDomain\" ADD COLUMN \"currency\" TEXT DEFAULT 'DZD' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"currency\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "AdminDomain",
+          "currency"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"currency\" on \"AdminDomain\""
+        }
+      },
+      {
+        "description": "verify column \"currency\" on \"AdminDomain\" has type TEXT and is required",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('AdminDomain') WHERE name = 'currency' AND LOWER(type) = 'text' AND \"notnull\" = 1"
+      }
+    ]
+  },
+  {
+    "id": "column.AdminInvoice.currency",
+    "label": "Add column currency on AdminInvoice",
+    "summary": "Adds column currency on AdminInvoice",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "currency",
+        "table": "AdminInvoice"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"currency\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "AdminInvoice",
+          "currency"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"currency\" on \"AdminInvoice\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"currency\"",
+        "sql": "ALTER TABLE \"AdminInvoice\" ADD COLUMN \"currency\" TEXT DEFAULT 'DZD' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"currency\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "AdminInvoice",
+          "currency"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"currency\" on \"AdminInvoice\""
+        }
+      },
+      {
+        "description": "verify column \"currency\" on \"AdminInvoice\" has type TEXT and is required",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('AdminInvoice') WHERE name = 'currency' AND LOWER(type) = 'text' AND \"notnull\" = 1"
+      }
+    ]
+  },
+  {
+    "id": "column.AdminOrder.currency",
+    "label": "Add column currency on AdminOrder",
+    "summary": "Adds column currency on AdminOrder",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "currency",
+        "table": "AdminOrder"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"currency\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "AdminOrder",
+          "currency"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"currency\" on \"AdminOrder\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"currency\"",
+        "sql": "ALTER TABLE \"AdminOrder\" ADD COLUMN \"currency\" TEXT DEFAULT 'DZD' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"currency\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "AdminOrder",
+          "currency"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"currency\" on \"AdminOrder\""
+        }
+      },
+      {
+        "description": "verify column \"currency\" on \"AdminOrder\" has type TEXT and is required",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('AdminOrder') WHERE name = 'currency' AND LOWER(type) = 'text' AND \"notnull\" = 1"
+      }
+    ]
+  },
+  {
+    "id": "column.AdminProduct.currency",
+    "label": "Add column currency on AdminProduct",
+    "summary": "Adds column currency on AdminProduct",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "currency",
+        "table": "AdminProduct"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"currency\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "AdminProduct",
+          "currency"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"currency\" on \"AdminProduct\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"currency\"",
+        "sql": "ALTER TABLE \"AdminProduct\" ADD COLUMN \"currency\" TEXT DEFAULT 'DZD' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"currency\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "AdminProduct",
+          "currency"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"currency\" on \"AdminProduct\""
+        }
+      },
+      {
+        "description": "verify column \"currency\" on \"AdminProduct\" has type TEXT and is required",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('AdminProduct') WHERE name = 'currency' AND LOWER(type) = 'text' AND \"notnull\" = 1"
+      }
+    ]
+  },
+  {
+    "id": "column.AdminService.currency",
+    "label": "Add column currency on AdminService",
+    "summary": "Adds column currency on AdminService",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "currency",
+        "table": "AdminService"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"currency\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "AdminService",
+          "currency"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"currency\" on \"AdminService\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"currency\"",
+        "sql": "ALTER TABLE \"AdminService\" ADD COLUMN \"currency\" TEXT DEFAULT 'DZD' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"currency\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "AdminService",
+          "currency"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"currency\" on \"AdminService\""
+        }
+      },
+      {
+        "description": "verify column \"currency\" on \"AdminService\" has type TEXT and is required",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('AdminService') WHERE name = 'currency' AND LOWER(type) = 'text' AND \"notnull\" = 1"
+      }
+    ]
+  },
+  {
+    "id": "column.AdminTransaction.currency",
+    "label": "Add column currency on AdminTransaction",
+    "summary": "Adds column currency on AdminTransaction",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "currency",
+        "table": "AdminTransaction"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"currency\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "AdminTransaction",
+          "currency"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"currency\" on \"AdminTransaction\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"currency\"",
+        "sql": "ALTER TABLE \"AdminTransaction\" ADD COLUMN \"currency\" TEXT DEFAULT 'DZD' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"currency\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "AdminTransaction",
+          "currency"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"currency\" on \"AdminTransaction\""
+        }
+      },
+      {
+        "description": "verify column \"currency\" on \"AdminTransaction\" has type TEXT and is required",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('AdminTransaction') WHERE name = 'currency' AND LOWER(type) = 'text' AND \"notnull\" = 1"
+      }
+    ]
+  },
+  {
+    "id": "column.AdminVps.currency",
+    "label": "Add column currency on AdminVps",
+    "summary": "Adds column currency on AdminVps",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "currency",
+        "table": "AdminVps"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"currency\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "AdminVps",
+          "currency"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"currency\" on \"AdminVps\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"currency\"",
+        "sql": "ALTER TABLE \"AdminVps\" ADD COLUMN \"currency\" TEXT DEFAULT 'DZD' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"currency\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "AdminVps",
+          "currency"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"currency\" on \"AdminVps\""
+        }
+      },
+      {
+        "description": "verify column \"currency\" on \"AdminVps\" has type TEXT and is required",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('AdminVps') WHERE name = 'currency' AND LOWER(type) = 'text' AND \"notnull\" = 1"
+      }
+    ]
+  },
+  {
+    "id": "column.Coupon.currency",
+    "label": "Add column currency on Coupon",
+    "summary": "Adds column currency on Coupon",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "currency",
+        "table": "Coupon"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"currency\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "Coupon",
+          "currency"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"currency\" on \"Coupon\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"currency\"",
+        "sql": "ALTER TABLE \"Coupon\" ADD COLUMN \"currency\" TEXT DEFAULT 'DZD' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"currency\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "Coupon",
+          "currency"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"currency\" on \"Coupon\""
+        }
+      },
+      {
+        "description": "verify column \"currency\" on \"Coupon\" has type TEXT and is required",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('Coupon') WHERE name = 'currency' AND LOWER(type) = 'text' AND \"notnull\" = 1"
+      }
+    ]
+  },
+  {
+    "id": "column.CouponPromotion.currency",
+    "label": "Add column currency on CouponPromotion",
+    "summary": "Adds column currency on CouponPromotion",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "currency",
+        "table": "CouponPromotion"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"currency\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "CouponPromotion",
+          "currency"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"currency\" on \"CouponPromotion\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"currency\"",
+        "sql": "ALTER TABLE \"CouponPromotion\" ADD COLUMN \"currency\" TEXT DEFAULT 'DZD' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"currency\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "CouponPromotion",
+          "currency"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"currency\" on \"CouponPromotion\""
+        }
+      },
+      {
+        "description": "verify column \"currency\" on \"CouponPromotion\" has type TEXT and is required",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('CouponPromotion') WHERE name = 'currency' AND LOWER(type) = 'text' AND \"notnull\" = 1"
+      }
+    ]
+  },
+  {
+    "id": "column.CreditNote.currency",
+    "label": "Add column currency on CreditNote",
+    "summary": "Adds column currency on CreditNote",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "currency",
+        "table": "CreditNote"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"currency\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "CreditNote",
+          "currency"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"currency\" on \"CreditNote\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"currency\"",
+        "sql": "ALTER TABLE \"CreditNote\" ADD COLUMN \"currency\" TEXT DEFAULT 'DZD' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"currency\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "CreditNote",
+          "currency"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"currency\" on \"CreditNote\""
+        }
+      },
+      {
+        "description": "verify column \"currency\" on \"CreditNote\" has type TEXT and is required",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('CreditNote') WHERE name = 'currency' AND LOWER(type) = 'text' AND \"notnull\" = 1"
+      }
+    ]
+  },
+  {
+    "id": "column.Domain.currency",
+    "label": "Add column currency on Domain",
+    "summary": "Adds column currency on Domain",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "currency",
+        "table": "Domain"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"currency\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "Domain",
+          "currency"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"currency\" on \"Domain\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"currency\"",
+        "sql": "ALTER TABLE \"Domain\" ADD COLUMN \"currency\" TEXT DEFAULT 'DZD' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"currency\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "Domain",
+          "currency"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"currency\" on \"Domain\""
+        }
+      },
+      {
+        "description": "verify column \"currency\" on \"Domain\" has type TEXT and is required",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('Domain') WHERE name = 'currency' AND LOWER(type) = 'text' AND \"notnull\" = 1"
+      }
+    ]
+  },
+  {
+    "id": "column.DomainPricing.currency",
+    "label": "Add column currency on DomainPricing",
+    "summary": "Adds column currency on DomainPricing",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "currency",
+        "table": "DomainPricing"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"currency\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "DomainPricing",
+          "currency"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"currency\" on \"DomainPricing\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"currency\"",
+        "sql": "ALTER TABLE \"DomainPricing\" ADD COLUMN \"currency\" TEXT DEFAULT 'DZD' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"currency\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "DomainPricing",
+          "currency"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"currency\" on \"DomainPricing\""
+        }
+      },
+      {
+        "description": "verify column \"currency\" on \"DomainPricing\" has type TEXT and is required",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('DomainPricing') WHERE name = 'currency' AND LOWER(type) = 'text' AND \"notnull\" = 1"
+      }
+    ]
+  },
+  {
+    "id": "column.Invoice.currency",
+    "label": "Add column currency on Invoice",
+    "summary": "Adds column currency on Invoice",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "currency",
+        "table": "Invoice"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"currency\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "Invoice",
+          "currency"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"currency\" on \"Invoice\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"currency\"",
+        "sql": "ALTER TABLE \"Invoice\" ADD COLUMN \"currency\" TEXT DEFAULT 'DZD' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"currency\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "Invoice",
+          "currency"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"currency\" on \"Invoice\""
+        }
+      },
+      {
+        "description": "verify column \"currency\" on \"Invoice\" has type TEXT and is required",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('Invoice') WHERE name = 'currency' AND LOWER(type) = 'text' AND \"notnull\" = 1"
+      }
+    ]
+  },
+  {
+    "id": "column.InvoiceItem.currency",
+    "label": "Add column currency on InvoiceItem",
+    "summary": "Adds column currency on InvoiceItem",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "currency",
+        "table": "InvoiceItem"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"currency\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "InvoiceItem",
+          "currency"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"currency\" on \"InvoiceItem\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"currency\"",
+        "sql": "ALTER TABLE \"InvoiceItem\" ADD COLUMN \"currency\" TEXT DEFAULT 'DZD' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"currency\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "InvoiceItem",
+          "currency"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"currency\" on \"InvoiceItem\""
+        }
+      },
+      {
+        "description": "verify column \"currency\" on \"InvoiceItem\" has type TEXT and is required",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('InvoiceItem') WHERE name = 'currency' AND LOWER(type) = 'text' AND \"notnull\" = 1"
+      }
+    ]
+  },
+  {
+    "id": "column.Order.currency",
+    "label": "Add column currency on Order",
+    "summary": "Adds column currency on Order",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "currency",
+        "table": "Order"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"currency\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "Order",
+          "currency"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"currency\" on \"Order\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"currency\"",
+        "sql": "ALTER TABLE \"Order\" ADD COLUMN \"currency\" TEXT DEFAULT 'DZD' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"currency\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "Order",
+          "currency"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"currency\" on \"Order\""
+        }
+      },
+      {
+        "description": "verify column \"currency\" on \"Order\" has type TEXT and is required",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('Order') WHERE name = 'currency' AND LOWER(type) = 'text' AND \"notnull\" = 1"
+      }
+    ]
+  },
+  {
+    "id": "column.OrderItem.currency",
+    "label": "Add column currency on OrderItem",
+    "summary": "Adds column currency on OrderItem",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "currency",
+        "table": "OrderItem"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"currency\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "OrderItem",
+          "currency"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"currency\" on \"OrderItem\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"currency\"",
+        "sql": "ALTER TABLE \"OrderItem\" ADD COLUMN \"currency\" TEXT DEFAULT 'DZD' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"currency\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "OrderItem",
+          "currency"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"currency\" on \"OrderItem\""
+        }
+      },
+      {
+        "description": "verify column \"currency\" on \"OrderItem\" has type TEXT and is required",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('OrderItem') WHERE name = 'currency' AND LOWER(type) = 'text' AND \"notnull\" = 1"
+      }
+    ]
+  },
+  {
+    "id": "column.PaymentAttempt.currency",
+    "label": "Add column currency on PaymentAttempt",
+    "summary": "Adds column currency on PaymentAttempt",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "currency",
+        "table": "PaymentAttempt"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"currency\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "PaymentAttempt",
+          "currency"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"currency\" on \"PaymentAttempt\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"currency\"",
+        "sql": "ALTER TABLE \"PaymentAttempt\" ADD COLUMN \"currency\" TEXT DEFAULT 'DZD' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"currency\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "PaymentAttempt",
+          "currency"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"currency\" on \"PaymentAttempt\""
+        }
+      },
+      {
+        "description": "verify column \"currency\" on \"PaymentAttempt\" has type TEXT and is required",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('PaymentAttempt') WHERE name = 'currency' AND LOWER(type) = 'text' AND \"notnull\" = 1"
+      }
+    ]
+  },
+  {
+    "id": "column.PaymentVerification.currency",
+    "label": "Add column currency on PaymentVerification",
+    "summary": "Adds column currency on PaymentVerification",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "currency",
+        "table": "PaymentVerification"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"currency\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "PaymentVerification",
+          "currency"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"currency\" on \"PaymentVerification\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"currency\"",
+        "sql": "ALTER TABLE \"PaymentVerification\" ADD COLUMN \"currency\" TEXT DEFAULT 'DZD' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"currency\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "PaymentVerification",
+          "currency"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"currency\" on \"PaymentVerification\""
+        }
+      },
+      {
+        "description": "verify column \"currency\" on \"PaymentVerification\" has type TEXT and is required",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('PaymentVerification') WHERE name = 'currency' AND LOWER(type) = 'text' AND \"notnull\" = 1"
+      }
+    ]
+  },
+  {
+    "id": "column.PaymentVerificationItem.currency",
+    "label": "Add column currency on PaymentVerificationItem",
+    "summary": "Adds column currency on PaymentVerificationItem",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "currency",
+        "table": "PaymentVerificationItem"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"currency\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "PaymentVerificationItem",
+          "currency"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"currency\" on \"PaymentVerificationItem\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"currency\"",
+        "sql": "ALTER TABLE \"PaymentVerificationItem\" ADD COLUMN \"currency\" TEXT DEFAULT 'DZD' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"currency\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "PaymentVerificationItem",
+          "currency"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"currency\" on \"PaymentVerificationItem\""
+        }
+      },
+      {
+        "description": "verify column \"currency\" on \"PaymentVerificationItem\" has type TEXT and is required",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('PaymentVerificationItem') WHERE name = 'currency' AND LOWER(type) = 'text' AND \"notnull\" = 1"
+      }
+    ]
+  },
+  {
+    "id": "column.PriceHistory.currency",
+    "label": "Add column currency on PriceHistory",
+    "summary": "Adds column currency on PriceHistory",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "currency",
+        "table": "PriceHistory"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"currency\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "PriceHistory",
+          "currency"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"currency\" on \"PriceHistory\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"currency\"",
+        "sql": "ALTER TABLE \"PriceHistory\" ADD COLUMN \"currency\" TEXT DEFAULT 'DZD' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"currency\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "PriceHistory",
+          "currency"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"currency\" on \"PriceHistory\""
+        }
+      },
+      {
+        "description": "verify column \"currency\" on \"PriceHistory\" has type TEXT and is required",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('PriceHistory') WHERE name = 'currency' AND LOWER(type) = 'text' AND \"notnull\" = 1"
+      }
+    ]
+  },
+  {
+    "id": "column.Promotion.currency",
+    "label": "Add column currency on Promotion",
+    "summary": "Adds column currency on Promotion",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "currency",
+        "table": "Promotion"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"currency\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "Promotion",
+          "currency"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"currency\" on \"Promotion\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"currency\"",
+        "sql": "ALTER TABLE \"Promotion\" ADD COLUMN \"currency\" TEXT DEFAULT 'DZD' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"currency\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "Promotion",
+          "currency"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"currency\" on \"Promotion\""
+        }
+      },
+      {
+        "description": "verify column \"currency\" on \"Promotion\" has type TEXT and is required",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('Promotion') WHERE name = 'currency' AND LOWER(type) = 'text' AND \"notnull\" = 1"
+      }
+    ]
+  },
+  {
+    "id": "column.RefundRequest.currency",
+    "label": "Add column currency on RefundRequest",
+    "summary": "Adds column currency on RefundRequest",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "currency",
+        "table": "RefundRequest"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"currency\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "RefundRequest",
+          "currency"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"currency\" on \"RefundRequest\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"currency\"",
+        "sql": "ALTER TABLE \"RefundRequest\" ADD COLUMN \"currency\" TEXT DEFAULT 'DZD' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"currency\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "RefundRequest",
+          "currency"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"currency\" on \"RefundRequest\""
+        }
+      },
+      {
+        "description": "verify column \"currency\" on \"RefundRequest\" has type TEXT and is required",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('RefundRequest') WHERE name = 'currency' AND LOWER(type) = 'text' AND \"notnull\" = 1"
+      }
+    ]
+  },
+  {
+    "id": "column.Subscription.currency",
+    "label": "Add column currency on Subscription",
+    "summary": "Adds column currency on Subscription",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "currency",
+        "table": "Subscription"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"currency\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "Subscription",
+          "currency"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"currency\" on \"Subscription\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"currency\"",
+        "sql": "ALTER TABLE \"Subscription\" ADD COLUMN \"currency\" TEXT DEFAULT 'DZD' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"currency\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "Subscription",
+          "currency"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"currency\" on \"Subscription\""
+        }
+      },
+      {
+        "description": "verify column \"currency\" on \"Subscription\" has type TEXT and is required",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('Subscription') WHERE name = 'currency' AND LOWER(type) = 'text' AND \"notnull\" = 1"
+      }
+    ]
+  },
+  {
+    "id": "column.Transaction.currency",
+    "label": "Add column currency on Transaction",
+    "summary": "Adds column currency on Transaction",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "currency",
+        "table": "Transaction"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"currency\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "Transaction",
+          "currency"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"currency\" on \"Transaction\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"currency\"",
+        "sql": "ALTER TABLE \"Transaction\" ADD COLUMN \"currency\" TEXT DEFAULT 'DZD' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"currency\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "Transaction",
+          "currency"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"currency\" on \"Transaction\""
+        }
+      },
+      {
+        "description": "verify column \"currency\" on \"Transaction\" has type TEXT and is required",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('Transaction') WHERE name = 'currency' AND LOWER(type) = 'text' AND \"notnull\" = 1"
+      }
+    ]
+  },
+  {
+    "id": "column.VpsServer.currency",
+    "label": "Add column currency on VpsServer",
+    "summary": "Adds column currency on VpsServer",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "currency",
+        "table": "VpsServer"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"currency\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "VpsServer",
+          "currency"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"currency\" on \"VpsServer\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"currency\"",
+        "sql": "ALTER TABLE \"VpsServer\" ADD COLUMN \"currency\" TEXT DEFAULT 'DZD' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"currency\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "VpsServer",
+          "currency"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"currency\" on \"VpsServer\""
+        }
+      },
+      {
+        "description": "verify column \"currency\" on \"VpsServer\" has type TEXT and is required",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('VpsServer') WHERE name = 'currency' AND LOWER(type) = 'text' AND \"notnull\" = 1"
+      }
+    ]
+  }
+]

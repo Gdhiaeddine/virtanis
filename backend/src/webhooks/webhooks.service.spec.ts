@@ -153,7 +153,7 @@ describe('WebhooksService payment confirmation', () => {
       reference: ORDER_ID,
       providerRef: 'chg_wh_1',
       status: 'Succeeded',
-      amountDzd: 4990,
+      amountDzd: '4990',
     });
     expect(tables.Transaction.rows).toHaveLength(1);
     expect(tables.Transaction.rows[0]).toMatchObject({

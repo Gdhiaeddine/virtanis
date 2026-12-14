@@ -16,7 +16,7 @@ import type {
 } from '@prisma/orm-sqlite/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'d6caa21d2305e0f6bd970c5680ec2c04bd6906537f12eac15fb219ab514a6ff5'>;
+  StorageHashBase<'4806203f6fc524ce69d30be79890cb816560375b11478c0d42e02e24f3ae6d79'>;
 export type ExecutionHash =
   ExecutionHashBase<'35055c74eedc3e60a7ce798ee10a67abd76c111c491c64fc2b62623379b6482a'>;
 export type ProfileHash =
@@ -1070,6 +1070,7 @@ export namespace Models {
     addonType: FieldOutputTypes['__unbound__']['AddonProduct']['addonType'];
     billingPeriod: FieldOutputTypes['__unbound__']['AddonProduct']['billingPeriod'];
     createdAt: FieldOutputTypes['__unbound__']['AddonProduct']['createdAt'];
+    currency: FieldOutputTypes['__unbound__']['AddonProduct']['currency'];
     description: FieldOutputTypes['__unbound__']['AddonProduct']['description'];
     id: FieldOutputTypes['__unbound__']['AddonProduct']['id'];
     isRequired: FieldOutputTypes['__unbound__']['AddonProduct']['isRequired'];
@@ -1104,6 +1105,7 @@ export namespace Models {
     company: FieldOutputTypes['__unbound__']['AdminCustomer']['company'];
     country: FieldOutputTypes['__unbound__']['AdminCustomer']['country'];
     createdAt: FieldOutputTypes['__unbound__']['AdminCustomer']['createdAt'];
+    currency: FieldOutputTypes['__unbound__']['AdminCustomer']['currency'];
     email: FieldOutputTypes['__unbound__']['AdminCustomer']['email'];
     groupId: FieldOutputTypes['__unbound__']['AdminCustomer']['groupId'];
     groupName: FieldOutputTypes['__unbound__']['AdminCustomer']['groupName'];
@@ -1134,6 +1136,7 @@ export namespace Models {
   export type AdminDomain = {
     autoRenew: FieldOutputTypes['__unbound__']['AdminDomain']['autoRenew'];
     createdAt: FieldOutputTypes['__unbound__']['AdminDomain']['createdAt'];
+    currency: FieldOutputTypes['__unbound__']['AdminDomain']['currency'];
     customerId: FieldOutputTypes['__unbound__']['AdminDomain']['customerId'];
     customerName: FieldOutputTypes['__unbound__']['AdminDomain']['customerName'];
     dnsProvider: FieldOutputTypes['__unbound__']['AdminDomain']['dnsProvider'];
@@ -1156,6 +1159,7 @@ export namespace Models {
   export type AdminInvoice = {
     amountDzd: FieldOutputTypes['__unbound__']['AdminInvoice']['amountDzd'];
     createdAt: FieldOutputTypes['__unbound__']['AdminInvoice']['createdAt'];
+    currency: FieldOutputTypes['__unbound__']['AdminInvoice']['currency'];
     customerId: FieldOutputTypes['__unbound__']['AdminInvoice']['customerId'];
     customerName: FieldOutputTypes['__unbound__']['AdminInvoice']['customerName'];
     description: FieldOutputTypes['__unbound__']['AdminInvoice']['description'];
@@ -1173,6 +1177,7 @@ export namespace Models {
   export type AdminOrder = {
     amountDzd: FieldOutputTypes['__unbound__']['AdminOrder']['amountDzd'];
     createdAt: FieldOutputTypes['__unbound__']['AdminOrder']['createdAt'];
+    currency: FieldOutputTypes['__unbound__']['AdminOrder']['currency'];
     customerId: FieldOutputTypes['__unbound__']['AdminOrder']['customerId'];
     customerName: FieldOutputTypes['__unbound__']['AdminOrder']['customerName'];
     domain: FieldOutputTypes['__unbound__']['AdminOrder']['domain'];
@@ -1193,6 +1198,7 @@ export namespace Models {
     billingPeriod: FieldOutputTypes['__unbound__']['AdminProduct']['billingPeriod'];
     category: FieldOutputTypes['__unbound__']['AdminProduct']['category'];
     createdAt: FieldOutputTypes['__unbound__']['AdminProduct']['createdAt'];
+    currency: FieldOutputTypes['__unbound__']['AdminProduct']['currency'];
     description: FieldOutputTypes['__unbound__']['AdminProduct']['description'];
     enabled: FieldOutputTypes['__unbound__']['AdminProduct']['enabled'];
     id: FieldOutputTypes['__unbound__']['AdminProduct']['id'];
@@ -1206,6 +1212,7 @@ export namespace Models {
   };
   export type AdminService = {
     createdAt: FieldOutputTypes['__unbound__']['AdminService']['createdAt'];
+    currency: FieldOutputTypes['__unbound__']['AdminService']['currency'];
     customerId: FieldOutputTypes['__unbound__']['AdminService']['customerId'];
     customerName: FieldOutputTypes['__unbound__']['AdminService']['customerName'];
     diskLimitGb: FieldOutputTypes['__unbound__']['AdminService']['diskLimitGb'];
@@ -1249,6 +1256,7 @@ export namespace Models {
   export type AdminTransaction = {
     amountDzd: FieldOutputTypes['__unbound__']['AdminTransaction']['amountDzd'];
     createdAt: FieldOutputTypes['__unbound__']['AdminTransaction']['createdAt'];
+    currency: FieldOutputTypes['__unbound__']['AdminTransaction']['currency'];
     customerName: FieldOutputTypes['__unbound__']['AdminTransaction']['customerName'];
     date: FieldOutputTypes['__unbound__']['AdminTransaction']['date'];
     id: FieldOutputTypes['__unbound__']['AdminTransaction']['id'];
@@ -1262,6 +1270,7 @@ export namespace Models {
   export type AdminVps = {
     cpu: FieldOutputTypes['__unbound__']['AdminVps']['cpu'];
     createdAt: FieldOutputTypes['__unbound__']['AdminVps']['createdAt'];
+    currency: FieldOutputTypes['__unbound__']['AdminVps']['currency'];
     customerId: FieldOutputTypes['__unbound__']['AdminVps']['customerId'];
     customerName: FieldOutputTypes['__unbound__']['AdminVps']['customerName'];
     hostname: FieldOutputTypes['__unbound__']['AdminVps']['hostname'];
@@ -1351,6 +1360,7 @@ export namespace Models {
     applicableProducts: FieldOutputTypes['__unbound__']['Coupon']['applicableProducts'];
     code: FieldOutputTypes['__unbound__']['Coupon']['code'];
     createdAt: FieldOutputTypes['__unbound__']['Coupon']['createdAt'];
+    currency: FieldOutputTypes['__unbound__']['Coupon']['currency'];
     customerGroups: FieldOutputTypes['__unbound__']['Coupon']['customerGroups'];
     description: FieldOutputTypes['__unbound__']['Coupon']['description'];
     discountType: FieldOutputTypes['__unbound__']['Coupon']['discountType'];
@@ -1371,6 +1381,7 @@ export namespace Models {
     active: FieldOutputTypes['__unbound__']['CouponPromotion']['active'];
     code: FieldOutputTypes['__unbound__']['CouponPromotion']['code'];
     createdAt: FieldOutputTypes['__unbound__']['CouponPromotion']['createdAt'];
+    currency: FieldOutputTypes['__unbound__']['CouponPromotion']['currency'];
     discountType: FieldOutputTypes['__unbound__']['CouponPromotion']['discountType'];
     discountValue: FieldOutputTypes['__unbound__']['CouponPromotion']['discountValue'];
     groupScope: FieldOutputTypes['__unbound__']['CouponPromotion']['groupScope'];
@@ -1390,6 +1401,7 @@ export namespace Models {
     appliedToInvoiceId: FieldOutputTypes['__unbound__']['CreditNote']['appliedToInvoiceId'];
     createdAt: FieldOutputTypes['__unbound__']['CreditNote']['createdAt'];
     creditNoteNumber: FieldOutputTypes['__unbound__']['CreditNote']['creditNoteNumber'];
+    currency: FieldOutputTypes['__unbound__']['CreditNote']['currency'];
     id: FieldOutputTypes['__unbound__']['CreditNote']['id'];
     invoiceId: FieldOutputTypes['__unbound__']['CreditNote']['invoiceId'];
     issuedAt: FieldOutputTypes['__unbound__']['CreditNote']['issuedAt'];
@@ -1487,6 +1499,7 @@ export namespace Models {
     autoRenew: FieldOutputTypes['__unbound__']['Domain']['autoRenew'];
     contacts: FieldOutputTypes['__unbound__']['Domain']['contacts'];
     createdAt: FieldOutputTypes['__unbound__']['Domain']['createdAt'];
+    currency: FieldOutputTypes['__unbound__']['Domain']['currency'];
     expiresAt: FieldOutputTypes['__unbound__']['Domain']['expiresAt'];
     id: FieldOutputTypes['__unbound__']['Domain']['id'];
     isDemo: FieldOutputTypes['__unbound__']['Domain']['isDemo'];
@@ -1508,6 +1521,7 @@ export namespace Models {
   };
   export type DomainPricing = {
     createdAt: FieldOutputTypes['__unbound__']['DomainPricing']['createdAt'];
+    currency: FieldOutputTypes['__unbound__']['DomainPricing']['currency'];
     dnsManagement: FieldOutputTypes['__unbound__']['DomainPricing']['dnsManagement'];
     emailForwarding: FieldOutputTypes['__unbound__']['DomainPricing']['emailForwarding'];
     id: FieldOutputTypes['__unbound__']['DomainPricing']['id'];
@@ -1665,6 +1679,7 @@ export namespace Models {
   };
   export type Invoice = {
     createdAt: FieldOutputTypes['__unbound__']['Invoice']['createdAt'];
+    currency: FieldOutputTypes['__unbound__']['Invoice']['currency'];
     description: FieldOutputTypes['__unbound__']['Invoice']['description'];
     dueDate: FieldOutputTypes['__unbound__']['Invoice']['dueDate'];
     id: FieldOutputTypes['__unbound__']['Invoice']['id'];
@@ -1690,6 +1705,7 @@ export namespace Models {
   };
   export type InvoiceItem = {
     createdAt: FieldOutputTypes['__unbound__']['InvoiceItem']['createdAt'];
+    currency: FieldOutputTypes['__unbound__']['InvoiceItem']['currency'];
     description: FieldOutputTypes['__unbound__']['InvoiceItem']['description'];
     id: FieldOutputTypes['__unbound__']['InvoiceItem']['id'];
     invoiceId: FieldOutputTypes['__unbound__']['InvoiceItem']['invoiceId'];
@@ -1751,6 +1767,7 @@ export namespace Models {
   export type Order = {
     category: FieldOutputTypes['__unbound__']['Order']['category'];
     createdAt: FieldOutputTypes['__unbound__']['Order']['createdAt'];
+    currency: FieldOutputTypes['__unbound__']['Order']['currency'];
     domainName: FieldOutputTypes['__unbound__']['Order']['domainName'];
     domainOption: FieldOutputTypes['__unbound__']['Order']['domainOption'];
     domainPriceDzd: FieldOutputTypes['__unbound__']['Order']['domainPriceDzd'];
@@ -1778,6 +1795,7 @@ export namespace Models {
   export type OrderItem = {
     config: FieldOutputTypes['__unbound__']['OrderItem']['config'];
     createdAt: FieldOutputTypes['__unbound__']['OrderItem']['createdAt'];
+    currency: FieldOutputTypes['__unbound__']['OrderItem']['currency'];
     domainName: FieldOutputTypes['__unbound__']['OrderItem']['domainName'];
     id: FieldOutputTypes['__unbound__']['OrderItem']['id'];
     orderId: FieldOutputTypes['__unbound__']['OrderItem']['orderId'];
@@ -1829,6 +1847,7 @@ export namespace Models {
     attemptNumber: FieldOutputTypes['__unbound__']['PaymentAttempt']['attemptNumber'];
     attemptedAt: FieldOutputTypes['__unbound__']['PaymentAttempt']['attemptedAt'];
     completedAt: FieldOutputTypes['__unbound__']['PaymentAttempt']['completedAt'];
+    currency: FieldOutputTypes['__unbound__']['PaymentAttempt']['currency'];
     id: FieldOutputTypes['__unbound__']['PaymentAttempt']['id'];
     paymentId: FieldOutputTypes['__unbound__']['PaymentAttempt']['paymentId'];
     providerRef: FieldOutputTypes['__unbound__']['PaymentAttempt']['providerRef'];
@@ -1842,6 +1861,7 @@ export namespace Models {
   export type PaymentVerification = {
     amountDzd: FieldOutputTypes['__unbound__']['PaymentVerification']['amountDzd'];
     createdAt: FieldOutputTypes['__unbound__']['PaymentVerification']['createdAt'];
+    currency: FieldOutputTypes['__unbound__']['PaymentVerification']['currency'];
     customerId: FieldOutputTypes['__unbound__']['PaymentVerification']['customerId'];
     customerName: FieldOutputTypes['__unbound__']['PaymentVerification']['customerName'];
     id: FieldOutputTypes['__unbound__']['PaymentVerification']['id'];
@@ -1864,6 +1884,7 @@ export namespace Models {
   export type PaymentVerificationItem = {
     amountDzd: FieldOutputTypes['__unbound__']['PaymentVerificationItem']['amountDzd'];
     createdAt: FieldOutputTypes['__unbound__']['PaymentVerificationItem']['createdAt'];
+    currency: FieldOutputTypes['__unbound__']['PaymentVerificationItem']['currency'];
     customerId: FieldOutputTypes['__unbound__']['PaymentVerificationItem']['customerId'];
     customerName: FieldOutputTypes['__unbound__']['PaymentVerificationItem']['customerName'];
     id: FieldOutputTypes['__unbound__']['PaymentVerificationItem']['id'];
@@ -1910,6 +1931,7 @@ export namespace Models {
   export type PriceHistory = {
     changedAt: FieldOutputTypes['__unbound__']['PriceHistory']['changedAt'];
     changedBy: FieldOutputTypes['__unbound__']['PriceHistory']['changedBy'];
+    currency: FieldOutputTypes['__unbound__']['PriceHistory']['currency'];
     id: FieldOutputTypes['__unbound__']['PriceHistory']['id'];
     newPriceDzd: FieldOutputTypes['__unbound__']['PriceHistory']['newPriceDzd'];
     oldPriceDzd: FieldOutputTypes['__unbound__']['PriceHistory']['oldPriceDzd'];
@@ -1977,6 +1999,7 @@ export namespace Models {
     applicableCategories: FieldOutputTypes['__unbound__']['Promotion']['applicableCategories'];
     applicableProducts: FieldOutputTypes['__unbound__']['Promotion']['applicableProducts'];
     createdAt: FieldOutputTypes['__unbound__']['Promotion']['createdAt'];
+    currency: FieldOutputTypes['__unbound__']['Promotion']['currency'];
     customerGroups: FieldOutputTypes['__unbound__']['Promotion']['customerGroups'];
     description: FieldOutputTypes['__unbound__']['Promotion']['description'];
     discountType: FieldOutputTypes['__unbound__']['Promotion']['discountType'];
@@ -2054,6 +2077,7 @@ export namespace Models {
   export type RefundRequest = {
     amountDzd: FieldOutputTypes['__unbound__']['RefundRequest']['amountDzd'];
     createdAt: FieldOutputTypes['__unbound__']['RefundRequest']['createdAt'];
+    currency: FieldOutputTypes['__unbound__']['RefundRequest']['currency'];
     customerName: FieldOutputTypes['__unbound__']['RefundRequest']['customerName'];
     evidence: FieldOutputTypes['__unbound__']['RefundRequest']['evidence'];
     id: FieldOutputTypes['__unbound__']['RefundRequest']['id'];
@@ -2214,6 +2238,7 @@ export namespace Models {
     category: FieldOutputTypes['__unbound__']['Subscription']['category'];
     controlPanelUrl: FieldOutputTypes['__unbound__']['Subscription']['controlPanelUrl'];
     createdAt: FieldOutputTypes['__unbound__']['Subscription']['createdAt'];
+    currency: FieldOutputTypes['__unbound__']['Subscription']['currency'];
     databasesLimit: FieldOutputTypes['__unbound__']['Subscription']['databasesLimit'];
     databasesUsed: FieldOutputTypes['__unbound__']['Subscription']['databasesUsed'];
     diskLimitGb: FieldOutputTypes['__unbound__']['Subscription']['diskLimitGb'];
@@ -2318,6 +2343,7 @@ export namespace Models {
   export type Transaction = {
     amountDzd: FieldOutputTypes['__unbound__']['Transaction']['amountDzd'];
     createdAt: FieldOutputTypes['__unbound__']['Transaction']['createdAt'];
+    currency: FieldOutputTypes['__unbound__']['Transaction']['currency'];
     date: FieldOutputTypes['__unbound__']['Transaction']['date'];
     id: FieldOutputTypes['__unbound__']['Transaction']['id'];
     invoiceId: FieldOutputTypes['__unbound__']['Transaction']['invoiceId'];
@@ -2428,6 +2454,7 @@ export namespace Models {
     bandwidthUsedGb: FieldOutputTypes['__unbound__']['VpsServer']['bandwidthUsedGb'];
     cpuPercent: FieldOutputTypes['__unbound__']['VpsServer']['cpuPercent'];
     createdAt: FieldOutputTypes['__unbound__']['VpsServer']['createdAt'];
+    currency: FieldOutputTypes['__unbound__']['VpsServer']['currency'];
     diskGb: FieldOutputTypes['__unbound__']['VpsServer']['diskGb'];
     diskUsedGb: FieldOutputTypes['__unbound__']['VpsServer']['diskUsedGb'];
     hostname: FieldOutputTypes['__unbound__']['VpsServer']['hostname'];
@@ -2660,6 +2687,16 @@ type ContractBase = Omit<
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
                 };
+                readonly currency: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/text@1', 'DZD'>;
+                  };
+                  readonly many: false;
+                };
                 readonly description: {
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
@@ -2695,8 +2732,8 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly priceDzd: {
-                  readonly dataType: 'sqlite/integer';
-                  readonly codecId: 'sqlite/integer@1';
+                  readonly dataType: 'sqlite/decimal';
+                  readonly codecId: 'sqlite/decimal@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
@@ -2916,6 +2953,16 @@ type ContractBase = Omit<
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
                 };
+                readonly currency: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/text@1', 'DZD'>;
+                  };
+                  readonly many: false;
+                };
                 readonly email: {
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
@@ -2995,12 +3042,12 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly totalSpendingDzd: {
-                  readonly dataType: 'sqlite/integer';
-                  readonly codecId: 'sqlite/integer@1';
+                  readonly dataType: 'sqlite/decimal';
+                  readonly codecId: 'sqlite/decimal@1';
                   readonly nullable: false;
                   readonly default: {
                     readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'sqlite/integer@1', '0'>;
+                    readonly value: DefaultLiteralValue<'sqlite/decimal@1', '0'>;
                   };
                   readonly many: false;
                 };
@@ -3124,6 +3171,16 @@ type ContractBase = Omit<
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
                 };
+                readonly currency: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/text@1', 'DZD'>;
+                  };
+                  readonly many: false;
+                };
                 readonly customerId: {
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
@@ -3183,8 +3240,8 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly purchasePriceDzd: {
-                  readonly dataType: 'sqlite/integer';
-                  readonly codecId: 'sqlite/integer@1';
+                  readonly dataType: 'sqlite/decimal';
+                  readonly codecId: 'sqlite/decimal@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
@@ -3207,14 +3264,14 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly renewalPriceDzd: {
-                  readonly dataType: 'sqlite/integer';
-                  readonly codecId: 'sqlite/integer@1';
+                  readonly dataType: 'sqlite/decimal';
+                  readonly codecId: 'sqlite/decimal@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
                 readonly sellingPriceDzd: {
-                  readonly dataType: 'sqlite/integer';
-                  readonly codecId: 'sqlite/integer@1';
+                  readonly dataType: 'sqlite/decimal';
+                  readonly codecId: 'sqlite/decimal@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
@@ -3258,8 +3315,8 @@ type ContractBase = Omit<
             readonly AdminInvoice: {
               columns: {
                 readonly amountDzd: {
-                  readonly dataType: 'sqlite/integer';
-                  readonly codecId: 'sqlite/integer@1';
+                  readonly dataType: 'sqlite/decimal';
+                  readonly codecId: 'sqlite/decimal@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
@@ -3268,6 +3325,16 @@ type ContractBase = Omit<
                   readonly codecId: 'sqlite/datetime@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly many: false;
+                };
+                readonly currency: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/text@1', 'DZD'>;
+                  };
                   readonly many: false;
                 };
                 readonly customerId: {
@@ -3329,18 +3396,18 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly subtotalDzd: {
-                  readonly dataType: 'sqlite/integer';
-                  readonly codecId: 'sqlite/integer@1';
+                  readonly dataType: 'sqlite/decimal';
+                  readonly codecId: 'sqlite/decimal@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
                 readonly taxDzd: {
-                  readonly dataType: 'sqlite/integer';
-                  readonly codecId: 'sqlite/integer@1';
+                  readonly dataType: 'sqlite/decimal';
+                  readonly codecId: 'sqlite/decimal@1';
                   readonly nullable: false;
                   readonly default: {
                     readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'sqlite/integer@1', '0'>;
+                    readonly value: DefaultLiteralValue<'sqlite/decimal@1', '0'>;
                   };
                   readonly many: false;
                 };
@@ -3372,8 +3439,8 @@ type ContractBase = Omit<
             readonly AdminOrder: {
               columns: {
                 readonly amountDzd: {
-                  readonly dataType: 'sqlite/integer';
-                  readonly codecId: 'sqlite/integer@1';
+                  readonly dataType: 'sqlite/decimal';
+                  readonly codecId: 'sqlite/decimal@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
@@ -3382,6 +3449,16 @@ type ContractBase = Omit<
                   readonly codecId: 'sqlite/datetime@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly many: false;
+                };
+                readonly currency: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/text@1', 'DZD'>;
+                  };
                   readonly many: false;
                 };
                 readonly customerId: {
@@ -3522,6 +3599,16 @@ type ContractBase = Omit<
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
                 };
+                readonly currency: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/text@1', 'DZD'>;
+                  };
+                  readonly many: false;
+                };
                 readonly description: {
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
@@ -3561,8 +3648,8 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly sellingPriceDzd: {
-                  readonly dataType: 'sqlite/integer';
-                  readonly codecId: 'sqlite/integer@1';
+                  readonly dataType: 'sqlite/decimal';
+                  readonly codecId: 'sqlite/decimal@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
@@ -3573,8 +3660,8 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly supplierCostDzd: {
-                  readonly dataType: 'sqlite/integer';
-                  readonly codecId: 'sqlite/integer@1';
+                  readonly dataType: 'sqlite/decimal';
+                  readonly codecId: 'sqlite/decimal@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
@@ -3610,6 +3697,16 @@ type ContractBase = Omit<
                   readonly codecId: 'sqlite/datetime@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly many: false;
+                };
+                readonly currency: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/text@1', 'DZD'>;
+                  };
                   readonly many: false;
                 };
                 readonly customerId: {
@@ -3677,8 +3774,8 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly sellingPriceDzd: {
-                  readonly dataType: 'sqlite/integer';
-                  readonly codecId: 'sqlite/integer@1';
+                  readonly dataType: 'sqlite/decimal';
+                  readonly codecId: 'sqlite/decimal@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
@@ -3707,8 +3804,8 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly supplierCostDzd: {
-                  readonly dataType: 'sqlite/integer';
-                  readonly codecId: 'sqlite/integer@1';
+                  readonly dataType: 'sqlite/decimal';
+                  readonly codecId: 'sqlite/decimal@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
@@ -3896,8 +3993,8 @@ type ContractBase = Omit<
             readonly AdminTransaction: {
               columns: {
                 readonly amountDzd: {
-                  readonly dataType: 'sqlite/integer';
-                  readonly codecId: 'sqlite/integer@1';
+                  readonly dataType: 'sqlite/decimal';
+                  readonly codecId: 'sqlite/decimal@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
@@ -3906,6 +4003,16 @@ type ContractBase = Omit<
                   readonly codecId: 'sqlite/datetime@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly many: false;
+                };
+                readonly currency: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/text@1', 'DZD'>;
+                  };
                   readonly many: false;
                 };
                 readonly customerName: {
@@ -3994,6 +4101,16 @@ type ContractBase = Omit<
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
                 };
+                readonly currency: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/text@1', 'DZD'>;
+                  };
+                  readonly many: false;
+                };
                 readonly customerId: {
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
@@ -4071,8 +4188,8 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly sellingPriceDzd: {
-                  readonly dataType: 'sqlite/integer';
-                  readonly codecId: 'sqlite/integer@1';
+                  readonly dataType: 'sqlite/decimal';
+                  readonly codecId: 'sqlite/decimal@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
@@ -4089,8 +4206,8 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly supplierCostDzd: {
-                  readonly dataType: 'sqlite/integer';
-                  readonly codecId: 'sqlite/integer@1';
+                  readonly dataType: 'sqlite/decimal';
+                  readonly codecId: 'sqlite/decimal@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
@@ -4638,6 +4755,16 @@ type ContractBase = Omit<
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
                 };
+                readonly currency: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/text@1', 'DZD'>;
+                  };
+                  readonly many: false;
+                };
                 readonly customerGroups: {
                   readonly dataType: 'sqlite/json';
                   readonly codecId: 'sqlite/json@1';
@@ -4657,8 +4784,8 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly discountValue: {
-                  readonly dataType: 'sqlite/real';
-                  readonly codecId: 'sqlite/real@1';
+                  readonly dataType: 'sqlite/decimal';
+                  readonly codecId: 'sqlite/decimal@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
@@ -4689,12 +4816,12 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly minOrderDzd: {
-                  readonly dataType: 'sqlite/integer';
-                  readonly codecId: 'sqlite/integer@1';
+                  readonly dataType: 'sqlite/decimal';
+                  readonly codecId: 'sqlite/decimal@1';
                   readonly nullable: false;
                   readonly default: {
                     readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'sqlite/integer@1', '0'>;
+                    readonly value: DefaultLiteralValue<'sqlite/decimal@1', '0'>;
                   };
                   readonly many: false;
                 };
@@ -4785,6 +4912,16 @@ type ContractBase = Omit<
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
                 };
+                readonly currency: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/text@1', 'DZD'>;
+                  };
+                  readonly many: false;
+                };
                 readonly discountType: {
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
@@ -4792,8 +4929,8 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly discountValue: {
-                  readonly dataType: 'sqlite/real';
-                  readonly codecId: 'sqlite/real@1';
+                  readonly dataType: 'sqlite/decimal';
+                  readonly codecId: 'sqlite/decimal@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
@@ -4820,8 +4957,8 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly minOrderDzd: {
-                  readonly dataType: 'sqlite/integer';
-                  readonly codecId: 'sqlite/integer@1';
+                  readonly dataType: 'sqlite/decimal';
+                  readonly codecId: 'sqlite/decimal@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
@@ -4878,8 +5015,8 @@ type ContractBase = Omit<
             readonly CreditNote: {
               columns: {
                 readonly amountDzd: {
-                  readonly dataType: 'sqlite/integer';
-                  readonly codecId: 'sqlite/integer@1';
+                  readonly dataType: 'sqlite/decimal';
+                  readonly codecId: 'sqlite/decimal@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
@@ -4906,6 +5043,16 @@ type ContractBase = Omit<
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly currency: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/text@1', 'DZD'>;
+                  };
                   readonly many: false;
                 };
                 readonly id: {
@@ -5599,6 +5746,16 @@ type ContractBase = Omit<
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
                 };
+                readonly currency: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/text@1', 'DZD'>;
+                  };
+                  readonly many: false;
+                };
                 readonly expiresAt: {
                   readonly dataType: 'sqlite/datetime';
                   readonly codecId: 'sqlite/datetime@1';
@@ -5650,8 +5807,8 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly renewalPriceDzd: {
-                  readonly dataType: 'sqlite/integer';
-                  readonly codecId: 'sqlite/integer@1';
+                  readonly dataType: 'sqlite/decimal';
+                  readonly codecId: 'sqlite/decimal@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
@@ -5777,6 +5934,16 @@ type ContractBase = Omit<
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
                 };
+                readonly currency: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/text@1', 'DZD'>;
+                  };
+                  readonly many: false;
+                };
                 readonly dnsManagement: {
                   readonly dataType: 'sqlite/boolean';
                   readonly codecId: 'sqlite/boolean@1';
@@ -5830,14 +5997,14 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly registerPriceDzd: {
-                  readonly dataType: 'sqlite/integer';
-                  readonly codecId: 'sqlite/integer@1';
+                  readonly dataType: 'sqlite/decimal';
+                  readonly codecId: 'sqlite/decimal@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
                 readonly renewPriceDzd: {
-                  readonly dataType: 'sqlite/integer';
-                  readonly codecId: 'sqlite/integer@1';
+                  readonly dataType: 'sqlite/decimal';
+                  readonly codecId: 'sqlite/decimal@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
@@ -5848,8 +6015,8 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly transferPriceDzd: {
-                  readonly dataType: 'sqlite/integer';
-                  readonly codecId: 'sqlite/integer@1';
+                  readonly dataType: 'sqlite/decimal';
+                  readonly codecId: 'sqlite/decimal@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
@@ -6892,6 +7059,16 @@ type ContractBase = Omit<
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
                 };
+                readonly currency: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/text@1', 'DZD'>;
+                  };
+                  readonly many: false;
+                };
                 readonly description: {
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
@@ -6967,24 +7144,24 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly subtotalDzd: {
-                  readonly dataType: 'sqlite/integer';
-                  readonly codecId: 'sqlite/integer@1';
+                  readonly dataType: 'sqlite/decimal';
+                  readonly codecId: 'sqlite/decimal@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
                 readonly taxDzd: {
-                  readonly dataType: 'sqlite/integer';
-                  readonly codecId: 'sqlite/integer@1';
+                  readonly dataType: 'sqlite/decimal';
+                  readonly codecId: 'sqlite/decimal@1';
                   readonly nullable: false;
                   readonly default: {
                     readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'sqlite/integer@1', '0'>;
+                    readonly value: DefaultLiteralValue<'sqlite/decimal@1', '0'>;
                   };
                   readonly many: false;
                 };
                 readonly totalDzd: {
-                  readonly dataType: 'sqlite/integer';
-                  readonly codecId: 'sqlite/integer@1';
+                  readonly dataType: 'sqlite/decimal';
+                  readonly codecId: 'sqlite/decimal@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
@@ -7075,6 +7252,16 @@ type ContractBase = Omit<
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
                 };
+                readonly currency: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/text@1', 'DZD'>;
+                  };
+                  readonly many: false;
+                };
                 readonly description: {
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
@@ -7120,24 +7307,24 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly taxDzd: {
-                  readonly dataType: 'sqlite/integer';
-                  readonly codecId: 'sqlite/integer@1';
+                  readonly dataType: 'sqlite/decimal';
+                  readonly codecId: 'sqlite/decimal@1';
                   readonly nullable: false;
                   readonly default: {
                     readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'sqlite/integer@1', '0'>;
+                    readonly value: DefaultLiteralValue<'sqlite/decimal@1', '0'>;
                   };
                   readonly many: false;
                 };
                 readonly totalDzd: {
-                  readonly dataType: 'sqlite/integer';
-                  readonly codecId: 'sqlite/integer@1';
+                  readonly dataType: 'sqlite/decimal';
+                  readonly codecId: 'sqlite/decimal@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
                 readonly unitPriceDzd: {
-                  readonly dataType: 'sqlite/integer';
-                  readonly codecId: 'sqlite/integer@1';
+                  readonly dataType: 'sqlite/decimal';
+                  readonly codecId: 'sqlite/decimal@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
@@ -7522,6 +7709,16 @@ type ContractBase = Omit<
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
                 };
+                readonly currency: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/text@1', 'DZD'>;
+                  };
+                  readonly many: false;
+                };
                 readonly domainName: {
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
@@ -7535,12 +7732,12 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly domainPriceDzd: {
-                  readonly dataType: 'sqlite/integer';
-                  readonly codecId: 'sqlite/integer@1';
+                  readonly dataType: 'sqlite/decimal';
+                  readonly codecId: 'sqlite/decimal@1';
                   readonly nullable: false;
                   readonly default: {
                     readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'sqlite/integer@1', '0'>;
+                    readonly value: DefaultLiteralValue<'sqlite/decimal@1', '0'>;
                   };
                   readonly many: false;
                 };
@@ -7619,8 +7816,8 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly totalAmountDzd: {
-                  readonly dataType: 'sqlite/integer';
-                  readonly codecId: 'sqlite/integer@1';
+                  readonly dataType: 'sqlite/decimal';
+                  readonly codecId: 'sqlite/decimal@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
@@ -7716,6 +7913,16 @@ type ContractBase = Omit<
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
                 };
+                readonly currency: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/text@1', 'DZD'>;
+                  };
+                  readonly many: false;
+                };
                 readonly domainName: {
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
@@ -7763,14 +7970,14 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly totalPriceDzd: {
-                  readonly dataType: 'sqlite/integer';
-                  readonly codecId: 'sqlite/integer@1';
+                  readonly dataType: 'sqlite/decimal';
+                  readonly codecId: 'sqlite/decimal@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
                 readonly unitPriceDzd: {
-                  readonly dataType: 'sqlite/integer';
-                  readonly codecId: 'sqlite/integer@1';
+                  readonly dataType: 'sqlite/decimal';
+                  readonly codecId: 'sqlite/decimal@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
@@ -7884,8 +8091,8 @@ type ContractBase = Omit<
             readonly Payment: {
               columns: {
                 readonly amountDzd: {
-                  readonly dataType: 'sqlite/integer';
-                  readonly codecId: 'sqlite/integer@1';
+                  readonly dataType: 'sqlite/decimal';
+                  readonly codecId: 'sqlite/decimal@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
@@ -8056,8 +8263,8 @@ type ContractBase = Omit<
             readonly PaymentAttempt: {
               columns: {
                 readonly amountDzd: {
-                  readonly dataType: 'sqlite/integer';
-                  readonly codecId: 'sqlite/integer@1';
+                  readonly dataType: 'sqlite/decimal';
+                  readonly codecId: 'sqlite/decimal@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
@@ -8078,6 +8285,16 @@ type ContractBase = Omit<
                   readonly dataType: 'sqlite/datetime';
                   readonly codecId: 'sqlite/datetime@1';
                   readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly currency: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/text@1', 'DZD'>;
+                  };
                   readonly many: false;
                 };
                 readonly id: {
@@ -8157,8 +8374,8 @@ type ContractBase = Omit<
             readonly PaymentVerification: {
               columns: {
                 readonly amountDzd: {
-                  readonly dataType: 'sqlite/integer';
-                  readonly codecId: 'sqlite/integer@1';
+                  readonly dataType: 'sqlite/decimal';
+                  readonly codecId: 'sqlite/decimal@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
@@ -8167,6 +8384,16 @@ type ContractBase = Omit<
                   readonly codecId: 'sqlite/datetime@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly many: false;
+                };
+                readonly currency: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/text@1', 'DZD'>;
+                  };
                   readonly many: false;
                 };
                 readonly customerId: {
@@ -8310,8 +8537,8 @@ type ContractBase = Omit<
             readonly PaymentVerificationItem: {
               columns: {
                 readonly amountDzd: {
-                  readonly dataType: 'sqlite/integer';
-                  readonly codecId: 'sqlite/integer@1';
+                  readonly dataType: 'sqlite/decimal';
+                  readonly codecId: 'sqlite/decimal@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
@@ -8320,6 +8547,16 @@ type ContractBase = Omit<
                   readonly codecId: 'sqlite/datetime@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly many: false;
+                };
+                readonly currency: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/text@1', 'DZD'>;
+                  };
                   readonly many: false;
                 };
                 readonly customerId: {
@@ -8601,6 +8838,16 @@ type ContractBase = Omit<
                   readonly nullable: true;
                   readonly many: false;
                 };
+                readonly currency: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/text@1', 'DZD'>;
+                  };
+                  readonly many: false;
+                };
                 readonly id: {
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
@@ -8608,14 +8855,14 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly newPriceDzd: {
-                  readonly dataType: 'sqlite/integer';
-                  readonly codecId: 'sqlite/integer@1';
+                  readonly dataType: 'sqlite/decimal';
+                  readonly codecId: 'sqlite/decimal@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
                 readonly oldPriceDzd: {
-                  readonly dataType: 'sqlite/integer';
-                  readonly codecId: 'sqlite/integer@1';
+                  readonly dataType: 'sqlite/decimal';
+                  readonly codecId: 'sqlite/decimal@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
@@ -8666,8 +8913,8 @@ type ContractBase = Omit<
             readonly Product: {
               columns: {
                 readonly basePriceDzd: {
-                  readonly dataType: 'sqlite/integer';
-                  readonly codecId: 'sqlite/integer@1';
+                  readonly dataType: 'sqlite/decimal';
+                  readonly codecId: 'sqlite/decimal@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
@@ -8972,6 +9219,16 @@ type ContractBase = Omit<
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
                 };
+                readonly currency: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/text@1', 'DZD'>;
+                  };
+                  readonly many: false;
+                };
                 readonly customerGroups: {
                   readonly dataType: 'sqlite/json';
                   readonly codecId: 'sqlite/json@1';
@@ -8991,8 +9248,8 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly discountValue: {
-                  readonly dataType: 'sqlite/real';
-                  readonly codecId: 'sqlite/real@1';
+                  readonly dataType: 'sqlite/decimal';
+                  readonly codecId: 'sqlite/decimal@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
@@ -9499,8 +9756,8 @@ type ContractBase = Omit<
             readonly RefundRequest: {
               columns: {
                 readonly amountDzd: {
-                  readonly dataType: 'sqlite/integer';
-                  readonly codecId: 'sqlite/integer@1';
+                  readonly dataType: 'sqlite/decimal';
+                  readonly codecId: 'sqlite/decimal@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
@@ -9509,6 +9766,16 @@ type ContractBase = Omit<
                   readonly codecId: 'sqlite/datetime@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly many: false;
+                };
+                readonly currency: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/text@1', 'DZD'>;
+                  };
                   readonly many: false;
                 };
                 readonly customerName: {
@@ -10754,6 +11021,16 @@ type ContractBase = Omit<
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
                 };
+                readonly currency: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/text@1', 'DZD'>;
+                  };
+                  readonly many: false;
+                };
                 readonly databasesLimit: {
                   readonly dataType: 'sqlite/integer';
                   readonly codecId: 'sqlite/integer@1';
@@ -10867,8 +11144,8 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly priceDzd: {
-                  readonly dataType: 'sqlite/integer';
-                  readonly codecId: 'sqlite/integer@1';
+                  readonly dataType: 'sqlite/decimal';
+                  readonly codecId: 'sqlite/decimal@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
@@ -11514,8 +11791,8 @@ type ContractBase = Omit<
             readonly Transaction: {
               columns: {
                 readonly amountDzd: {
-                  readonly dataType: 'sqlite/integer';
-                  readonly codecId: 'sqlite/integer@1';
+                  readonly dataType: 'sqlite/decimal';
+                  readonly codecId: 'sqlite/decimal@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
@@ -11524,6 +11801,16 @@ type ContractBase = Omit<
                   readonly codecId: 'sqlite/datetime@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly many: false;
+                };
+                readonly currency: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/text@1', 'DZD'>;
+                  };
                   readonly many: false;
                 };
                 readonly date: {
@@ -12187,6 +12474,16 @@ type ContractBase = Omit<
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
                 };
+                readonly currency: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/text@1', 'DZD'>;
+                  };
+                  readonly many: false;
+                };
                 readonly diskGb: {
                   readonly dataType: 'sqlite/integer';
                   readonly codecId: 'sqlite/integer@1';
@@ -12254,8 +12551,8 @@ type ContractBase = Omit<
                   readonly many: false;
                 };
                 readonly priceDzd: {
-                  readonly dataType: 'sqlite/integer';
-                  readonly codecId: 'sqlite/integer@1';
+                  readonly dataType: 'sqlite/decimal';
+                  readonly codecId: 'sqlite/decimal@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
@@ -13184,6 +13481,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
               };
+              readonly currency: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
               readonly description: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
@@ -13206,7 +13507,7 @@ type ContractBase = Omit<
               };
               readonly priceDzd: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/decimal@1' };
               };
               readonly productId: {
                 readonly nullable: false;
@@ -13238,6 +13539,7 @@ type ContractBase = Omit<
                 readonly addonType: { readonly column: 'addonType' };
                 readonly billingPeriod: { readonly column: 'billingPeriod' };
                 readonly createdAt: { readonly column: 'createdAt' };
+                readonly currency: { readonly column: 'currency' };
                 readonly description: { readonly column: 'description' };
                 readonly id: { readonly column: 'id' };
                 readonly isRequired: { readonly column: 'isRequired' };
@@ -13360,6 +13662,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
               };
+              readonly currency: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
               readonly email: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
@@ -13406,7 +13712,7 @@ type ContractBase = Omit<
               };
               readonly totalSpendingDzd: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/decimal@1' };
               };
               readonly updatedAt: {
                 readonly nullable: false;
@@ -13423,6 +13729,7 @@ type ContractBase = Omit<
                 readonly company: { readonly column: 'company' };
                 readonly country: { readonly column: 'country' };
                 readonly createdAt: { readonly column: 'createdAt' };
+                readonly currency: { readonly column: 'currency' };
                 readonly email: { readonly column: 'email' };
                 readonly groupId: { readonly column: 'groupId' };
                 readonly groupName: { readonly column: 'groupName' };
@@ -13505,6 +13812,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
               };
+              readonly currency: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
               readonly customerId: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
@@ -13543,7 +13854,7 @@ type ContractBase = Omit<
               };
               readonly purchasePriceDzd: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/decimal@1' };
               };
               readonly registeredAt: {
                 readonly nullable: false;
@@ -13559,11 +13870,11 @@ type ContractBase = Omit<
               };
               readonly renewalPriceDzd: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/decimal@1' };
               };
               readonly sellingPriceDzd: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/decimal@1' };
               };
               readonly status: {
                 readonly nullable: false;
@@ -13581,6 +13892,7 @@ type ContractBase = Omit<
               readonly fields: {
                 readonly autoRenew: { readonly column: 'autoRenew' };
                 readonly createdAt: { readonly column: 'createdAt' };
+                readonly currency: { readonly column: 'currency' };
                 readonly customerId: { readonly column: 'customerId' };
                 readonly customerName: { readonly column: 'customerName' };
                 readonly dnsProvider: { readonly column: 'dnsProvider' };
@@ -13605,11 +13917,15 @@ type ContractBase = Omit<
             readonly fields: {
               readonly amountDzd: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/decimal@1' };
               };
               readonly createdAt: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+              };
+              readonly currency: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
               readonly customerId: {
                 readonly nullable: false;
@@ -13649,11 +13965,11 @@ type ContractBase = Omit<
               };
               readonly subtotalDzd: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/decimal@1' };
               };
               readonly taxDzd: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/decimal@1' };
               };
               readonly updatedAt: {
                 readonly nullable: false;
@@ -13667,6 +13983,7 @@ type ContractBase = Omit<
               readonly fields: {
                 readonly amountDzd: { readonly column: 'amountDzd' };
                 readonly createdAt: { readonly column: 'createdAt' };
+                readonly currency: { readonly column: 'currency' };
                 readonly customerId: { readonly column: 'customerId' };
                 readonly customerName: { readonly column: 'customerName' };
                 readonly description: { readonly column: 'description' };
@@ -13686,11 +14003,15 @@ type ContractBase = Omit<
             readonly fields: {
               readonly amountDzd: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/decimal@1' };
               };
               readonly createdAt: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+              };
+              readonly currency: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
               readonly customerId: {
                 readonly nullable: false;
@@ -13752,6 +14073,7 @@ type ContractBase = Omit<
               readonly fields: {
                 readonly amountDzd: { readonly column: 'amountDzd' };
                 readonly createdAt: { readonly column: 'createdAt' };
+                readonly currency: { readonly column: 'currency' };
                 readonly customerId: { readonly column: 'customerId' };
                 readonly customerName: { readonly column: 'customerName' };
                 readonly domain: { readonly column: 'domain' };
@@ -13786,6 +14108,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
               };
+              readonly currency: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
               readonly description: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
@@ -13808,7 +14134,7 @@ type ContractBase = Omit<
               };
               readonly sellingPriceDzd: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/decimal@1' };
               };
               readonly specsSummary: {
                 readonly nullable: false;
@@ -13816,7 +14142,7 @@ type ContractBase = Omit<
               };
               readonly supplierCostDzd: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/decimal@1' };
               };
               readonly updatedAt: {
                 readonly nullable: false;
@@ -13832,6 +14158,7 @@ type ContractBase = Omit<
                 readonly billingPeriod: { readonly column: 'billingPeriod' };
                 readonly category: { readonly column: 'category' };
                 readonly createdAt: { readonly column: 'createdAt' };
+                readonly currency: { readonly column: 'currency' };
                 readonly description: { readonly column: 'description' };
                 readonly enabled: { readonly column: 'enabled' };
                 readonly id: { readonly column: 'id' };
@@ -13849,6 +14176,10 @@ type ContractBase = Omit<
               readonly createdAt: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+              };
+              readonly currency: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
               readonly customerId: {
                 readonly nullable: false;
@@ -13892,7 +14223,7 @@ type ContractBase = Omit<
               };
               readonly sellingPriceDzd: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/decimal@1' };
               };
               readonly serverName: {
                 readonly nullable: false;
@@ -13912,7 +14243,7 @@ type ContractBase = Omit<
               };
               readonly supplierCostDzd: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/decimal@1' };
               };
               readonly type: {
                 readonly nullable: false;
@@ -13929,6 +14260,7 @@ type ContractBase = Omit<
               readonly namespaceId: '__unbound__';
               readonly fields: {
                 readonly createdAt: { readonly column: 'createdAt' };
+                readonly currency: { readonly column: 'currency' };
                 readonly customerId: { readonly column: 'customerId' };
                 readonly customerName: { readonly column: 'customerName' };
                 readonly diskLimitGb: { readonly column: 'diskLimitGb' };
@@ -14065,11 +14397,15 @@ type ContractBase = Omit<
             readonly fields: {
               readonly amountDzd: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/decimal@1' };
               };
               readonly createdAt: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+              };
+              readonly currency: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
               readonly customerName: {
                 readonly nullable: false;
@@ -14111,6 +14447,7 @@ type ContractBase = Omit<
               readonly fields: {
                 readonly amountDzd: { readonly column: 'amountDzd' };
                 readonly createdAt: { readonly column: 'createdAt' };
+                readonly currency: { readonly column: 'currency' };
                 readonly customerName: { readonly column: 'customerName' };
                 readonly date: { readonly column: 'date' };
                 readonly id: { readonly column: 'id' };
@@ -14131,6 +14468,10 @@ type ContractBase = Omit<
               readonly createdAt: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+              };
+              readonly currency: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
               readonly customerId: {
                 readonly nullable: false;
@@ -14182,7 +14523,7 @@ type ContractBase = Omit<
               };
               readonly sellingPriceDzd: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/decimal@1' };
               };
               readonly status: {
                 readonly nullable: false;
@@ -14194,7 +14535,7 @@ type ContractBase = Omit<
               };
               readonly supplierCostDzd: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/decimal@1' };
               };
               readonly updatedAt: {
                 readonly nullable: false;
@@ -14208,6 +14549,7 @@ type ContractBase = Omit<
               readonly fields: {
                 readonly cpu: { readonly column: 'cpu' };
                 readonly createdAt: { readonly column: 'createdAt' };
+                readonly currency: { readonly column: 'currency' };
                 readonly customerId: { readonly column: 'customerId' };
                 readonly customerName: { readonly column: 'customerName' };
                 readonly hostname: { readonly column: 'hostname' };
@@ -14586,6 +14928,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
               };
+              readonly currency: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
               readonly customerGroups: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/json@1' };
@@ -14600,7 +14946,7 @@ type ContractBase = Omit<
               };
               readonly discountValue: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/real@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/decimal@1' };
               };
               readonly id: {
                 readonly nullable: false;
@@ -14616,7 +14962,7 @@ type ContractBase = Omit<
               };
               readonly minOrderDzd: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/decimal@1' };
               };
               readonly name: {
                 readonly nullable: false;
@@ -14652,6 +14998,7 @@ type ContractBase = Omit<
                 readonly applicableProducts: { readonly column: 'applicableProducts' };
                 readonly code: { readonly column: 'code' };
                 readonly createdAt: { readonly column: 'createdAt' };
+                readonly currency: { readonly column: 'currency' };
                 readonly customerGroups: { readonly column: 'customerGroups' };
                 readonly description: { readonly column: 'description' };
                 readonly discountType: { readonly column: 'discountType' };
@@ -14683,13 +15030,17 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
               };
+              readonly currency: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
               readonly discountType: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
               readonly discountValue: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/real@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/decimal@1' };
               };
               readonly groupScope: {
                 readonly nullable: false;
@@ -14705,7 +15056,7 @@ type ContractBase = Omit<
               };
               readonly minOrderDzd: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/decimal@1' };
               };
               readonly productScope: {
                 readonly nullable: false;
@@ -14736,6 +15087,7 @@ type ContractBase = Omit<
                 readonly active: { readonly column: 'active' };
                 readonly code: { readonly column: 'code' };
                 readonly createdAt: { readonly column: 'createdAt' };
+                readonly currency: { readonly column: 'currency' };
                 readonly discountType: { readonly column: 'discountType' };
                 readonly discountValue: { readonly column: 'discountValue' };
                 readonly groupScope: { readonly column: 'groupScope' };
@@ -14754,7 +15106,7 @@ type ContractBase = Omit<
             readonly fields: {
               readonly amountDzd: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/decimal@1' };
               };
               readonly appliedAt: {
                 readonly nullable: true;
@@ -14769,6 +15121,10 @@ type ContractBase = Omit<
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
               };
               readonly creditNoteNumber: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly currency: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
@@ -14828,6 +15184,7 @@ type ContractBase = Omit<
                 readonly appliedToInvoiceId: { readonly column: 'appliedToInvoiceId' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly creditNoteNumber: { readonly column: 'creditNoteNumber' };
+                readonly currency: { readonly column: 'currency' };
                 readonly id: { readonly column: 'id' };
                 readonly invoiceId: { readonly column: 'invoiceId' };
                 readonly issuedAt: { readonly column: 'issuedAt' };
@@ -15302,6 +15659,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
               };
+              readonly currency: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
               readonly expiresAt: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
@@ -15332,7 +15693,7 @@ type ContractBase = Omit<
               };
               readonly renewalPriceDzd: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/decimal@1' };
               };
               readonly status: {
                 readonly nullable: false;
@@ -15395,6 +15756,7 @@ type ContractBase = Omit<
                 readonly autoRenew: { readonly column: 'autoRenew' };
                 readonly contacts: { readonly column: 'contacts' };
                 readonly createdAt: { readonly column: 'createdAt' };
+                readonly currency: { readonly column: 'currency' };
                 readonly expiresAt: { readonly column: 'expiresAt' };
                 readonly id: { readonly column: 'id' };
                 readonly isDemo: { readonly column: 'isDemo' };
@@ -15418,6 +15780,10 @@ type ContractBase = Omit<
               readonly createdAt: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+              };
+              readonly currency: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
               readonly dnsManagement: {
                 readonly nullable: false;
@@ -15445,11 +15811,11 @@ type ContractBase = Omit<
               };
               readonly registerPriceDzd: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/decimal@1' };
               };
               readonly renewPriceDzd: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/decimal@1' };
               };
               readonly tld: {
                 readonly nullable: false;
@@ -15457,7 +15823,7 @@ type ContractBase = Omit<
               };
               readonly transferPriceDzd: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/decimal@1' };
               };
               readonly updatedAt: {
                 readonly nullable: false;
@@ -15487,6 +15853,7 @@ type ContractBase = Omit<
               readonly namespaceId: '__unbound__';
               readonly fields: {
                 readonly createdAt: { readonly column: 'createdAt' };
+                readonly currency: { readonly column: 'currency' };
                 readonly dnsManagement: { readonly column: 'dnsManagement' };
                 readonly emailForwarding: { readonly column: 'emailForwarding' };
                 readonly id: { readonly column: 'id' };
@@ -16247,6 +16614,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
               };
+              readonly currency: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
               readonly description: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
@@ -16293,15 +16664,15 @@ type ContractBase = Omit<
               };
               readonly subtotalDzd: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/decimal@1' };
               };
               readonly taxDzd: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/decimal@1' };
               };
               readonly totalDzd: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/decimal@1' };
               };
               readonly updatedAt: {
                 readonly nullable: false;
@@ -16368,6 +16739,7 @@ type ContractBase = Omit<
               readonly namespaceId: '__unbound__';
               readonly fields: {
                 readonly createdAt: { readonly column: 'createdAt' };
+                readonly currency: { readonly column: 'currency' };
                 readonly description: { readonly column: 'description' };
                 readonly dueDate: { readonly column: 'dueDate' };
                 readonly id: { readonly column: 'id' };
@@ -16393,6 +16765,10 @@ type ContractBase = Omit<
               readonly createdAt: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+              };
+              readonly currency: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
               readonly description: {
                 readonly nullable: false;
@@ -16420,15 +16796,15 @@ type ContractBase = Omit<
               };
               readonly taxDzd: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/decimal@1' };
               };
               readonly totalDzd: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/decimal@1' };
               };
               readonly unitPriceDzd: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/decimal@1' };
               };
             };
             readonly relations: {
@@ -16450,6 +16826,7 @@ type ContractBase = Omit<
               readonly namespaceId: '__unbound__';
               readonly fields: {
                 readonly createdAt: { readonly column: 'createdAt' };
+                readonly currency: { readonly column: 'currency' };
                 readonly description: { readonly column: 'description' };
                 readonly id: { readonly column: 'id' };
                 readonly invoiceId: { readonly column: 'invoiceId' };
@@ -16694,6 +17071,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
               };
+              readonly currency: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
               readonly domainName: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
@@ -16704,7 +17085,7 @@ type ContractBase = Omit<
               };
               readonly domainPriceDzd: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/decimal@1' };
               };
               readonly email: {
                 readonly nullable: false;
@@ -16752,7 +17133,7 @@ type ContractBase = Omit<
               };
               readonly totalAmountDzd: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/decimal@1' };
               };
               readonly updatedAt: {
                 readonly nullable: false;
@@ -16822,6 +17203,7 @@ type ContractBase = Omit<
               readonly fields: {
                 readonly category: { readonly column: 'category' };
                 readonly createdAt: { readonly column: 'createdAt' };
+                readonly currency: { readonly column: 'currency' };
                 readonly domainName: { readonly column: 'domainName' };
                 readonly domainOption: { readonly column: 'domainOption' };
                 readonly domainPriceDzd: { readonly column: 'domainPriceDzd' };
@@ -16853,6 +17235,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
               };
+              readonly currency: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
               readonly domainName: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
@@ -16883,11 +17269,11 @@ type ContractBase = Omit<
               };
               readonly totalPriceDzd: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/decimal@1' };
               };
               readonly unitPriceDzd: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/decimal@1' };
               };
             };
             readonly relations: {
@@ -16910,6 +17296,7 @@ type ContractBase = Omit<
               readonly fields: {
                 readonly config: { readonly column: 'config' };
                 readonly createdAt: { readonly column: 'createdAt' };
+                readonly currency: { readonly column: 'currency' };
                 readonly domainName: { readonly column: 'domainName' };
                 readonly id: { readonly column: 'id' };
                 readonly orderId: { readonly column: 'orderId' };
@@ -16980,7 +17367,7 @@ type ContractBase = Omit<
             readonly fields: {
               readonly amountDzd: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/decimal@1' };
               };
               readonly createdAt: {
                 readonly nullable: false;
@@ -17124,7 +17511,7 @@ type ContractBase = Omit<
             readonly fields: {
               readonly amountDzd: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/decimal@1' };
               };
               readonly attemptNumber: {
                 readonly nullable: false;
@@ -17137,6 +17524,10 @@ type ContractBase = Omit<
               readonly completedAt: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+              };
+              readonly currency: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
               readonly id: {
                 readonly nullable: false;
@@ -17189,6 +17580,7 @@ type ContractBase = Omit<
                 readonly attemptNumber: { readonly column: 'attemptNumber' };
                 readonly attemptedAt: { readonly column: 'attemptedAt' };
                 readonly completedAt: { readonly column: 'completedAt' };
+                readonly currency: { readonly column: 'currency' };
                 readonly id: { readonly column: 'id' };
                 readonly paymentId: { readonly column: 'paymentId' };
                 readonly providerRef: { readonly column: 'providerRef' };
@@ -17203,11 +17595,15 @@ type ContractBase = Omit<
             readonly fields: {
               readonly amountDzd: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/decimal@1' };
               };
               readonly createdAt: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+              };
+              readonly currency: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
               readonly customerId: {
                 readonly nullable: false;
@@ -17294,6 +17690,7 @@ type ContractBase = Omit<
               readonly fields: {
                 readonly amountDzd: { readonly column: 'amountDzd' };
                 readonly createdAt: { readonly column: 'createdAt' };
+                readonly currency: { readonly column: 'currency' };
                 readonly customerId: { readonly column: 'customerId' };
                 readonly customerName: { readonly column: 'customerName' };
                 readonly id: { readonly column: 'id' };
@@ -17317,11 +17714,15 @@ type ContractBase = Omit<
             readonly fields: {
               readonly amountDzd: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/decimal@1' };
               };
               readonly createdAt: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+              };
+              readonly currency: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
               readonly customerId: {
                 readonly nullable: false;
@@ -17375,6 +17776,7 @@ type ContractBase = Omit<
               readonly fields: {
                 readonly amountDzd: { readonly column: 'amountDzd' };
                 readonly createdAt: { readonly column: 'createdAt' };
+                readonly currency: { readonly column: 'currency' };
                 readonly customerId: { readonly column: 'customerId' };
                 readonly customerName: { readonly column: 'customerName' };
                 readonly id: { readonly column: 'id' };
@@ -17556,17 +17958,21 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
+              readonly currency: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
               readonly id: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
               readonly newPriceDzd: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/decimal@1' };
               };
               readonly oldPriceDzd: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/decimal@1' };
               };
               readonly productId: {
                 readonly nullable: false;
@@ -17597,6 +18003,7 @@ type ContractBase = Omit<
               readonly fields: {
                 readonly changedAt: { readonly column: 'changedAt' };
                 readonly changedBy: { readonly column: 'changedBy' };
+                readonly currency: { readonly column: 'currency' };
                 readonly id: { readonly column: 'id' };
                 readonly newPriceDzd: { readonly column: 'newPriceDzd' };
                 readonly oldPriceDzd: { readonly column: 'oldPriceDzd' };
@@ -17609,7 +18016,7 @@ type ContractBase = Omit<
             readonly fields: {
               readonly basePriceDzd: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/decimal@1' };
               };
               readonly billingPeriod: {
                 readonly nullable: false;
@@ -17906,6 +18313,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
               };
+              readonly currency: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
               readonly customerGroups: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/json@1' };
@@ -17920,7 +18331,7 @@ type ContractBase = Omit<
               };
               readonly discountValue: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/real@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/decimal@1' };
               };
               readonly id: {
                 readonly nullable: false;
@@ -17959,6 +18370,7 @@ type ContractBase = Omit<
                 readonly applicableCategories: { readonly column: 'applicableCategories' };
                 readonly applicableProducts: { readonly column: 'applicableProducts' };
                 readonly createdAt: { readonly column: 'createdAt' };
+                readonly currency: { readonly column: 'currency' };
                 readonly customerGroups: { readonly column: 'customerGroups' };
                 readonly description: { readonly column: 'description' };
                 readonly discountType: { readonly column: 'discountType' };
@@ -18290,11 +18702,15 @@ type ContractBase = Omit<
             readonly fields: {
               readonly amountDzd: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/decimal@1' };
               };
               readonly createdAt: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+              };
+              readonly currency: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
               readonly customerName: {
                 readonly nullable: false;
@@ -18361,6 +18777,7 @@ type ContractBase = Omit<
               readonly fields: {
                 readonly amountDzd: { readonly column: 'amountDzd' };
                 readonly createdAt: { readonly column: 'createdAt' };
+                readonly currency: { readonly column: 'currency' };
                 readonly customerName: { readonly column: 'customerName' };
                 readonly evidence: { readonly column: 'evidence' };
                 readonly id: { readonly column: 'id' };
@@ -19171,6 +19588,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
               };
+              readonly currency: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
               readonly databasesLimit: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
@@ -19229,7 +19650,7 @@ type ContractBase = Omit<
               };
               readonly priceDzd: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/decimal@1' };
               };
               readonly renewsAt: {
                 readonly nullable: false;
@@ -19335,6 +19756,7 @@ type ContractBase = Omit<
                 readonly category: { readonly column: 'category' };
                 readonly controlPanelUrl: { readonly column: 'controlPanelUrl' };
                 readonly createdAt: { readonly column: 'createdAt' };
+                readonly currency: { readonly column: 'currency' };
                 readonly databasesLimit: { readonly column: 'databasesLimit' };
                 readonly databasesUsed: { readonly column: 'databasesUsed' };
                 readonly diskLimitGb: { readonly column: 'diskLimitGb' };
@@ -19747,11 +20169,15 @@ type ContractBase = Omit<
             readonly fields: {
               readonly amountDzd: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/decimal@1' };
               };
               readonly createdAt: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+              };
+              readonly currency: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
               readonly date: {
                 readonly nullable: false;
@@ -19826,6 +20252,7 @@ type ContractBase = Omit<
               readonly fields: {
                 readonly amountDzd: { readonly column: 'amountDzd' };
                 readonly createdAt: { readonly column: 'createdAt' };
+                readonly currency: { readonly column: 'currency' };
                 readonly date: { readonly column: 'date' };
                 readonly id: { readonly column: 'id' };
                 readonly invoiceId: { readonly column: 'invoiceId' };
@@ -20350,6 +20777,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
               };
+              readonly currency: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
               readonly diskGb: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
@@ -20388,7 +20819,7 @@ type ContractBase = Omit<
               };
               readonly priceDzd: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/decimal@1' };
               };
               readonly publicIp: {
                 readonly nullable: false;
@@ -20463,6 +20894,7 @@ type ContractBase = Omit<
                 readonly bandwidthUsedGb: { readonly column: 'bandwidthUsedGb' };
                 readonly cpuPercent: { readonly column: 'cpuPercent' };
                 readonly createdAt: { readonly column: 'createdAt' };
+                readonly currency: { readonly column: 'currency' };
                 readonly diskGb: { readonly column: 'diskGb' };
                 readonly diskUsedGb: { readonly column: 'diskUsedGb' };
                 readonly hostname: { readonly column: 'hostname' };

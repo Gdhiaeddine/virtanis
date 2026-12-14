@@ -237,7 +237,7 @@ export class WebhooksService {
               uuid: crypto.randomUUID(),
               userId: order.userId,
               orderId: order.id,
-              amountDzd: input.amountDzd,
+              amountDzd: String(input.amountDzd),
               currency: 'DZD',
               method: 'Chargily',
               status: 'Succeeded',
@@ -261,7 +261,7 @@ export class WebhooksService {
               invoiceNumber: `INV-${order.orderId}`,
               orderId: order.id,
               paymentMethod: 'Chargily',
-              amountDzd: input.amountDzd,
+              amountDzd: String(input.amountDzd),
               status: 'Succeeded',
               reference: dedupeKey,
             });

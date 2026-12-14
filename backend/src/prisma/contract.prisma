@@ -418,7 +418,8 @@ model Subscription {
   category        String       // web, vps
   domain          String
   status          ServiceStatus @default(Pending)
-  priceDzd        Int
+  priceDzd        Decimal
+  currency        String       @default("DZD")
   billingPeriod   String       // year, month
   renewsAt        DateTime
   username        String?
@@ -523,7 +524,8 @@ model VpsServer {
   sshPort         Int          @default(22)
   status          ServiceStatus @default(Active)
   powerState      String       @default("Running") // Running, Stopped, Restarting
-  priceDzd        Int
+  priceDzd        Decimal
+  currency        String       @default("DZD")
   renewsAt        DateTime
   backupSchedule  String?
   createdAt       DateTime     @default(now())
@@ -554,7 +556,8 @@ model Domain {
   autoRenew         Boolean      @default(true)
   transferLock      Boolean      @default(true)
   status            DomainStatus @default(Pending)
-  renewalPriceDzd   Int
+  renewalPriceDzd   Decimal
+  currency          String       @default("DZD")
   nameservers       Json
   usingVirtanisNs   Boolean      @default(true)
   contacts          Json         // registrant, admin, tech contacts
@@ -671,8 +674,9 @@ model Order {
   category          String       // web, vps
   domainOption      String       // new, existing, subdomain
   domainName        String?
-  domainPriceDzd    Int          @default(0)
-  totalAmountDzd    Int
+  domainPriceDzd    Decimal      @default(0)
+  totalAmountDzd    Decimal
+  currency          String       @default("DZD")
   paymentMethod     PaymentMethod
   receiptRef        String?
   status            OrderStatus  @default(Pending_Payment)
@@ -701,8 +705,9 @@ model OrderItem {
   productName   String
   productType   String   // hosting, vps, domain, addon
   quantity      Int      @default(1)
-  unitPriceDzd  Int
-  totalPriceDzd Int
+  unitPriceDzd  Decimal
+  totalPriceDzd Decimal
+  currency      String   @default("DZD")
   domainName    String?
   config        Json?    // plan-specific config (disk, bandwidth, etc.)
   createdAt     DateTime @default(now())
@@ -720,9 +725,10 @@ model Invoice {
   userId          Int
   description     String
   items           Json          // { label, qty, unitPriceDzd }[] (legacy)
-  subtotalDzd     Int
-  taxDzd          Int           @default(0)
-  totalDzd        Int
+  subtotalDzd     Decimal
+  taxDzd          Decimal       @default(0)
+  totalDzd        Decimal
+  currency        String        @default("DZD")
   status          InvoiceStatus @default(Unpaid)
   paymentMethod   String?
   paymentEvidence String?
@@ -751,9 +757,10 @@ model InvoiceItem {
   orderItemId   String?
   description   String
   quantity      Int      @default(1)
-  unitPriceDzd  Int
-  taxDzd        Int      @default(0)
-  totalDzd      Int
+  unitPriceDzd  Decimal
+  taxDzd        Decimal      @default(0)
+  totalDzd      Decimal
+  currency      String       @default("DZD")
   sortOrder     Int      @default(0)
   createdAt     DateTime @default(now())
 
@@ -772,7 +779,8 @@ model Transaction {
   orderId       Int?
   order         Order?       @relation("OrderTransactions", fields: [orderId], references: [id], onDelete: SetNull)
   paymentMethod PaymentMethod
-  amountDzd     Int
+  amountDzd     Decimal
+  currency      String       @default("DZD")
   status        String       // Succeeded, Pending, Failed
   reference     String
   createdAt     DateTime     @default(now())
@@ -790,7 +798,7 @@ model Payment {
   invoice         Invoice?      @relation(fields: [invoiceId], references: [id], onDelete: SetNull)
   orderId         Int?
   order           Order?        @relation(fields: [orderId], references: [id], onDelete: SetNull)
-  amountDzd       Int
+  amountDzd       Decimal
   currency        String        @default("DZD")
   method          PaymentMethod
   status          PaymentStatus @default(Pending)
@@ -821,7 +829,8 @@ model PaymentAttempt {
   attemptNumber   Int
   providerRef     String?
   status          PaymentStatus
-  amountDzd       Int
+  amountDzd       Decimal
+  currency        String       @default("DZD")
   responseCode    String?
   responseMessage String?
   rawResponse     Json?
@@ -841,7 +850,8 @@ model PaymentVerification {
   orderId         String?
   invoiceId       String?
   paymentMethod   String
-  amountDzd       Int
+  amountDzd       Decimal
+  currency        String       @default("DZD")
   submittedAt     DateTime
   receiptFile     String
   receiptMime     String?
@@ -865,7 +875,8 @@ model CreditNote {
   invoiceId       Int
   invoice         Invoice          @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
   userId          Int
-  amountDzd       Int
+  amountDzd       Decimal
+  currency        String       @default("DZD")
   reason          String           // Refund, Adjustment, Cancellation, Goodwill
   status          CreditNoteStatus @default(Draft)
   issuedAt        DateTime?
@@ -887,7 +898,8 @@ model RefundRequest {
   customerName  String
   transactionId String?
   transaction   Transaction? @relation(fields: [transactionId], references: [id], onDelete: SetNull)
-  amountDzd     Int
+  amountDzd     Decimal
+  currency      String       @default("DZD")
   reason        String
   requestDate   DateTime
   status        String    // Pending, Approved, Rejected, Processed
@@ -977,7 +989,8 @@ model AdminCustomer {
   registeredAt        DateTime
   lastLogin           String?
   activeServices      Int       @default(0)
-  totalSpendingDzd    Int       @default(0)
+  totalSpendingDzd    Decimal   @default(0)
+  currency            String    @default("DZD")
   status              String    @default("Active") // Active, Inactive, Suspended, Unverified
   riskFlag            String    @default("None")   // None, Low, High
   internalNotes       Json
@@ -1000,8 +1013,9 @@ model AdminService {
   domainOrHost        String
   startDate           String
   nextDueDate         String
-  sellingPriceDzd     Int
-  supplierCostDzd     Int
+  sellingPriceDzd     Decimal
+  supplierCostDzd     Decimal
+  currency            String       @default("DZD")
   diskUsedGb          Float?
   diskLimitGb         Float?
   softQuota           Boolean?
@@ -1027,9 +1041,10 @@ model AdminDomain {
   nameservers         Json
   dnsProvider         String
   dnssecEnabled       Boolean
-  purchasePriceDzd    Int
-  sellingPriceDzd     Int
-  renewalPriceDzd     Int
+  purchasePriceDzd    Decimal
+  sellingPriceDzd     Decimal
+  renewalPriceDzd     Decimal
+  currency            String       @default("DZD")
   status              String    // Active, Expiring Soon, Pending, Failed
   createdAt           DateTime  @default(now())
   updatedAt           temporal.UpdatedAt
@@ -1055,8 +1070,9 @@ model AdminVps {
   powerState          String    // Online, Offline
   status              String    // Active, Suspended, Pending
   renewalDate         String
-  sellingPriceDzd     Int
-  supplierCostDzd     Int
+  sellingPriceDzd     Decimal
+  supplierCostDzd     Decimal
+  currency            String       @default("DZD")
   createdAt           DateTime  @default(now())
   updatedAt           temporal.UpdatedAt
 
@@ -1071,7 +1087,8 @@ model AdminOrder {
   customerName          String
   product               String
   domain                String
-  amountDzd             Int
+  amountDzd             Decimal
+  currency              String       @default("DZD")
   paymentMethod         String
   paymentStatus         String    // Paid, Pending, Verification, Failed
   provisioningStatus    String    // Completed, Queued, Processing, Failed, Cancelled
@@ -1094,9 +1111,10 @@ model AdminInvoice {
   description         String
   issueDate           String
   dueDate             String
-  subtotalDzd         Int
-  taxDzd              Int       @default(0)
-  amountDzd           Int
+  subtotalDzd         Decimal
+  taxDzd              Decimal       @default(0)
+  amountDzd           Decimal
+  currency            String        @default("DZD")
   status              String    // Paid, Unpaid, Overdue, Cancelled
   paymentEvidence     String?
   createdAt           DateTime  @default(now())
@@ -1113,7 +1131,8 @@ model PaymentVerificationItem {
   orderId           String
   invoiceId         String
   paymentMethod     String
-  amountDzd         Int
+  amountDzd         Decimal
+  currency          String       @default("DZD")
   submittedAt       String
   receiptFile       String
   reference         String
@@ -1130,7 +1149,8 @@ model AdminTransaction {
   customerName    String
   invoiceNumber   String
   paymentMethod   String
-  amountDzd       Int
+  amountDzd       Decimal
+  currency        String       @default("DZD")
   date            String
   status          String    // Paid, Pending, Failed
   reference       String
@@ -1146,9 +1166,10 @@ model AdminProduct {
   name              String
   category          String    // Shared Hosting, Domains, VPS, Email Services, Add-ons
   description       String
-  sellingPriceDzd   Int
+  sellingPriceDzd   Decimal
   billingPeriod     String    // year, month
-  supplierCostDzd   Int
+  supplierCostDzd   Decimal
+  currency          String       @default("DZD")
   providerName      String
   activeSubscribers Int       @default(0)
   enabled           Boolean   @default(true)
@@ -1184,7 +1205,7 @@ model Product {
   description     String?
   shortDescription String?
   billingPeriod   String   // month, year, onetime
-  basePriceDzd    Int
+  basePriceDzd    Decimal
   currency        String   @default("DZD")
   features        Json     // ProductFeature[]
   specs           Json     // key-value specs
@@ -1266,9 +1287,10 @@ model DomainPricing {
   productId       String
   product         Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
   tld             String
-  registerPriceDzd Int
-  renewPriceDzd   Int
-  transferPriceDzd Int
+  registerPriceDzd Decimal
+  renewPriceDzd   Decimal
+  transferPriceDzd Decimal
+  currency        String       @default("DZD")
   minYears        Int      @default(1)
   maxYears        Int      @default(10)
   whoisPrivacy    Boolean  @default(true)
@@ -1288,7 +1310,8 @@ model AddonProduct {
   addonType       String   // SSL, Backup, Email, DNS, Migration
   name            String
   description     String?
-  priceDzd        Int
+  priceDzd        Decimal
+  currency        String       @default("DZD")
   billingPeriod   String   // month, year, onetime
   isRequired      Boolean  @default(false)
   maxQuantity     Int?
@@ -1306,12 +1329,13 @@ model Coupon {
   name            String
   description     String?
   discountType    String   // Percentage, Fixed DZD
-  discountValue   Float
+  discountValue   Decimal
   validFrom       DateTime
   validUntil      DateTime
   maxUses         Int?
   usedCount       Int      @default(0)
-  minOrderDzd     Int      @default(0)
+  minOrderDzd     Decimal      @default(0)
+  currency        String       @default("DZD")
   applicableProducts Json?  // Product[] or null for all
   applicableCategories Json? // ProductCategory[] or null for all
   customerGroups  Json?    // CustomerGroup[] or null for all
@@ -1330,7 +1354,8 @@ model Promotion {
   name            String
   description     String?
   discountType    String   // Percentage, Fixed DZD, FreeMonth, FreeSetup
-  discountValue   Float
+  discountValue   Decimal
+  currency        String       @default("DZD")
   validFrom       DateTime
   validUntil      DateTime
   applicableProducts Json?  // Product[] or null for all
@@ -1348,8 +1373,9 @@ model PriceHistory {
   id          String   @id @onCreate(uuid())
   productId   String
   product     Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
-  oldPriceDzd Int
-  newPriceDzd Int
+  oldPriceDzd Decimal
+  newPriceDzd Decimal
+  currency    String       @default("DZD")
   changedAt   DateTime @default(now())
   changedBy   String?  // admin user id or system
   reason      String?
@@ -1363,13 +1389,14 @@ model CouponPromotion {
   uuid            String   @unique @onCreate(uuid())
   code            String   @unique
   discountType    String    // Percentage, Fixed DZD
-  discountValue   Float
+  discountValue   Decimal
   validUntil      DateTime
   maxUses         Int
   usedCount       Int       @default(0)
   productScope    String
   groupScope      String
-  minOrderDzd     Int
+  minOrderDzd     Decimal
+  currency        String       @default("DZD")
   active          Boolean   @default(true)
   createdAt       DateTime  @default(now())
   updatedAt       temporal.UpdatedAt

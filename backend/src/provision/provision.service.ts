@@ -360,7 +360,7 @@ export class ProvisionService {
                 sshPort: 22,
                 status: 'Active',
                 powerState: 'Running',
-                priceDzd: input.priceDzd,
+                priceDzd: String(input.priceDzd),
                 renewsAt: input.renewsAt,
                 backupSchedule: input.vps.backupSchedule,
               });

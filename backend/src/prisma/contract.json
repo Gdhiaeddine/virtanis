@@ -1542,6 +1542,13 @@
                   "kind": "scalar"
                 }
               },
+              "currency": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
               "description": {
                 "nullable": true,
                 "type": {
@@ -1580,7 +1587,7 @@
               "priceDzd": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/integer@1",
+                  "codecId": "sqlite/decimal@1",
                   "kind": "scalar"
                 }
               },
@@ -1627,6 +1634,9 @@
                 },
                 "createdAt": {
                   "column": "createdAt"
+                },
+                "currency": {
+                  "column": "currency"
                 },
                 "description": {
                   "column": "description"
@@ -1852,6 +1862,13 @@
                   "kind": "scalar"
                 }
               },
+              "currency": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
               "email": {
                 "nullable": false,
                 "type": {
@@ -1932,7 +1949,7 @@
               "totalSpendingDzd": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/integer@1",
+                  "codecId": "sqlite/decimal@1",
                   "kind": "scalar"
                 }
               },
@@ -1961,6 +1978,9 @@
                 },
                 "createdAt": {
                   "column": "createdAt"
+                },
+                "currency": {
+                  "column": "currency"
                 },
                 "email": {
                   "column": "email"
@@ -2123,6 +2143,13 @@
                   "kind": "scalar"
                 }
               },
+              "currency": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
               "customerId": {
                 "nullable": false,
                 "type": {
@@ -2189,7 +2216,7 @@
               "purchasePriceDzd": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/integer@1",
+                  "codecId": "sqlite/decimal@1",
                   "kind": "scalar"
                 }
               },
@@ -2217,14 +2244,14 @@
               "renewalPriceDzd": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/integer@1",
+                  "codecId": "sqlite/decimal@1",
                   "kind": "scalar"
                 }
               },
               "sellingPriceDzd": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/integer@1",
+                  "codecId": "sqlite/decimal@1",
                   "kind": "scalar"
                 }
               },
@@ -2251,6 +2278,9 @@
                 },
                 "createdAt": {
                   "column": "createdAt"
+                },
+                "currency": {
+                  "column": "currency"
                 },
                 "customerId": {
                   "column": "customerId"
@@ -2313,7 +2343,7 @@
               "amountDzd": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/integer@1",
+                  "codecId": "sqlite/decimal@1",
                   "kind": "scalar"
                 }
               },
@@ -2321,6 +2351,13 @@
                 "nullable": false,
                 "type": {
                   "codecId": "sqlite/datetime@1",
+                  "kind": "scalar"
+                }
+              },
+              "currency": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
                   "kind": "scalar"
                 }
               },
@@ -2390,14 +2427,14 @@
               "subtotalDzd": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/integer@1",
+                  "codecId": "sqlite/decimal@1",
                   "kind": "scalar"
                 }
               },
               "taxDzd": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/integer@1",
+                  "codecId": "sqlite/decimal@1",
                   "kind": "scalar"
                 }
               },
@@ -2417,6 +2454,9 @@
                 },
                 "createdAt": {
                   "column": "createdAt"
+                },
+                "currency": {
+                  "column": "currency"
                 },
                 "customerId": {
                   "column": "customerId"
@@ -2464,7 +2504,7 @@
               "amountDzd": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/integer@1",
+                  "codecId": "sqlite/decimal@1",
                   "kind": "scalar"
                 }
               },
@@ -2472,6 +2512,13 @@
                 "nullable": false,
                 "type": {
                   "codecId": "sqlite/datetime@1",
+                  "kind": "scalar"
+                }
+              },
+              "currency": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
                   "kind": "scalar"
                 }
               },
@@ -2576,6 +2623,9 @@
                 "createdAt": {
                   "column": "createdAt"
                 },
+                "currency": {
+                  "column": "currency"
+                },
                 "customerId": {
                   "column": "customerId"
                 },
@@ -2650,6 +2700,13 @@
                   "kind": "scalar"
                 }
               },
+              "currency": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
               "description": {
                 "nullable": false,
                 "type": {
@@ -2688,7 +2745,7 @@
               "sellingPriceDzd": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/integer@1",
+                  "codecId": "sqlite/decimal@1",
                   "kind": "scalar"
                 }
               },
@@ -2702,7 +2759,7 @@
               "supplierCostDzd": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/integer@1",
+                  "codecId": "sqlite/decimal@1",
                   "kind": "scalar"
                 }
               },
@@ -2728,6 +2785,9 @@
                 },
                 "createdAt": {
                   "column": "createdAt"
+                },
+                "currency": {
+                  "column": "currency"
                 },
                 "description": {
                   "column": "description"
@@ -2767,6 +2827,13 @@
                 "nullable": false,
                 "type": {
                   "codecId": "sqlite/datetime@1",
+                  "kind": "scalar"
+                }
+              },
+              "currency": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
                   "kind": "scalar"
                 }
               },
@@ -2843,7 +2910,7 @@
               "sellingPriceDzd": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/integer@1",
+                  "codecId": "sqlite/decimal@1",
                   "kind": "scalar"
                 }
               },
@@ -2878,7 +2945,7 @@
               "supplierCostDzd": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/integer@1",
+                  "codecId": "sqlite/decimal@1",
                   "kind": "scalar"
                 }
               },
@@ -2902,6 +2969,9 @@
               "fields": {
                 "createdAt": {
                   "column": "createdAt"
+                },
+                "currency": {
+                  "column": "currency"
                 },
                 "customerId": {
                   "column": "customerId"
@@ -3161,7 +3231,7 @@
               "amountDzd": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/integer@1",
+                  "codecId": "sqlite/decimal@1",
                   "kind": "scalar"
                 }
               },
@@ -3169,6 +3239,13 @@
                 "nullable": false,
                 "type": {
                   "codecId": "sqlite/datetime@1",
+                  "kind": "scalar"
+                }
+              },
+              "currency": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
                   "kind": "scalar"
                 }
               },
@@ -3238,6 +3315,9 @@
                 "createdAt": {
                   "column": "createdAt"
                 },
+                "currency": {
+                  "column": "currency"
+                },
                 "customerName": {
                   "column": "customerName"
                 },
@@ -3280,6 +3360,13 @@
                 "nullable": false,
                 "type": {
                   "codecId": "sqlite/datetime@1",
+                  "kind": "scalar"
+                }
+              },
+              "currency": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
                   "kind": "scalar"
                 }
               },
@@ -3370,7 +3457,7 @@
               "sellingPriceDzd": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/integer@1",
+                  "codecId": "sqlite/decimal@1",
                   "kind": "scalar"
                 }
               },
@@ -3391,7 +3478,7 @@
               "supplierCostDzd": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/integer@1",
+                  "codecId": "sqlite/decimal@1",
                   "kind": "scalar"
                 }
               },
@@ -3411,6 +3498,9 @@
                 },
                 "createdAt": {
                   "column": "createdAt"
+                },
+                "currency": {
+                  "column": "currency"
                 },
                 "customerId": {
                   "column": "customerId"
@@ -4099,6 +4189,13 @@
                   "kind": "scalar"
                 }
               },
+              "currency": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
               "customerGroups": {
                 "nullable": true,
                 "type": {
@@ -4123,7 +4220,7 @@
               "discountValue": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/real@1",
+                  "codecId": "sqlite/decimal@1",
                   "kind": "scalar"
                 }
               },
@@ -4151,7 +4248,7 @@
               "minOrderDzd": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/integer@1",
+                  "codecId": "sqlite/decimal@1",
                   "kind": "scalar"
                 }
               },
@@ -4212,6 +4309,9 @@
                 },
                 "createdAt": {
                   "column": "createdAt"
+                },
+                "currency": {
+                  "column": "currency"
                 },
                 "customerGroups": {
                   "column": "customerGroups"
@@ -4283,6 +4383,13 @@
                   "kind": "scalar"
                 }
               },
+              "currency": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
               "discountType": {
                 "nullable": false,
                 "type": {
@@ -4293,7 +4400,7 @@
               "discountValue": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/real@1",
+                  "codecId": "sqlite/decimal@1",
                   "kind": "scalar"
                 }
               },
@@ -4321,7 +4428,7 @@
               "minOrderDzd": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/integer@1",
+                  "codecId": "sqlite/decimal@1",
                   "kind": "scalar"
                 }
               },
@@ -4373,6 +4480,9 @@
                 "createdAt": {
                   "column": "createdAt"
                 },
+                "currency": {
+                  "column": "currency"
+                },
                 "discountType": {
                   "column": "discountType"
                 },
@@ -4416,7 +4526,7 @@
               "amountDzd": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/integer@1",
+                  "codecId": "sqlite/decimal@1",
                   "kind": "scalar"
                 }
               },
@@ -4442,6 +4552,13 @@
                 }
               },
               "creditNoteNumber": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "currency": {
                 "nullable": false,
                 "type": {
                   "codecId": "sqlite/text@1",
@@ -4545,6 +4662,9 @@
                 },
                 "creditNoteNumber": {
                   "column": "creditNoteNumber"
+                },
+                "currency": {
+                  "column": "currency"
                 },
                 "id": {
                   "column": "id"
@@ -5386,6 +5506,13 @@
                   "kind": "scalar"
                 }
               },
+              "currency": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
               "expiresAt": {
                 "nullable": false,
                 "type": {
@@ -5438,7 +5565,7 @@
               "renewalPriceDzd": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/integer@1",
+                  "codecId": "sqlite/decimal@1",
                   "kind": "scalar"
                 }
               },
@@ -5542,6 +5669,9 @@
                 "createdAt": {
                   "column": "createdAt"
                 },
+                "currency": {
+                  "column": "currency"
+                },
                 "expiresAt": {
                   "column": "expiresAt"
                 },
@@ -5601,6 +5731,13 @@
                   "kind": "scalar"
                 }
               },
+              "currency": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
               "dnsManagement": {
                 "nullable": false,
                 "type": {
@@ -5646,14 +5783,14 @@
               "registerPriceDzd": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/integer@1",
+                  "codecId": "sqlite/decimal@1",
                   "kind": "scalar"
                 }
               },
               "renewPriceDzd": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/integer@1",
+                  "codecId": "sqlite/decimal@1",
                   "kind": "scalar"
                 }
               },
@@ -5667,7 +5804,7 @@
               "transferPriceDzd": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/integer@1",
+                  "codecId": "sqlite/decimal@1",
                   "kind": "scalar"
                 }
               },
@@ -5708,6 +5845,9 @@
               "fields": {
                 "createdAt": {
                   "column": "createdAt"
+                },
+                "currency": {
+                  "column": "currency"
                 },
                 "dnsManagement": {
                   "column": "dnsManagement"
@@ -7071,6 +7211,13 @@
                   "kind": "scalar"
                 }
               },
+              "currency": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
               "description": {
                 "nullable": false,
                 "type": {
@@ -7157,21 +7304,21 @@
               "subtotalDzd": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/integer@1",
+                  "codecId": "sqlite/decimal@1",
                   "kind": "scalar"
                 }
               },
               "taxDzd": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/integer@1",
+                  "codecId": "sqlite/decimal@1",
                   "kind": "scalar"
                 }
               },
               "totalDzd": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/integer@1",
+                  "codecId": "sqlite/decimal@1",
                   "kind": "scalar"
                 }
               },
@@ -7265,6 +7412,9 @@
                 "createdAt": {
                   "column": "createdAt"
                 },
+                "currency": {
+                  "column": "currency"
+                },
                 "description": {
                   "column": "description"
                 },
@@ -7330,6 +7480,13 @@
                   "kind": "scalar"
                 }
               },
+              "currency": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
               "description": {
                 "nullable": false,
                 "type": {
@@ -7375,21 +7532,21 @@
               "taxDzd": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/integer@1",
+                  "codecId": "sqlite/decimal@1",
                   "kind": "scalar"
                 }
               },
               "totalDzd": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/integer@1",
+                  "codecId": "sqlite/decimal@1",
                   "kind": "scalar"
                 }
               },
               "unitPriceDzd": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/integer@1",
+                  "codecId": "sqlite/decimal@1",
                   "kind": "scalar"
                 }
               }
@@ -7416,6 +7573,9 @@
               "fields": {
                 "createdAt": {
                   "column": "createdAt"
+                },
+                "currency": {
+                  "column": "currency"
                 },
                 "description": {
                   "column": "description"
@@ -7862,6 +8022,13 @@
                   "kind": "scalar"
                 }
               },
+              "currency": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
               "domainName": {
                 "nullable": true,
                 "type": {
@@ -7879,7 +8046,7 @@
               "domainPriceDzd": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/integer@1",
+                  "codecId": "sqlite/decimal@1",
                   "kind": "scalar"
                 }
               },
@@ -7975,7 +8142,7 @@
               "totalAmountDzd": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/integer@1",
+                  "codecId": "sqlite/decimal@1",
                   "kind": "scalar"
                 }
               },
@@ -8074,6 +8241,9 @@
                 "createdAt": {
                   "column": "createdAt"
                 },
+                "currency": {
+                  "column": "currency"
+                },
                 "domainName": {
                   "column": "domainName"
                 },
@@ -8149,6 +8319,13 @@
                   "kind": "scalar"
                 }
               },
+              "currency": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
               "domainName": {
                 "nullable": true,
                 "type": {
@@ -8201,14 +8378,14 @@
               "totalPriceDzd": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/integer@1",
+                  "codecId": "sqlite/decimal@1",
                   "kind": "scalar"
                 }
               },
               "unitPriceDzd": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/integer@1",
+                  "codecId": "sqlite/decimal@1",
                   "kind": "scalar"
                 }
               }
@@ -8238,6 +8415,9 @@
                 },
                 "createdAt": {
                   "column": "createdAt"
+                },
+                "currency": {
+                  "column": "currency"
                 },
                 "domainName": {
                   "column": "domainName"
@@ -8364,7 +8544,7 @@
               "amountDzd": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/integer@1",
+                  "codecId": "sqlite/decimal@1",
                   "kind": "scalar"
                 }
               },
@@ -8621,7 +8801,7 @@
               "amountDzd": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/integer@1",
+                  "codecId": "sqlite/decimal@1",
                   "kind": "scalar"
                 }
               },
@@ -8643,6 +8823,13 @@
                 "nullable": true,
                 "type": {
                   "codecId": "sqlite/datetime@1",
+                  "kind": "scalar"
+                }
+              },
+              "currency": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
                   "kind": "scalar"
                 }
               },
@@ -8734,6 +8921,9 @@
                 "completedAt": {
                   "column": "completedAt"
                 },
+                "currency": {
+                  "column": "currency"
+                },
                 "id": {
                   "column": "id"
                 },
@@ -8765,7 +8955,7 @@
               "amountDzd": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/integer@1",
+                  "codecId": "sqlite/decimal@1",
                   "kind": "scalar"
                 }
               },
@@ -8773,6 +8963,13 @@
                 "nullable": false,
                 "type": {
                   "codecId": "sqlite/datetime@1",
+                  "kind": "scalar"
+                }
+              },
+              "currency": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
                   "kind": "scalar"
                 }
               },
@@ -8921,6 +9118,9 @@
                 "createdAt": {
                   "column": "createdAt"
                 },
+                "currency": {
+                  "column": "currency"
+                },
                 "customerId": {
                   "column": "customerId"
                 },
@@ -8979,7 +9179,7 @@
               "amountDzd": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/integer@1",
+                  "codecId": "sqlite/decimal@1",
                   "kind": "scalar"
                 }
               },
@@ -8987,6 +9187,13 @@
                 "nullable": false,
                 "type": {
                   "codecId": "sqlite/datetime@1",
+                  "kind": "scalar"
+                }
+              },
+              "currency": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
                   "kind": "scalar"
                 }
               },
@@ -9076,6 +9283,9 @@
                 },
                 "createdAt": {
                   "column": "createdAt"
+                },
+                "currency": {
+                  "column": "currency"
                 },
                 "customerId": {
                   "column": "customerId"
@@ -9406,6 +9616,13 @@
                   "kind": "scalar"
                 }
               },
+              "currency": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
               "id": {
                 "nullable": false,
                 "type": {
@@ -9416,14 +9633,14 @@
               "newPriceDzd": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/integer@1",
+                  "codecId": "sqlite/decimal@1",
                   "kind": "scalar"
                 }
               },
               "oldPriceDzd": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/integer@1",
+                  "codecId": "sqlite/decimal@1",
                   "kind": "scalar"
                 }
               },
@@ -9468,6 +9685,9 @@
                 "changedBy": {
                   "column": "changedBy"
                 },
+                "currency": {
+                  "column": "currency"
+                },
                 "id": {
                   "column": "id"
                 },
@@ -9493,7 +9713,7 @@
               "basePriceDzd": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/integer@1",
+                  "codecId": "sqlite/decimal@1",
                   "kind": "scalar"
                 }
               },
@@ -9984,6 +10204,13 @@
                   "kind": "scalar"
                 }
               },
+              "currency": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
               "customerGroups": {
                 "nullable": true,
                 "type": {
@@ -10008,7 +10235,7 @@
               "discountValue": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/real@1",
+                  "codecId": "sqlite/decimal@1",
                   "kind": "scalar"
                 }
               },
@@ -10073,6 +10300,9 @@
                 },
                 "createdAt": {
                   "column": "createdAt"
+                },
+                "currency": {
+                  "column": "currency"
                 },
                 "customerGroups": {
                   "column": "customerGroups"
@@ -10678,7 +10908,7 @@
               "amountDzd": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/integer@1",
+                  "codecId": "sqlite/decimal@1",
                   "kind": "scalar"
                 }
               },
@@ -10686,6 +10916,13 @@
                 "nullable": false,
                 "type": {
                   "codecId": "sqlite/datetime@1",
+                  "kind": "scalar"
+                }
+              },
+              "currency": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
                   "kind": "scalar"
                 }
               },
@@ -10792,6 +11029,9 @@
                 },
                 "createdAt": {
                   "column": "createdAt"
+                },
+                "currency": {
+                  "column": "currency"
                 },
                 "customerName": {
                   "column": "customerName"
@@ -12260,6 +12500,13 @@
                   "kind": "scalar"
                 }
               },
+              "currency": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
               "databasesLimit": {
                 "nullable": false,
                 "type": {
@@ -12361,7 +12608,7 @@
               "priceDzd": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/integer@1",
+                  "codecId": "sqlite/decimal@1",
                   "kind": "scalar"
                 }
               },
@@ -12527,6 +12774,9 @@
                 },
                 "createdAt": {
                   "column": "createdAt"
+                },
+                "currency": {
+                  "column": "currency"
                 },
                 "databasesLimit": {
                   "column": "databasesLimit"
@@ -13289,7 +13539,7 @@
               "amountDzd": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/integer@1",
+                  "codecId": "sqlite/decimal@1",
                   "kind": "scalar"
                 }
               },
@@ -13297,6 +13547,13 @@
                 "nullable": false,
                 "type": {
                   "codecId": "sqlite/datetime@1",
+                  "kind": "scalar"
+                }
+              },
+              "currency": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
                   "kind": "scalar"
                 }
               },
@@ -13418,6 +13675,9 @@
                 },
                 "createdAt": {
                   "column": "createdAt"
+                },
+                "currency": {
+                  "column": "currency"
                 },
                 "date": {
                   "column": "date"
@@ -14287,6 +14547,13 @@
                   "kind": "scalar"
                 }
               },
+              "currency": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
               "diskGb": {
                 "nullable": false,
                 "type": {
@@ -14353,7 +14620,7 @@
               "priceDzd": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/integer@1",
+                  "codecId": "sqlite/decimal@1",
                   "kind": "scalar"
                 }
               },
@@ -14485,6 +14752,9 @@
                 },
                 "createdAt": {
                   "column": "createdAt"
+                },
+                "currency": {
+                  "column": "currency"
                 },
                 "diskGb": {
                   "column": "diskGb"
@@ -14753,6 +15023,15 @@
                   },
                   "nullable": false
                 },
+                "currency": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "DZD"
+                  },
+                  "nullable": false
+                },
                 "description": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
@@ -14783,8 +15062,8 @@
                   "nullable": false
                 },
                 "priceDzd": {
-                  "codecId": "sqlite/integer@1",
-                  "dataType": "sqlite/integer",
+                  "codecId": "sqlite/decimal@1",
+                  "dataType": "sqlite/decimal",
                   "nullable": false
                 },
                 "productId": {
@@ -15027,6 +15306,15 @@
                   },
                   "nullable": false
                 },
+                "currency": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "DZD"
+                  },
+                  "nullable": false
+                },
                 "email": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
@@ -15095,8 +15383,8 @@
                   "nullable": false
                 },
                 "totalSpendingDzd": {
-                  "codecId": "sqlite/integer@1",
-                  "dataType": "sqlite/integer",
+                  "codecId": "sqlite/decimal@1",
+                  "dataType": "sqlite/decimal",
                   "default": {
                     "kind": "literal",
                     "value": "0"
@@ -15239,6 +15527,15 @@
                   },
                   "nullable": false
                 },
+                "currency": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "DZD"
+                  },
+                  "nullable": false
+                },
                 "customerId": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
@@ -15289,8 +15586,8 @@
                   "nullable": false
                 },
                 "purchasePriceDzd": {
-                  "codecId": "sqlite/integer@1",
-                  "dataType": "sqlite/integer",
+                  "codecId": "sqlite/decimal@1",
+                  "dataType": "sqlite/decimal",
                   "nullable": false
                 },
                 "registeredAt": {
@@ -15309,13 +15606,13 @@
                   "nullable": false
                 },
                 "renewalPriceDzd": {
-                  "codecId": "sqlite/integer@1",
-                  "dataType": "sqlite/integer",
+                  "codecId": "sqlite/decimal@1",
+                  "dataType": "sqlite/decimal",
                   "nullable": false
                 },
                 "sellingPriceDzd": {
-                  "codecId": "sqlite/integer@1",
-                  "dataType": "sqlite/integer",
+                  "codecId": "sqlite/decimal@1",
+                  "dataType": "sqlite/decimal",
                   "nullable": false
                 },
                 "status": {
@@ -15366,8 +15663,8 @@
             "AdminInvoice": {
               "columns": {
                 "amountDzd": {
-                  "codecId": "sqlite/integer@1",
-                  "dataType": "sqlite/integer",
+                  "codecId": "sqlite/decimal@1",
+                  "dataType": "sqlite/decimal",
                   "nullable": false
                 },
                 "createdAt": {
@@ -15376,6 +15673,15 @@
                   "default": {
                     "expression": "now()",
                     "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "currency": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "DZD"
                   },
                   "nullable": false
                 },
@@ -15429,13 +15735,13 @@
                   "nullable": false
                 },
                 "subtotalDzd": {
-                  "codecId": "sqlite/integer@1",
-                  "dataType": "sqlite/integer",
+                  "codecId": "sqlite/decimal@1",
+                  "dataType": "sqlite/decimal",
                   "nullable": false
                 },
                 "taxDzd": {
-                  "codecId": "sqlite/integer@1",
-                  "dataType": "sqlite/integer",
+                  "codecId": "sqlite/decimal@1",
+                  "dataType": "sqlite/decimal",
                   "default": {
                     "kind": "literal",
                     "value": "0"
@@ -15483,8 +15789,8 @@
             "AdminOrder": {
               "columns": {
                 "amountDzd": {
-                  "codecId": "sqlite/integer@1",
-                  "dataType": "sqlite/integer",
+                  "codecId": "sqlite/decimal@1",
+                  "dataType": "sqlite/decimal",
                   "nullable": false
                 },
                 "createdAt": {
@@ -15493,6 +15799,15 @@
                   "default": {
                     "expression": "now()",
                     "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "currency": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "DZD"
                   },
                   "nullable": false
                 },
@@ -15636,6 +15951,15 @@
                   },
                   "nullable": false
                 },
+                "currency": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "DZD"
+                  },
+                  "nullable": false
+                },
                 "description": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
@@ -15670,8 +15994,8 @@
                   "nullable": false
                 },
                 "sellingPriceDzd": {
-                  "codecId": "sqlite/integer@1",
-                  "dataType": "sqlite/integer",
+                  "codecId": "sqlite/decimal@1",
+                  "dataType": "sqlite/decimal",
                   "nullable": false
                 },
                 "specsSummary": {
@@ -15680,8 +16004,8 @@
                   "nullable": false
                 },
                 "supplierCostDzd": {
-                  "codecId": "sqlite/integer@1",
-                  "dataType": "sqlite/integer",
+                  "codecId": "sqlite/decimal@1",
+                  "dataType": "sqlite/decimal",
                   "nullable": false
                 },
                 "updatedAt": {
@@ -15724,6 +16048,15 @@
                   "default": {
                     "expression": "now()",
                     "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "currency": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "DZD"
                   },
                   "nullable": false
                 },
@@ -15782,8 +16115,8 @@
                   "nullable": false
                 },
                 "sellingPriceDzd": {
-                  "codecId": "sqlite/integer@1",
-                  "dataType": "sqlite/integer",
+                  "codecId": "sqlite/decimal@1",
+                  "dataType": "sqlite/decimal",
                   "nullable": false
                 },
                 "serverName": {
@@ -15807,8 +16140,8 @@
                   "nullable": false
                 },
                 "supplierCostDzd": {
-                  "codecId": "sqlite/integer@1",
-                  "dataType": "sqlite/integer",
+                  "codecId": "sqlite/decimal@1",
+                  "dataType": "sqlite/decimal",
                   "nullable": false
                 },
                 "type": {
@@ -16025,8 +16358,8 @@
             "AdminTransaction": {
               "columns": {
                 "amountDzd": {
-                  "codecId": "sqlite/integer@1",
-                  "dataType": "sqlite/integer",
+                  "codecId": "sqlite/decimal@1",
+                  "dataType": "sqlite/decimal",
                   "nullable": false
                 },
                 "createdAt": {
@@ -16035,6 +16368,15 @@
                   "default": {
                     "expression": "now()",
                     "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "currency": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "DZD"
                   },
                   "nullable": false
                 },
@@ -16125,6 +16467,15 @@
                   },
                   "nullable": false
                 },
+                "currency": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "DZD"
+                  },
+                  "nullable": false
+                },
                 "customerId": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
@@ -16190,8 +16541,8 @@
                   "nullable": false
                 },
                 "sellingPriceDzd": {
-                  "codecId": "sqlite/integer@1",
-                  "dataType": "sqlite/integer",
+                  "codecId": "sqlite/decimal@1",
+                  "dataType": "sqlite/decimal",
                   "nullable": false
                 },
                 "status": {
@@ -16205,8 +16556,8 @@
                   "nullable": false
                 },
                 "supplierCostDzd": {
-                  "codecId": "sqlite/integer@1",
-                  "dataType": "sqlite/integer",
+                  "codecId": "sqlite/decimal@1",
+                  "dataType": "sqlite/decimal",
                   "nullable": false
                 },
                 "updatedAt": {
@@ -16811,6 +17162,15 @@
                   },
                   "nullable": false
                 },
+                "currency": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "DZD"
+                  },
+                  "nullable": false
+                },
                 "customerGroups": {
                   "codecId": "sqlite/json@1",
                   "dataType": "sqlite/json",
@@ -16827,8 +17187,8 @@
                   "nullable": false
                 },
                 "discountValue": {
-                  "codecId": "sqlite/real@1",
-                  "dataType": "sqlite/real",
+                  "codecId": "sqlite/decimal@1",
+                  "dataType": "sqlite/decimal",
                   "nullable": false
                 },
                 "id": {
@@ -16855,8 +17215,8 @@
                   "nullable": true
                 },
                 "minOrderDzd": {
-                  "codecId": "sqlite/integer@1",
-                  "dataType": "sqlite/integer",
+                  "codecId": "sqlite/decimal@1",
+                  "dataType": "sqlite/decimal",
                   "default": {
                     "kind": "literal",
                     "value": "0"
@@ -16961,14 +17321,23 @@
                   },
                   "nullable": false
                 },
+                "currency": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "DZD"
+                  },
+                  "nullable": false
+                },
                 "discountType": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
                   "nullable": false
                 },
                 "discountValue": {
-                  "codecId": "sqlite/real@1",
-                  "dataType": "sqlite/real",
+                  "codecId": "sqlite/decimal@1",
+                  "dataType": "sqlite/decimal",
                   "nullable": false
                 },
                 "groupScope": {
@@ -16991,8 +17360,8 @@
                   "nullable": false
                 },
                 "minOrderDzd": {
-                  "codecId": "sqlite/integer@1",
-                  "dataType": "sqlite/integer",
+                  "codecId": "sqlite/decimal@1",
+                  "dataType": "sqlite/decimal",
                   "nullable": false
                 },
                 "productScope": {
@@ -17057,8 +17426,8 @@
             "CreditNote": {
               "columns": {
                 "amountDzd": {
-                  "codecId": "sqlite/integer@1",
-                  "dataType": "sqlite/integer",
+                  "codecId": "sqlite/decimal@1",
+                  "dataType": "sqlite/decimal",
                   "nullable": false
                 },
                 "appliedAt": {
@@ -17083,6 +17452,15 @@
                 "creditNoteNumber": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "currency": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "DZD"
+                  },
                   "nullable": false
                 },
                 "id": {
@@ -17875,6 +18253,15 @@
                   },
                   "nullable": false
                 },
+                "currency": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "DZD"
+                  },
+                  "nullable": false
+                },
                 "expiresAt": {
                   "codecId": "sqlite/datetime@1",
                   "dataType": "sqlite/datetime",
@@ -17919,8 +18306,8 @@
                   "nullable": false
                 },
                 "renewalPriceDzd": {
-                  "codecId": "sqlite/integer@1",
-                  "dataType": "sqlite/integer",
+                  "codecId": "sqlite/decimal@1",
+                  "dataType": "sqlite/decimal",
                   "nullable": false
                 },
                 "status": {
@@ -18083,6 +18470,15 @@
                   },
                   "nullable": false
                 },
+                "currency": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "DZD"
+                  },
+                  "nullable": false
+                },
                 "dnsManagement": {
                   "codecId": "sqlite/boolean@1",
                   "dataType": "sqlite/boolean",
@@ -18130,13 +18526,13 @@
                   "nullable": false
                 },
                 "registerPriceDzd": {
-                  "codecId": "sqlite/integer@1",
-                  "dataType": "sqlite/integer",
+                  "codecId": "sqlite/decimal@1",
+                  "dataType": "sqlite/decimal",
                   "nullable": false
                 },
                 "renewPriceDzd": {
-                  "codecId": "sqlite/integer@1",
-                  "dataType": "sqlite/integer",
+                  "codecId": "sqlite/decimal@1",
+                  "dataType": "sqlite/decimal",
                   "nullable": false
                 },
                 "tld": {
@@ -18145,8 +18541,8 @@
                   "nullable": false
                 },
                 "transferPriceDzd": {
-                  "codecId": "sqlite/integer@1",
-                  "dataType": "sqlite/integer",
+                  "codecId": "sqlite/decimal@1",
+                  "dataType": "sqlite/decimal",
                   "nullable": false
                 },
                 "updatedAt": {
@@ -19319,6 +19715,15 @@
                   },
                   "nullable": false
                 },
+                "currency": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "DZD"
+                  },
+                  "nullable": false
+                },
                 "description": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
@@ -19389,13 +19794,13 @@
                   }
                 },
                 "subtotalDzd": {
-                  "codecId": "sqlite/integer@1",
-                  "dataType": "sqlite/integer",
+                  "codecId": "sqlite/decimal@1",
+                  "dataType": "sqlite/decimal",
                   "nullable": false
                 },
                 "taxDzd": {
-                  "codecId": "sqlite/integer@1",
-                  "dataType": "sqlite/integer",
+                  "codecId": "sqlite/decimal@1",
+                  "dataType": "sqlite/decimal",
                   "default": {
                     "kind": "literal",
                     "value": "0"
@@ -19403,8 +19808,8 @@
                   "nullable": false
                 },
                 "totalDzd": {
-                  "codecId": "sqlite/integer@1",
-                  "dataType": "sqlite/integer",
+                  "codecId": "sqlite/decimal@1",
+                  "dataType": "sqlite/decimal",
                   "nullable": false
                 },
                 "updatedAt": {
@@ -19535,6 +19940,15 @@
                   },
                   "nullable": false
                 },
+                "currency": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "DZD"
+                  },
+                  "nullable": false
+                },
                 "description": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
@@ -19574,8 +19988,8 @@
                   "nullable": false
                 },
                 "taxDzd": {
-                  "codecId": "sqlite/integer@1",
-                  "dataType": "sqlite/integer",
+                  "codecId": "sqlite/decimal@1",
+                  "dataType": "sqlite/decimal",
                   "default": {
                     "kind": "literal",
                     "value": "0"
@@ -19583,13 +19997,13 @@
                   "nullable": false
                 },
                 "totalDzd": {
-                  "codecId": "sqlite/integer@1",
-                  "dataType": "sqlite/integer",
+                  "codecId": "sqlite/decimal@1",
+                  "dataType": "sqlite/decimal",
                   "nullable": false
                 },
                 "unitPriceDzd": {
-                  "codecId": "sqlite/integer@1",
-                  "dataType": "sqlite/integer",
+                  "codecId": "sqlite/decimal@1",
+                  "dataType": "sqlite/decimal",
                   "nullable": false
                 }
               },
@@ -20019,6 +20433,15 @@
                   },
                   "nullable": false
                 },
+                "currency": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "DZD"
+                  },
+                  "nullable": false
+                },
                 "domainName": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
@@ -20030,8 +20453,8 @@
                   "nullable": false
                 },
                 "domainPriceDzd": {
-                  "codecId": "sqlite/integer@1",
-                  "dataType": "sqlite/integer",
+                  "codecId": "sqlite/decimal@1",
+                  "dataType": "sqlite/decimal",
                   "default": {
                     "kind": "literal",
                     "value": "0"
@@ -20114,8 +20537,8 @@
                   }
                 },
                 "totalAmountDzd": {
-                  "codecId": "sqlite/integer@1",
-                  "dataType": "sqlite/integer",
+                  "codecId": "sqlite/decimal@1",
+                  "dataType": "sqlite/decimal",
                   "nullable": false
                 },
                 "updatedAt": {
@@ -20243,6 +20666,15 @@
                   },
                   "nullable": false
                 },
+                "currency": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "DZD"
+                  },
+                  "nullable": false
+                },
                 "domainName": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
@@ -20283,13 +20715,13 @@
                   "nullable": false
                 },
                 "totalPriceDzd": {
-                  "codecId": "sqlite/integer@1",
-                  "dataType": "sqlite/integer",
+                  "codecId": "sqlite/decimal@1",
+                  "dataType": "sqlite/decimal",
                   "nullable": false
                 },
                 "unitPriceDzd": {
-                  "codecId": "sqlite/integer@1",
-                  "dataType": "sqlite/integer",
+                  "codecId": "sqlite/decimal@1",
+                  "dataType": "sqlite/decimal",
                   "nullable": false
                 }
               },
@@ -20437,8 +20869,8 @@
             "Payment": {
               "columns": {
                 "amountDzd": {
-                  "codecId": "sqlite/integer@1",
-                  "dataType": "sqlite/integer",
+                  "codecId": "sqlite/decimal@1",
+                  "dataType": "sqlite/decimal",
                   "nullable": false
                 },
                 "createdAt": {
@@ -20643,8 +21075,8 @@
             "PaymentAttempt": {
               "columns": {
                 "amountDzd": {
-                  "codecId": "sqlite/integer@1",
-                  "dataType": "sqlite/integer",
+                  "codecId": "sqlite/decimal@1",
+                  "dataType": "sqlite/decimal",
                   "nullable": false
                 },
                 "attemptNumber": {
@@ -20665,6 +21097,15 @@
                   "codecId": "sqlite/datetime@1",
                   "dataType": "sqlite/datetime",
                   "nullable": true
+                },
+                "currency": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "DZD"
+                  },
+                  "nullable": false
                 },
                 "id": {
                   "codecId": "sqlite/text@1",
@@ -20758,8 +21199,8 @@
             "PaymentVerification": {
               "columns": {
                 "amountDzd": {
-                  "codecId": "sqlite/integer@1",
-                  "dataType": "sqlite/integer",
+                  "codecId": "sqlite/decimal@1",
+                  "dataType": "sqlite/decimal",
                   "nullable": false
                 },
                 "createdAt": {
@@ -20768,6 +21209,15 @@
                   "default": {
                     "expression": "now()",
                     "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "currency": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "DZD"
                   },
                   "nullable": false
                 },
@@ -20928,8 +21378,8 @@
             "PaymentVerificationItem": {
               "columns": {
                 "amountDzd": {
-                  "codecId": "sqlite/integer@1",
-                  "dataType": "sqlite/integer",
+                  "codecId": "sqlite/decimal@1",
+                  "dataType": "sqlite/decimal",
                   "nullable": false
                 },
                 "createdAt": {
@@ -20938,6 +21388,15 @@
                   "default": {
                     "expression": "now()",
                     "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "currency": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "DZD"
                   },
                   "nullable": false
                 },
@@ -21232,19 +21691,28 @@
                   "dataType": "sqlite/text",
                   "nullable": true
                 },
+                "currency": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "DZD"
+                  },
+                  "nullable": false
+                },
                 "id": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
                   "nullable": false
                 },
                 "newPriceDzd": {
-                  "codecId": "sqlite/integer@1",
-                  "dataType": "sqlite/integer",
+                  "codecId": "sqlite/decimal@1",
+                  "dataType": "sqlite/decimal",
                   "nullable": false
                 },
                 "oldPriceDzd": {
-                  "codecId": "sqlite/integer@1",
-                  "dataType": "sqlite/integer",
+                  "codecId": "sqlite/decimal@1",
+                  "dataType": "sqlite/decimal",
                   "nullable": false
                 },
                 "productId": {
@@ -21308,8 +21776,8 @@
             "Product": {
               "columns": {
                 "basePriceDzd": {
-                  "codecId": "sqlite/integer@1",
-                  "dataType": "sqlite/integer",
+                  "codecId": "sqlite/decimal@1",
+                  "dataType": "sqlite/decimal",
                   "nullable": false
                 },
                 "billingPeriod": {
@@ -21641,6 +22109,15 @@
                   },
                   "nullable": false
                 },
+                "currency": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "DZD"
+                  },
+                  "nullable": false
+                },
                 "customerGroups": {
                   "codecId": "sqlite/json@1",
                   "dataType": "sqlite/json",
@@ -21657,8 +22134,8 @@
                   "nullable": false
                 },
                 "discountValue": {
-                  "codecId": "sqlite/real@1",
-                  "dataType": "sqlite/real",
+                  "codecId": "sqlite/decimal@1",
+                  "dataType": "sqlite/decimal",
                   "nullable": false
                 },
                 "id": {
@@ -22214,8 +22691,8 @@
             "RefundRequest": {
               "columns": {
                 "amountDzd": {
-                  "codecId": "sqlite/integer@1",
-                  "dataType": "sqlite/integer",
+                  "codecId": "sqlite/decimal@1",
+                  "dataType": "sqlite/decimal",
                   "nullable": false
                 },
                 "createdAt": {
@@ -22224,6 +22701,15 @@
                   "default": {
                     "expression": "now()",
                     "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "currency": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "DZD"
                   },
                   "nullable": false
                 },
@@ -23704,6 +24190,15 @@
                   },
                   "nullable": false
                 },
+                "currency": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "DZD"
+                  },
+                  "nullable": false
+                },
                 "databasesLimit": {
                   "codecId": "sqlite/integer@1",
                   "dataType": "sqlite/integer",
@@ -23803,8 +24298,8 @@
                   "nullable": false
                 },
                 "priceDzd": {
-                  "codecId": "sqlite/integer@1",
-                  "dataType": "sqlite/integer",
+                  "codecId": "sqlite/decimal@1",
+                  "dataType": "sqlite/decimal",
                   "nullable": false
                 },
                 "renewsAt": {
@@ -24579,8 +25074,8 @@
             "Transaction": {
               "columns": {
                 "amountDzd": {
-                  "codecId": "sqlite/integer@1",
-                  "dataType": "sqlite/integer",
+                  "codecId": "sqlite/decimal@1",
+                  "dataType": "sqlite/decimal",
                   "nullable": false
                 },
                 "createdAt": {
@@ -24589,6 +25084,15 @@
                   "default": {
                     "expression": "now()",
                     "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "currency": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "DZD"
                   },
                   "nullable": false
                 },
@@ -25368,6 +25872,15 @@
                   },
                   "nullable": false
                 },
+                "currency": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "DZD"
+                  },
+                  "nullable": false
+                },
                 "diskGb": {
                   "codecId": "sqlite/integer@1",
                   "dataType": "sqlite/integer",
@@ -25426,8 +25939,8 @@
                   "nullable": false
                 },
                 "priceDzd": {
-                  "codecId": "sqlite/integer@1",
-                  "dataType": "sqlite/integer",
+                  "codecId": "sqlite/decimal@1",
+                  "dataType": "sqlite/decimal",
                   "nullable": false
                 },
                 "publicIp": {
@@ -26120,7 +26633,7 @@
         "id": "__unbound__"
       }
     },
-    "storageHash": "d6caa21d2305e0f6bd970c5680ec2c04bd6906537f12eac15fb219ab514a6ff5"
+    "storageHash": "4806203f6fc524ce69d30be79890cb816560375b11478c0d42e02e24f3ae6d79"
   },
   "execution": {
     "executionHash": "35055c74eedc3e60a7ce798ee10a67abd76c111c491c64fc2b62623379b6482a",
