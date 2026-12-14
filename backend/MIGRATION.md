@@ -300,6 +300,159 @@ npx prisma migration plan --from db --name fix_drift
 | Backup DB | `cp dev.db dev.db.backup_$(date +%s)` |
 | Restore DB | `cp dev.db.backup_<timestamp> dev.db` |
 
+## Database Backup & Restore
+
+### Overview
+
+SQLite database backups must include the main database file **plus WAL/SHM files** for point-in-time consistency. The backup scripts handle this automatically.
+
+### Backup Scripts
+
+| Script | Purpose |
+|--------|---------|
+| `scripts/db-backup.mjs` | Full backup/restore/verify/list utility |
+| `scripts/scheduled-backup.mjs` | Cron-friendly wrapper with retention |
+
+### Commands
+
+```bash
+# Manual backup (includes WAL/SHM, creates manifest with SHA256)
+npm run db:backup
+# or directly:
+node scripts/db-backup.mjs backup [--compress] [--retention N]
+
+# List available backups
+node scripts/db-backup.mjs list
+
+# Verify backup integrity (hash + optional sqlite3 integrity_check)
+node scripts/db-backup.mjs verify <backup-file>
+
+# Restore from backup (verifies hash, restores WAL/SHM)
+node scripts/db-backup.mjs restore <backup-file>
+
+# Scheduled backup (for cron/systemd)
+node scripts/scheduled-backup.mjs [--compress] [--retention N]
+```
+
+### Backup Package Structure
+
+Each backup creates:
+```
+dev.db.backup_<timestamp>.sqlite          # Main database
+dev.db.backup_<timestamp>.sqlite-wal      # WAL file (if active)
+dev.db.backup_<timestamp>.sqlite-shm      # SHM file (if active)
+dev.db.backup_<timestamp>.sqlite.manifest.json  # SHA256 hashes + metadata
+```
+
+With `--compress`, all files are gzipped (`.gz`).
+
+### Retention Policy
+
+- Default: 10 most recent backups
+- Configurable via `--retention N`
+- Oldest backups deleted automatically (including WAL/SHM/manifest)
+
+### Verification
+
+The `verify` command:
+1. Computes SHA256 of backup file
+2. Compares against manifest
+3. Runs `sqlite3 PRAGMA integrity_check` (if sqlite3 available)
+
+### Restore Process
+
+1. **Stops application** (manual step - script waits 5s for confirmation)
+2. Verifies backup hash against manifest
+3. Copies main database + WAL + SHM
+4. Verifies restored database hash
+5. **Start application** (manual step)
+
+### Automation
+
+#### Cron (daily at 3 AM, keep 30 days, compressed)
+```bash
+0 3 * * * /usr/bin/node /path/to/backend/scripts/scheduled-backup.mjs --compress --retention 30
+```
+
+#### Systemd Timer
+```ini
+# /etc/systemd/system/virtanis-db-backup.service
+[Unit]
+Description=Virtanis Daily Database Backup
+
+[Service]
+Type=oneshot
+WorkingDirectory=/path/to/backend
+ExecStart=/usr/bin/node scripts/scheduled-backup.mjs --compress --retention 30
+
+# /etc/systemd/system/virtanis-db-backup.timer
+[Unit]
+Description=Daily Database Backup Timer
+
+[Timer]
+OnCalendar=daily
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+```
+
+Enable: `systemctl enable --now virtanis-db-backup.timer`
+
+### Pre-Migration Backup
+
+**Always backup before migrations:**
+
+```bash
+# Quick backup
+npm run db:backup
+
+# Or with verification
+node scripts/db-backup.mjs backup --compress --retention 30
+node scripts/db-backup.mjs list
+node scripts/db-backup.mjs verify dev.db.backup_<latest>.sqlite
+```
+
+### Emergency Recovery
+
+If database is corrupted:
+
+```bash
+# 1. List available backups
+node scripts/db-backup.mjs list
+
+# 2. Verify the backup you'll restore
+node scripts/db-backup.mjs verify dev.db.backup_<timestamp>.sqlite
+
+# 3. Stop application
+# pm2 stop all  # or systemctl stop virtanis-backend
+
+# 4. Restore
+node scripts/db-backup.mjs restore dev.db.backup_<timestamp>.sqlite
+
+# 5. Start application
+# pm2 start all  # or systemctl start virtanis-backend
+```
+
+### Package.json Scripts
+
+```json
+{
+  "db:backup": "node scripts/db-backup.mjs backup",
+  "db:restore": "node scripts/db-backup.mjs restore",
+  "db:list": "node scripts/db-backup.mjs list",
+  "db:verify": "node scripts/db-backup.mjs verify"
+}
+```
+
+### Notes
+
+- **WAL mode**: SQLite uses Write-Ahead Logging by default. Always backup `-wal` and `-shm` files for crash-consistent recovery.
+- **Manifest**: SHA256 hashes in `.manifest.json` enable tamper detection and integrity verification.
+- **No locks**: SQLite backups work without locking (copy is atomic on most filesystems).
+- **Compression**: `--compress` uses gzip -9 (maximum compression).
+- **Storage**: Store backups on separate volume/bucket for disaster recovery.
+
 ## Notes
 
 - **Never edit `contract.json` or `contract.d.ts` directly** — they are generated

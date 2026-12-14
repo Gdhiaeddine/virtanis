@@ -26,8 +26,11 @@
     "migrate:apply": "prisma db migrate",
     "migrate:status": "prisma migration status",
     "migrate:sign": "prisma db sign --contract-hash",
-    "db:backup": "node -e \"const fs=require('fs'); fs.copyFileSync('dev.db', 'dev.db.backup_' + Date.now() + '.sqlite'); console.log('Backup created')\"",
-    "db:restore": "node -e \"const fs=require('fs'); const backups=fs.readdirSync('.').filter(f=>f.startsWith('dev.db.backup_')).sort().reverse(); if(backups.length){ fs.copyFileSync(backups[0], 'dev.db'); console.log('Restored:', backups[0]) } else { console.log('No backups found') }\""
+    "db:backup": "node scripts/db-backup.mjs backup",
+    "db:restore": "node scripts/db-backup.mjs restore",
+    "db:list": "node scripts/db-backup.mjs list",
+    "db:verify": "node scripts/db-backup.mjs verify",
+    "db:scheduled": "node scripts/scheduled-backup.mjs"
   },
   "dependencies": {
     "@nestjs/bullmq": "^12.0.2",
