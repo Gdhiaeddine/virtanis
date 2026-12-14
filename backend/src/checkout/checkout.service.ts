@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import { Temporal } from 'temporal-polyfill';
 import {
   BadRequestException,
   BadGatewayException,
@@ -399,12 +400,12 @@ export class CheckoutService {
     billingPeriod: string;
     status: string;
   }): Promise<void> {
-    const now = new Date();
-    const renew = new Date(now);
+    const now = Temporal.Now.instant();
+    let renew = now;
     if (input.billingPeriod === 'year') {
-      renew.setFullYear(renew.getFullYear() + 1);
+      renew = renew.add({ years: 1 });
     } else {
-      renew.setMonth(renew.getMonth() + 1);
+      renew = renew.add({ months: 1 });
     }
 
     await this.prisma.db.transaction(async (tx) => {

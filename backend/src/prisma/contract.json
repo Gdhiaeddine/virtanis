@@ -1453,7 +1453,7 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -1538,7 +1538,7 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -1693,7 +1693,7 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -1858,7 +1858,7 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -1928,7 +1928,7 @@
               "registeredAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -2031,7 +2031,7 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -2139,7 +2139,7 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -2350,7 +2350,7 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -2511,7 +2511,7 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -2696,7 +2696,7 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -2826,7 +2826,7 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -3044,7 +3044,7 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -3238,7 +3238,7 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -3359,7 +3359,7 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -3563,14 +3563,14 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
               "expiresAt": {
                 "nullable": true,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -3605,7 +3605,7 @@
               "lastUsedAt": {
                 "nullable": true,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -3626,7 +3626,7 @@
               "revokedAt": {
                 "nullable": true,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -3764,7 +3764,7 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -3820,7 +3820,7 @@
               "timestamp": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               }
@@ -3885,7 +3885,7 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -3993,7 +3993,7 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -4021,7 +4021,7 @@
               "retentionUntil": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -4185,7 +4185,7 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -4283,14 +4283,14 @@
               "validFrom": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
               "validUntil": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               }
@@ -4379,7 +4379,7 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -4463,7 +4463,7 @@
               "validUntil": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               }
@@ -4533,7 +4533,7 @@
               "appliedAt": {
                 "nullable": true,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -4547,7 +4547,7 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -4582,7 +4582,7 @@
               "issuedAt": {
                 "nullable": true,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -4728,7 +4728,7 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -4848,7 +4848,7 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -4973,7 +4973,7 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -5123,7 +5123,7 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -5158,7 +5158,7 @@
               "lastSyncedAt": {
                 "nullable": true,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -5308,7 +5308,7 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -5502,7 +5502,7 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -5516,7 +5516,7 @@
               "expiresAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -5551,7 +5551,7 @@
               "registeredAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -5727,7 +5727,7 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -5909,35 +5909,35 @@
               "bouncedAt": {
                 "nullable": true,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
               "clickedAt": {
                 "nullable": true,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
               "complainedAt": {
                 "nullable": true,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
               "deliveredAt": {
                 "nullable": true,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -5986,7 +5986,7 @@
               "openedAt": {
                 "nullable": true,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -6007,7 +6007,7 @@
               "sentAt": {
                 "nullable": true,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -6176,7 +6176,7 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -6287,14 +6287,14 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
               "expiresAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -6375,7 +6375,7 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -6494,7 +6494,7 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -6679,7 +6679,7 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -6809,7 +6809,7 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -6998,7 +6998,7 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -7130,7 +7130,7 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -7207,7 +7207,7 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -7228,7 +7228,7 @@
               "dueDate": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -7249,7 +7249,7 @@
               "issueDate": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -7270,7 +7270,7 @@
               "paidAt": {
                 "nullable": true,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -7476,7 +7476,7 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -7621,7 +7621,7 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -7709,7 +7709,7 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -7839,7 +7839,7 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -7937,7 +7937,7 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -8018,7 +8018,7 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -8315,7 +8315,7 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -8456,14 +8456,14 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
               "expiresAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -8551,7 +8551,7 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -8565,7 +8565,7 @@
               "failedAt": {
                 "nullable": true,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -8620,7 +8620,7 @@
               "paidAt": {
                 "nullable": true,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -8815,14 +8815,14 @@
               "attemptedAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
               "completedAt": {
                 "nullable": true,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -8962,7 +8962,7 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -9053,7 +9053,7 @@
               "reviewedAt": {
                 "nullable": true,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -9080,7 +9080,7 @@
               "submittedAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -9186,7 +9186,7 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -9337,7 +9337,7 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -9455,7 +9455,7 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -9605,7 +9605,7 @@
               "changedAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -9734,7 +9734,7 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -9981,7 +9981,7 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -10088,7 +10088,7 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -10200,7 +10200,7 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -10277,14 +10277,14 @@
               "validFrom": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
               "validUntil": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               }
@@ -10347,7 +10347,7 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -10361,7 +10361,7 @@
               "expiresAt": {
                 "nullable": true,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -10486,7 +10486,7 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -10650,7 +10650,7 @@
               "completedAt": {
                 "nullable": true,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -10699,7 +10699,7 @@
               "startedAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -10784,7 +10784,7 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -10915,7 +10915,7 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -10950,7 +10950,7 @@
               "processedAt": {
                 "nullable": true,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -10964,7 +10964,7 @@
               "requestDate": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -11083,14 +11083,14 @@
               "completedAt": {
                 "nullable": true,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -11118,7 +11118,7 @@
               "lastAttemptAt": {
                 "nullable": true,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -11132,7 +11132,7 @@
               "nextAttemptAt": {
                 "nullable": true,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -11146,7 +11146,7 @@
               "scheduledAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -11282,7 +11282,7 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -11404,7 +11404,7 @@
               "assignedAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -11488,7 +11488,7 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -11530,7 +11530,7 @@
               "lastRunAt": {
                 "nullable": true,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -11551,7 +11551,7 @@
               "nextRunAt": {
                 "nullable": true,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -11688,7 +11688,7 @@
               "acknowledgedAt": {
                 "nullable": true,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -11702,7 +11702,7 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -11867,7 +11867,7 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -12037,7 +12037,7 @@
               "recordedAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -12118,7 +12118,7 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -12132,7 +12132,7 @@
               "expiresAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -12153,7 +12153,7 @@
               "issuedAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -12301,7 +12301,7 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -12322,7 +12322,7 @@
               "lastLoginAt": {
                 "nullable": true,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -12496,7 +12496,7 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -12615,7 +12615,7 @@
               "renewsAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -12867,7 +12867,7 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -12948,7 +12948,7 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -12962,7 +12962,7 @@
               "executedAt": {
                 "nullable": true,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -12976,7 +12976,7 @@
               "lastAttemptAt": {
                 "nullable": true,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -12990,7 +12990,7 @@
               "nextAttemptAt": {
                 "nullable": true,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -13011,7 +13011,7 @@
               "scheduledAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -13131,7 +13131,7 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -13318,7 +13318,7 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -13447,7 +13447,7 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -13546,7 +13546,7 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -13560,7 +13560,7 @@
               "date": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -13719,7 +13719,7 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -13754,7 +13754,7 @@
               "lastLoginAt": {
                 "nullable": true,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -14048,7 +14048,7 @@
               "joinedAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -14118,7 +14118,7 @@
               "assignedAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -14209,7 +14209,7 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -14230,7 +14230,7 @@
               "expiresAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -14251,7 +14251,7 @@
               "lastActivity": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -14341,7 +14341,7 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -14543,7 +14543,7 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -14648,7 +14648,7 @@
               "renewsAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -14832,7 +14832,7 @@
               "createdAt": {
                 "nullable": false,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -14874,7 +14874,7 @@
               "processedAt": {
                 "nullable": true,
                 "type": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -14930,7 +14930,7 @@
             "ActivityEvent": {
               "columns": {
                 "createdAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "default": {
                     "expression": "now()",
@@ -15015,7 +15015,7 @@
                   "nullable": false
                 },
                 "createdAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "default": {
                     "expression": "now()",
@@ -15142,7 +15142,7 @@
                   "nullable": true
                 },
                 "createdAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "default": {
                     "expression": "now()",
@@ -15298,7 +15298,7 @@
                   "nullable": false
                 },
                 "createdAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "default": {
                     "expression": "now()",
@@ -15360,7 +15360,7 @@
                   "nullable": false
                 },
                 "registeredAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "nullable": false
                 },
@@ -15426,7 +15426,7 @@
             "AdminDnsZone": {
               "columns": {
                 "createdAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "default": {
                     "expression": "now()",
@@ -15519,7 +15519,7 @@
                   "nullable": false
                 },
                 "createdAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "default": {
                     "expression": "now()",
@@ -15668,7 +15668,7 @@
                   "nullable": false
                 },
                 "createdAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "default": {
                     "expression": "now()",
@@ -15794,7 +15794,7 @@
                   "nullable": false
                 },
                 "createdAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "default": {
                     "expression": "now()",
@@ -15943,7 +15943,7 @@
                   "nullable": false
                 },
                 "createdAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "default": {
                     "expression": "now()",
@@ -16043,7 +16043,7 @@
             "AdminService": {
               "columns": {
                 "createdAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "default": {
                     "expression": "now()",
@@ -16189,7 +16189,7 @@
                   "nullable": true
                 },
                 "createdAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "default": {
                     "expression": "now()",
@@ -16363,7 +16363,7 @@
                   "nullable": false
                 },
                 "createdAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "default": {
                     "expression": "now()",
@@ -16459,7 +16459,7 @@
                   "nullable": false
                 },
                 "createdAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "default": {
                     "expression": "now()",
@@ -16595,7 +16595,7 @@
             "ApiKey": {
               "columns": {
                 "createdAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "default": {
                     "expression": "now()",
@@ -16604,7 +16604,7 @@
                   "nullable": false
                 },
                 "expiresAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "nullable": true
                 },
@@ -16633,7 +16633,7 @@
                   "nullable": false
                 },
                 "lastUsedAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "nullable": true
                 },
@@ -16648,7 +16648,7 @@
                   "nullable": false
                 },
                 "revokedAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "nullable": true
                 },
@@ -16775,7 +16775,7 @@
                   "nullable": false
                 },
                 "createdAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "default": {
                     "expression": "now()",
@@ -16823,7 +16823,7 @@
                   "nullable": false
                 },
                 "timestamp": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "default": {
                     "expression": "now()",
@@ -16898,7 +16898,7 @@
             "AutomatedTask": {
               "columns": {
                 "createdAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "default": {
                     "expression": "now()",
@@ -16989,7 +16989,7 @@
                   "nullable": false
                 },
                 "createdAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "default": {
                     "expression": "now()",
@@ -17025,7 +17025,7 @@
                   "nullable": false
                 },
                 "retentionUntil": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "nullable": false
                 },
@@ -17154,7 +17154,7 @@
                   "nullable": false
                 },
                 "createdAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "default": {
                     "expression": "now()",
@@ -17248,12 +17248,12 @@
                   "nullable": false
                 },
                 "validFrom": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "nullable": false
                 },
                 "validUntil": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "nullable": false
                 }
@@ -17313,7 +17313,7 @@
                   "nullable": false
                 },
                 "createdAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "default": {
                     "expression": "now()",
@@ -17389,7 +17389,7 @@
                   "nullable": false
                 },
                 "validUntil": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "nullable": false
                 }
@@ -17431,7 +17431,7 @@
                   "nullable": false
                 },
                 "appliedAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "nullable": true
                 },
@@ -17441,7 +17441,7 @@
                   "nullable": true
                 },
                 "createdAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "default": {
                     "expression": "now()",
@@ -17474,7 +17474,7 @@
                   "nullable": false
                 },
                 "issuedAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "nullable": true
                 },
@@ -17603,7 +17603,7 @@
                   "nullable": false
                 },
                 "createdAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "default": {
                     "expression": "now()",
@@ -17697,7 +17697,7 @@
             "CustomerGroup": {
               "columns": {
                 "createdAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "default": {
                     "expression": "now()",
@@ -17784,7 +17784,7 @@
                   "nullable": true
                 },
                 "createdAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "default": {
                     "expression": "now()",
@@ -17892,7 +17892,7 @@
             "DNSZone": {
               "columns": {
                 "createdAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "default": {
                     "expression": "now()",
@@ -17925,7 +17925,7 @@
                   "nullable": false
                 },
                 "lastSyncedAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "nullable": true
                 },
@@ -18058,7 +18058,7 @@
             "DnsRecord": {
               "columns": {
                 "createdAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "default": {
                     "expression": "now()",
@@ -18245,7 +18245,7 @@
                   "nullable": false
                 },
                 "createdAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "default": {
                     "expression": "now()",
@@ -18263,7 +18263,7 @@
                   "nullable": false
                 },
                 "expiresAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "nullable": false
                 },
@@ -18296,7 +18296,7 @@
                   "nullable": false
                 },
                 "registeredAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "nullable": false
                 },
@@ -18462,7 +18462,7 @@
             "DomainPricing": {
               "columns": {
                 "createdAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "default": {
                     "expression": "now()",
@@ -18627,22 +18627,22 @@
                   "nullable": true
                 },
                 "bouncedAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "nullable": true
                 },
                 "clickedAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "nullable": true
                 },
                 "complainedAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "nullable": true
                 },
                 "createdAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "default": {
                     "expression": "now()",
@@ -18651,7 +18651,7 @@
                   "nullable": false
                 },
                 "deliveredAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "nullable": true
                 },
@@ -18686,7 +18686,7 @@
                   "nullable": true
                 },
                 "openedAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "nullable": true
                 },
@@ -18701,7 +18701,7 @@
                   "nullable": true
                 },
                 "sentAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "nullable": true
                 },
@@ -18853,7 +18853,7 @@
                   "nullable": false
                 },
                 "createdAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "default": {
                     "expression": "now()",
@@ -18957,7 +18957,7 @@
             "EmailVerificationToken": {
               "columns": {
                 "createdAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "default": {
                     "expression": "now()",
@@ -18966,7 +18966,7 @@
                   "nullable": false
                 },
                 "expiresAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "nullable": false
                 },
@@ -19051,7 +19051,7 @@
             "HostingDatabase": {
               "columns": {
                 "createdAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "default": {
                     "expression": "now()",
@@ -19155,7 +19155,7 @@
                   "nullable": false
                 },
                 "createdAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "default": {
                     "expression": "now()",
@@ -19289,7 +19289,7 @@
                   "nullable": false
                 },
                 "createdAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "default": {
                     "expression": "now()",
@@ -19381,7 +19381,7 @@
                   "nullable": false
                 },
                 "createdAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "default": {
                     "expression": "now()",
@@ -19552,7 +19552,7 @@
             "HostingWebsite": {
               "columns": {
                 "createdAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "default": {
                     "expression": "now()",
@@ -19657,7 +19657,7 @@
                   "nullable": true
                 },
                 "createdAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "default": {
                     "expression": "now()",
@@ -19707,7 +19707,7 @@
             "Invoice": {
               "columns": {
                 "createdAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "default": {
                     "expression": "now()",
@@ -19730,7 +19730,7 @@
                   "nullable": false
                 },
                 "dueDate": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "nullable": false
                 },
@@ -19749,7 +19749,7 @@
                   "nullable": false
                 },
                 "issueDate": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "nullable": false
                 },
@@ -19764,7 +19764,7 @@
                   "nullable": false
                 },
                 "paidAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "nullable": true
                 },
@@ -19932,7 +19932,7 @@
             "InvoiceItem": {
               "columns": {
                 "createdAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "default": {
                     "expression": "now()",
@@ -20062,7 +20062,7 @@
                   "nullable": false
                 },
                 "createdAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "default": {
                     "expression": "now()",
@@ -20143,7 +20143,7 @@
                   "nullable": true
                 },
                 "createdAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "default": {
                     "expression": "now()",
@@ -20276,7 +20276,7 @@
             "Notification": {
               "columns": {
                 "createdAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "default": {
                     "expression": "now()",
@@ -20370,7 +20370,7 @@
                   "nullable": false
                 },
                 "createdAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "default": {
                     "expression": "now()",
@@ -20425,7 +20425,7 @@
                   "nullable": false
                 },
                 "createdAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "default": {
                     "expression": "now()",
@@ -20658,7 +20658,7 @@
                   "nullable": true
                 },
                 "createdAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "default": {
                     "expression": "now()",
@@ -20775,7 +20775,7 @@
             "PasswordResetToken": {
               "columns": {
                 "createdAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "default": {
                     "expression": "now()",
@@ -20784,7 +20784,7 @@
                   "nullable": false
                 },
                 "expiresAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "nullable": false
                 },
@@ -20874,7 +20874,7 @@
                   "nullable": false
                 },
                 "createdAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "default": {
                     "expression": "now()",
@@ -20892,7 +20892,7 @@
                   "nullable": false
                 },
                 "failedAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "nullable": true
                 },
@@ -20933,7 +20933,7 @@
                   "nullable": true
                 },
                 "paidAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "nullable": true
                 },
@@ -21085,7 +21085,7 @@
                   "nullable": false
                 },
                 "attemptedAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "default": {
                     "expression": "now()",
@@ -21094,7 +21094,7 @@
                   "nullable": false
                 },
                 "completedAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "nullable": true
                 },
@@ -21204,7 +21204,7 @@
                   "nullable": false
                 },
                 "createdAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "default": {
                     "expression": "now()",
@@ -21277,7 +21277,7 @@
                   "nullable": true
                 },
                 "reviewedAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "nullable": true
                 },
@@ -21302,7 +21302,7 @@
                   }
                 },
                 "submittedAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "nullable": false
                 },
@@ -21383,7 +21383,7 @@
                   "nullable": false
                 },
                 "createdAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "default": {
                     "expression": "now()",
@@ -21494,7 +21494,7 @@
                   "nullable": false
                 },
                 "createdAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "default": {
                     "expression": "now()",
@@ -21570,7 +21570,7 @@
                   "nullable": true
                 },
                 "createdAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "default": {
                     "expression": "now()",
@@ -21678,7 +21678,7 @@
             "PriceHistory": {
               "columns": {
                 "changedAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "default": {
                     "expression": "now()",
@@ -21791,7 +21791,7 @@
                   "nullable": false
                 },
                 "createdAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "default": {
                     "expression": "now()",
@@ -21923,7 +21923,7 @@
             "ProductCategory": {
               "columns": {
                 "createdAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "default": {
                     "expression": "now()",
@@ -22002,7 +22002,7 @@
             "ProductFeature": {
               "columns": {
                 "createdAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "default": {
                     "expression": "now()",
@@ -22101,7 +22101,7 @@
                   "nullable": true
                 },
                 "createdAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "default": {
                     "expression": "now()",
@@ -22172,12 +22172,12 @@
                   "nullable": false
                 },
                 "validFrom": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "nullable": false
                 },
                 "validUntil": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "nullable": false
                 }
@@ -22218,7 +22218,7 @@
             "ProviderCredential": {
               "columns": {
                 "createdAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "default": {
                     "expression": "now()",
@@ -22232,7 +22232,7 @@
                   "nullable": true
                 },
                 "expiresAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "nullable": true
                 },
@@ -22355,7 +22355,7 @@
                   "nullable": true
                 },
                 "createdAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "default": {
                     "expression": "now()",
@@ -22478,7 +22478,7 @@
                   "nullable": false
                 },
                 "completedAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "nullable": true
                 },
@@ -22513,7 +22513,7 @@
                   "nullable": true
                 },
                 "startedAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "default": {
                     "expression": "now()",
@@ -22599,7 +22599,7 @@
                   "nullable": false
                 },
                 "createdAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "default": {
                     "expression": "now()",
@@ -22696,7 +22696,7 @@
                   "nullable": false
                 },
                 "createdAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "default": {
                     "expression": "now()",
@@ -22733,7 +22733,7 @@
                   "nullable": false
                 },
                 "processedAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "nullable": true
                 },
@@ -22743,7 +22743,7 @@
                   "nullable": false
                 },
                 "requestDate": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "nullable": false
                 },
@@ -22846,12 +22846,12 @@
                   "nullable": false
                 },
                 "completedAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "nullable": true
                 },
                 "createdAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "default": {
                     "expression": "now()",
@@ -22875,7 +22875,7 @@
                   "nullable": true
                 },
                 "lastAttemptAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "nullable": true
                 },
@@ -22889,7 +22889,7 @@
                   "nullable": false
                 },
                 "nextAttemptAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "nullable": true
                 },
@@ -22899,7 +22899,7 @@
                   "nullable": true
                 },
                 "scheduledAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "nullable": false
                 },
@@ -23034,7 +23034,7 @@
             "Role": {
               "columns": {
                 "createdAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "default": {
                     "expression": "now()",
@@ -23100,7 +23100,7 @@
             "RolePermission": {
               "columns": {
                 "assignedAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "default": {
                     "expression": "now()",
@@ -23205,7 +23205,7 @@
             "ScheduledTask": {
               "columns": {
                 "createdAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "default": {
                     "expression": "now()",
@@ -23243,7 +23243,7 @@
                   "nullable": true
                 },
                 "lastRunAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "nullable": true
                 },
@@ -23262,7 +23262,7 @@
                   "nullable": false
                 },
                 "nextRunAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "nullable": true
                 },
@@ -23388,7 +23388,7 @@
                   "nullable": false
                 },
                 "acknowledgedAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "nullable": true
                 },
@@ -23398,7 +23398,7 @@
                   "nullable": true
                 },
                 "createdAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "default": {
                     "expression": "now()",
@@ -23570,7 +23570,7 @@
             "ServiceEvent": {
               "columns": {
                 "createdAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "default": {
                     "expression": "now()",
@@ -23739,7 +23739,7 @@
                   "nullable": false
                 },
                 "recordedAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "default": {
                     "expression": "now()",
@@ -23838,7 +23838,7 @@
                   "nullable": false
                 },
                 "createdAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "default": {
                     "expression": "now()",
@@ -23852,7 +23852,7 @@
                   "nullable": false
                 },
                 "expiresAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "nullable": false
                 },
@@ -23875,7 +23875,7 @@
                   "nullable": false
                 },
                 "issuedAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "nullable": false
                 },
@@ -24044,7 +24044,7 @@
             "StaffMember": {
               "columns": {
                 "createdAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "default": {
                     "expression": "now()",
@@ -24067,7 +24067,7 @@
                   "nullable": false
                 },
                 "lastLoginAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "nullable": true
                 },
@@ -24182,7 +24182,7 @@
                   "nullable": true
                 },
                 "createdAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "default": {
                     "expression": "now()",
@@ -24303,7 +24303,7 @@
                   "nullable": false
                 },
                 "renewsAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "nullable": false
                 },
@@ -24490,7 +24490,7 @@
                   "nullable": false
                 },
                 "createdAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "default": {
                     "expression": "now()",
@@ -24549,7 +24549,7 @@
                   "nullable": false
                 },
                 "createdAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "default": {
                     "expression": "now()",
@@ -24563,7 +24563,7 @@
                   "nullable": true
                 },
                 "executedAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "nullable": true
                 },
@@ -24573,7 +24573,7 @@
                   "nullable": false
                 },
                 "lastAttemptAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "nullable": true
                 },
@@ -24587,7 +24587,7 @@
                   "nullable": false
                 },
                 "nextAttemptAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "nullable": true
                 },
@@ -24602,7 +24602,7 @@
                   "nullable": false
                 },
                 "scheduledAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "nullable": false
                 },
@@ -24709,7 +24709,7 @@
             "Ticket": {
               "columns": {
                 "createdAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "default": {
                     "expression": "now()",
@@ -24895,7 +24895,7 @@
             "TicketAttachment": {
               "columns": {
                 "createdAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "default": {
                     "expression": "now()",
@@ -25004,7 +25004,7 @@
                   "nullable": false
                 },
                 "createdAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "default": {
                     "expression": "now()",
@@ -25079,7 +25079,7 @@
                   "nullable": false
                 },
                 "createdAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "default": {
                     "expression": "now()",
@@ -25097,7 +25097,7 @@
                   "nullable": false
                 },
                 "date": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "nullable": false
                 },
@@ -25257,7 +25257,7 @@
             "User": {
               "columns": {
                 "createdAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "default": {
                     "expression": "now()",
@@ -25294,7 +25294,7 @@
                   "nullable": false
                 },
                 "lastLoginAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "nullable": true
                 },
@@ -25390,7 +25390,7 @@
                   "nullable": false
                 },
                 "joinedAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "default": {
                     "expression": "now()",
@@ -25481,7 +25481,7 @@
             "UserRoleAssignment": {
               "columns": {
                 "assignedAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "default": {
                     "expression": "now()",
@@ -25591,7 +25591,7 @@
                   "nullable": false
                 },
                 "createdAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "default": {
                     "expression": "now()",
@@ -25614,7 +25614,7 @@
                   "nullable": false
                 },
                 "expiresAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "nullable": false
                 },
@@ -25629,7 +25629,7 @@
                   "nullable": false
                 },
                 "lastActivity": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "default": {
                     "expression": "now()",
@@ -25708,7 +25708,7 @@
                   "nullable": true
                 },
                 "createdAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "default": {
                     "expression": "now()",
@@ -25864,7 +25864,7 @@
                   "nullable": false
                 },
                 "createdAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "default": {
                     "expression": "now()",
@@ -25963,7 +25963,7 @@
                   "nullable": false
                 },
                 "renewsAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "nullable": false
                 },
@@ -26118,7 +26118,7 @@
             "WebhookEvent": {
               "columns": {
                 "createdAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "default": {
                     "expression": "now()",
@@ -26160,7 +26160,7 @@
                   "nullable": false
                 },
                 "processedAt": {
-                  "codecId": "sqlite/datetime@1",
+                  "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
                   "nullable": true
                 },
@@ -26633,7 +26633,7 @@
         "id": "__unbound__"
       }
     },
-    "storageHash": "4806203f6fc524ce69d30be79890cb816560375b11478c0d42e02e24f3ae6d79"
+    "storageHash": "a08df42e202211e0b0d5679383f23a52a58e916fb5fa9dfc2c65f884e878cb57"
   },
   "execution": {
     "executionHash": "35055c74eedc3e60a7ce798ee10a67abd76c111c491c64fc2b62623379b6482a",

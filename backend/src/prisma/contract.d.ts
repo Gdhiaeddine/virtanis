@@ -16,7 +16,7 @@ import type {
 } from '@prisma/orm-sqlite/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'4806203f6fc524ce69d30be79890cb816560375b11478c0d42e02e24f3ae6d79'>;
+  StorageHashBase<'a08df42e202211e0b0d5679383f23a52a58e916fb5fa9dfc2c65f884e878cb57'>;
 export type ExecutionHash =
   ExecutionHashBase<'35055c74eedc3e60a7ce798ee10a67abd76c111c491c64fc2b62623379b6482a'>;
 export type ProfileHash =
@@ -2602,7 +2602,7 @@ type ContractBase = Omit<
               columns: {
                 readonly createdAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
@@ -2682,7 +2682,7 @@ type ContractBase = Omit<
                 };
                 readonly createdAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
@@ -2803,7 +2803,7 @@ type ContractBase = Omit<
                 };
                 readonly createdAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
@@ -2948,7 +2948,7 @@ type ContractBase = Omit<
                 };
                 readonly createdAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
@@ -3017,7 +3017,7 @@ type ContractBase = Omit<
                 };
                 readonly registeredAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
@@ -3080,7 +3080,7 @@ type ContractBase = Omit<
               columns: {
                 readonly createdAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
@@ -3166,7 +3166,7 @@ type ContractBase = Omit<
                 };
                 readonly createdAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
@@ -3322,7 +3322,7 @@ type ContractBase = Omit<
                 };
                 readonly createdAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
@@ -3446,7 +3446,7 @@ type ContractBase = Omit<
                 };
                 readonly createdAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
@@ -3594,7 +3594,7 @@ type ContractBase = Omit<
                 };
                 readonly createdAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
@@ -3694,7 +3694,7 @@ type ContractBase = Omit<
               columns: {
                 readonly createdAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
@@ -3850,7 +3850,7 @@ type ContractBase = Omit<
                 };
                 readonly createdAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
@@ -4000,7 +4000,7 @@ type ContractBase = Omit<
                 };
                 readonly createdAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
@@ -4096,7 +4096,7 @@ type ContractBase = Omit<
                 };
                 readonly createdAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
@@ -4240,14 +4240,14 @@ type ContractBase = Omit<
               columns: {
                 readonly createdAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
                 };
                 readonly expiresAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: true;
                   readonly many: false;
                 };
@@ -4281,7 +4281,7 @@ type ContractBase = Omit<
                 };
                 readonly lastUsedAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: true;
                   readonly many: false;
                 };
@@ -4299,7 +4299,7 @@ type ContractBase = Omit<
                 };
                 readonly revokedAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: true;
                   readonly many: false;
                 };
@@ -4399,7 +4399,7 @@ type ContractBase = Omit<
                 };
                 readonly createdAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
@@ -4452,7 +4452,7 @@ type ContractBase = Omit<
                 };
                 readonly timestamp: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
@@ -4505,7 +4505,7 @@ type ContractBase = Omit<
               columns: {
                 readonly createdAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
@@ -4595,7 +4595,7 @@ type ContractBase = Omit<
                 };
                 readonly createdAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
@@ -4632,7 +4632,7 @@ type ContractBase = Omit<
                 };
                 readonly retentionUntil: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
@@ -4750,7 +4750,7 @@ type ContractBase = Omit<
                 };
                 readonly createdAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
@@ -4855,13 +4855,13 @@ type ContractBase = Omit<
                 };
                 readonly validFrom: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
                 readonly validUntil: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
@@ -4907,7 +4907,7 @@ type ContractBase = Omit<
                 };
                 readonly createdAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
@@ -4992,7 +4992,7 @@ type ContractBase = Omit<
                 };
                 readonly validUntil: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
@@ -5022,7 +5022,7 @@ type ContractBase = Omit<
                 };
                 readonly appliedAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: true;
                   readonly many: false;
                 };
@@ -5034,7 +5034,7 @@ type ContractBase = Omit<
                 };
                 readonly createdAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
@@ -5069,7 +5069,7 @@ type ContractBase = Omit<
                 };
                 readonly issuedAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: true;
                   readonly many: false;
                 };
@@ -5176,7 +5176,7 @@ type ContractBase = Omit<
                 };
                 readonly createdAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
@@ -5261,7 +5261,7 @@ type ContractBase = Omit<
               columns: {
                 readonly createdAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
@@ -5352,7 +5352,7 @@ type ContractBase = Omit<
                 };
                 readonly createdAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
@@ -5448,7 +5448,7 @@ type ContractBase = Omit<
               columns: {
                 readonly createdAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
@@ -5483,7 +5483,7 @@ type ContractBase = Omit<
                 };
                 readonly lastSyncedAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: true;
                   readonly many: false;
                 };
@@ -5582,7 +5582,7 @@ type ContractBase = Omit<
               columns: {
                 readonly createdAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
@@ -5741,7 +5741,7 @@ type ContractBase = Omit<
                 };
                 readonly createdAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
@@ -5758,7 +5758,7 @@ type ContractBase = Omit<
                 };
                 readonly expiresAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
@@ -5796,7 +5796,7 @@ type ContractBase = Omit<
                 };
                 readonly registeredAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
@@ -5929,7 +5929,7 @@ type ContractBase = Omit<
               columns: {
                 readonly createdAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
@@ -6084,32 +6084,32 @@ type ContractBase = Omit<
                 };
                 readonly bouncedAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: true;
                   readonly many: false;
                 };
                 readonly clickedAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: true;
                   readonly many: false;
                 };
                 readonly complainedAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: true;
                   readonly many: false;
                 };
                 readonly createdAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
                 };
                 readonly deliveredAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: true;
                   readonly many: false;
                 };
@@ -6151,7 +6151,7 @@ type ContractBase = Omit<
                 };
                 readonly openedAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: true;
                   readonly many: false;
                 };
@@ -6169,7 +6169,7 @@ type ContractBase = Omit<
                 };
                 readonly sentAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: true;
                   readonly many: false;
                 };
@@ -6291,7 +6291,7 @@ type ContractBase = Omit<
                 };
                 readonly createdAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
@@ -6380,14 +6380,14 @@ type ContractBase = Omit<
               columns: {
                 readonly createdAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
                 };
                 readonly expiresAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
@@ -6455,7 +6455,7 @@ type ContractBase = Omit<
               columns: {
                 readonly createdAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
@@ -6552,7 +6552,7 @@ type ContractBase = Omit<
                 };
                 readonly createdAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
@@ -6685,7 +6685,7 @@ type ContractBase = Omit<
                 };
                 readonly createdAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
@@ -6777,7 +6777,7 @@ type ContractBase = Omit<
                 };
                 readonly createdAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
@@ -6906,7 +6906,7 @@ type ContractBase = Omit<
               columns: {
                 readonly createdAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
@@ -7005,7 +7005,7 @@ type ContractBase = Omit<
                 };
                 readonly createdAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
@@ -7054,7 +7054,7 @@ type ContractBase = Omit<
               columns: {
                 readonly createdAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
@@ -7077,7 +7077,7 @@ type ContractBase = Omit<
                 };
                 readonly dueDate: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
@@ -7099,7 +7099,7 @@ type ContractBase = Omit<
                 };
                 readonly issueDate: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
@@ -7117,7 +7117,7 @@ type ContractBase = Omit<
                 };
                 readonly paidAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: true;
                   readonly many: false;
                 };
@@ -7247,7 +7247,7 @@ type ContractBase = Omit<
               columns: {
                 readonly createdAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
@@ -7370,7 +7370,7 @@ type ContractBase = Omit<
                 };
                 readonly createdAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
@@ -7448,7 +7448,7 @@ type ContractBase = Omit<
                 };
                 readonly createdAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
@@ -7559,7 +7559,7 @@ type ContractBase = Omit<
               columns: {
                 readonly createdAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
@@ -7649,7 +7649,7 @@ type ContractBase = Omit<
                 };
                 readonly createdAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
@@ -7704,7 +7704,7 @@ type ContractBase = Omit<
                 };
                 readonly createdAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
@@ -7908,7 +7908,7 @@ type ContractBase = Omit<
                 };
                 readonly createdAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
@@ -8017,14 +8017,14 @@ type ContractBase = Omit<
               columns: {
                 readonly createdAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
                 };
                 readonly expiresAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
@@ -8098,7 +8098,7 @@ type ContractBase = Omit<
                 };
                 readonly createdAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
@@ -8115,7 +8115,7 @@ type ContractBase = Omit<
                 };
                 readonly failedAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: true;
                   readonly many: false;
                 };
@@ -8157,7 +8157,7 @@ type ContractBase = Omit<
                 };
                 readonly paidAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: true;
                   readonly many: false;
                 };
@@ -8276,14 +8276,14 @@ type ContractBase = Omit<
                 };
                 readonly attemptedAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
                 };
                 readonly completedAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: true;
                   readonly many: false;
                 };
@@ -8381,7 +8381,7 @@ type ContractBase = Omit<
                 };
                 readonly createdAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
@@ -8464,7 +8464,7 @@ type ContractBase = Omit<
                 };
                 readonly reviewedAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: true;
                   readonly many: false;
                 };
@@ -8486,7 +8486,7 @@ type ContractBase = Omit<
                 };
                 readonly submittedAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
@@ -8544,7 +8544,7 @@ type ContractBase = Omit<
                 };
                 readonly createdAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
@@ -8658,7 +8658,7 @@ type ContractBase = Omit<
                 };
                 readonly createdAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
@@ -8731,7 +8731,7 @@ type ContractBase = Omit<
                 };
                 readonly createdAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
@@ -8827,7 +8827,7 @@ type ContractBase = Omit<
               columns: {
                 readonly changedAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
@@ -8932,7 +8932,7 @@ type ContractBase = Omit<
                 };
                 readonly createdAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
@@ -9051,7 +9051,7 @@ type ContractBase = Omit<
               columns: {
                 readonly createdAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
@@ -9123,7 +9123,7 @@ type ContractBase = Omit<
               columns: {
                 readonly createdAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
@@ -9214,7 +9214,7 @@ type ContractBase = Omit<
                 };
                 readonly createdAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
@@ -9293,13 +9293,13 @@ type ContractBase = Omit<
                 };
                 readonly validFrom: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
                 readonly validUntil: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
@@ -9326,7 +9326,7 @@ type ContractBase = Omit<
               columns: {
                 readonly createdAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
@@ -9339,7 +9339,7 @@ type ContractBase = Omit<
                 };
                 readonly expiresAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: true;
                   readonly many: false;
                 };
@@ -9449,7 +9449,7 @@ type ContractBase = Omit<
                 };
                 readonly createdAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
@@ -9566,7 +9566,7 @@ type ContractBase = Omit<
                 };
                 readonly completedAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: true;
                   readonly many: false;
                 };
@@ -9608,7 +9608,7 @@ type ContractBase = Omit<
                 };
                 readonly startedAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
@@ -9665,7 +9665,7 @@ type ContractBase = Omit<
                 };
                 readonly createdAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
@@ -9763,7 +9763,7 @@ type ContractBase = Omit<
                 };
                 readonly createdAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
@@ -9802,7 +9802,7 @@ type ContractBase = Omit<
                 };
                 readonly processedAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: true;
                   readonly many: false;
                 };
@@ -9814,7 +9814,7 @@ type ContractBase = Omit<
                 };
                 readonly requestDate: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
@@ -9900,13 +9900,13 @@ type ContractBase = Omit<
                 };
                 readonly completedAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: true;
                   readonly many: false;
                 };
                 readonly createdAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
@@ -9931,7 +9931,7 @@ type ContractBase = Omit<
                 };
                 readonly lastAttemptAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: true;
                   readonly many: false;
                 };
@@ -9947,7 +9947,7 @@ type ContractBase = Omit<
                 };
                 readonly nextAttemptAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: true;
                   readonly many: false;
                 };
@@ -9959,7 +9959,7 @@ type ContractBase = Omit<
                 };
                 readonly scheduledAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
@@ -10057,7 +10057,7 @@ type ContractBase = Omit<
               columns: {
                 readonly createdAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
@@ -10118,7 +10118,7 @@ type ContractBase = Omit<
               columns: {
                 readonly assignedAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
@@ -10193,7 +10193,7 @@ type ContractBase = Omit<
               columns: {
                 readonly createdAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
@@ -10234,7 +10234,7 @@ type ContractBase = Omit<
                 };
                 readonly lastRunAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: true;
                   readonly many: false;
                 };
@@ -10256,7 +10256,7 @@ type ContractBase = Omit<
                 };
                 readonly nextRunAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: true;
                   readonly many: false;
                 };
@@ -10365,7 +10365,7 @@ type ContractBase = Omit<
                 };
                 readonly acknowledgedAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: true;
                   readonly many: false;
                 };
@@ -10377,7 +10377,7 @@ type ContractBase = Omit<
                 };
                 readonly createdAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
@@ -10512,7 +10512,7 @@ type ContractBase = Omit<
               columns: {
                 readonly createdAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
@@ -10651,7 +10651,7 @@ type ContractBase = Omit<
                 };
                 readonly recordedAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
@@ -10728,7 +10728,7 @@ type ContractBase = Omit<
                 };
                 readonly createdAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
@@ -10741,7 +10741,7 @@ type ContractBase = Omit<
                 };
                 readonly expiresAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
@@ -10767,7 +10767,7 @@ type ContractBase = Omit<
                 };
                 readonly issuedAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
@@ -10895,7 +10895,7 @@ type ContractBase = Omit<
               columns: {
                 readonly createdAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
@@ -10918,7 +10918,7 @@ type ContractBase = Omit<
                 };
                 readonly lastLoginAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: true;
                   readonly many: false;
                 };
@@ -11016,7 +11016,7 @@ type ContractBase = Omit<
                 };
                 readonly createdAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
@@ -11151,7 +11151,7 @@ type ContractBase = Omit<
                 };
                 readonly renewsAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
@@ -11296,7 +11296,7 @@ type ContractBase = Omit<
                 };
                 readonly createdAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
@@ -11355,7 +11355,7 @@ type ContractBase = Omit<
                 };
                 readonly createdAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
@@ -11368,7 +11368,7 @@ type ContractBase = Omit<
                 };
                 readonly executedAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: true;
                   readonly many: false;
                 };
@@ -11380,7 +11380,7 @@ type ContractBase = Omit<
                 };
                 readonly lastAttemptAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: true;
                   readonly many: false;
                 };
@@ -11396,7 +11396,7 @@ type ContractBase = Omit<
                 };
                 readonly nextAttemptAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: true;
                   readonly many: false;
                 };
@@ -11414,7 +11414,7 @@ type ContractBase = Omit<
                 };
                 readonly scheduledAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
@@ -11494,7 +11494,7 @@ type ContractBase = Omit<
               columns: {
                 readonly createdAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
@@ -11634,7 +11634,7 @@ type ContractBase = Omit<
               columns: {
                 readonly createdAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
@@ -11735,7 +11735,7 @@ type ContractBase = Omit<
                 };
                 readonly createdAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
@@ -11798,7 +11798,7 @@ type ContractBase = Omit<
                 };
                 readonly createdAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
@@ -11815,7 +11815,7 @@ type ContractBase = Omit<
                 };
                 readonly date: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
@@ -11943,7 +11943,7 @@ type ContractBase = Omit<
               columns: {
                 readonly createdAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
@@ -11982,7 +11982,7 @@ type ContractBase = Omit<
                 };
                 readonly lastLoginAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: true;
                   readonly many: false;
                 };
@@ -12066,7 +12066,7 @@ type ContractBase = Omit<
                 };
                 readonly joinedAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
@@ -12125,7 +12125,7 @@ type ContractBase = Omit<
               columns: {
                 readonly assignedAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
@@ -12206,7 +12206,7 @@ type ContractBase = Omit<
                 };
                 readonly createdAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
@@ -12229,7 +12229,7 @@ type ContractBase = Omit<
                 };
                 readonly expiresAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
@@ -12247,7 +12247,7 @@ type ContractBase = Omit<
                 };
                 readonly lastActivity: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
@@ -12312,7 +12312,7 @@ type ContractBase = Omit<
                 };
                 readonly createdAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
@@ -12469,7 +12469,7 @@ type ContractBase = Omit<
                 };
                 readonly createdAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
@@ -12580,7 +12580,7 @@ type ContractBase = Omit<
                 };
                 readonly renewsAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly many: false;
                 };
@@ -12704,7 +12704,7 @@ type ContractBase = Omit<
               columns: {
                 readonly createdAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: false;
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
@@ -12749,7 +12749,7 @@ type ContractBase = Omit<
                 };
                 readonly processedAt: {
                   readonly dataType: 'sqlite/datetime';
-                  readonly codecId: 'sqlite/datetime@1';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
                   readonly nullable: true;
                   readonly many: false;
                 };
@@ -13430,7 +13430,10 @@ type ContractBase = Omit<
             readonly fields: {
               readonly createdAt: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly detail: {
                 readonly nullable: false;
@@ -13479,7 +13482,10 @@ type ContractBase = Omit<
               };
               readonly createdAt: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly currency: {
                 readonly nullable: false;
@@ -13567,7 +13573,10 @@ type ContractBase = Omit<
               };
               readonly createdAt: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly id: {
                 readonly nullable: false;
@@ -13660,7 +13669,10 @@ type ContractBase = Omit<
               };
               readonly createdAt: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly currency: {
                 readonly nullable: false;
@@ -13700,7 +13712,10 @@ type ContractBase = Omit<
               };
               readonly registeredAt: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly riskFlag: {
                 readonly nullable: false;
@@ -13750,7 +13765,10 @@ type ContractBase = Omit<
             readonly fields: {
               readonly createdAt: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly dnssecStatus: {
                 readonly nullable: false;
@@ -13810,7 +13828,10 @@ type ContractBase = Omit<
               };
               readonly createdAt: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly currency: {
                 readonly nullable: false;
@@ -13921,7 +13942,10 @@ type ContractBase = Omit<
               };
               readonly createdAt: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly currency: {
                 readonly nullable: false;
@@ -14007,7 +14031,10 @@ type ContractBase = Omit<
               };
               readonly createdAt: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly currency: {
                 readonly nullable: false;
@@ -14106,7 +14133,10 @@ type ContractBase = Omit<
               };
               readonly createdAt: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly currency: {
                 readonly nullable: false;
@@ -14175,7 +14205,10 @@ type ContractBase = Omit<
             readonly fields: {
               readonly createdAt: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly currency: {
                 readonly nullable: false;
@@ -14290,7 +14323,10 @@ type ContractBase = Omit<
               };
               readonly createdAt: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly customerId: {
                 readonly nullable: false;
@@ -14401,7 +14437,10 @@ type ContractBase = Omit<
               };
               readonly createdAt: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly currency: {
                 readonly nullable: false;
@@ -14467,7 +14506,10 @@ type ContractBase = Omit<
               };
               readonly createdAt: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly currency: {
                 readonly nullable: false;
@@ -14574,11 +14616,17 @@ type ContractBase = Omit<
             readonly fields: {
               readonly createdAt: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly expiresAt: {
                 readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly id: {
                 readonly nullable: false;
@@ -14598,7 +14646,10 @@ type ContractBase = Omit<
               };
               readonly lastUsedAt: {
                 readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly lastUsedIp: {
                 readonly nullable: true;
@@ -14610,7 +14661,10 @@ type ContractBase = Omit<
               };
               readonly revokedAt: {
                 readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly revokedBy: {
                 readonly nullable: true;
@@ -14689,7 +14743,10 @@ type ContractBase = Omit<
               };
               readonly createdAt: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly details: {
                 readonly nullable: true;
@@ -14721,7 +14778,10 @@ type ContractBase = Omit<
               };
               readonly timestamp: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
             };
             readonly relations: {
@@ -14759,7 +14819,10 @@ type ContractBase = Omit<
             readonly fields: {
               readonly createdAt: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly enabled: {
                 readonly nullable: false;
@@ -14819,7 +14882,10 @@ type ContractBase = Omit<
               };
               readonly createdAt: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly downloadSupported: {
                 readonly nullable: false;
@@ -14835,7 +14901,10 @@ type ContractBase = Omit<
               };
               readonly retentionUntil: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly serviceId: {
                 readonly nullable: false;
@@ -14926,7 +14995,10 @@ type ContractBase = Omit<
               };
               readonly createdAt: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly currency: {
                 readonly nullable: false;
@@ -14982,11 +15054,17 @@ type ContractBase = Omit<
               };
               readonly validFrom: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly validUntil: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
             };
             readonly relations: Record<string, never>;
@@ -15028,7 +15106,10 @@ type ContractBase = Omit<
               };
               readonly createdAt: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly currency: {
                 readonly nullable: false;
@@ -15076,7 +15157,10 @@ type ContractBase = Omit<
               };
               readonly validUntil: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
             };
             readonly relations: Record<string, never>;
@@ -15110,7 +15194,10 @@ type ContractBase = Omit<
               };
               readonly appliedAt: {
                 readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly appliedToInvoiceId: {
                 readonly nullable: true;
@@ -15118,7 +15205,10 @@ type ContractBase = Omit<
               };
               readonly createdAt: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly creditNoteNumber: {
                 readonly nullable: false;
@@ -15138,7 +15228,10 @@ type ContractBase = Omit<
               };
               readonly issuedAt: {
                 readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly reason: {
                 readonly nullable: false;
@@ -15216,7 +15309,10 @@ type ContractBase = Omit<
               };
               readonly createdAt: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly id: {
                 readonly nullable: false;
@@ -15284,7 +15380,10 @@ type ContractBase = Omit<
             readonly fields: {
               readonly createdAt: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly customerCount: {
                 readonly nullable: false;
@@ -15358,7 +15457,10 @@ type ContractBase = Omit<
               };
               readonly createdAt: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly email: {
                 readonly nullable: false;
@@ -15441,7 +15543,10 @@ type ContractBase = Omit<
             readonly fields: {
               readonly createdAt: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly dnssecEnabled: {
                 readonly nullable: false;
@@ -15461,7 +15566,10 @@ type ContractBase = Omit<
               };
               readonly lastSyncedAt: {
                 readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly nameservers: {
                 readonly nullable: false;
@@ -15548,7 +15656,10 @@ type ContractBase = Omit<
             readonly fields: {
               readonly createdAt: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly domainId: {
                 readonly nullable: false;
@@ -15657,7 +15768,10 @@ type ContractBase = Omit<
               };
               readonly createdAt: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly currency: {
                 readonly nullable: false;
@@ -15665,7 +15779,10 @@ type ContractBase = Omit<
               };
               readonly expiresAt: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly id: {
                 readonly nullable: false;
@@ -15685,7 +15802,10 @@ type ContractBase = Omit<
               };
               readonly registeredAt: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly registrar: {
                 readonly nullable: false;
@@ -15779,7 +15899,10 @@ type ContractBase = Omit<
             readonly fields: {
               readonly createdAt: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly currency: {
                 readonly nullable: false;
@@ -15881,23 +16004,38 @@ type ContractBase = Omit<
               };
               readonly bouncedAt: {
                 readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly clickedAt: {
                 readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly complainedAt: {
                 readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly createdAt: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly deliveredAt: {
                 readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly errorMessage: {
                 readonly nullable: true;
@@ -15925,7 +16063,10 @@ type ContractBase = Omit<
               };
               readonly openedAt: {
                 readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly provider: {
                 readonly nullable: true;
@@ -15937,7 +16078,10 @@ type ContractBase = Omit<
               };
               readonly sentAt: {
                 readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly status: {
                 readonly nullable: false;
@@ -16021,7 +16165,10 @@ type ContractBase = Omit<
               };
               readonly createdAt: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly domain: {
                 readonly nullable: false;
@@ -16086,11 +16233,17 @@ type ContractBase = Omit<
             readonly fields: {
               readonly createdAt: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly expiresAt: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly id: {
                 readonly nullable: false;
@@ -16140,7 +16293,10 @@ type ContractBase = Omit<
             readonly fields: {
               readonly createdAt: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly id: {
                 readonly nullable: false;
@@ -16211,7 +16367,10 @@ type ContractBase = Omit<
               };
               readonly createdAt: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly databasesLimit: {
                 readonly nullable: false;
@@ -16314,7 +16473,10 @@ type ContractBase = Omit<
               };
               readonly createdAt: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly endpoint: {
                 readonly nullable: false;
@@ -16383,7 +16545,10 @@ type ContractBase = Omit<
               };
               readonly createdAt: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly id: {
                 readonly nullable: false;
@@ -16492,7 +16657,10 @@ type ContractBase = Omit<
             readonly fields: {
               readonly createdAt: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly documentRoot: {
                 readonly nullable: false;
@@ -16569,7 +16737,10 @@ type ContractBase = Omit<
               };
               readonly createdAt: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly id: {
                 readonly nullable: false;
@@ -16612,7 +16783,10 @@ type ContractBase = Omit<
             readonly fields: {
               readonly createdAt: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly currency: {
                 readonly nullable: false;
@@ -16624,7 +16798,10 @@ type ContractBase = Omit<
               };
               readonly dueDate: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly id: {
                 readonly nullable: false;
@@ -16636,7 +16813,10 @@ type ContractBase = Omit<
               };
               readonly issueDate: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly items: {
                 readonly nullable: false;
@@ -16648,7 +16828,10 @@ type ContractBase = Omit<
               };
               readonly paidAt: {
                 readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly paymentEvidence: {
                 readonly nullable: true;
@@ -16764,7 +16947,10 @@ type ContractBase = Omit<
             readonly fields: {
               readonly createdAt: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly currency: {
                 readonly nullable: false;
@@ -16847,7 +17033,10 @@ type ContractBase = Omit<
               };
               readonly createdAt: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly id: {
                 readonly nullable: false;
@@ -16897,7 +17086,10 @@ type ContractBase = Omit<
               };
               readonly createdAt: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly email: {
                 readonly nullable: false;
@@ -16968,7 +17160,10 @@ type ContractBase = Omit<
             readonly fields: {
               readonly createdAt: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly data: {
                 readonly nullable: true;
@@ -17023,7 +17218,10 @@ type ContractBase = Omit<
               };
               readonly createdAt: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly id: {
                 readonly nullable: false;
@@ -17069,7 +17267,10 @@ type ContractBase = Omit<
               };
               readonly createdAt: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly currency: {
                 readonly nullable: false;
@@ -17233,7 +17434,10 @@ type ContractBase = Omit<
               };
               readonly createdAt: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly currency: {
                 readonly nullable: false;
@@ -17313,11 +17517,17 @@ type ContractBase = Omit<
             readonly fields: {
               readonly createdAt: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly expiresAt: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly id: {
                 readonly nullable: false;
@@ -17371,7 +17581,10 @@ type ContractBase = Omit<
               };
               readonly createdAt: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly currency: {
                 readonly nullable: false;
@@ -17379,7 +17592,10 @@ type ContractBase = Omit<
               };
               readonly failedAt: {
                 readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly failureReason: {
                 readonly nullable: true;
@@ -17407,7 +17623,10 @@ type ContractBase = Omit<
               };
               readonly paidAt: {
                 readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly providerRef: {
                 readonly nullable: true;
@@ -17519,11 +17738,17 @@ type ContractBase = Omit<
               };
               readonly attemptedAt: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly completedAt: {
                 readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly currency: {
                 readonly nullable: false;
@@ -17599,7 +17824,10 @@ type ContractBase = Omit<
               };
               readonly createdAt: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly currency: {
                 readonly nullable: false;
@@ -17651,7 +17879,10 @@ type ContractBase = Omit<
               };
               readonly reviewedAt: {
                 readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly reviewedBy: {
                 readonly nullable: true;
@@ -17663,7 +17894,10 @@ type ContractBase = Omit<
               };
               readonly submittedAt: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly updatedAt: {
                 readonly nullable: false;
@@ -17718,7 +17952,10 @@ type ContractBase = Omit<
               };
               readonly createdAt: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly currency: {
                 readonly nullable: false;
@@ -17799,7 +18036,10 @@ type ContractBase = Omit<
               };
               readonly createdAt: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly description: {
                 readonly nullable: true;
@@ -17869,7 +18109,10 @@ type ContractBase = Omit<
               };
               readonly createdAt: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly email: {
                 readonly nullable: false;
@@ -17952,7 +18195,10 @@ type ContractBase = Omit<
             readonly fields: {
               readonly changedAt: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly changedBy: {
                 readonly nullable: true;
@@ -18028,7 +18274,10 @@ type ContractBase = Omit<
               };
               readonly createdAt: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly currency: {
                 readonly nullable: false;
@@ -18181,7 +18430,10 @@ type ContractBase = Omit<
             readonly fields: {
               readonly createdAt: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly description: {
                 readonly nullable: true;
@@ -18244,7 +18496,10 @@ type ContractBase = Omit<
             readonly fields: {
               readonly createdAt: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly id: {
                 readonly nullable: false;
@@ -18311,7 +18566,10 @@ type ContractBase = Omit<
               };
               readonly createdAt: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly currency: {
                 readonly nullable: false;
@@ -18355,11 +18613,17 @@ type ContractBase = Omit<
               };
               readonly validFrom: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly validUntil: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
             };
             readonly relations: Record<string, never>;
@@ -18389,7 +18653,10 @@ type ContractBase = Omit<
             readonly fields: {
               readonly createdAt: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly description: {
                 readonly nullable: true;
@@ -18397,7 +18664,10 @@ type ContractBase = Omit<
               };
               readonly expiresAt: {
                 readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly id: {
                 readonly nullable: false;
@@ -18470,7 +18740,10 @@ type ContractBase = Omit<
               };
               readonly createdAt: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly id: {
                 readonly nullable: false;
@@ -18561,7 +18834,10 @@ type ContractBase = Omit<
               };
               readonly completedAt: {
                 readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly durationMs: {
                 readonly nullable: true;
@@ -18589,7 +18865,10 @@ type ContractBase = Omit<
               };
               readonly startedAt: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly status: {
                 readonly nullable: false;
@@ -18635,7 +18914,10 @@ type ContractBase = Omit<
               };
               readonly createdAt: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly customerName: {
                 readonly nullable: false;
@@ -18706,7 +18988,10 @@ type ContractBase = Omit<
               };
               readonly createdAt: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly currency: {
                 readonly nullable: false;
@@ -18726,7 +19011,10 @@ type ContractBase = Omit<
               };
               readonly processedAt: {
                 readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly reason: {
                 readonly nullable: false;
@@ -18734,7 +19022,10 @@ type ContractBase = Omit<
               };
               readonly requestDate: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly status: {
                 readonly nullable: false;
@@ -18800,11 +19091,17 @@ type ContractBase = Omit<
               };
               readonly completedAt: {
                 readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly createdAt: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly errorMessage: {
                 readonly nullable: true;
@@ -18820,7 +19117,10 @@ type ContractBase = Omit<
               };
               readonly lastAttemptAt: {
                 readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly maxAttempts: {
                 readonly nullable: false;
@@ -18828,7 +19128,10 @@ type ContractBase = Omit<
               };
               readonly nextAttemptAt: {
                 readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly providerRef: {
                 readonly nullable: true;
@@ -18836,7 +19139,10 @@ type ContractBase = Omit<
               };
               readonly scheduledAt: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly serviceType: {
                 readonly nullable: false;
@@ -18907,7 +19213,10 @@ type ContractBase = Omit<
             readonly fields: {
               readonly createdAt: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly description: {
                 readonly nullable: true;
@@ -18981,7 +19290,10 @@ type ContractBase = Omit<
             readonly fields: {
               readonly assignedAt: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly id: {
                 readonly nullable: false;
@@ -19037,7 +19349,10 @@ type ContractBase = Omit<
             readonly fields: {
               readonly createdAt: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly cronExpression: {
                 readonly nullable: true;
@@ -19061,7 +19376,10 @@ type ContractBase = Omit<
               };
               readonly lastRunAt: {
                 readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly maxRetries: {
                 readonly nullable: false;
@@ -19073,7 +19391,10 @@ type ContractBase = Omit<
               };
               readonly nextRunAt: {
                 readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly payload: {
                 readonly nullable: false;
@@ -19137,7 +19458,10 @@ type ContractBase = Omit<
               };
               readonly acknowledgedAt: {
                 readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly acknowledgedBy: {
                 readonly nullable: true;
@@ -19145,7 +19469,10 @@ type ContractBase = Omit<
               };
               readonly createdAt: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly description: {
                 readonly nullable: false;
@@ -19234,7 +19561,10 @@ type ContractBase = Omit<
             readonly fields: {
               readonly createdAt: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly description: {
                 readonly nullable: true;
@@ -19321,7 +19651,10 @@ type ContractBase = Omit<
               };
               readonly recordedAt: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly serviceId: {
                 readonly nullable: false;
@@ -19371,7 +19704,10 @@ type ContractBase = Omit<
               };
               readonly createdAt: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly domain: {
                 readonly nullable: false;
@@ -19379,7 +19715,10 @@ type ContractBase = Omit<
               };
               readonly expiresAt: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly id: {
                 readonly nullable: false;
@@ -19391,7 +19730,10 @@ type ContractBase = Omit<
               };
               readonly issuedAt: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly issuer: {
                 readonly nullable: false;
@@ -19473,7 +19815,10 @@ type ContractBase = Omit<
             readonly fields: {
               readonly createdAt: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly email: {
                 readonly nullable: false;
@@ -19485,7 +19830,10 @@ type ContractBase = Omit<
               };
               readonly lastLoginAt: {
                 readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly mfaEnabled: {
                 readonly nullable: false;
@@ -19586,7 +19934,10 @@ type ContractBase = Omit<
               };
               readonly createdAt: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly currency: {
                 readonly nullable: false;
@@ -19654,7 +20005,10 @@ type ContractBase = Omit<
               };
               readonly renewsAt: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly status: {
                 readonly nullable: false;
@@ -19792,7 +20146,10 @@ type ContractBase = Omit<
               };
               readonly createdAt: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly id: {
                 readonly nullable: false;
@@ -19838,7 +20195,10 @@ type ContractBase = Omit<
               };
               readonly createdAt: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly errorMessage: {
                 readonly nullable: true;
@@ -19846,7 +20206,10 @@ type ContractBase = Omit<
               };
               readonly executedAt: {
                 readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly id: {
                 readonly nullable: false;
@@ -19854,7 +20217,10 @@ type ContractBase = Omit<
               };
               readonly lastAttemptAt: {
                 readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly maxAttempts: {
                 readonly nullable: false;
@@ -19862,7 +20228,10 @@ type ContractBase = Omit<
               };
               readonly nextAttemptAt: {
                 readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly providerRef: {
                 readonly nullable: true;
@@ -19874,7 +20243,10 @@ type ContractBase = Omit<
               };
               readonly scheduledAt: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly serviceType: {
                 readonly nullable: false;
@@ -19933,7 +20305,10 @@ type ContractBase = Omit<
             readonly fields: {
               readonly createdAt: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly department: {
                 readonly nullable: false;
@@ -20035,7 +20410,10 @@ type ContractBase = Omit<
             readonly fields: {
               readonly createdAt: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly fileName: {
                 readonly nullable: false;
@@ -20111,7 +20489,10 @@ type ContractBase = Omit<
               };
               readonly createdAt: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly id: {
                 readonly nullable: false;
@@ -20173,7 +20554,10 @@ type ContractBase = Omit<
               };
               readonly createdAt: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly currency: {
                 readonly nullable: false;
@@ -20181,7 +20565,10 @@ type ContractBase = Omit<
               };
               readonly date: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly id: {
                 readonly nullable: false;
@@ -20270,7 +20657,10 @@ type ContractBase = Omit<
             readonly fields: {
               readonly createdAt: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly email: {
                 readonly nullable: false;
@@ -20290,7 +20680,10 @@ type ContractBase = Omit<
               };
               readonly lastLoginAt: {
                 readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly passwordHash: {
                 readonly nullable: false;
@@ -20478,7 +20871,10 @@ type ContractBase = Omit<
               };
               readonly joinedAt: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly userId: {
                 readonly nullable: false;
@@ -20526,7 +20922,10 @@ type ContractBase = Omit<
             readonly fields: {
               readonly assignedAt: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly id: {
                 readonly nullable: false;
@@ -20586,7 +20985,10 @@ type ContractBase = Omit<
               };
               readonly createdAt: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly current: {
                 readonly nullable: false;
@@ -20598,7 +21000,10 @@ type ContractBase = Omit<
               };
               readonly expiresAt: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly id: {
                 readonly nullable: false;
@@ -20610,7 +21015,10 @@ type ContractBase = Omit<
               };
               readonly lastActivity: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly userId: {
                 readonly nullable: false;
@@ -20663,7 +21071,10 @@ type ContractBase = Omit<
               };
               readonly createdAt: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly diskGb: {
                 readonly nullable: false;
@@ -20775,7 +21186,10 @@ type ContractBase = Omit<
               };
               readonly createdAt: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly currency: {
                 readonly nullable: false;
@@ -20835,7 +21249,10 @@ type ContractBase = Omit<
               };
               readonly renewsAt: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly reverseDns: {
                 readonly nullable: true;
@@ -20924,7 +21341,10 @@ type ContractBase = Omit<
             readonly fields: {
               readonly createdAt: {
                 readonly nullable: false;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly error: {
                 readonly nullable: true;
@@ -20948,7 +21368,10 @@ type ContractBase = Omit<
               };
               readonly processedAt: {
                 readonly nullable: true;
-                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly source: {
                 readonly nullable: false;

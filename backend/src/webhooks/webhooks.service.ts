@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import { Temporal } from 'temporal-polyfill';
 import { HttpException, Injectable } from '@nestjs/common';
 import { Resend } from 'resend';
 import { ProvisionServiceProcessor } from '../queue/processors/provision-service.processor.js';
@@ -244,7 +245,7 @@ export class WebhooksService {
               reference: order.orderId,
               providerRef: input.checkoutId ?? null,
               metadata: { eventType: input.eventType },
-              paidAt: new Date(),
+              paidAt: Temporal.Now.instant(),
             });
           }
 
@@ -255,7 +256,7 @@ export class WebhooksService {
             await tx.orm.Transaction.create({
               uuid: crypto.randomUUID(),
               userId: order.userId,
-              date: new Date(),
+              date: Temporal.Now.instant(),
               // This flow does not issue an Invoice row yet, so the ledger
               // entry borrows the order id as its document number.
               invoiceNumber: `INV-${order.orderId}`,
@@ -270,7 +271,7 @@ export class WebhooksService {
 
         await tx.orm.WebhookEvent.where({ id: webhookEvent.id }).update({
           processed: true,
-          processedAt: new Date(),
+          processedAt: Temporal.Now.instant(),
         });
       },
       {

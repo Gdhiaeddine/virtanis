@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import { Temporal } from 'temporal-polyfill';
 import { BadRequestException, Inject, Injectable } from '@nestjs/common';
 import type { SessionPayload } from '../auth/session.js';
 import { HOSTING_PLANS, VPS_PLANS, mapPlanToPanelPackage } from '../lib/hosting-plans.js';
@@ -60,8 +61,8 @@ export class ProvisionService {
 
     const targetUserId = matchedUser?.id ?? 'usr_demo_virtanis';
     const cleanDomain = input.domainName?.trim() || 'app.virtanis.dz';
-    const now = new Date();
-    const today = now.toISOString().slice(0, 10);
+    const now = Temporal.Now.instant();
+    const today = now.toString().slice(0, 10);
 
     if (input.category === 'vps') {
       const vpsPlan =
@@ -71,8 +72,7 @@ export class ProvisionService {
         hostname: cleanDomain,
       });
 
-      const renew = new Date(now);
-      renew.setMonth(renew.getMonth() + 1);
+      const renew = now.add({ months: 1 });
       const serviceId = `vps_${crypto.randomBytes(4).toString('hex')}`;
 
       await this.recordProvisionedService({
@@ -113,7 +113,7 @@ export class ProvisionService {
           status: 'Active',
           powerState: 'Running',
           priceDzd: vpsPlan.priceDzd,
-          renewsAt: renew.toISOString().slice(0, 10),
+          renewsAt: renew.toString().slice(0, 10),
           backupSchedule: 'Daily at 03:00 UTC (7-day retention)',
         });
 
@@ -159,8 +159,7 @@ export class ProvisionService {
 
     await this.hostingPanel.issueSsl(provisioned.username, cleanDomain);
 
-    const renew = new Date(now);
-    renew.setFullYear(renew.getFullYear() + 1);
+    const renew = now.add({ years: 1 });
     const serviceId = `hst_${crypto.randomBytes(4).toString('hex')}`;
 
     await this.recordProvisionedService({
@@ -192,7 +191,7 @@ export class ProvisionService {
         ipAddress: provisioned.ipAddress,
         status: 'Active',
         createdAt: today,
-        renewsAt: renew.toISOString().slice(0, 10),
+        renewsAt: renew.toString().slice(0, 10),
         priceDzd: webPlan.priceDzd,
         billingPeriod: 'year',
         username: provisioned.username,
@@ -273,7 +272,7 @@ export class ProvisionService {
     planId: string;
     planName: string;
     priceDzd: number;
-    renewsAt: Date;
+    renewsAt: Temporal.Instant;
     vps?: { provisioned: ProvisionedVpsResult; backupSchedule: string };
     hosting?: {
       provisioned: ProvisionedHostingResult;
