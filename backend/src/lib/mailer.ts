@@ -1,7 +1,8 @@
-import { Resend } from 'resend';
+const BREVO_API_URL = 'https://api.brevo.com/v3/smtp/email';
 
 const FROM_EMAIL =
-  process.env.RESEND_FROM_EMAIL?.trim() || 'onboarding@resend.dev';
+  process.env.BREVO_FROM_EMAIL?.trim() || 'onboarding@virtanis.net';
+const FROM_NAME = 'Virtanis Hosting';
 const SUPPORT_EMAIL =
   process.env.SUPPORT_NOTIFICATION_EMAIL?.trim() ||
   'guettafdhiaeddine@gmail.com';
@@ -31,24 +32,64 @@ function renderEmailLayout(
   `;
 }
 
-async function sendEmailSafe(params: {
+export async function sendEmailSafe(params: {
   to: string;
   subject: string;
   html: string;
   replyTo?: string;
 }): Promise<void> {
-  if (!process.env.RESEND_API_KEY) return;
+  const apiKey = process.env.BREVO_API_KEY;
+  if (!apiKey) {
+    console.warn('BREVO_API_KEY not set, skipping email');
+    return;
+  }
+
+  console.log('[Brevo] Sending email to:', params.to, 'subject:', params.subject);
+  console.log('[Brevo] Using sender:', FROM_EMAIL);
+
   try {
-    const resend = new Resend(process.env.RESEND_API_KEY);
-    await resend.emails.send({
-      from: FROM_EMAIL,
-      to: params.to,
-      replyTo: params.replyTo,
-      subject: params.subject,
-      html: params.html,
+    const response = await fetch(BREVO_API_URL, {
+      method: 'POST',
+      headers: {
+        'accept': 'application/json',
+        'api-key': apiKey,
+        'content-type': 'application/json',
+      },
+      body: JSON.stringify({
+        sender: { email: FROM_EMAIL, name: FROM_NAME },
+        to: [{ email: params.to }],
+        replyTo: params.replyTo ? { email: params.replyTo } : undefined,
+        subject: params.subject,
+        htmlContent: params.html,
+      }),
     });
+
+    const responseText = await response.text();
+    console.log('[Brevo] Response status:', response.status);
+    console.log('[Brevo] Response body:', responseText);
+
+    if (!response.ok) {
+      let error;
+      try {
+        error = JSON.parse(responseText);
+      } catch {
+        error = responseText;
+      }
+      console.error('Brevo delivery error:', response.status, error);
+      
+      // Common Brevo errors
+      if (response.status === 401) {
+        console.error('[Brevo] Invalid API key');
+      } else if (response.status === 400) {
+        console.error('[Brevo] Bad request - check sender email is verified in Brevo');
+      } else if (response.status === 403) {
+        console.error('[Brevo] Forbidden - check API key permissions');
+      }
+    } else {
+      console.log('[Brevo] Email sent successfully!');
+    }
   } catch (err) {
-    console.error('Resend delivery error:', err);
+    console.error('Brevo delivery error:', err);
   }
 }
 

@@ -4,8 +4,10 @@ import { UnauthorizedException } from '@nestjs/common';
 export const SESSION_COOKIE_NAME = 'virtanis_session';
 const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 7; // 7 days
 
-function getAuthSecret(): string {
+export function getAuthSecret(): string {
   return (
+    process.env.SESSION_SECRET ||
+    process.env.APP_SECRET ||
     process.env.AUTH_SECRET ||
     'virtanis-local-dev-secret-change-in-production-2026'
   );
@@ -43,6 +45,7 @@ export interface SessionPayload {
   userId: string;
   email: string;
   role?: UserRole;
+  sessionId?: string;
   exp: number;
 }
 
@@ -50,11 +53,13 @@ export function createSessionToken(
   userId: string,
   email: string,
   role: UserRole = 'customer',
+  sessionId?: string,
 ): string {
   const payload: SessionPayload = {
     userId,
     email: email.toLowerCase(),
     role,
+    ...(sessionId ? { sessionId } : {}),
     exp: Math.floor(Date.now() / 1000) + SESSION_MAX_AGE_SECONDS,
   };
   const encoded = Buffer.from(JSON.stringify(payload), 'utf8').toString(

@@ -118,7 +118,8 @@ export type ActionPayload =
       currentPassword: string;
       newPassword: string;
     }
-  | { action: 'settings.toggle2fa'; enabled: boolean }
+  | { action: 'settings.setup2fa' }
+  | { action: 'settings.toggle2fa'; enabled: boolean; code?: string }
   | { action: 'settings.revokeSession'; sessionId: string }
   | {
       action: 'settings.updateNotifications';

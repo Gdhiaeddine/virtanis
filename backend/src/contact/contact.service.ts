@@ -1,10 +1,9 @@
 import { BadRequestException, HttpException, Injectable } from '@nestjs/common';
-import { Resend } from 'resend';
 import { parseFormData } from '../common/request.js';
+import { sendEmailSafe } from '../lib/mailer.js';
 import type { ContactHeaders } from './contact.dto.js';
 
 const RECIPIENT_EMAIL = 'guettafdhiaeddine@gmail.com';
-const FROM_EMAIL = 'onboarding@resend.dev';
 const CONTACT_FORM_HEADER = 'virtanis-contact-form';
 
 function getStringValue(formData: FormData, key: string) {
@@ -159,13 +158,11 @@ export class ContactService {
     const safeSubject = escapeHtml(subject);
     const safeMessage = escapeHtml(message).replaceAll('\n', '<br />');
 
-    const resend = new Resend(process.env.RESEND_API_KEY);
     try {
-      await resend.emails.send({
-        from: FROM_EMAIL,
+      await sendEmailSafe({
         to: RECIPIENT_EMAIL,
-        subject: `Portfolio contact: ${subject}`,
         replyTo: email,
+        subject: `Portfolio contact: ${subject}`,
         html: buildEmailHtml({
           name: safeName,
           email: safeEmail,

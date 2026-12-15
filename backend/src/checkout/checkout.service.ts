@@ -6,7 +6,6 @@ import {
   Injectable,
   UnprocessableEntityException,
 } from '@nestjs/common';
-import { Resend } from 'resend';
 import type { SessionPayload } from '../auth/session.js';
 import { FULL_DOMAIN_REGEX, checkSingleDomain } from '../lib/domain-check.js';
 import {
@@ -21,10 +20,10 @@ import type {
 } from './checkout.dto.js';
 import { CheckoutRepository } from './checkout.repository.js';
 import { readJsonFile, writeJsonFile, DATA_DIR } from '../common/json-file.js';
+import { sendEmailSafe } from '../lib/mailer.js';
 import path from 'node:path';
 
 const RECIPIENT_EMAIL = 'guettafdhiaeddine@gmail.com';
-const FROM_EMAIL = 'onboarding@resend.dev';
 
 function escapeHtml(value: string) {
   return value
@@ -259,21 +258,18 @@ export class CheckoutService {
       }
     }
 
-    // Send order notification via Resend when configured
-    if (process.env.RESEND_API_KEY) {
-      try {
-        const resend = new Resend(process.env.RESEND_API_KEY);
-        await resend.emails.send({
-          from: FROM_EMAIL,
-          to: RECIPIENT_EMAIL,
-          replyTo: email,
-          subject: `[Virtanis Order ${orderId}] ${plan.name} (${totalAmountDzd.toLocaleString('en-US')} DA)`,
-          html: `
+// Send order notification via Brevo when configured
+    try {
+      await sendEmailSafe({
+        to: RECIPIENT_EMAIL,
+        replyTo: email,
+        subject: `[Virtanis Order ${orderId}] ${plan.name} (${totalAmountDzd.toLocaleString('en-US')} DA)`,
+        html: `
           <div style="background:#050505;color:#ffffff;padding:28px;font-family:Arial,sans-serif;border-radius:12px;">
             <p style="color:#ef4444;font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin:0 0 8px;">New Hosting Order</p>
             <h1 style="margin:0 0 18px;font-size:24px;">Order ${escapeHtml(orderId)}</h1>
-            <p><strong>Plan:</strong> ${escapeHtml(plan.name)} (${escapeHtml(plan.category)}) â€” ${plan.priceDzd.toLocaleString('en-US')} DA / ${plan.period}</p>
-            ${domainPriceDzd > 0 ? `<p><strong>Domain Registration:</strong> ${escapeHtml(domainName)} â€” ${domainPriceDzd.toLocaleString('en-US')} DA / year</p>` : ''}
+            <p><strong>Plan:</strong> ${escapeHtml(plan.name)} (${escapeHtml(plan.category)}) — ${plan.priceDzd.toLocaleString('en-US')} DA / ${plan.period}</p>
+            ${domainPriceDzd > 0 ? `<p><strong>Domain Registration:</strong> ${escapeHtml(domainName)} — ${domainPriceDzd.toLocaleString('en-US')} DA / year</p>` : ''}
             <p><strong>Total Due:</strong> ${totalAmountDzd.toLocaleString('en-US')} DA</p>
             <p><strong>Payment Method:</strong> ${escapeHtml(paymentMethod)}</p>
             ${receiptRef ? `<p><strong>Transfer Reference:</strong> ${escapeHtml(receiptRef)}</p>` : ''}
@@ -286,10 +282,9 @@ export class CheckoutService {
             ${notes ? `<p><strong>Notes:</strong> ${escapeHtml(notes)}</p>` : ''}
           </div>
         `,
-        });
-      } catch (err) {
-        console.error('Failed to send order email via Resend:', err);
-      }
+      });
+    } catch (err) {
+      console.error('Failed to send order email:', err);
     }
 
     // Record the order and the subscription it pays for

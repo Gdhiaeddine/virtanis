@@ -128,6 +128,37 @@ export interface AuthTranslation {
   submittingBtn: string;
   demoBtn: string;
   demoHint: string;
+  // Email verification
+  verifyEmailTitle: string;
+  verifyEmailSubtitle: string;
+  verifyEmailSuccess: string;
+  verifyEmailError: string;
+  verifyEmailExpired: string;
+  verifyEmailResend: string;
+  verifyEmailResendBtn: string;
+  verifyEmailBackToLogin: string;
+  // Password reset
+  forgotPasswordTitle: string;
+  forgotPasswordSubtitle: string;
+  forgotPasswordBtn: string;
+  forgotPasswordSent: string;
+  forgotPasswordBackToLogin: string;
+  resetPasswordTitle: string;
+  resetPasswordSubtitle: string;
+  resetPasswordNewPasswordLabel: string;
+  resetPasswordConfirmPasswordLabel: string;
+  resetPasswordBtn: string;
+  resetPasswordSuccess: string;
+  resetPasswordError: string;
+  resetPasswordExpired: string;
+  resetPasswordBackToLogin: string;
+  // Registration success
+  registerSuccessTitle: string;
+  registerSuccessSubtitle: string;
+  registerSuccessCheckEmail: string;
+  registerSuccessBackToLogin: string;
+  // Login error
+  emailNotVerifiedError: string;
 }
 
 export interface DashboardTranslation {
@@ -805,6 +836,37 @@ export const translations: Record<Locale, TranslationDictionary> = {
       submittingBtn: "Please wait...",
       demoBtn: "Try Demo Client Account",
       demoHint: "Demo credentials: demo@virtanis.com",
+      // Email verification
+      verifyEmailTitle: "Verify Your Email Address",
+      verifyEmailSubtitle: "Check your inbox for the verification link. It expires in 24 hours.",
+      verifyEmailSuccess: "Email verified successfully! You can now sign in.",
+      verifyEmailError: "Invalid or expired verification link. Please request a new one.",
+      verifyEmailExpired: "This verification link has expired. Please register again.",
+      verifyEmailResend: "Didn't receive the email?",
+      verifyEmailResendBtn: "Resend Verification Email",
+      verifyEmailBackToLogin: "Back to Sign In",
+      // Password reset
+      forgotPasswordTitle: "Forgot Your Password?",
+      forgotPasswordSubtitle: "Enter your email address and we'll send you a reset link.",
+      forgotPasswordBtn: "Send Reset Link",
+      forgotPasswordSent: "If the email exists, a password reset link has been sent.",
+      forgotPasswordBackToLogin: "Back to Sign In",
+      resetPasswordTitle: "Reset Your Password",
+      resetPasswordSubtitle: "Enter your new password below. It must be at least 8 characters.",
+      resetPasswordNewPasswordLabel: "New Password",
+      resetPasswordConfirmPasswordLabel: "Confirm New Password",
+      resetPasswordBtn: "Reset Password",
+      resetPasswordSuccess: "Password reset successfully! You can now sign in.",
+      resetPasswordError: "Invalid or expired reset link. Please request a new one.",
+      resetPasswordExpired: "This reset link has expired. Please request a new one.",
+      resetPasswordBackToLogin: "Back to Sign In",
+      // Registration success
+      registerSuccessTitle: "Account Created Successfully!",
+      registerSuccessSubtitle: "We've sent a verification email to your inbox.",
+      registerSuccessCheckEmail: "Please check your email and click the verification link to activate your account.",
+      registerSuccessBackToLogin: "Back to Sign In",
+      // Login error
+      emailNotVerifiedError: "Please verify your email address before signing in. Check your inbox for the verification link.",
     },
     dashboard: {
       eyebrow: "CLIENT PORTAL",
@@ -1808,6 +1870,37 @@ export const translations: Record<Locale, TranslationDictionary> = {
       submittingBtn: "Veuillez patienter...",
       demoBtn: "Essayer le Compte Démo",
       demoHint: "Compte démo : demo@virtanis.com",
+      // Vérification email
+      verifyEmailTitle: "Vérifiez Votre Adresse Email",
+      verifyEmailSubtitle: "Consultez votre boîte mail pour le lien de vérification. Il expire dans 24 heures.",
+      verifyEmailSuccess: "Email vérifié avec succès ! Vous pouvez maintenant vous connecter.",
+      verifyEmailError: "Lien de vérification invalide ou expiré. Merci d'en demander un nouveau.",
+      verifyEmailExpired: "Ce lien de vérification a expiré. Merci de vous inscrire à nouveau.",
+      verifyEmailResend: "Vous n'avez pas reçu l'email ?",
+      verifyEmailResendBtn: "Renvoyer l'email de vérification",
+      verifyEmailBackToLogin: "Retour à la Connexion",
+      // Réinitialisation mot de passe
+      forgotPasswordTitle: "Mot de Passe Oublié ?",
+      forgotPasswordSubtitle: "Entrez votre adresse email pour recevoir un lien de réinitialisation.",
+      forgotPasswordBtn: "Envoyer le Lien de Réinitialisation",
+      forgotPasswordSent: "Si l'email existe, un lien de réinitialisation a été envoyé.",
+      forgotPasswordBackToLogin: "Retour à la Connexion",
+      resetPasswordTitle: "Réinitialiser Votre Mot de Passe",
+      resetPasswordSubtitle: "Entrez votre nouveau mot de passe ci-dessous. Il doit contenir au moins 8 caractères.",
+      resetPasswordNewPasswordLabel: "Nouveau Mot de Passe",
+      resetPasswordConfirmPasswordLabel: "Confirmer le Nouveau Mot de Passe",
+      resetPasswordBtn: "Réinitialiser le Mot de Passe",
+      resetPasswordSuccess: "Mot de passe réinitialisé avec succès ! Vous pouvez maintenant vous connecter.",
+      resetPasswordError: "Lien de réinitialisation invalide ou expiré. Merci d'en demander un nouveau.",
+      resetPasswordExpired: "Ce lien de réinitialisation a expiré. Merci d'en demander un nouveau.",
+      resetPasswordBackToLogin: "Retour à la Connexion",
+      // Succès inscription
+      registerSuccessTitle: "Compte Créé avec Succès !",
+      registerSuccessSubtitle: "Nous avons envoyé un email de vérification à votre boîte mail.",
+      registerSuccessCheckEmail: "Merci de consulter vos emails et de cliquer sur le lien de vérification pour activer votre compte.",
+      registerSuccessBackToLogin: "Retour à la Connexion",
+      // Erreur connexion
+      emailNotVerifiedError: "Merci de vérifier votre adresse email avant de vous connecter. Consultez votre boîte mail pour le lien de vérification.",
     },
     dashboard: {
       eyebrow: "PORTAIL CLIENT",

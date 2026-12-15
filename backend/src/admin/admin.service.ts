@@ -6,6 +6,7 @@ import {
   sendTicketNotificationEmail,
 } from '../lib/mailer.js';
 import { ProvisionService } from '../provision/provision.service.js';
+import { PrismaService } from '../prisma/prisma.service.js';
 import { appendAudit, canPerformAdminAction } from './admin.helpers.js';
 import { AdminRepository } from './admin.repository.js';
 import type { AdminAction } from './admin.dto.js';
@@ -15,6 +16,7 @@ export class AdminService {
   constructor(
     private readonly adminRepository: AdminRepository,
     private readonly provision: ProvisionService,
+    private readonly prisma: PrismaService,
   ) {}
 
   async getSnapshot(session: SessionPayload) {
@@ -98,6 +100,19 @@ export class AdminService {
           const c = snap.customers.find((x) => x.id === body.customerId);
           if (!c) throw new Error('Customer not found');
           c.status = body.status;
+          if (body.status === 'Suspended') {
+            const dbUser = await this.prisma.orm.User.where({
+              email: c.email.toLowerCase(),
+            }).first();
+            if (dbUser) {
+              const sessions = await this.prisma.orm.UserSession.where({
+                userId: dbUser.id,
+              }).all();
+              for (const s of sessions) {
+                await this.prisma.orm.UserSession.where({ id: s.id }).delete();
+              }
+            }
+          }
           snap.auditLogs = appendAudit(
             snap,
             actor,

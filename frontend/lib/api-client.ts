@@ -98,10 +98,10 @@ async function apiFetch<Op extends keyof operations>(
  */
 export const api = {
   // Auth
-  login: (email: string, password: string) =>
+  login: (email: string, password: string, totpCode?: string) =>
     apiFetch('AuthController_login', {
       method: 'POST',
-      body: { email, password } as OperationRequest<'AuthController_login'>,
+      body: { email, password, ...(totpCode ? { totpCode } : {}) } as OperationRequest<'AuthController_login'>,
     }) as Promise<OperationResponse<'AuthController_login'>>,
 
   register: (data: { email: string; password: string; username?: string; name?: string }) =>

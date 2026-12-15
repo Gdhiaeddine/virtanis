@@ -6,19 +6,25 @@ import {
   createParamDecorator,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
+import { Temporal } from 'temporal-polyfill';
+import { PrismaService } from '../prisma/prisma.service.js';
 import { verifySessionToken, type SessionPayload } from './session.js';
 import { IS_PUBLIC_KEY } from './public.decorator.js';
 
 /**
- * Authentication guard that validates the session cookie.
+ * Authentication guard that validates the session cookie and verifies
+ * server-side session state when a sessionId is present.
  * Attaches the verified session payload to `request.user`.
  * Skips authentication for routes marked with @Public().
  */
 @Injectable()
 export class AuthGuard implements CanActivate {
-  constructor(private readonly reflector: Reflector) {}
+  constructor(
+    private readonly reflector: Reflector,
+    private readonly prisma: PrismaService,
+  ) {}
 
-  canActivate(context: ExecutionContext): boolean {
+  async canActivate(context: ExecutionContext): Promise<boolean> {
     const isPublic = this.reflector.getAllAndOverride<boolean>(IS_PUBLIC_KEY, [
       context.getHandler(),
       context.getClass(),
@@ -34,6 +40,24 @@ export class AuthGuard implements CanActivate {
     const session = verifySessionToken(token);
     if (!session) {
       throw new UnauthorizedException('Unauthorized');
+    }
+
+    if (session.sessionId) {
+      const dbSession = await this.prisma.orm.UserSession.where({
+        id: session.sessionId,
+      }).first();
+      if (!dbSession) {
+        throw new UnauthorizedException('Session has been revoked');
+      }
+      const now = Temporal.Now.instant();
+      if (dbSession.expiresAt && Temporal.Instant.compare(now, dbSession.expiresAt) >= 0) {
+        await this.prisma.orm.UserSession.where({ id: dbSession.id }).delete().catch(() => {});
+        throw new UnauthorizedException('Session has expired');
+      }
+      const dbUser = await this.prisma.orm.User.where({ id: dbSession.userId }).first();
+      if (!dbUser || dbUser.deletedAt) {
+        throw new UnauthorizedException('Account is inactive');
+      }
     }
 
     request.user = session;

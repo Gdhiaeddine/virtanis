@@ -1,16 +1,15 @@
 import crypto from 'node:crypto';
 import { Temporal } from 'temporal-polyfill';
 import { HttpException, Injectable } from '@nestjs/common';
-import { Resend } from 'resend';
 import { ProvisionServiceProcessor } from '../queue/processors/provision-service.processor.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { sendEmailSafe } from '../lib/mailer.js';
 import type { ChargilyWebhookEvent } from './webhooks.dto.js';
 import type { ProvisionServiceJob } from '../queue/queue.types.js';
 import { readJsonFile, writeJsonFile, DATA_DIR } from '../common/json-file.js';
 import path from 'node:path';
 
 const RECIPIENT_EMAIL = 'guettafdhiaeddine@gmail.com';
-const FROM_EMAIL = 'onboarding@resend.dev';
 
 function verifySignature(
   payload: string,
@@ -160,14 +159,11 @@ export class WebhooksService {
         await saveWebhookIdempotency(checkoutId);
       }
 
-      if (process.env.RESEND_API_KEY) {
-        try {
-          const resend = new Resend(process.env.RESEND_API_KEY);
-          await resend.emails.send({
-            from: FROM_EMAIL,
-            to: RECIPIENT_EMAIL,
-            subject: `[PAID] Virtanis Order ${orderId} — ${planName}`,
-            html: `
+      try {
+        await sendEmailSafe({
+          to: RECIPIENT_EMAIL,
+          subject: `[PAID] Virtanis Order ${orderId} — ${planName}`,
+          html: `
             <div style="background:#050505;color:#ffffff;padding:24px;font-family:Arial,sans-serif;">
               <p style="color:#ef4444;font-weight:700;text-transform:uppercase;">Chargily Pay Confirmed</p>
               <h2>Order ${orderId} Paid &amp; Provisioning Queued</h2>
@@ -176,10 +172,9 @@ export class WebhooksService {
               <p>Customer: ${customerName} (${customerEmail})</p>
             </div>
           `,
-          });
-        } catch (err) {
-          console.error('Failed to send paid webhook notification:', err);
-        }
+        });
+      } catch (err) {
+        console.error('Failed to send paid webhook notification:', err);
       }
     }
 

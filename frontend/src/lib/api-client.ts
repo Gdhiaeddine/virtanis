@@ -222,26 +222,26 @@ export const api = {
 export type AuthLoginResponse = OperationResponse<'AuthController_login'>;
 export type AuthRegisterResponse = OperationResponse<'AuthController_register', '201'>;
 export type AuthMeResponse = OperationResponse<'AuthController_me'>;
-export type DomainCheckResponse = Record<string, unknown>;
+export type DomainCheckResponse = unknown;
 export type HealthCheckResponse = OperationResponse<'HealthController_check'>;
-export type DashboardResponse = Record<string, unknown>;
+export type DashboardResponse = unknown;
 
 // Admin
 export type AdminSnapshotResponse = OperationResponse<'AdminController_getSnapshot'>;
-export type AdminActionResponse = Record<string, unknown>;
+export type AdminActionResponse = unknown;
 
 // Portal
 export type PortalSnapshotResponse = OperationResponse<'PortalController_getSnapshot'>;
-export type PortalActionResponse = Record<string, unknown>;
+export type PortalActionResponse = unknown;
 
 // Checkout
-export type CheckoutSubmitResponse = Record<string, unknown>;
+export type CheckoutSubmitResponse = unknown;
 
 // Contact
-export type ContactSubmitResponse = Record<string, unknown>;
+export type ContactSubmitResponse = unknown;
 
 // Tickets
-export type TicketCreateResponse = { ticket?: Record<string, unknown> } & Record<string, unknown>;
+export type TicketCreateResponse = { ticket?: unknown } & unknown;
 
 // Provision
 export type ProvisionRunResponse = OperationResponse<'ProvisionController_run'>;

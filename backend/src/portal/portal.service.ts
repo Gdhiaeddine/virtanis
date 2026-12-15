@@ -25,12 +25,40 @@ export class PortalService {
   constructor(private readonly portalRepository: PortalRepository) {}
 
   getSnapshot(session: SessionPayload) {
-    return this.portalRepository.getSnapshot(session.userId, session.email);
+    return this.portalRepository.getSnapshot(
+      session.userId,
+      session.email,
+      session.sessionId,
+    );
   }
 
   async executeAction(session: SessionPayload, body: ActionPayload) {
     try {
       let message = 'Action completed';
+      let twoFactorSetup: { secret: string; otpauthUrl: string } | undefined;
+
+      if (body.action === 'settings.setup2fa') {
+        await this.portalRepository.getSnapshot(
+          session.userId,
+          session.email,
+          session.sessionId,
+        );
+        twoFactorSetup = await this.portalRepository.setupTwoFactor(
+          session.userId,
+          session.email,
+        );
+        const snapshot = await this.portalRepository.getSnapshot(
+          session.userId,
+          session.email,
+          session.sessionId,
+        );
+        return {
+          ok: true,
+          message: 'Scan or enter the secret key in your authenticator app.',
+          twoFactorSetup,
+          snapshot,
+        };
+      }
 
       const snapshot = await this.portalRepository.mutateSnapshot(
         session.userId,
@@ -655,14 +683,20 @@ export class PortalService {
             }
 
             case 'settings.changePassword': {
-              if (body.newPassword.length < 8) {
-                throw new Error('New password must be at least 8 characters');
-              }
+              await this.portalRepository.changeUserPassword(
+                session.userId,
+                body.currentPassword,
+                body.newPassword,
+                session.sessionId,
+              );
+              snap.sessions = snap.sessions.filter(
+                (s) => s.current || (session.sessionId && s.id === session.sessionId),
+              );
               snap.securityEvents.unshift({
                 id: `sec_${crypto.randomBytes(4).toString('hex')}`,
                 event: 'Password changed',
-                ipAddress: '105.235.132.18',
-                location: 'Algiers, DZ',
+                ipAddress: '0.0.0.0',
+                location: 'Portal',
                 createdAt: new Date().toISOString(),
               });
               message = 'Password updated successfully';
@@ -670,12 +704,20 @@ export class PortalService {
             }
 
             case 'settings.toggle2fa': {
+              if (body.enabled) {
+                if (!body.code) {
+                  throw new Error('Please enter the 6-digit code from your authenticator app.');
+                }
+                await this.portalRepository.enableTwoFactor(session.userId, body.code);
+              } else {
+                await this.portalRepository.disableTwoFactor(session.userId);
+              }
               snap.user.twoFactorEnabled = body.enabled;
               snap.securityEvents.unshift({
                 id: `sec_${crypto.randomBytes(4).toString('hex')}`,
                 event: body.enabled ? '2FA enabled' : '2FA disabled',
-                ipAddress: '105.235.132.18',
-                location: 'Algiers, DZ',
+                ipAddress: '0.0.0.0',
+                location: 'Portal',
                 createdAt: new Date().toISOString(),
               });
               message = `Two-factor authentication ${body.enabled ? 'enabled' : 'disabled'}`;
@@ -684,7 +726,7 @@ export class PortalService {
 
             case 'settings.revokeSession': {
               snap.sessions = snap.sessions.filter(
-                (s) => s.id !== body.sessionId || s.current,
+                (s) => s.id !== body.sessionId || s.current || s.id === session.sessionId,
               );
               message = 'Session revoked';
               return snap;
@@ -707,6 +749,7 @@ export class PortalService {
               throw new Error('Unsupported action');
           }
         },
+        session.sessionId,
       );
 
       return { ok: true, message, snapshot };

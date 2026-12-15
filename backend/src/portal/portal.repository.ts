@@ -1,5 +1,17 @@
 ﻿import crypto from 'node:crypto';
 import { Temporal } from 'temporal-polyfill';
+import {
+  getAuthSecret,
+  hashPassword,
+  verifyPassword,
+} from '../auth/session.js';
+import {
+  buildOtpAuthUri,
+  decryptTotpSecret,
+  encryptTotpSecret,
+  generateTotpSecret,
+  verifyTotpCode,
+} from '../auth/totp.js';
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import type { PortalSnapshot } from './portal.types.js';
@@ -15,18 +27,26 @@ import {
 } from '../prisma/snapshot-sync.js';
 import type { CollectionPlan } from '../prisma/snapshot-sync.js';
 
-function numericUserId(userId: string): number {
-  const parsed = Number(userId);
-  return Number.isNaN(parsed) ? -1 : parsed;
-}
-
 @Injectable()
 export class PortalRepository {
   constructor(private readonly prisma: PrismaService) {}
 
   /** Builds the complete portal snapshot for one user from the database. */
-  async getSnapshot(userId: string, email: string): Promise<PortalSnapshot> {
-    const numUserId = numericUserId(userId);
+  private async resolveNumericUserId(userId: string): Promise<number> {
+    const parsed = Number(userId);
+    if (!Number.isNaN(parsed) && Number.isInteger(parsed) && parsed > 0) {
+      return parsed;
+    }
+    const dbUser = await this.prisma.orm.User.where({ uuid: userId }).first();
+    return dbUser ? dbUser.id : -1;
+  }
+
+  async getSnapshot(
+    userId: string,
+    email: string,
+    currentSessionId?: string,
+  ): Promise<PortalSnapshot> {
+    const numUserId = await this.resolveNumericUserId(userId);
 
     const [
       profile,
@@ -81,17 +101,21 @@ export class PortalRepository {
         postalCode: profile?.postalCode ?? '',
         nifOrTaxId: profile?.nifOrTaxId ?? '',
         twoFactorEnabled: profile?.twoFactorEnabled ?? false,
-        notifications: jsonOf(profile?.notifications, {
-          domainExpiration: { email: true, dashboard: true },
-          hostingRenewal: { email: true, dashboard: true },
-          vpsRenewal: { email: true, dashboard: true },
-          invoiceReminders: { email: true, dashboard: true, locked: true },
-          paymentConfirmation: { email: true, dashboard: true, locked: true },
-          serviceSuspension: { email: true, dashboard: true, locked: true },
-          backupNotifications: { email: true, dashboard: true },
-          ticketUpdates: { email: true, dashboard: true },
-          securityAlerts: { email: true, dashboard: true, locked: true },
-        }),
+        notifications: (() => {
+          const raw = jsonOf(profile?.notifications, {
+            domainExpiration: { email: true, dashboard: true },
+            hostingRenewal: { email: true, dashboard: true },
+            vpsRenewal: { email: true, dashboard: true },
+            invoiceReminders: { email: true, dashboard: true, locked: true },
+            paymentConfirmation: { email: true, dashboard: true, locked: true },
+            serviceSuspension: { email: true, dashboard: true, locked: true },
+            backupNotifications: { email: true, dashboard: true },
+            ticketUpdates: { email: true, dashboard: true },
+            securityAlerts: { email: true, dashboard: true, locked: true },
+          }) as Record<string, unknown>;
+          const { _totpSecret: _s, _pendingTotpSecret: _p, ...clean } = raw;
+          return clean as PortalSnapshot['user']['notifications'];
+        })(),
       },
       domains: domains.map((d) => ({
         id: d.uuid,
@@ -189,28 +213,38 @@ export class PortalRepository {
         backupSchedule: v.backupSchedule ?? '',
         createdAt: day(v.createdAt),
       })),
-      mailboxes: mailboxes.map((m) => ({
-        id: String(m.id),
-        userId,
-        hostingId: String(m.subscriptionId),
-        address: m.address,
-        domain: m.domain,
-        quotaMb: m.quotaMb,
-        usedMb: m.usedMb,
-        status: m.status,
-        createdAt: day(m.createdAt),
-        isDemo: false,
-      })),
-      databases: databases.map((d) => ({
-        id: String(d.id),
-        userId,
-        hostingId: String(d.subscriptionId),
-        name: d.name,
-        type: d.type,
-        username: d.username,
-        createdAt: day(d.createdAt),
-        isDemo: false,
-      })),
+      mailboxes: (() => {
+        const subIds = new Set(hostingServices.map((s) => s.id));
+        return mailboxes
+          .filter((m) => subIds.has(m.subscriptionId))
+          .map((m) => ({
+            id: String(m.id),
+            userId,
+            hostingId: String(m.subscriptionId),
+            address: m.address,
+            domain: m.domain,
+            quotaMb: m.quotaMb,
+            usedMb: m.usedMb,
+            status: m.status,
+            createdAt: day(m.createdAt),
+            isDemo: false,
+          }));
+      })(),
+      databases: (() => {
+        const subIds = new Set(hostingServices.map((s) => s.id));
+        return databases
+          .filter((d) => subIds.has(d.subscriptionId))
+          .map((d) => ({
+            id: String(d.id),
+            userId,
+            hostingId: String(d.subscriptionId),
+            name: d.name,
+            type: d.type,
+            username: d.username,
+            createdAt: day(d.createdAt),
+            isDemo: false,
+          }));
+      })(),
       sslCertificates: sslCerts.map((c) => ({
         id: c.uuid,
         userId,
@@ -324,14 +358,17 @@ export class PortalRepository {
         createdAt: iso(a.createdAt),
         isDemo: false,
       })),
-      sessions: sessions.map((s) => ({
-        id: s.id,
-        device: s.device,
-        browser: s.browser,
-        ipAddress: s.ipAddress,
-        lastActivity: s.current ? 'Active now' : iso(s.lastActivity),
-        current: s.current,
-      })),
+      sessions: sessions.map((s) => {
+        const isCurrent = currentSessionId ? s.id === currentSessionId : s.current;
+        return {
+          id: s.id,
+          device: s.device,
+          browser: s.browser,
+          ipAddress: s.ipAddress,
+          lastActivity: isCurrent ? 'Active now' : iso(s.lastActivity),
+          current: isCurrent,
+        };
+      }),
       securityEvents: securityEvents.map((e) => ({
         id: e.id,
         event: e.description,
@@ -351,28 +388,64 @@ export class PortalRepository {
     userId: string,
     email: string,
     updater: (snap: PortalSnapshot) => PortalSnapshot | Promise<PortalSnapshot>,
+    currentSessionId?: string,
   ): Promise<PortalSnapshot> {
-    const current = await this.getSnapshot(userId, email);
+    const current = await this.getSnapshot(userId, email, currentSessionId);
     const updated = await updater(current);
-    const numUserId = numericUserId(userId);
+    const numUserId = await this.resolveNumericUserId(userId);
 
     await this.prisma.transaction(async (tx) => {
       // Profile
       if (current.user !== updated.user) {
         const p = updated.user;
-        await tx.orm.PortalProfile.where({ userId: numUserId }).update({
-          fullName: p.fullName,
-          phone: p.phone,
-          companyName: p.companyName,
-          address: p.address,
-          country: p.country,
-          city: p.city,
-          postalCode: p.postalCode,
-          nifOrTaxId: p.nifOrTaxId,
-          twoFactorEnabled: p.twoFactorEnabled,
-          notifications: p.notifications,
-          updatedAt: new Date(),
-        });
+        const existingProfile = await tx.orm.PortalProfile.where({
+          userId: numUserId,
+        }).first();
+        const existingNotifs =
+          existingProfile?.notifications &&
+          typeof existingProfile.notifications === 'object'
+            ? (existingProfile.notifications as Record<string, unknown>)
+            : {};
+        const mergedNotifications: Record<string, unknown> = {
+          ...p.notifications,
+          ...(typeof existingNotifs._totpSecret === 'string'
+            ? { _totpSecret: existingNotifs._totpSecret }
+            : {}),
+          ...(typeof existingNotifs._pendingTotpSecret === 'string'
+            ? { _pendingTotpSecret: existingNotifs._pendingTotpSecret }
+            : {}),
+        };
+        if (existingProfile) {
+          await tx.orm.PortalProfile.where({ userId: numUserId }).update({
+            fullName: p.fullName,
+            phone: p.phone,
+            companyName: p.companyName,
+            address: p.address,
+            country: p.country,
+            city: p.city,
+            postalCode: p.postalCode,
+            nifOrTaxId: p.nifOrTaxId,
+            twoFactorEnabled: p.twoFactorEnabled,
+            notifications: mergedNotifications as PortalSnapshot['user']['notifications'],
+            updatedAt: new Date(),
+          });
+        } else {
+          await tx.orm.PortalProfile.create({
+            userId: numUserId,
+            fullName: p.fullName,
+            email: p.email,
+            phone: p.phone,
+            companyName: p.companyName,
+            address: p.address,
+            country: p.country,
+            city: p.city,
+            postalCode: p.postalCode,
+            nifOrTaxId: p.nifOrTaxId,
+            twoFactorEnabled: p.twoFactorEnabled,
+            notifications: mergedNotifications as PortalSnapshot['user']['notifications'],
+            createdAt: Temporal.Now.instant(),
+          });
+        }
       }
 
       // Domains
@@ -687,21 +760,21 @@ export class PortalRepository {
     const plan: CollectionPlan<PortalSnapshot['mailboxes'][0]> = {
       model: 'EmailMailbox',
       id: (r) => r.id,
-      keyOf: (r) => r.uuid,
+      keyOf: (r) => String(r.id),
       project: (r) => ({
-        id: r.uuid,
-        userId: r.userId,
-        hostingId: r.hostingId,
+        id: String(r.id),
+        userId: String(userId),
+        hostingId: String(r.subscriptionId),
         address: r.address,
         domain: r.domain,
         quotaMb: r.quotaMb,
         usedMb: r.usedMb,
         status: r.status,
-        createdAt: r.createdAt,
-        isDemo: r.isDemo,
+        createdAt: day(r.createdAt),
+        isDemo: false,
       }),
       columns: (r) => ({
-        subscriptionId: r.hostingId,
+        subscriptionId: Number(r.hostingId),
         address: r.address,
         domain: r.domain,
         quotaMb: r.quotaMb,
@@ -710,8 +783,7 @@ export class PortalRepository {
         updatedAt: new Date(),
       }),
       insertOnly: (r) => ({
-        uuid: r.id,
-        subscriptionId: r.hostingId,
+        subscriptionId: Number(r.hostingId),
         address: r.address,
         domain: r.domain,
         quotaMb: r.quotaMb,
@@ -735,27 +807,26 @@ export class PortalRepository {
     const plan: CollectionPlan<PortalSnapshot['databases'][0]> = {
       model: 'HostingDatabase',
       id: (r) => r.id,
-      keyOf: (r) => r.uuid,
+      keyOf: (r) => String(r.id),
       project: (r) => ({
-        id: r.uuid,
-        userId: r.userId,
-        hostingId: r.hostingId,
+        id: String(r.id),
+        userId: String(userId),
+        hostingId: String(r.subscriptionId),
         name: r.name,
         type: r.type,
         username: r.username,
-        createdAt: r.createdAt,
-        isDemo: r.isDemo,
+        createdAt: day(r.createdAt),
+        isDemo: false,
       }),
       columns: (r) => ({
-        subscriptionId: r.hostingId,
+        subscriptionId: Number(r.hostingId),
         name: r.name,
         type: r.type,
         username: r.username,
         updatedAt: new Date(),
       }),
       insertOnly: (r) => ({
-        uuid: r.id,
-        subscriptionId: r.hostingId,
+        subscriptionId: Number(r.hostingId),
         name: r.name,
         type: r.type,
         username: r.username,
@@ -1194,8 +1265,7 @@ export class PortalRepository {
         ipAddress: r.ipAddress,
         lastActivity: r.current ? Temporal.Now.instant() : instantOf(r.lastActivity),
         current: r.current,
-        expiresAt: Temporal.Now.instant().add({ hours: 12 }),
-        updatedAt: new Date(),
+        expiresAt: Temporal.Now.instant().add({ hours: 24 * 7 }),
       }),
       insertOnly: (r) => ({
         id: r.id,
@@ -1205,7 +1275,7 @@ export class PortalRepository {
         ipAddress: r.ipAddress,
         lastActivity: r.current ? Temporal.Now.instant() : instantOf(r.lastActivity),
         current: r.current,
-        expiresAt: Temporal.Now.instant().add({ hours: 12 }),
+        expiresAt: Temporal.Now.instant().add({ hours: 24 * 7 }),
         createdAt: Temporal.Now.instant(),
       }),
     };
@@ -1236,5 +1306,159 @@ export class PortalRepository {
         });
       }
     }
+  }
+
+  async changeUserPassword(
+    userUuid: string,
+    currentPassword: string,
+    newPassword: string,
+    keepSessionId?: string,
+  ): Promise<void> {
+    if (!currentPassword || !newPassword || newPassword.length < 8) {
+      throw new Error('New password must be at least 8 characters');
+    }
+
+    const dbUser = await this.prisma.orm.User.where({ uuid: userUuid }).first();
+    if (!dbUser) {
+      throw new Error('User account not found');
+    }
+    if (!verifyPassword(currentPassword, dbUser.passwordHash)) {
+      throw new Error('Current password is incorrect');
+    }
+
+    await this.prisma.transaction(async (tx) => {
+      await tx.orm.User.where({ id: dbUser.id }).update({
+        passwordHash: hashPassword(newPassword),
+      });
+      const sessions = await tx.orm.UserSession.where({ userId: dbUser.id }).all();
+      for (const s of sessions) {
+        if (!keepSessionId || s.id !== keepSessionId) {
+          await tx.orm.UserSession.where({ id: s.id }).delete();
+        }
+      }
+    });
+  }
+
+  private async ensurePortalProfile(dbUser: {
+    id: number;
+    fullName: string | null;
+    email: string;
+    phone: string | null;
+    twoFactorEnabled: boolean;
+  }) {
+    const existing = await this.prisma.orm.PortalProfile.where({
+      userId: dbUser.id,
+    }).first();
+    if (existing) return existing;
+
+    return this.prisma.orm.PortalProfile.create({
+      userId: dbUser.id,
+      fullName: dbUser.fullName ?? 'Virtanis Client',
+      email: dbUser.email,
+      phone: dbUser.phone ?? '',
+      twoFactorEnabled: dbUser.twoFactorEnabled,
+      notifications: {
+        domainExpiration: { email: true, dashboard: true },
+        hostingRenewal: { email: true, dashboard: true },
+        vpsRenewal: { email: true, dashboard: true },
+        invoiceReminders: { email: true, dashboard: true, locked: true },
+        paymentConfirmation: { email: true, dashboard: true, locked: true },
+        serviceSuspension: { email: true, dashboard: true, locked: true },
+        backupNotifications: { email: true, dashboard: true },
+        ticketUpdates: { email: true, dashboard: true },
+        securityAlerts: { email: true, dashboard: true, locked: true },
+      },
+      createdAt: Temporal.Now.instant(),
+    });
+  }
+
+  async setupTwoFactor(
+    userUuid: string,
+    email: string,
+  ): Promise<{ secret: string; otpauthUrl: string }> {
+    const dbUser = await this.prisma.orm.User.where({ uuid: userUuid }).first();
+    if (!dbUser) throw new Error('User account not found');
+
+    const profile = await this.ensurePortalProfile(dbUser);
+
+    const secret = generateTotpSecret();
+    const encrypted = encryptTotpSecret(secret, getAuthSecret());
+    const existingNotifs =
+      profile.notifications && typeof profile.notifications === 'object'
+        ? (profile.notifications as Record<string, unknown>)
+        : {};
+
+    await this.prisma.orm.PortalProfile.where({ userId: dbUser.id }).update({
+      notifications: { ...existingNotifs, _pendingTotpSecret: encrypted },
+      updatedAt: new Date(),
+    });
+
+    return {
+      secret,
+      otpauthUrl: buildOtpAuthUri(secret, email),
+    };
+  }
+
+  async enableTwoFactor(userUuid: string, code: string): Promise<void> {
+    const dbUser = await this.prisma.orm.User.where({ uuid: userUuid }).first();
+    if (!dbUser) throw new Error('User account not found');
+
+    const profile = await this.prisma.orm.PortalProfile.where({
+      userId: dbUser.id,
+    }).first();
+    const existingNotifs =
+      profile?.notifications && typeof profile.notifications === 'object'
+        ? (profile.notifications as Record<string, unknown>)
+        : {};
+    const pendingEncrypted =
+      typeof existingNotifs._pendingTotpSecret === 'string'
+        ? existingNotifs._pendingTotpSecret
+        : null;
+
+    if (!pendingEncrypted) {
+      throw new Error('Please start 2FA setup first to generate a secret.');
+    }
+
+    const secret = decryptTotpSecret(pendingEncrypted, getAuthSecret());
+    if (!secret || !verifyTotpCode(secret, code)) {
+      throw new Error('Invalid 2FA verification code.');
+    }
+
+    const { _pendingTotpSecret: _removed, ...rest } = existingNotifs;
+    await this.prisma.transaction(async (tx) => {
+      await tx.orm.PortalProfile.where({ userId: dbUser.id }).update({
+        twoFactorEnabled: true,
+        notifications: { ...rest, _totpSecret: pendingEncrypted },
+        updatedAt: new Date(),
+      });
+      await tx.orm.User.where({ id: dbUser.id }).update({
+        twoFactorEnabled: true,
+      });
+    });
+  }
+
+  async disableTwoFactor(userUuid: string): Promise<void> {
+    const dbUser = await this.prisma.orm.User.where({ uuid: userUuid }).first();
+    if (!dbUser) throw new Error('User account not found');
+
+    const profile = await this.prisma.orm.PortalProfile.where({
+      userId: dbUser.id,
+    }).first();
+    const existingNotifs =
+      profile?.notifications && typeof profile.notifications === 'object'
+        ? (profile.notifications as Record<string, unknown>)
+        : {};
+    const { _totpSecret: _s, _pendingTotpSecret: _p, ...clean } = existingNotifs;
+
+    await this.prisma.transaction(async (tx) => {
+      await tx.orm.PortalProfile.where({ userId: dbUser.id }).update({
+        twoFactorEnabled: false,
+        notifications: clean as PortalSnapshot['user']['notifications'],
+        updatedAt: new Date(),
+      });
+      await tx.orm.User.where({ id: dbUser.id }).update({
+        twoFactorEnabled: false,
+      });
+    });
   }
 }
