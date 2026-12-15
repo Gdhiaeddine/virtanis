@@ -4,6 +4,7 @@ import {
   Get,
   HttpCode,
   Post,
+  Query,
   Res,
   Cookies,
 } from '@nestjs/common';
@@ -45,8 +46,39 @@ export class AuthController {
     @Res({ passthrough: true }) res: Response,
   ) {
     const { token, response } = await this.auth.register(body);
-    this.setSessionCookie(res, token);
+    // Don't set cookie - user must verify email first
     return response;
+  }
+
+  @Public()
+  @Get('verify-email')
+  async verifyEmail(@Query('token') token: string) {
+    return this.auth.verifyEmail(token);
+  }
+
+  @Public()
+  @Post('forgot-password')
+  @Throttle({ short: { limit: 3, ttl: 3600000 } }) // 3 requests per hour
+  async forgotPassword(@Body() body: { email?: string } | undefined) {
+    const email = body?.email?.trim() ?? '';
+    if (!email) {
+      throw new BadRequestException('Email is required.');
+    }
+    return this.auth.requestPasswordReset(email);
+  }
+
+  @Public()
+  @Post('reset-password')
+  @Throttle({ short: { limit: 3, ttl: 3600000 } }) // 3 requests per hour
+  async resetPassword(
+    @Body() body: { token?: string; password?: string } | undefined,
+  ) {
+    const token = body?.token ?? '';
+    const password = body?.password ?? '';
+    if (!token || !password) {
+      throw new BadRequestException('Token and new password are required.');
+    }
+    return this.auth.resetPassword(token, password);
   }
 
   // The session probe answers anonymous visitors too: `{ user: null }`.
@@ -71,3 +103,6 @@ export class AuthController {
     this.adapterHost.httpAdapter.setCookie(res, name, token, options);
   }
 }
+
+// Need BadRequestException for the new endpoints
+import { BadRequestException } from '@nestjs/common';

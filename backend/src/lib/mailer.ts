@@ -155,3 +155,51 @@ export async function sendRenewalReminderEmail(input: {
     ),
   });
 }
+
+export async function sendEmailVerificationEmail(input: {
+  to: string;
+  customerName: string;
+  verificationUrl: string;
+}): Promise<void> {
+  await sendEmailSafe({
+    to: input.to,
+    subject: '[Virtanis] Verify your email address',
+    html: renderEmailLayout(
+      'Email Verification',
+      'Welcome to Virtanis Hosting',
+      `
+        <p style="color:#d4d4d8;font-size:14px;">Hello ${escapeHtml(input.customerName)},</p>
+        <p style="color:#d4d4d8;font-size:14px;">Thank you for registering. Please verify your email address by clicking the button below:</p>
+        <p style="text-align:center;margin:24px 0;">
+          <a href="${escapeHtml(input.verificationUrl)}" style="background:#ef4444;color:#ffffff;padding:14px 28px;border-radius:8px;text-decoration:none;font-weight:600;display:inline-block;">Verify Email Address</a>
+        </p>
+        <p style="color:#a1a1aa;font-size:12px;margin-top:16px;">Or copy this link: <br /><a href="${escapeHtml(input.verificationUrl)}" style="color:#ef4444;word-break:break-all;">${escapeHtml(input.verificationUrl)}</a></p>
+        <p style="color:#a1a1aa;font-size:12px;margin-top:16px;">This link expires in 24 hours. If you didn't create an account, please ignore this email.</p>
+      `,
+    ),
+  });
+}
+
+export async function sendPasswordResetEmail(input: {
+  to: string;
+  customerName: string;
+  resetUrl: string;
+}): Promise<void> {
+  await sendEmailSafe({
+    to: input.to,
+    subject: '[Virtanis] Reset your password',
+    html: renderEmailLayout(
+      'Password Reset',
+      'Reset your Virtanis Hosting password',
+      `
+        <p style="color:#d4d4d8;font-size:14px;">Hello ${escapeHtml(input.customerName)},</p>
+        <p style="color:#d4d4d8;font-size:14px;">You requested a password reset. Click the button below to set a new password:</p>
+        <p style="text-align:center;margin:24px 0;">
+          <a href="${escapeHtml(input.resetUrl)}" style="background:#ef4444;color:#ffffff;padding:14px 28px;border-radius:8px;text-decoration:none;font-weight:600;display:inline-block;">Reset Password</a>
+        </p>
+        <p style="color:#a1a1aa;font-size:12px;margin-top:16px;">Or copy this link: <br /><a href="${escapeHtml(input.resetUrl)}" style="color:#ef4444;word-break:break-all;">${escapeHtml(input.resetUrl)}</a></p>
+        <p style="color:#a1a1aa;font-size:12px;margin-top:16px;">This link expires in 1 hour. If you didn't request this, please ignore this email or contact support.</p>
+      `,
+    ),
+  });
+}
