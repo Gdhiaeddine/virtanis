@@ -1,0 +1,522 @@
+[
+  {
+    "id": "table.AdminBackup",
+    "label": "Create table AdminBackup",
+    "summary": "Creates table AdminBackup with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "AdminBackup"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"AdminBackup\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "AdminBackup"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"AdminBackup\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"AdminBackup\"",
+        "sql": "CREATE TABLE \"AdminBackup\" (\n  \"backupDate\" TEXT NOT NULL,\n  \"backupType\" TEXT NOT NULL,\n  \"createdAt\" TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),\n  \"customerId\" TEXT NOT NULL,\n  \"customerName\" TEXT NOT NULL,\n  \"id\" INTEGER PRIMARY KEY AUTOINCREMENT,\n  \"provider\" TEXT NOT NULL,\n  \"retentionDate\" TEXT NOT NULL,\n  \"serviceName\" TEXT NOT NULL,\n  \"sizeGb\" REAL NOT NULL,\n  \"status\" TEXT NOT NULL,\n  \"updatedAt\" TEXT NOT NULL\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"AdminBackup\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "AdminBackup"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"AdminBackup\""
+        }
+      },
+      {
+        "description": "verify table \"AdminBackup\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('AdminBackup')) = 12 AND (SELECT COUNT(*) FROM pragma_table_info('AdminBackup') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('backupDate', 'text', 1, 0), ('backupType', 'text', 1, 0), ('createdAt', 'text', 1, 0), ('customerId', 'text', 1, 0), ('customerName', 'text', 1, 0), ('id', 'integer', 0, 1), ('provider', 'text', 1, 0), ('retentionDate', 'text', 1, 0), ('serviceName', 'text', 1, 0), ('sizeGb', 'real', 1, 0), ('status', 'text', 1, 0), ('updatedAt', 'text', 1, 0))) = 12"
+      }
+    ]
+  },
+  {
+    "id": "table.AdminEmailService",
+    "label": "Create table AdminEmailService",
+    "summary": "Creates table AdminEmailService with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "AdminEmailService"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"AdminEmailService\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "AdminEmailService"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"AdminEmailService\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"AdminEmailService\"",
+        "sql": "CREATE TABLE \"AdminEmailService\" (\n  \"abuseWarning\" TEXT,\n  \"createdAt\" TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),\n  \"customerId\" TEXT NOT NULL,\n  \"customerName\" TEXT NOT NULL,\n  \"domain\" TEXT NOT NULL,\n  \"id\" INTEGER PRIMARY KEY AUTOINCREMENT,\n  \"mailboxCount\" INTEGER NOT NULL DEFAULT 0,\n  \"provider\" TEXT NOT NULL,\n  \"status\" TEXT NOT NULL,\n  \"storageLimitGb\" REAL NOT NULL DEFAULT 0,\n  \"storageUsedGb\" REAL NOT NULL DEFAULT 0,\n  \"updatedAt\" TEXT NOT NULL\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"AdminEmailService\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "AdminEmailService"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"AdminEmailService\""
+        }
+      },
+      {
+        "description": "verify table \"AdminEmailService\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('AdminEmailService')) = 12 AND (SELECT COUNT(*) FROM pragma_table_info('AdminEmailService') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('abuseWarning', 'text', 0, 0), ('createdAt', 'text', 1, 0), ('customerId', 'text', 1, 0), ('customerName', 'text', 1, 0), ('domain', 'text', 1, 0), ('id', 'integer', 0, 1), ('mailboxCount', 'integer', 1, 0), ('provider', 'text', 1, 0), ('status', 'text', 1, 0), ('storageLimitGb', 'real', 1, 0), ('storageUsedGb', 'real', 1, 0), ('updatedAt', 'text', 1, 0))) = 12"
+      }
+    ]
+  },
+  {
+    "id": "table.AdminSetting",
+    "label": "Create table AdminSetting",
+    "summary": "Creates table AdminSetting with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "AdminSetting"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"AdminSetting\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "AdminSetting"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"AdminSetting\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"AdminSetting\"",
+        "sql": "CREATE TABLE \"AdminSetting\" (\n  \"backupRetentionDays\" INTEGER NOT NULL DEFAULT 30,\n  \"backupSchedule\" TEXT NOT NULL,\n  \"businessAddress\" TEXT NOT NULL,\n  \"companyName\" TEXT NOT NULL,\n  \"createdAt\" TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),\n  \"currency\" TEXT NOT NULL DEFAULT 'DZD',\n  \"dateFormat\" TEXT NOT NULL,\n  \"defaultLanguage\" TEXT NOT NULL DEFAULT 'EN',\n  \"gracePeriodDays\" INTEGER NOT NULL DEFAULT 7,\n  \"id\" INTEGER NOT NULL,\n  \"invoicePrefix\" TEXT NOT NULL,\n  \"maintenanceMessage\" TEXT NOT NULL,\n  \"maintenanceMode\" INTEGER NOT NULL DEFAULT 0,\n  \"requireAdminMfa\" INTEGER NOT NULL DEFAULT 1,\n  \"sessionTimeoutHours\" INTEGER NOT NULL DEFAULT 12,\n  \"supportEmail\" TEXT NOT NULL,\n  \"timeZone\" TEXT NOT NULL,\n  \"updatedAt\" TEXT NOT NULL,\n  \"websiteUrl\" TEXT NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"AdminSetting\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "AdminSetting"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"AdminSetting\""
+        }
+      },
+      {
+        "description": "verify table \"AdminSetting\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('AdminSetting')) = 19 AND (SELECT COUNT(*) FROM pragma_table_info('AdminSetting') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('backupRetentionDays', 'integer', 1, 0), ('backupSchedule', 'text', 1, 0), ('businessAddress', 'text', 1, 0), ('companyName', 'text', 1, 0), ('createdAt', 'text', 1, 0), ('currency', 'text', 1, 0), ('dateFormat', 'text', 1, 0), ('defaultLanguage', 'text', 1, 0), ('gracePeriodDays', 'integer', 1, 0), ('id', 'integer', 1, 1), ('invoicePrefix', 'text', 1, 0), ('maintenanceMessage', 'text', 1, 0), ('maintenanceMode', 'integer', 1, 0), ('requireAdminMfa', 'integer', 1, 0), ('sessionTimeoutHours', 'integer', 1, 0), ('supportEmail', 'text', 1, 0), ('timeZone', 'text', 1, 0), ('updatedAt', 'text', 1, 0), ('websiteUrl', 'text', 1, 0))) = 19"
+      }
+    ]
+  },
+  {
+    "id": "table.AdminSslCertificate",
+    "label": "Create table AdminSslCertificate",
+    "summary": "Creates table AdminSslCertificate with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "AdminSslCertificate"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"AdminSslCertificate\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "AdminSslCertificate"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"AdminSslCertificate\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"AdminSslCertificate\"",
+        "sql": "CREATE TABLE \"AdminSslCertificate\" (\n  \"certType\" TEXT NOT NULL,\n  \"createdAt\" TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),\n  \"customerId\" TEXT NOT NULL,\n  \"customerName\" TEXT NOT NULL,\n  \"domain\" TEXT NOT NULL,\n  \"expirationDate\" TEXT NOT NULL,\n  \"id\" INTEGER PRIMARY KEY AUTOINCREMENT,\n  \"issueDate\" TEXT NOT NULL,\n  \"provider\" TEXT NOT NULL,\n  \"status\" TEXT NOT NULL,\n  \"updatedAt\" TEXT NOT NULL\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"AdminSslCertificate\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "AdminSslCertificate"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"AdminSslCertificate\""
+        }
+      },
+      {
+        "description": "verify table \"AdminSslCertificate\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('AdminSslCertificate')) = 11 AND (SELECT COUNT(*) FROM pragma_table_info('AdminSslCertificate') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('certType', 'text', 1, 0), ('createdAt', 'text', 1, 0), ('customerId', 'text', 1, 0), ('customerName', 'text', 1, 0), ('domain', 'text', 1, 0), ('expirationDate', 'text', 1, 0), ('id', 'integer', 0, 1), ('issueDate', 'text', 1, 0), ('provider', 'text', 1, 0), ('status', 'text', 1, 0), ('updatedAt', 'text', 1, 0))) = 11"
+      }
+    ]
+  },
+  {
+    "id": "index.AdminBackup.AdminBackup_customerId_idx_b2a8a46c",
+    "label": "Create index AdminBackup_customerId_idx_b2a8a46c on AdminBackup",
+    "summary": "Creates index AdminBackup_customerId_idx_b2a8a46c on AdminBackup",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "AdminBackup_customerId_idx_b2a8a46c",
+        "table": "AdminBackup"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"AdminBackup_customerId_idx_b2a8a46c\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "AdminBackup_customerId_idx_b2a8a46c"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"AdminBackup_customerId_idx_b2a8a46c\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"AdminBackup_customerId_idx_b2a8a46c\"",
+        "sql": "CREATE INDEX \"AdminBackup_customerId_idx_b2a8a46c\" ON \"AdminBackup\" (\"customerId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"AdminBackup_customerId_idx_b2a8a46c\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "AdminBackup_customerId_idx_b2a8a46c"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"AdminBackup_customerId_idx_b2a8a46c\""
+        }
+      },
+      {
+        "description": "verify index \"AdminBackup_customerId_idx_b2a8a46c\" on \"AdminBackup\" covers (customerId)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('AdminBackup') WHERE name = 'AdminBackup_customerId_idx_b2a8a46c' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('AdminBackup_customerId_idx_b2a8a46c')) = 1 AND (SELECT COUNT(*) FROM pragma_index_info('AdminBackup_customerId_idx_b2a8a46c') WHERE (seqno, name) IN (VALUES (0, 'customerId'))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.AdminBackup.AdminBackup_status_idx_e98638ab",
+    "label": "Create index AdminBackup_status_idx_e98638ab on AdminBackup",
+    "summary": "Creates index AdminBackup_status_idx_e98638ab on AdminBackup",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "AdminBackup_status_idx_e98638ab",
+        "table": "AdminBackup"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"AdminBackup_status_idx_e98638ab\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "AdminBackup_status_idx_e98638ab"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"AdminBackup_status_idx_e98638ab\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"AdminBackup_status_idx_e98638ab\"",
+        "sql": "CREATE INDEX \"AdminBackup_status_idx_e98638ab\" ON \"AdminBackup\" (\"status\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"AdminBackup_status_idx_e98638ab\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "AdminBackup_status_idx_e98638ab"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"AdminBackup_status_idx_e98638ab\""
+        }
+      },
+      {
+        "description": "verify index \"AdminBackup_status_idx_e98638ab\" on \"AdminBackup\" covers (status)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('AdminBackup') WHERE name = 'AdminBackup_status_idx_e98638ab' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('AdminBackup_status_idx_e98638ab')) = 1 AND (SELECT COUNT(*) FROM pragma_index_info('AdminBackup_status_idx_e98638ab') WHERE (seqno, name) IN (VALUES (0, 'status'))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.AdminEmailService.AdminEmailService_customerId_idx_b2a8a46c",
+    "label": "Create index AdminEmailService_customerId_idx_b2a8a46c on AdminEmailService",
+    "summary": "Creates index AdminEmailService_customerId_idx_b2a8a46c on AdminEmailService",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "AdminEmailService_customerId_idx_b2a8a46c",
+        "table": "AdminEmailService"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"AdminEmailService_customerId_idx_b2a8a46c\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "AdminEmailService_customerId_idx_b2a8a46c"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"AdminEmailService_customerId_idx_b2a8a46c\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"AdminEmailService_customerId_idx_b2a8a46c\"",
+        "sql": "CREATE INDEX \"AdminEmailService_customerId_idx_b2a8a46c\" ON \"AdminEmailService\" (\"customerId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"AdminEmailService_customerId_idx_b2a8a46c\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "AdminEmailService_customerId_idx_b2a8a46c"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"AdminEmailService_customerId_idx_b2a8a46c\""
+        }
+      },
+      {
+        "description": "verify index \"AdminEmailService_customerId_idx_b2a8a46c\" on \"AdminEmailService\" covers (customerId)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('AdminEmailService') WHERE name = 'AdminEmailService_customerId_idx_b2a8a46c' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('AdminEmailService_customerId_idx_b2a8a46c')) = 1 AND (SELECT COUNT(*) FROM pragma_index_info('AdminEmailService_customerId_idx_b2a8a46c') WHERE (seqno, name) IN (VALUES (0, 'customerId'))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.AdminEmailService.AdminEmailService_status_idx_e98638ab",
+    "label": "Create index AdminEmailService_status_idx_e98638ab on AdminEmailService",
+    "summary": "Creates index AdminEmailService_status_idx_e98638ab on AdminEmailService",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "AdminEmailService_status_idx_e98638ab",
+        "table": "AdminEmailService"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"AdminEmailService_status_idx_e98638ab\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "AdminEmailService_status_idx_e98638ab"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"AdminEmailService_status_idx_e98638ab\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"AdminEmailService_status_idx_e98638ab\"",
+        "sql": "CREATE INDEX \"AdminEmailService_status_idx_e98638ab\" ON \"AdminEmailService\" (\"status\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"AdminEmailService_status_idx_e98638ab\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "AdminEmailService_status_idx_e98638ab"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"AdminEmailService_status_idx_e98638ab\""
+        }
+      },
+      {
+        "description": "verify index \"AdminEmailService_status_idx_e98638ab\" on \"AdminEmailService\" covers (status)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('AdminEmailService') WHERE name = 'AdminEmailService_status_idx_e98638ab' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('AdminEmailService_status_idx_e98638ab')) = 1 AND (SELECT COUNT(*) FROM pragma_index_info('AdminEmailService_status_idx_e98638ab') WHERE (seqno, name) IN (VALUES (0, 'status'))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.AdminSslCertificate.AdminSslCertificate_customerId_idx_b2a8a46c",
+    "label": "Create index AdminSslCertificate_customerId_idx_b2a8a46c on AdminSslCertificate",
+    "summary": "Creates index AdminSslCertificate_customerId_idx_b2a8a46c on AdminSslCertificate",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "AdminSslCertificate_customerId_idx_b2a8a46c",
+        "table": "AdminSslCertificate"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"AdminSslCertificate_customerId_idx_b2a8a46c\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "AdminSslCertificate_customerId_idx_b2a8a46c"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"AdminSslCertificate_customerId_idx_b2a8a46c\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"AdminSslCertificate_customerId_idx_b2a8a46c\"",
+        "sql": "CREATE INDEX \"AdminSslCertificate_customerId_idx_b2a8a46c\" ON \"AdminSslCertificate\" (\"customerId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"AdminSslCertificate_customerId_idx_b2a8a46c\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "AdminSslCertificate_customerId_idx_b2a8a46c"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"AdminSslCertificate_customerId_idx_b2a8a46c\""
+        }
+      },
+      {
+        "description": "verify index \"AdminSslCertificate_customerId_idx_b2a8a46c\" on \"AdminSslCertificate\" covers (customerId)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('AdminSslCertificate') WHERE name = 'AdminSslCertificate_customerId_idx_b2a8a46c' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('AdminSslCertificate_customerId_idx_b2a8a46c')) = 1 AND (SELECT COUNT(*) FROM pragma_index_info('AdminSslCertificate_customerId_idx_b2a8a46c') WHERE (seqno, name) IN (VALUES (0, 'customerId'))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.AdminSslCertificate.AdminSslCertificate_status_idx_e98638ab",
+    "label": "Create index AdminSslCertificate_status_idx_e98638ab on AdminSslCertificate",
+    "summary": "Creates index AdminSslCertificate_status_idx_e98638ab on AdminSslCertificate",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "AdminSslCertificate_status_idx_e98638ab",
+        "table": "AdminSslCertificate"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"AdminSslCertificate_status_idx_e98638ab\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "AdminSslCertificate_status_idx_e98638ab"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"AdminSslCertificate_status_idx_e98638ab\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"AdminSslCertificate_status_idx_e98638ab\"",
+        "sql": "CREATE INDEX \"AdminSslCertificate_status_idx_e98638ab\" ON \"AdminSslCertificate\" (\"status\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"AdminSslCertificate_status_idx_e98638ab\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "AdminSslCertificate_status_idx_e98638ab"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"AdminSslCertificate_status_idx_e98638ab\""
+        }
+      },
+      {
+        "description": "verify index \"AdminSslCertificate_status_idx_e98638ab\" on \"AdminSslCertificate\" covers (status)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('AdminSslCertificate') WHERE name = 'AdminSslCertificate_status_idx_e98638ab' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('AdminSslCertificate_status_idx_e98638ab')) = 1 AND (SELECT COUNT(*) FROM pragma_index_info('AdminSslCertificate_status_idx_e98638ab') WHERE (seqno, name) IN (VALUES (0, 'status'))) = 1"
+      }
+    ]
+  }
+]

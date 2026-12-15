@@ -46,6 +46,9 @@ importers:
       '@prisma/orm-framework':
         specifier: 8.0.0-rc.28
         version: 8.0.0-rc.28(typescript@6.0.3)
+      '@prisma/orm-postgres':
+        specifier: 8.0.0-rc.28
+        version: 8.0.0-rc.28(148e2b945d819e0171414d8321a456e1)
       '@prisma/orm-sqlite':
         specifier: 8.0.0-rc.28
         version: 8.0.0-rc.28(df57cffcb92beef2ca98da6bda4ddbd9)
@@ -55,6 +58,9 @@ importers:
       '@prisma/orm-toolchain':
         specifier: 8.0.0-rc.28
         version: 8.0.0-rc.28(@prisma/cli-engine@0.10.4(@prisma/management-api-sdk@1.110.0)(magicast@0.5.5))(@prisma/orm-framework@8.0.0-rc.28(typescript@6.0.3))(magicast@0.5.5)(typescript@6.0.3)
+      '@types/pg':
+        specifier: ^8.23.1
+        version: 8.23.1
       bullmq:
         specifier: ^6.7.13
         version: 6.7.13(ioredis@6.1.1(supports-color@7.2.0))(pg@8.23.1)(redis@6.4.0)
@@ -73,6 +79,9 @@ importers:
       ioredis:
         specifier: ^6.1.1
         version: 6.1.1(supports-color@7.2.0)
+      pg:
+        specifier: ^8.23.1
+        version: 8.23.1
       pino:
         specifier: ^10.4.0
         version: 10.4.0

@@ -1,0 +1,1890 @@
+[
+  {
+    "id": "table.IdempotencyRecord",
+    "label": "Create table IdempotencyRecord",
+    "summary": "Creates table IdempotencyRecord with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "IdempotencyRecord"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"IdempotencyRecord\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "IdempotencyRecord"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"IdempotencyRecord\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"IdempotencyRecord\"",
+        "sql": "CREATE TABLE \"IdempotencyRecord\" (\n  \"createdAt\" TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),\n  \"expiresAt\" TEXT NOT NULL,\n  \"id\" INTEGER PRIMARY KEY AUTOINCREMENT,\n  \"key\" TEXT NOT NULL,\n  \"orderId\" TEXT,\n  \"response\" TEXT,\n  \"scope\" TEXT NOT NULL,\n  UNIQUE (\"scope\", \"key\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"IdempotencyRecord\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "IdempotencyRecord"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"IdempotencyRecord\""
+        }
+      },
+      {
+        "description": "verify table \"IdempotencyRecord\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('IdempotencyRecord')) = 7 AND (SELECT COUNT(*) FROM pragma_table_info('IdempotencyRecord') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('createdAt', 'text', 1, 0), ('expiresAt', 'text', 1, 0), ('id', 'integer', 0, 1), ('key', 'text', 1, 0), ('orderId', 'text', 0, 0), ('response', 'text', 0, 0), ('scope', 'text', 1, 0))) = 7"
+      }
+    ]
+  },
+  {
+    "id": "column.Order.productLabel",
+    "label": "Add column productLabel on Order",
+    "summary": "Adds column productLabel on Order",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "productLabel",
+        "table": "Order"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"productLabel\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "Order",
+          "productLabel"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"productLabel\" on \"Order\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"productLabel\"",
+        "sql": "ALTER TABLE \"Order\" ADD COLUMN \"productLabel\" TEXT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"productLabel\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "Order",
+          "productLabel"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"productLabel\" on \"Order\""
+        }
+      },
+      {
+        "description": "verify column \"productLabel\" on \"Order\" has type TEXT and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('Order') WHERE name = 'productLabel' AND LOWER(type) = 'text' AND \"notnull\" = 0"
+      }
+    ]
+  },
+  {
+    "id": "index.IdempotencyRecord.IdempotencyRecord_expiresAt_idx_6b6b8c10",
+    "label": "Create index IdempotencyRecord_expiresAt_idx_6b6b8c10 on IdempotencyRecord",
+    "summary": "Creates index IdempotencyRecord_expiresAt_idx_6b6b8c10 on IdempotencyRecord",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "IdempotencyRecord_expiresAt_idx_6b6b8c10",
+        "table": "IdempotencyRecord"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"IdempotencyRecord_expiresAt_idx_6b6b8c10\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "IdempotencyRecord_expiresAt_idx_6b6b8c10"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"IdempotencyRecord_expiresAt_idx_6b6b8c10\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"IdempotencyRecord_expiresAt_idx_6b6b8c10\"",
+        "sql": "CREATE INDEX \"IdempotencyRecord_expiresAt_idx_6b6b8c10\" ON \"IdempotencyRecord\" (\"expiresAt\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"IdempotencyRecord_expiresAt_idx_6b6b8c10\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "IdempotencyRecord_expiresAt_idx_6b6b8c10"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"IdempotencyRecord_expiresAt_idx_6b6b8c10\""
+        }
+      },
+      {
+        "description": "verify index \"IdempotencyRecord_expiresAt_idx_6b6b8c10\" on \"IdempotencyRecord\" covers (expiresAt)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('IdempotencyRecord') WHERE name = 'IdempotencyRecord_expiresAt_idx_6b6b8c10' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('IdempotencyRecord_expiresAt_idx_6b6b8c10')) = 1 AND (SELECT COUNT(*) FROM pragma_index_info('IdempotencyRecord_expiresAt_idx_6b6b8c10') WHERE (seqno, name) IN (VALUES (0, 'expiresAt'))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "recreateTable.AdminBackup",
+    "label": "Recreate table AdminBackup",
+    "summary": "Recreates table AdminBackup to apply schema changes: database/AdminBackup/unique:externalId; database/AdminBackup/column:externalId",
+    "operationClass": "widening",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "AdminBackup"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"AdminBackup\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "AdminBackup"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"AdminBackup\""
+        }
+      },
+      {
+        "description": "ensure temp table \"_prisma_new_AdminBackup\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "_prisma_new_AdminBackup"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "temp table \"_prisma_new_AdminBackup\""
+        }
+      },
+      {
+        "description": "ensure table \"AdminBackup\" has exactly the columns the rebuild copies or leaves out (backupDate, backupType, createdAt, customerId, customerName, id, provider, retentionDate, serviceName, sizeGb, status, updatedAt)",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('AdminBackup')) = 12 AND (SELECT COUNT(*) FROM pragma_table_info('AdminBackup') WHERE name IN ('backupDate', 'backupType', 'createdAt', 'customerId', 'customerName', 'id', 'provider', 'retentionDate', 'serviceName', 'sizeGb', 'status', 'updatedAt')) = 12"
+      }
+    ],
+    "execute": [
+      {
+        "description": "create new table \"_prisma_new_AdminBackup\" with desired schema",
+        "sql": "CREATE TABLE \"_prisma_new_AdminBackup\" (\n  \"backupDate\" TEXT NOT NULL,\n  \"backupType\" TEXT NOT NULL,\n  \"createdAt\" TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL,\n  \"customerId\" TEXT NOT NULL,\n  \"customerName\" TEXT NOT NULL,\n  \"externalId\" TEXT,\n  \"id\" INTEGER PRIMARY KEY AUTOINCREMENT,\n  \"provider\" TEXT NOT NULL,\n  \"retentionDate\" TEXT NOT NULL,\n  \"serviceName\" TEXT NOT NULL,\n  \"sizeGb\" REAL NOT NULL,\n  \"status\" TEXT NOT NULL,\n  \"updatedAt\" TEXT NOT NULL,\n  UNIQUE (\"externalId\")\n)"
+      },
+      {
+        "description": "copy data from \"AdminBackup\" to \"_prisma_new_AdminBackup\"",
+        "sql": "INSERT INTO \"_prisma_new_AdminBackup\" (\"backupDate\", \"backupType\", \"createdAt\", \"customerId\", \"customerName\", \"id\", \"provider\", \"retentionDate\", \"serviceName\", \"sizeGb\", \"status\", \"updatedAt\") SELECT \"backupDate\", \"backupType\", \"createdAt\", \"customerId\", \"customerName\", \"id\", \"provider\", \"retentionDate\", \"serviceName\", \"sizeGb\", \"status\", \"updatedAt\" FROM \"AdminBackup\""
+      },
+      {
+        "description": "drop old table \"AdminBackup\"",
+        "sql": "DROP TABLE \"AdminBackup\""
+      },
+      {
+        "description": "rename \"_prisma_new_AdminBackup\" to \"AdminBackup\"",
+        "sql": "ALTER TABLE \"_prisma_new_AdminBackup\" RENAME TO \"AdminBackup\""
+      },
+      {
+        "description": "recreate index \"AdminBackup_customerId_idx_b2a8a46c\" on \"AdminBackup\"",
+        "sql": "CREATE INDEX \"AdminBackup_customerId_idx_b2a8a46c\" ON \"AdminBackup\" (\"customerId\")"
+      },
+      {
+        "description": "recreate index \"AdminBackup_status_idx_e98638ab\" on \"AdminBackup\"",
+        "sql": "CREATE INDEX \"AdminBackup_status_idx_e98638ab\" ON \"AdminBackup\" (\"status\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"AdminBackup\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "AdminBackup"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"AdminBackup\""
+        }
+      },
+      {
+        "description": "verify temp table \"_prisma_new_AdminBackup\" is gone",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "_prisma_new_AdminBackup"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "temp table \"_prisma_new_AdminBackup\""
+        }
+      },
+      {
+        "description": "verify \"AdminBackup\" is stored as the rebuilt table",
+        "sql": "SELECT (SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'AdminBackup') = 'CREATE TABLE \"AdminBackup\" (\n  \"backupDate\" TEXT NOT NULL,\n  \"backupType\" TEXT NOT NULL,\n  \"createdAt\" TEXT DEFAULT (strftime(''%Y-%m-%dT%H:%M:%fZ'',''now'')) NOT NULL,\n  \"customerId\" TEXT NOT NULL,\n  \"customerName\" TEXT NOT NULL,\n  \"externalId\" TEXT,\n  \"id\" INTEGER PRIMARY KEY AUTOINCREMENT,\n  \"provider\" TEXT NOT NULL,\n  \"retentionDate\" TEXT NOT NULL,\n  \"serviceName\" TEXT NOT NULL,\n  \"sizeGb\" REAL NOT NULL,\n  \"status\" TEXT NOT NULL,\n  \"updatedAt\" TEXT NOT NULL,\n  UNIQUE (\"externalId\")\n)'"
+      },
+      {
+        "description": "verify \"externalId\" nullability on \"AdminBackup\"",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('AdminBackup') WHERE name = 'externalId' AND \"notnull\" = 0"
+      },
+      {
+        "description": "verify unique constraint (externalId) on \"AdminBackup\"",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('AdminBackup') l WHERE l.\"unique\" = 1 AND (SELECT COUNT(*) FROM pragma_index_info(l.name)) = 1 AND (SELECT COUNT(*) FROM pragma_index_info(l.name) WHERE name IN ('externalId')) = 1)"
+      },
+      {
+        "description": "verify \"AdminBackup\" has no unique constraint besides the expected ones",
+        "sql": "SELECT NOT EXISTS (SELECT 1 FROM pragma_index_list('AdminBackup') l WHERE l.origin = 'u' AND NOT (((SELECT COUNT(*) FROM pragma_index_info(l.name)) = 1 AND (SELECT COUNT(*) FROM pragma_index_info(l.name) WHERE name IN ('externalId')) = 1)))"
+      }
+    ]
+  },
+  {
+    "id": "recreateTable.AdminCustomer",
+    "label": "Recreate table AdminCustomer",
+    "summary": "Recreates table AdminCustomer to apply schema changes: database/AdminCustomer/unique:externalId; database/AdminCustomer/column:externalId",
+    "operationClass": "widening",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "AdminCustomer"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"AdminCustomer\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "AdminCustomer"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"AdminCustomer\""
+        }
+      },
+      {
+        "description": "ensure temp table \"_prisma_new_AdminCustomer\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "_prisma_new_AdminCustomer"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "temp table \"_prisma_new_AdminCustomer\""
+        }
+      },
+      {
+        "description": "ensure table \"AdminCustomer\" has exactly the columns the rebuild copies or leaves out (activeServices, address, company, country, createdAt, currency, deletedAt, deletedBy, email, groupId, groupName, id, internalNotes, lastLogin, name, phone, registeredAt, riskFlag, status, totalSpendingDzd, updatedAt)",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('AdminCustomer')) = 21 AND (SELECT COUNT(*) FROM pragma_table_info('AdminCustomer') WHERE name IN ('activeServices', 'address', 'company', 'country', 'createdAt', 'currency', 'deletedAt', 'deletedBy', 'email', 'groupId', 'groupName', 'id', 'internalNotes', 'lastLogin', 'name', 'phone', 'registeredAt', 'riskFlag', 'status', 'totalSpendingDzd', 'updatedAt')) = 21"
+      }
+    ],
+    "execute": [
+      {
+        "description": "create new table \"_prisma_new_AdminCustomer\" with desired schema",
+        "sql": "CREATE TABLE \"_prisma_new_AdminCustomer\" (\n  \"activeServices\" INTEGER DEFAULT 0 NOT NULL,\n  \"address\" TEXT,\n  \"company\" TEXT,\n  \"country\" TEXT DEFAULT 'Algeria' NOT NULL,\n  \"createdAt\" TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL,\n  \"currency\" TEXT DEFAULT 'DZD' NOT NULL,\n  \"deletedAt\" TEXT,\n  \"deletedBy\" INTEGER,\n  \"email\" TEXT NOT NULL,\n  \"externalId\" TEXT,\n  \"groupId\" TEXT,\n  \"groupName\" TEXT,\n  \"id\" INTEGER PRIMARY KEY AUTOINCREMENT,\n  \"internalNotes\" TEXT NOT NULL,\n  \"lastLogin\" TEXT,\n  \"name\" TEXT NOT NULL,\n  \"phone\" TEXT NOT NULL,\n  \"registeredAt\" TEXT NOT NULL,\n  \"riskFlag\" TEXT DEFAULT 'None' NOT NULL,\n  \"status\" TEXT DEFAULT 'Active' NOT NULL,\n  \"totalSpendingDzd\" TEXT DEFAULT '0' NOT NULL,\n  \"updatedAt\" TEXT NOT NULL,\n  UNIQUE (\"externalId\")\n)"
+      },
+      {
+        "description": "copy data from \"AdminCustomer\" to \"_prisma_new_AdminCustomer\"",
+        "sql": "INSERT INTO \"_prisma_new_AdminCustomer\" (\"activeServices\", \"address\", \"company\", \"country\", \"createdAt\", \"currency\", \"deletedAt\", \"deletedBy\", \"email\", \"groupId\", \"groupName\", \"id\", \"internalNotes\", \"lastLogin\", \"name\", \"phone\", \"registeredAt\", \"riskFlag\", \"status\", \"totalSpendingDzd\", \"updatedAt\") SELECT \"activeServices\", \"address\", \"company\", \"country\", \"createdAt\", \"currency\", \"deletedAt\", \"deletedBy\", \"email\", \"groupId\", \"groupName\", \"id\", \"internalNotes\", \"lastLogin\", \"name\", \"phone\", \"registeredAt\", \"riskFlag\", \"status\", \"totalSpendingDzd\", \"updatedAt\" FROM \"AdminCustomer\""
+      },
+      {
+        "description": "drop old table \"AdminCustomer\"",
+        "sql": "DROP TABLE \"AdminCustomer\""
+      },
+      {
+        "description": "rename \"_prisma_new_AdminCustomer\" to \"AdminCustomer\"",
+        "sql": "ALTER TABLE \"_prisma_new_AdminCustomer\" RENAME TO \"AdminCustomer\""
+      },
+      {
+        "description": "recreate index \"AdminCustomer_email_idx_46df9cad\" on \"AdminCustomer\"",
+        "sql": "CREATE INDEX \"AdminCustomer_email_idx_46df9cad\" ON \"AdminCustomer\" (\"email\")"
+      },
+      {
+        "description": "recreate index \"AdminCustomer_status_idx_e98638ab\" on \"AdminCustomer\"",
+        "sql": "CREATE INDEX \"AdminCustomer_status_idx_e98638ab\" ON \"AdminCustomer\" (\"status\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"AdminCustomer\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "AdminCustomer"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"AdminCustomer\""
+        }
+      },
+      {
+        "description": "verify temp table \"_prisma_new_AdminCustomer\" is gone",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "_prisma_new_AdminCustomer"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "temp table \"_prisma_new_AdminCustomer\""
+        }
+      },
+      {
+        "description": "verify \"AdminCustomer\" is stored as the rebuilt table",
+        "sql": "SELECT (SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'AdminCustomer') = 'CREATE TABLE \"AdminCustomer\" (\n  \"activeServices\" INTEGER DEFAULT 0 NOT NULL,\n  \"address\" TEXT,\n  \"company\" TEXT,\n  \"country\" TEXT DEFAULT ''Algeria'' NOT NULL,\n  \"createdAt\" TEXT DEFAULT (strftime(''%Y-%m-%dT%H:%M:%fZ'',''now'')) NOT NULL,\n  \"currency\" TEXT DEFAULT ''DZD'' NOT NULL,\n  \"deletedAt\" TEXT,\n  \"deletedBy\" INTEGER,\n  \"email\" TEXT NOT NULL,\n  \"externalId\" TEXT,\n  \"groupId\" TEXT,\n  \"groupName\" TEXT,\n  \"id\" INTEGER PRIMARY KEY AUTOINCREMENT,\n  \"internalNotes\" TEXT NOT NULL,\n  \"lastLogin\" TEXT,\n  \"name\" TEXT NOT NULL,\n  \"phone\" TEXT NOT NULL,\n  \"registeredAt\" TEXT NOT NULL,\n  \"riskFlag\" TEXT DEFAULT ''None'' NOT NULL,\n  \"status\" TEXT DEFAULT ''Active'' NOT NULL,\n  \"totalSpendingDzd\" TEXT DEFAULT ''0'' NOT NULL,\n  \"updatedAt\" TEXT NOT NULL,\n  UNIQUE (\"externalId\")\n)'"
+      },
+      {
+        "description": "verify \"externalId\" nullability on \"AdminCustomer\"",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('AdminCustomer') WHERE name = 'externalId' AND \"notnull\" = 0"
+      },
+      {
+        "description": "verify unique constraint (externalId) on \"AdminCustomer\"",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('AdminCustomer') l WHERE l.\"unique\" = 1 AND (SELECT COUNT(*) FROM pragma_index_info(l.name)) = 1 AND (SELECT COUNT(*) FROM pragma_index_info(l.name) WHERE name IN ('externalId')) = 1)"
+      },
+      {
+        "description": "verify \"AdminCustomer\" has no unique constraint besides the expected ones",
+        "sql": "SELECT NOT EXISTS (SELECT 1 FROM pragma_index_list('AdminCustomer') l WHERE l.origin = 'u' AND NOT (((SELECT COUNT(*) FROM pragma_index_info(l.name)) = 1 AND (SELECT COUNT(*) FROM pragma_index_info(l.name) WHERE name IN ('externalId')) = 1)))"
+      }
+    ]
+  },
+  {
+    "id": "recreateTable.AdminDomain",
+    "label": "Recreate table AdminDomain",
+    "summary": "Recreates table AdminDomain to apply schema changes: database/AdminDomain/unique:externalId; database/AdminDomain/column:externalId",
+    "operationClass": "widening",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "AdminDomain"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"AdminDomain\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "AdminDomain"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"AdminDomain\""
+        }
+      },
+      {
+        "description": "ensure temp table \"_prisma_new_AdminDomain\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "_prisma_new_AdminDomain"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "temp table \"_prisma_new_AdminDomain\""
+        }
+      },
+      {
+        "description": "ensure table \"AdminDomain\" has exactly the columns the rebuild copies or leaves out (autoRenew, createdAt, currency, customerId, customerName, deletedAt, deletedBy, dnsProvider, dnssecEnabled, domain, expiresAt, id, locked, nameservers, purchasePriceDzd, registeredAt, registrar, registrarDomainId, renewalPriceDzd, sellingPriceDzd, status, updatedAt)",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('AdminDomain')) = 22 AND (SELECT COUNT(*) FROM pragma_table_info('AdminDomain') WHERE name IN ('autoRenew', 'createdAt', 'currency', 'customerId', 'customerName', 'deletedAt', 'deletedBy', 'dnsProvider', 'dnssecEnabled', 'domain', 'expiresAt', 'id', 'locked', 'nameservers', 'purchasePriceDzd', 'registeredAt', 'registrar', 'registrarDomainId', 'renewalPriceDzd', 'sellingPriceDzd', 'status', 'updatedAt')) = 22"
+      }
+    ],
+    "execute": [
+      {
+        "description": "create new table \"_prisma_new_AdminDomain\" with desired schema",
+        "sql": "CREATE TABLE \"_prisma_new_AdminDomain\" (\n  \"autoRenew\" INTEGER NOT NULL,\n  \"createdAt\" TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL,\n  \"currency\" TEXT DEFAULT 'DZD' NOT NULL,\n  \"customerId\" TEXT NOT NULL,\n  \"customerName\" TEXT NOT NULL,\n  \"deletedAt\" TEXT,\n  \"deletedBy\" INTEGER,\n  \"dnsProvider\" TEXT NOT NULL,\n  \"dnssecEnabled\" INTEGER NOT NULL,\n  \"domain\" TEXT NOT NULL,\n  \"expiresAt\" TEXT NOT NULL,\n  \"externalId\" TEXT,\n  \"id\" INTEGER PRIMARY KEY AUTOINCREMENT,\n  \"locked\" INTEGER NOT NULL,\n  \"nameservers\" TEXT NOT NULL,\n  \"purchasePriceDzd\" TEXT NOT NULL,\n  \"registeredAt\" TEXT NOT NULL,\n  \"registrar\" TEXT NOT NULL,\n  \"registrarDomainId\" TEXT NOT NULL,\n  \"renewalPriceDzd\" TEXT NOT NULL,\n  \"sellingPriceDzd\" TEXT NOT NULL,\n  \"status\" TEXT NOT NULL,\n  \"updatedAt\" TEXT NOT NULL,\n  UNIQUE (\"externalId\")\n)"
+      },
+      {
+        "description": "copy data from \"AdminDomain\" to \"_prisma_new_AdminDomain\"",
+        "sql": "INSERT INTO \"_prisma_new_AdminDomain\" (\"autoRenew\", \"createdAt\", \"currency\", \"customerId\", \"customerName\", \"deletedAt\", \"deletedBy\", \"dnsProvider\", \"dnssecEnabled\", \"domain\", \"expiresAt\", \"id\", \"locked\", \"nameservers\", \"purchasePriceDzd\", \"registeredAt\", \"registrar\", \"registrarDomainId\", \"renewalPriceDzd\", \"sellingPriceDzd\", \"status\", \"updatedAt\") SELECT \"autoRenew\", \"createdAt\", \"currency\", \"customerId\", \"customerName\", \"deletedAt\", \"deletedBy\", \"dnsProvider\", \"dnssecEnabled\", \"domain\", \"expiresAt\", \"id\", \"locked\", \"nameservers\", \"purchasePriceDzd\", \"registeredAt\", \"registrar\", \"registrarDomainId\", \"renewalPriceDzd\", \"sellingPriceDzd\", \"status\", \"updatedAt\" FROM \"AdminDomain\""
+      },
+      {
+        "description": "drop old table \"AdminDomain\"",
+        "sql": "DROP TABLE \"AdminDomain\""
+      },
+      {
+        "description": "rename \"_prisma_new_AdminDomain\" to \"AdminDomain\"",
+        "sql": "ALTER TABLE \"_prisma_new_AdminDomain\" RENAME TO \"AdminDomain\""
+      },
+      {
+        "description": "recreate index \"AdminDomain_customerId_idx_b2a8a46c\" on \"AdminDomain\"",
+        "sql": "CREATE INDEX \"AdminDomain_customerId_idx_b2a8a46c\" ON \"AdminDomain\" (\"customerId\")"
+      },
+      {
+        "description": "recreate index \"AdminDomain_domain_idx_bc50540b\" on \"AdminDomain\"",
+        "sql": "CREATE INDEX \"AdminDomain_domain_idx_bc50540b\" ON \"AdminDomain\" (\"domain\")"
+      },
+      {
+        "description": "recreate index \"AdminDomain_status_idx_e98638ab\" on \"AdminDomain\"",
+        "sql": "CREATE INDEX \"AdminDomain_status_idx_e98638ab\" ON \"AdminDomain\" (\"status\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"AdminDomain\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "AdminDomain"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"AdminDomain\""
+        }
+      },
+      {
+        "description": "verify temp table \"_prisma_new_AdminDomain\" is gone",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "_prisma_new_AdminDomain"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "temp table \"_prisma_new_AdminDomain\""
+        }
+      },
+      {
+        "description": "verify \"AdminDomain\" is stored as the rebuilt table",
+        "sql": "SELECT (SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'AdminDomain') = 'CREATE TABLE \"AdminDomain\" (\n  \"autoRenew\" INTEGER NOT NULL,\n  \"createdAt\" TEXT DEFAULT (strftime(''%Y-%m-%dT%H:%M:%fZ'',''now'')) NOT NULL,\n  \"currency\" TEXT DEFAULT ''DZD'' NOT NULL,\n  \"customerId\" TEXT NOT NULL,\n  \"customerName\" TEXT NOT NULL,\n  \"deletedAt\" TEXT,\n  \"deletedBy\" INTEGER,\n  \"dnsProvider\" TEXT NOT NULL,\n  \"dnssecEnabled\" INTEGER NOT NULL,\n  \"domain\" TEXT NOT NULL,\n  \"expiresAt\" TEXT NOT NULL,\n  \"externalId\" TEXT,\n  \"id\" INTEGER PRIMARY KEY AUTOINCREMENT,\n  \"locked\" INTEGER NOT NULL,\n  \"nameservers\" TEXT NOT NULL,\n  \"purchasePriceDzd\" TEXT NOT NULL,\n  \"registeredAt\" TEXT NOT NULL,\n  \"registrar\" TEXT NOT NULL,\n  \"registrarDomainId\" TEXT NOT NULL,\n  \"renewalPriceDzd\" TEXT NOT NULL,\n  \"sellingPriceDzd\" TEXT NOT NULL,\n  \"status\" TEXT NOT NULL,\n  \"updatedAt\" TEXT NOT NULL,\n  UNIQUE (\"externalId\")\n)'"
+      },
+      {
+        "description": "verify \"externalId\" nullability on \"AdminDomain\"",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('AdminDomain') WHERE name = 'externalId' AND \"notnull\" = 0"
+      },
+      {
+        "description": "verify unique constraint (externalId) on \"AdminDomain\"",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('AdminDomain') l WHERE l.\"unique\" = 1 AND (SELECT COUNT(*) FROM pragma_index_info(l.name)) = 1 AND (SELECT COUNT(*) FROM pragma_index_info(l.name) WHERE name IN ('externalId')) = 1)"
+      },
+      {
+        "description": "verify \"AdminDomain\" has no unique constraint besides the expected ones",
+        "sql": "SELECT NOT EXISTS (SELECT 1 FROM pragma_index_list('AdminDomain') l WHERE l.origin = 'u' AND NOT (((SELECT COUNT(*) FROM pragma_index_info(l.name)) = 1 AND (SELECT COUNT(*) FROM pragma_index_info(l.name) WHERE name IN ('externalId')) = 1)))"
+      }
+    ]
+  },
+  {
+    "id": "recreateTable.AdminEmailService",
+    "label": "Recreate table AdminEmailService",
+    "summary": "Recreates table AdminEmailService to apply schema changes: database/AdminEmailService/unique:externalId; database/AdminEmailService/column:externalId",
+    "operationClass": "widening",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "AdminEmailService"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"AdminEmailService\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "AdminEmailService"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"AdminEmailService\""
+        }
+      },
+      {
+        "description": "ensure temp table \"_prisma_new_AdminEmailService\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "_prisma_new_AdminEmailService"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "temp table \"_prisma_new_AdminEmailService\""
+        }
+      },
+      {
+        "description": "ensure table \"AdminEmailService\" has exactly the columns the rebuild copies or leaves out (abuseWarning, createdAt, customerId, customerName, domain, id, mailboxCount, provider, status, storageLimitGb, storageUsedGb, updatedAt)",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('AdminEmailService')) = 12 AND (SELECT COUNT(*) FROM pragma_table_info('AdminEmailService') WHERE name IN ('abuseWarning', 'createdAt', 'customerId', 'customerName', 'domain', 'id', 'mailboxCount', 'provider', 'status', 'storageLimitGb', 'storageUsedGb', 'updatedAt')) = 12"
+      }
+    ],
+    "execute": [
+      {
+        "description": "create new table \"_prisma_new_AdminEmailService\" with desired schema",
+        "sql": "CREATE TABLE \"_prisma_new_AdminEmailService\" (\n  \"abuseWarning\" TEXT,\n  \"createdAt\" TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL,\n  \"customerId\" TEXT NOT NULL,\n  \"customerName\" TEXT NOT NULL,\n  \"domain\" TEXT NOT NULL,\n  \"externalId\" TEXT,\n  \"id\" INTEGER PRIMARY KEY AUTOINCREMENT,\n  \"mailboxCount\" INTEGER DEFAULT 0 NOT NULL,\n  \"provider\" TEXT NOT NULL,\n  \"status\" TEXT NOT NULL,\n  \"storageLimitGb\" REAL DEFAULT 0 NOT NULL,\n  \"storageUsedGb\" REAL DEFAULT 0 NOT NULL,\n  \"updatedAt\" TEXT NOT NULL,\n  UNIQUE (\"externalId\")\n)"
+      },
+      {
+        "description": "copy data from \"AdminEmailService\" to \"_prisma_new_AdminEmailService\"",
+        "sql": "INSERT INTO \"_prisma_new_AdminEmailService\" (\"abuseWarning\", \"createdAt\", \"customerId\", \"customerName\", \"domain\", \"id\", \"mailboxCount\", \"provider\", \"status\", \"storageLimitGb\", \"storageUsedGb\", \"updatedAt\") SELECT \"abuseWarning\", \"createdAt\", \"customerId\", \"customerName\", \"domain\", \"id\", \"mailboxCount\", \"provider\", \"status\", \"storageLimitGb\", \"storageUsedGb\", \"updatedAt\" FROM \"AdminEmailService\""
+      },
+      {
+        "description": "drop old table \"AdminEmailService\"",
+        "sql": "DROP TABLE \"AdminEmailService\""
+      },
+      {
+        "description": "rename \"_prisma_new_AdminEmailService\" to \"AdminEmailService\"",
+        "sql": "ALTER TABLE \"_prisma_new_AdminEmailService\" RENAME TO \"AdminEmailService\""
+      },
+      {
+        "description": "recreate index \"AdminEmailService_customerId_idx_b2a8a46c\" on \"AdminEmailService\"",
+        "sql": "CREATE INDEX \"AdminEmailService_customerId_idx_b2a8a46c\" ON \"AdminEmailService\" (\"customerId\")"
+      },
+      {
+        "description": "recreate index \"AdminEmailService_status_idx_e98638ab\" on \"AdminEmailService\"",
+        "sql": "CREATE INDEX \"AdminEmailService_status_idx_e98638ab\" ON \"AdminEmailService\" (\"status\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"AdminEmailService\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "AdminEmailService"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"AdminEmailService\""
+        }
+      },
+      {
+        "description": "verify temp table \"_prisma_new_AdminEmailService\" is gone",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "_prisma_new_AdminEmailService"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "temp table \"_prisma_new_AdminEmailService\""
+        }
+      },
+      {
+        "description": "verify \"AdminEmailService\" is stored as the rebuilt table",
+        "sql": "SELECT (SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'AdminEmailService') = 'CREATE TABLE \"AdminEmailService\" (\n  \"abuseWarning\" TEXT,\n  \"createdAt\" TEXT DEFAULT (strftime(''%Y-%m-%dT%H:%M:%fZ'',''now'')) NOT NULL,\n  \"customerId\" TEXT NOT NULL,\n  \"customerName\" TEXT NOT NULL,\n  \"domain\" TEXT NOT NULL,\n  \"externalId\" TEXT,\n  \"id\" INTEGER PRIMARY KEY AUTOINCREMENT,\n  \"mailboxCount\" INTEGER DEFAULT 0 NOT NULL,\n  \"provider\" TEXT NOT NULL,\n  \"status\" TEXT NOT NULL,\n  \"storageLimitGb\" REAL DEFAULT 0 NOT NULL,\n  \"storageUsedGb\" REAL DEFAULT 0 NOT NULL,\n  \"updatedAt\" TEXT NOT NULL,\n  UNIQUE (\"externalId\")\n)'"
+      },
+      {
+        "description": "verify \"externalId\" nullability on \"AdminEmailService\"",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('AdminEmailService') WHERE name = 'externalId' AND \"notnull\" = 0"
+      },
+      {
+        "description": "verify unique constraint (externalId) on \"AdminEmailService\"",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('AdminEmailService') l WHERE l.\"unique\" = 1 AND (SELECT COUNT(*) FROM pragma_index_info(l.name)) = 1 AND (SELECT COUNT(*) FROM pragma_index_info(l.name) WHERE name IN ('externalId')) = 1)"
+      },
+      {
+        "description": "verify \"AdminEmailService\" has no unique constraint besides the expected ones",
+        "sql": "SELECT NOT EXISTS (SELECT 1 FROM pragma_index_list('AdminEmailService') l WHERE l.origin = 'u' AND NOT (((SELECT COUNT(*) FROM pragma_index_info(l.name)) = 1 AND (SELECT COUNT(*) FROM pragma_index_info(l.name) WHERE name IN ('externalId')) = 1)))"
+      }
+    ]
+  },
+  {
+    "id": "recreateTable.AdminInvoice",
+    "label": "Recreate table AdminInvoice",
+    "summary": "Recreates table AdminInvoice to apply schema changes: database/AdminInvoice/unique:externalId; database/AdminInvoice/column:externalId",
+    "operationClass": "widening",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "AdminInvoice"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"AdminInvoice\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "AdminInvoice"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"AdminInvoice\""
+        }
+      },
+      {
+        "description": "ensure temp table \"_prisma_new_AdminInvoice\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "_prisma_new_AdminInvoice"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "temp table \"_prisma_new_AdminInvoice\""
+        }
+      },
+      {
+        "description": "ensure table \"AdminInvoice\" has exactly the columns the rebuild copies or leaves out (amountDzd, createdAt, currency, customerId, customerName, deletedAt, deletedBy, description, dueDate, id, invoiceNumber, issueDate, paymentEvidence, protected, status, subtotalDzd, taxDzd, updatedAt)",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('AdminInvoice')) = 18 AND (SELECT COUNT(*) FROM pragma_table_info('AdminInvoice') WHERE name IN ('amountDzd', 'createdAt', 'currency', 'customerId', 'customerName', 'deletedAt', 'deletedBy', 'description', 'dueDate', 'id', 'invoiceNumber', 'issueDate', 'paymentEvidence', 'protected', 'status', 'subtotalDzd', 'taxDzd', 'updatedAt')) = 18"
+      }
+    ],
+    "execute": [
+      {
+        "description": "create new table \"_prisma_new_AdminInvoice\" with desired schema",
+        "sql": "CREATE TABLE \"_prisma_new_AdminInvoice\" (\n  \"amountDzd\" TEXT NOT NULL,\n  \"createdAt\" TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL,\n  \"currency\" TEXT DEFAULT 'DZD' NOT NULL,\n  \"customerId\" TEXT NOT NULL,\n  \"customerName\" TEXT NOT NULL,\n  \"deletedAt\" TEXT,\n  \"deletedBy\" INTEGER,\n  \"description\" TEXT NOT NULL,\n  \"dueDate\" TEXT NOT NULL,\n  \"externalId\" TEXT,\n  \"id\" INTEGER PRIMARY KEY AUTOINCREMENT,\n  \"invoiceNumber\" TEXT NOT NULL,\n  \"issueDate\" TEXT NOT NULL,\n  \"paymentEvidence\" TEXT,\n  \"protected\" INTEGER DEFAULT 1 NOT NULL,\n  \"status\" TEXT NOT NULL,\n  \"subtotalDzd\" TEXT NOT NULL,\n  \"taxDzd\" TEXT DEFAULT '0' NOT NULL,\n  \"updatedAt\" TEXT NOT NULL,\n  UNIQUE (\"externalId\"),\n  UNIQUE (\"invoiceNumber\")\n)"
+      },
+      {
+        "description": "copy data from \"AdminInvoice\" to \"_prisma_new_AdminInvoice\"",
+        "sql": "INSERT INTO \"_prisma_new_AdminInvoice\" (\"amountDzd\", \"createdAt\", \"currency\", \"customerId\", \"customerName\", \"deletedAt\", \"deletedBy\", \"description\", \"dueDate\", \"id\", \"invoiceNumber\", \"issueDate\", \"paymentEvidence\", \"protected\", \"status\", \"subtotalDzd\", \"taxDzd\", \"updatedAt\") SELECT \"amountDzd\", \"createdAt\", \"currency\", \"customerId\", \"customerName\", \"deletedAt\", \"deletedBy\", \"description\", \"dueDate\", \"id\", \"invoiceNumber\", \"issueDate\", \"paymentEvidence\", \"protected\", \"status\", \"subtotalDzd\", \"taxDzd\", \"updatedAt\" FROM \"AdminInvoice\""
+      },
+      {
+        "description": "drop old table \"AdminInvoice\"",
+        "sql": "DROP TABLE \"AdminInvoice\""
+      },
+      {
+        "description": "rename \"_prisma_new_AdminInvoice\" to \"AdminInvoice\"",
+        "sql": "ALTER TABLE \"_prisma_new_AdminInvoice\" RENAME TO \"AdminInvoice\""
+      },
+      {
+        "description": "recreate index \"AdminInvoice_customerId_idx_b2a8a46c\" on \"AdminInvoice\"",
+        "sql": "CREATE INDEX \"AdminInvoice_customerId_idx_b2a8a46c\" ON \"AdminInvoice\" (\"customerId\")"
+      },
+      {
+        "description": "recreate index \"AdminInvoice_status_idx_e98638ab\" on \"AdminInvoice\"",
+        "sql": "CREATE INDEX \"AdminInvoice_status_idx_e98638ab\" ON \"AdminInvoice\" (\"status\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"AdminInvoice\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "AdminInvoice"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"AdminInvoice\""
+        }
+      },
+      {
+        "description": "verify temp table \"_prisma_new_AdminInvoice\" is gone",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "_prisma_new_AdminInvoice"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "temp table \"_prisma_new_AdminInvoice\""
+        }
+      },
+      {
+        "description": "verify \"AdminInvoice\" is stored as the rebuilt table",
+        "sql": "SELECT (SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'AdminInvoice') = 'CREATE TABLE \"AdminInvoice\" (\n  \"amountDzd\" TEXT NOT NULL,\n  \"createdAt\" TEXT DEFAULT (strftime(''%Y-%m-%dT%H:%M:%fZ'',''now'')) NOT NULL,\n  \"currency\" TEXT DEFAULT ''DZD'' NOT NULL,\n  \"customerId\" TEXT NOT NULL,\n  \"customerName\" TEXT NOT NULL,\n  \"deletedAt\" TEXT,\n  \"deletedBy\" INTEGER,\n  \"description\" TEXT NOT NULL,\n  \"dueDate\" TEXT NOT NULL,\n  \"externalId\" TEXT,\n  \"id\" INTEGER PRIMARY KEY AUTOINCREMENT,\n  \"invoiceNumber\" TEXT NOT NULL,\n  \"issueDate\" TEXT NOT NULL,\n  \"paymentEvidence\" TEXT,\n  \"protected\" INTEGER DEFAULT 1 NOT NULL,\n  \"status\" TEXT NOT NULL,\n  \"subtotalDzd\" TEXT NOT NULL,\n  \"taxDzd\" TEXT DEFAULT ''0'' NOT NULL,\n  \"updatedAt\" TEXT NOT NULL,\n  UNIQUE (\"externalId\"),\n  UNIQUE (\"invoiceNumber\")\n)'"
+      },
+      {
+        "description": "verify \"externalId\" nullability on \"AdminInvoice\"",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('AdminInvoice') WHERE name = 'externalId' AND \"notnull\" = 0"
+      },
+      {
+        "description": "verify unique constraint (externalId) on \"AdminInvoice\"",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('AdminInvoice') l WHERE l.\"unique\" = 1 AND (SELECT COUNT(*) FROM pragma_index_info(l.name)) = 1 AND (SELECT COUNT(*) FROM pragma_index_info(l.name) WHERE name IN ('externalId')) = 1)"
+      },
+      {
+        "description": "verify unique constraint (invoiceNumber) on \"AdminInvoice\"",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('AdminInvoice') l WHERE l.\"unique\" = 1 AND (SELECT COUNT(*) FROM pragma_index_info(l.name)) = 1 AND (SELECT COUNT(*) FROM pragma_index_info(l.name) WHERE name IN ('invoiceNumber')) = 1)"
+      },
+      {
+        "description": "verify \"AdminInvoice\" has no unique constraint besides the expected ones",
+        "sql": "SELECT NOT EXISTS (SELECT 1 FROM pragma_index_list('AdminInvoice') l WHERE l.origin = 'u' AND NOT (((SELECT COUNT(*) FROM pragma_index_info(l.name)) = 1 AND (SELECT COUNT(*) FROM pragma_index_info(l.name) WHERE name IN ('externalId')) = 1) OR ((SELECT COUNT(*) FROM pragma_index_info(l.name)) = 1 AND (SELECT COUNT(*) FROM pragma_index_info(l.name) WHERE name IN ('invoiceNumber')) = 1)))"
+      }
+    ]
+  },
+  {
+    "id": "recreateTable.AdminService",
+    "label": "Recreate table AdminService",
+    "summary": "Recreates table AdminService to apply schema changes: database/AdminService/unique:externalId; database/AdminService/column:externalId",
+    "operationClass": "widening",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "AdminService"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"AdminService\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "AdminService"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"AdminService\""
+        }
+      },
+      {
+        "description": "ensure temp table \"_prisma_new_AdminService\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "_prisma_new_AdminService"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "temp table \"_prisma_new_AdminService\""
+        }
+      },
+      {
+        "description": "ensure table \"AdminService\" has exactly the columns the rebuild copies or leaves out (createdAt, currency, customerId, customerName, deletedAt, deletedBy, diskLimitGb, diskUsedGb, domainOrHost, id, name, nextDueDate, providerName, providerResourceId, sellingPriceDzd, serverName, softQuota, startDate, status, supplierCostDzd, type, updatedAt)",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('AdminService')) = 22 AND (SELECT COUNT(*) FROM pragma_table_info('AdminService') WHERE name IN ('createdAt', 'currency', 'customerId', 'customerName', 'deletedAt', 'deletedBy', 'diskLimitGb', 'diskUsedGb', 'domainOrHost', 'id', 'name', 'nextDueDate', 'providerName', 'providerResourceId', 'sellingPriceDzd', 'serverName', 'softQuota', 'startDate', 'status', 'supplierCostDzd', 'type', 'updatedAt')) = 22"
+      }
+    ],
+    "execute": [
+      {
+        "description": "create new table \"_prisma_new_AdminService\" with desired schema",
+        "sql": "CREATE TABLE \"_prisma_new_AdminService\" (\n  \"createdAt\" TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL,\n  \"currency\" TEXT DEFAULT 'DZD' NOT NULL,\n  \"customerId\" TEXT NOT NULL,\n  \"customerName\" TEXT NOT NULL,\n  \"deletedAt\" TEXT,\n  \"deletedBy\" INTEGER,\n  \"diskLimitGb\" REAL,\n  \"diskUsedGb\" REAL,\n  \"domainOrHost\" TEXT NOT NULL,\n  \"externalId\" TEXT,\n  \"id\" INTEGER PRIMARY KEY AUTOINCREMENT,\n  \"name\" TEXT NOT NULL,\n  \"nextDueDate\" TEXT NOT NULL,\n  \"providerName\" TEXT NOT NULL,\n  \"providerResourceId\" TEXT NOT NULL,\n  \"sellingPriceDzd\" TEXT NOT NULL,\n  \"serverName\" TEXT NOT NULL,\n  \"softQuota\" INTEGER,\n  \"startDate\" TEXT NOT NULL,\n  \"status\" TEXT NOT NULL,\n  \"supplierCostDzd\" TEXT NOT NULL,\n  \"type\" TEXT NOT NULL,\n  \"updatedAt\" TEXT NOT NULL,\n  UNIQUE (\"externalId\")\n)"
+      },
+      {
+        "description": "copy data from \"AdminService\" to \"_prisma_new_AdminService\"",
+        "sql": "INSERT INTO \"_prisma_new_AdminService\" (\"createdAt\", \"currency\", \"customerId\", \"customerName\", \"deletedAt\", \"deletedBy\", \"diskLimitGb\", \"diskUsedGb\", \"domainOrHost\", \"id\", \"name\", \"nextDueDate\", \"providerName\", \"providerResourceId\", \"sellingPriceDzd\", \"serverName\", \"softQuota\", \"startDate\", \"status\", \"supplierCostDzd\", \"type\", \"updatedAt\") SELECT \"createdAt\", \"currency\", \"customerId\", \"customerName\", \"deletedAt\", \"deletedBy\", \"diskLimitGb\", \"diskUsedGb\", \"domainOrHost\", \"id\", \"name\", \"nextDueDate\", \"providerName\", \"providerResourceId\", \"sellingPriceDzd\", \"serverName\", \"softQuota\", \"startDate\", \"status\", \"supplierCostDzd\", \"type\", \"updatedAt\" FROM \"AdminService\""
+      },
+      {
+        "description": "drop old table \"AdminService\"",
+        "sql": "DROP TABLE \"AdminService\""
+      },
+      {
+        "description": "rename \"_prisma_new_AdminService\" to \"AdminService\"",
+        "sql": "ALTER TABLE \"_prisma_new_AdminService\" RENAME TO \"AdminService\""
+      },
+      {
+        "description": "recreate index \"AdminService_customerId_idx_b2a8a46c\" on \"AdminService\"",
+        "sql": "CREATE INDEX \"AdminService_customerId_idx_b2a8a46c\" ON \"AdminService\" (\"customerId\")"
+      },
+      {
+        "description": "recreate index \"AdminService_status_idx_e98638ab\" on \"AdminService\"",
+        "sql": "CREATE INDEX \"AdminService_status_idx_e98638ab\" ON \"AdminService\" (\"status\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"AdminService\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "AdminService"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"AdminService\""
+        }
+      },
+      {
+        "description": "verify temp table \"_prisma_new_AdminService\" is gone",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "_prisma_new_AdminService"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "temp table \"_prisma_new_AdminService\""
+        }
+      },
+      {
+        "description": "verify \"AdminService\" is stored as the rebuilt table",
+        "sql": "SELECT (SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'AdminService') = 'CREATE TABLE \"AdminService\" (\n  \"createdAt\" TEXT DEFAULT (strftime(''%Y-%m-%dT%H:%M:%fZ'',''now'')) NOT NULL,\n  \"currency\" TEXT DEFAULT ''DZD'' NOT NULL,\n  \"customerId\" TEXT NOT NULL,\n  \"customerName\" TEXT NOT NULL,\n  \"deletedAt\" TEXT,\n  \"deletedBy\" INTEGER,\n  \"diskLimitGb\" REAL,\n  \"diskUsedGb\" REAL,\n  \"domainOrHost\" TEXT NOT NULL,\n  \"externalId\" TEXT,\n  \"id\" INTEGER PRIMARY KEY AUTOINCREMENT,\n  \"name\" TEXT NOT NULL,\n  \"nextDueDate\" TEXT NOT NULL,\n  \"providerName\" TEXT NOT NULL,\n  \"providerResourceId\" TEXT NOT NULL,\n  \"sellingPriceDzd\" TEXT NOT NULL,\n  \"serverName\" TEXT NOT NULL,\n  \"softQuota\" INTEGER,\n  \"startDate\" TEXT NOT NULL,\n  \"status\" TEXT NOT NULL,\n  \"supplierCostDzd\" TEXT NOT NULL,\n  \"type\" TEXT NOT NULL,\n  \"updatedAt\" TEXT NOT NULL,\n  UNIQUE (\"externalId\")\n)'"
+      },
+      {
+        "description": "verify \"externalId\" nullability on \"AdminService\"",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('AdminService') WHERE name = 'externalId' AND \"notnull\" = 0"
+      },
+      {
+        "description": "verify unique constraint (externalId) on \"AdminService\"",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('AdminService') l WHERE l.\"unique\" = 1 AND (SELECT COUNT(*) FROM pragma_index_info(l.name)) = 1 AND (SELECT COUNT(*) FROM pragma_index_info(l.name) WHERE name IN ('externalId')) = 1)"
+      },
+      {
+        "description": "verify \"AdminService\" has no unique constraint besides the expected ones",
+        "sql": "SELECT NOT EXISTS (SELECT 1 FROM pragma_index_list('AdminService') l WHERE l.origin = 'u' AND NOT (((SELECT COUNT(*) FROM pragma_index_info(l.name)) = 1 AND (SELECT COUNT(*) FROM pragma_index_info(l.name) WHERE name IN ('externalId')) = 1)))"
+      }
+    ]
+  },
+  {
+    "id": "recreateTable.AdminSslCertificate",
+    "label": "Recreate table AdminSslCertificate",
+    "summary": "Recreates table AdminSslCertificate to apply schema changes: database/AdminSslCertificate/unique:externalId; database/AdminSslCertificate/column:externalId",
+    "operationClass": "widening",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "AdminSslCertificate"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"AdminSslCertificate\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "AdminSslCertificate"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"AdminSslCertificate\""
+        }
+      },
+      {
+        "description": "ensure temp table \"_prisma_new_AdminSslCertificate\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "_prisma_new_AdminSslCertificate"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "temp table \"_prisma_new_AdminSslCertificate\""
+        }
+      },
+      {
+        "description": "ensure table \"AdminSslCertificate\" has exactly the columns the rebuild copies or leaves out (certType, createdAt, customerId, customerName, domain, expirationDate, id, issueDate, provider, status, updatedAt)",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('AdminSslCertificate')) = 11 AND (SELECT COUNT(*) FROM pragma_table_info('AdminSslCertificate') WHERE name IN ('certType', 'createdAt', 'customerId', 'customerName', 'domain', 'expirationDate', 'id', 'issueDate', 'provider', 'status', 'updatedAt')) = 11"
+      }
+    ],
+    "execute": [
+      {
+        "description": "create new table \"_prisma_new_AdminSslCertificate\" with desired schema",
+        "sql": "CREATE TABLE \"_prisma_new_AdminSslCertificate\" (\n  \"certType\" TEXT NOT NULL,\n  \"createdAt\" TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL,\n  \"customerId\" TEXT NOT NULL,\n  \"customerName\" TEXT NOT NULL,\n  \"domain\" TEXT NOT NULL,\n  \"expirationDate\" TEXT NOT NULL,\n  \"externalId\" TEXT,\n  \"id\" INTEGER PRIMARY KEY AUTOINCREMENT,\n  \"issueDate\" TEXT NOT NULL,\n  \"provider\" TEXT NOT NULL,\n  \"status\" TEXT NOT NULL,\n  \"updatedAt\" TEXT NOT NULL,\n  UNIQUE (\"externalId\")\n)"
+      },
+      {
+        "description": "copy data from \"AdminSslCertificate\" to \"_prisma_new_AdminSslCertificate\"",
+        "sql": "INSERT INTO \"_prisma_new_AdminSslCertificate\" (\"certType\", \"createdAt\", \"customerId\", \"customerName\", \"domain\", \"expirationDate\", \"id\", \"issueDate\", \"provider\", \"status\", \"updatedAt\") SELECT \"certType\", \"createdAt\", \"customerId\", \"customerName\", \"domain\", \"expirationDate\", \"id\", \"issueDate\", \"provider\", \"status\", \"updatedAt\" FROM \"AdminSslCertificate\""
+      },
+      {
+        "description": "drop old table \"AdminSslCertificate\"",
+        "sql": "DROP TABLE \"AdminSslCertificate\""
+      },
+      {
+        "description": "rename \"_prisma_new_AdminSslCertificate\" to \"AdminSslCertificate\"",
+        "sql": "ALTER TABLE \"_prisma_new_AdminSslCertificate\" RENAME TO \"AdminSslCertificate\""
+      },
+      {
+        "description": "recreate index \"AdminSslCertificate_customerId_idx_b2a8a46c\" on \"AdminSslCertificate\"",
+        "sql": "CREATE INDEX \"AdminSslCertificate_customerId_idx_b2a8a46c\" ON \"AdminSslCertificate\" (\"customerId\")"
+      },
+      {
+        "description": "recreate index \"AdminSslCertificate_status_idx_e98638ab\" on \"AdminSslCertificate\"",
+        "sql": "CREATE INDEX \"AdminSslCertificate_status_idx_e98638ab\" ON \"AdminSslCertificate\" (\"status\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"AdminSslCertificate\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "AdminSslCertificate"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"AdminSslCertificate\""
+        }
+      },
+      {
+        "description": "verify temp table \"_prisma_new_AdminSslCertificate\" is gone",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "_prisma_new_AdminSslCertificate"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "temp table \"_prisma_new_AdminSslCertificate\""
+        }
+      },
+      {
+        "description": "verify \"AdminSslCertificate\" is stored as the rebuilt table",
+        "sql": "SELECT (SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'AdminSslCertificate') = 'CREATE TABLE \"AdminSslCertificate\" (\n  \"certType\" TEXT NOT NULL,\n  \"createdAt\" TEXT DEFAULT (strftime(''%Y-%m-%dT%H:%M:%fZ'',''now'')) NOT NULL,\n  \"customerId\" TEXT NOT NULL,\n  \"customerName\" TEXT NOT NULL,\n  \"domain\" TEXT NOT NULL,\n  \"expirationDate\" TEXT NOT NULL,\n  \"externalId\" TEXT,\n  \"id\" INTEGER PRIMARY KEY AUTOINCREMENT,\n  \"issueDate\" TEXT NOT NULL,\n  \"provider\" TEXT NOT NULL,\n  \"status\" TEXT NOT NULL,\n  \"updatedAt\" TEXT NOT NULL,\n  UNIQUE (\"externalId\")\n)'"
+      },
+      {
+        "description": "verify \"externalId\" nullability on \"AdminSslCertificate\"",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('AdminSslCertificate') WHERE name = 'externalId' AND \"notnull\" = 0"
+      },
+      {
+        "description": "verify unique constraint (externalId) on \"AdminSslCertificate\"",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('AdminSslCertificate') l WHERE l.\"unique\" = 1 AND (SELECT COUNT(*) FROM pragma_index_info(l.name)) = 1 AND (SELECT COUNT(*) FROM pragma_index_info(l.name) WHERE name IN ('externalId')) = 1)"
+      },
+      {
+        "description": "verify \"AdminSslCertificate\" has no unique constraint besides the expected ones",
+        "sql": "SELECT NOT EXISTS (SELECT 1 FROM pragma_index_list('AdminSslCertificate') l WHERE l.origin = 'u' AND NOT (((SELECT COUNT(*) FROM pragma_index_info(l.name)) = 1 AND (SELECT COUNT(*) FROM pragma_index_info(l.name) WHERE name IN ('externalId')) = 1)))"
+      }
+    ]
+  },
+  {
+    "id": "recreateTable.AdminTicket",
+    "label": "Recreate table AdminTicket",
+    "summary": "Recreates table AdminTicket to apply schema changes: database/AdminTicket/unique:externalId; database/AdminTicket/column:externalId",
+    "operationClass": "widening",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "AdminTicket"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"AdminTicket\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "AdminTicket"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"AdminTicket\""
+        }
+      },
+      {
+        "description": "ensure temp table \"_prisma_new_AdminTicket\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "_prisma_new_AdminTicket"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "temp table \"_prisma_new_AdminTicket\""
+        }
+      },
+      {
+        "description": "ensure table \"AdminTicket\" has exactly the columns the rebuild copies or leaves out (assignedStaffId, createdAt, customerId, customerName, department, id, lastUpdate, messages, priority, relatedService, status, subject, ticketId, ticketNumber, updatedAt)",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('AdminTicket')) = 15 AND (SELECT COUNT(*) FROM pragma_table_info('AdminTicket') WHERE name IN ('assignedStaffId', 'createdAt', 'customerId', 'customerName', 'department', 'id', 'lastUpdate', 'messages', 'priority', 'relatedService', 'status', 'subject', 'ticketId', 'ticketNumber', 'updatedAt')) = 15"
+      }
+    ],
+    "execute": [
+      {
+        "description": "create new table \"_prisma_new_AdminTicket\" with desired schema",
+        "sql": "CREATE TABLE \"_prisma_new_AdminTicket\" (\n  \"assignedStaffId\" INTEGER,\n  \"createdAt\" TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL,\n  \"customerId\" TEXT NOT NULL,\n  \"customerName\" TEXT NOT NULL,\n  \"department\" TEXT NOT NULL,\n  \"externalId\" TEXT,\n  \"id\" INTEGER PRIMARY KEY AUTOINCREMENT,\n  \"lastUpdate\" TEXT NOT NULL,\n  \"messages\" TEXT NOT NULL,\n  \"priority\" TEXT NOT NULL,\n  \"relatedService\" TEXT,\n  \"status\" TEXT NOT NULL,\n  \"subject\" TEXT NOT NULL,\n  \"ticketId\" INTEGER,\n  \"ticketNumber\" TEXT NOT NULL,\n  \"updatedAt\" TEXT NOT NULL,\n  UNIQUE (\"externalId\"),\n  UNIQUE (\"ticketId\"),\n  UNIQUE (\"ticketNumber\"),\n  FOREIGN KEY (\"assignedStaffId\") REFERENCES \"StaffMember\" (\"id\") ON DELETE SET NULL,\n  FOREIGN KEY (\"ticketId\") REFERENCES \"Ticket\" (\"id\") ON DELETE SET NULL\n)"
+      },
+      {
+        "description": "copy data from \"AdminTicket\" to \"_prisma_new_AdminTicket\"",
+        "sql": "INSERT INTO \"_prisma_new_AdminTicket\" (\"assignedStaffId\", \"createdAt\", \"customerId\", \"customerName\", \"department\", \"id\", \"lastUpdate\", \"messages\", \"priority\", \"relatedService\", \"status\", \"subject\", \"ticketId\", \"ticketNumber\", \"updatedAt\") SELECT \"assignedStaffId\", \"createdAt\", \"customerId\", \"customerName\", \"department\", \"id\", \"lastUpdate\", \"messages\", \"priority\", \"relatedService\", \"status\", \"subject\", \"ticketId\", \"ticketNumber\", \"updatedAt\" FROM \"AdminTicket\""
+      },
+      {
+        "description": "drop old table \"AdminTicket\"",
+        "sql": "DROP TABLE \"AdminTicket\""
+      },
+      {
+        "description": "rename \"_prisma_new_AdminTicket\" to \"AdminTicket\"",
+        "sql": "ALTER TABLE \"_prisma_new_AdminTicket\" RENAME TO \"AdminTicket\""
+      },
+      {
+        "description": "recreate index \"AdminTicket_assignedStaffId_idx_6da9f5f2\" on \"AdminTicket\"",
+        "sql": "CREATE INDEX \"AdminTicket_assignedStaffId_idx_6da9f5f2\" ON \"AdminTicket\" (\"assignedStaffId\")"
+      },
+      {
+        "description": "recreate index \"AdminTicket_customerId_idx_b2a8a46c\" on \"AdminTicket\"",
+        "sql": "CREATE INDEX \"AdminTicket_customerId_idx_b2a8a46c\" ON \"AdminTicket\" (\"customerId\")"
+      },
+      {
+        "description": "recreate index \"AdminTicket_status_idx_e98638ab\" on \"AdminTicket\"",
+        "sql": "CREATE INDEX \"AdminTicket_status_idx_e98638ab\" ON \"AdminTicket\" (\"status\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"AdminTicket\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "AdminTicket"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"AdminTicket\""
+        }
+      },
+      {
+        "description": "verify temp table \"_prisma_new_AdminTicket\" is gone",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "_prisma_new_AdminTicket"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "temp table \"_prisma_new_AdminTicket\""
+        }
+      },
+      {
+        "description": "verify \"AdminTicket\" is stored as the rebuilt table",
+        "sql": "SELECT (SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'AdminTicket') = 'CREATE TABLE \"AdminTicket\" (\n  \"assignedStaffId\" INTEGER,\n  \"createdAt\" TEXT DEFAULT (strftime(''%Y-%m-%dT%H:%M:%fZ'',''now'')) NOT NULL,\n  \"customerId\" TEXT NOT NULL,\n  \"customerName\" TEXT NOT NULL,\n  \"department\" TEXT NOT NULL,\n  \"externalId\" TEXT,\n  \"id\" INTEGER PRIMARY KEY AUTOINCREMENT,\n  \"lastUpdate\" TEXT NOT NULL,\n  \"messages\" TEXT NOT NULL,\n  \"priority\" TEXT NOT NULL,\n  \"relatedService\" TEXT,\n  \"status\" TEXT NOT NULL,\n  \"subject\" TEXT NOT NULL,\n  \"ticketId\" INTEGER,\n  \"ticketNumber\" TEXT NOT NULL,\n  \"updatedAt\" TEXT NOT NULL,\n  UNIQUE (\"externalId\"),\n  UNIQUE (\"ticketId\"),\n  UNIQUE (\"ticketNumber\"),\n  FOREIGN KEY (\"assignedStaffId\") REFERENCES \"StaffMember\" (\"id\") ON DELETE SET NULL,\n  FOREIGN KEY (\"ticketId\") REFERENCES \"Ticket\" (\"id\") ON DELETE SET NULL\n)'"
+      },
+      {
+        "description": "verify \"externalId\" nullability on \"AdminTicket\"",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('AdminTicket') WHERE name = 'externalId' AND \"notnull\" = 0"
+      },
+      {
+        "description": "verify unique constraint (externalId) on \"AdminTicket\"",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('AdminTicket') l WHERE l.\"unique\" = 1 AND (SELECT COUNT(*) FROM pragma_index_info(l.name)) = 1 AND (SELECT COUNT(*) FROM pragma_index_info(l.name) WHERE name IN ('externalId')) = 1)"
+      },
+      {
+        "description": "verify unique constraint (ticketId) on \"AdminTicket\"",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('AdminTicket') l WHERE l.\"unique\" = 1 AND (SELECT COUNT(*) FROM pragma_index_info(l.name)) = 1 AND (SELECT COUNT(*) FROM pragma_index_info(l.name) WHERE name IN ('ticketId')) = 1)"
+      },
+      {
+        "description": "verify unique constraint (ticketNumber) on \"AdminTicket\"",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('AdminTicket') l WHERE l.\"unique\" = 1 AND (SELECT COUNT(*) FROM pragma_index_info(l.name)) = 1 AND (SELECT COUNT(*) FROM pragma_index_info(l.name) WHERE name IN ('ticketNumber')) = 1)"
+      },
+      {
+        "description": "verify \"AdminTicket\" has no unique constraint besides the expected ones",
+        "sql": "SELECT NOT EXISTS (SELECT 1 FROM pragma_index_list('AdminTicket') l WHERE l.origin = 'u' AND NOT (((SELECT COUNT(*) FROM pragma_index_info(l.name)) = 1 AND (SELECT COUNT(*) FROM pragma_index_info(l.name) WHERE name IN ('externalId')) = 1) OR ((SELECT COUNT(*) FROM pragma_index_info(l.name)) = 1 AND (SELECT COUNT(*) FROM pragma_index_info(l.name) WHERE name IN ('ticketId')) = 1) OR ((SELECT COUNT(*) FROM pragma_index_info(l.name)) = 1 AND (SELECT COUNT(*) FROM pragma_index_info(l.name) WHERE name IN ('ticketNumber')) = 1)))"
+      }
+    ]
+  },
+  {
+    "id": "recreateTable.AdminVps",
+    "label": "Recreate table AdminVps",
+    "summary": "Recreates table AdminVps to apply schema changes: database/AdminVps/unique:externalId; database/AdminVps/column:externalId",
+    "operationClass": "widening",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "AdminVps"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"AdminVps\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "AdminVps"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"AdminVps\""
+        }
+      },
+      {
+        "description": "ensure temp table \"_prisma_new_AdminVps\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "_prisma_new_AdminVps"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "temp table \"_prisma_new_AdminVps\""
+        }
+      },
+      {
+        "description": "ensure table \"AdminVps\" has exactly the columns the rebuild copies or leaves out (cpu, createdAt, currency, customerId, customerName, deletedAt, deletedBy, hostname, id, ipAddress, location, os, powerState, provider, providerResourceId, ramGb, renewalDate, sellingPriceDzd, status, storageGb, supplierCostDzd, updatedAt)",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('AdminVps')) = 22 AND (SELECT COUNT(*) FROM pragma_table_info('AdminVps') WHERE name IN ('cpu', 'createdAt', 'currency', 'customerId', 'customerName', 'deletedAt', 'deletedBy', 'hostname', 'id', 'ipAddress', 'location', 'os', 'powerState', 'provider', 'providerResourceId', 'ramGb', 'renewalDate', 'sellingPriceDzd', 'status', 'storageGb', 'supplierCostDzd', 'updatedAt')) = 22"
+      }
+    ],
+    "execute": [
+      {
+        "description": "create new table \"_prisma_new_AdminVps\" with desired schema",
+        "sql": "CREATE TABLE \"_prisma_new_AdminVps\" (\n  \"cpu\" INTEGER NOT NULL,\n  \"createdAt\" TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL,\n  \"currency\" TEXT DEFAULT 'DZD' NOT NULL,\n  \"customerId\" TEXT NOT NULL,\n  \"customerName\" TEXT NOT NULL,\n  \"deletedAt\" TEXT,\n  \"deletedBy\" INTEGER,\n  \"externalId\" TEXT,\n  \"hostname\" TEXT NOT NULL,\n  \"id\" INTEGER PRIMARY KEY AUTOINCREMENT,\n  \"ipAddress\" TEXT NOT NULL,\n  \"location\" TEXT NOT NULL,\n  \"os\" TEXT NOT NULL,\n  \"powerState\" TEXT NOT NULL,\n  \"provider\" TEXT NOT NULL,\n  \"providerResourceId\" TEXT NOT NULL,\n  \"ramGb\" INTEGER NOT NULL,\n  \"renewalDate\" TEXT NOT NULL,\n  \"sellingPriceDzd\" TEXT NOT NULL,\n  \"status\" TEXT NOT NULL,\n  \"storageGb\" INTEGER NOT NULL,\n  \"supplierCostDzd\" TEXT NOT NULL,\n  \"updatedAt\" TEXT NOT NULL,\n  UNIQUE (\"externalId\")\n)"
+      },
+      {
+        "description": "copy data from \"AdminVps\" to \"_prisma_new_AdminVps\"",
+        "sql": "INSERT INTO \"_prisma_new_AdminVps\" (\"cpu\", \"createdAt\", \"currency\", \"customerId\", \"customerName\", \"deletedAt\", \"deletedBy\", \"hostname\", \"id\", \"ipAddress\", \"location\", \"os\", \"powerState\", \"provider\", \"providerResourceId\", \"ramGb\", \"renewalDate\", \"sellingPriceDzd\", \"status\", \"storageGb\", \"supplierCostDzd\", \"updatedAt\") SELECT \"cpu\", \"createdAt\", \"currency\", \"customerId\", \"customerName\", \"deletedAt\", \"deletedBy\", \"hostname\", \"id\", \"ipAddress\", \"location\", \"os\", \"powerState\", \"provider\", \"providerResourceId\", \"ramGb\", \"renewalDate\", \"sellingPriceDzd\", \"status\", \"storageGb\", \"supplierCostDzd\", \"updatedAt\" FROM \"AdminVps\""
+      },
+      {
+        "description": "drop old table \"AdminVps\"",
+        "sql": "DROP TABLE \"AdminVps\""
+      },
+      {
+        "description": "rename \"_prisma_new_AdminVps\" to \"AdminVps\"",
+        "sql": "ALTER TABLE \"_prisma_new_AdminVps\" RENAME TO \"AdminVps\""
+      },
+      {
+        "description": "recreate index \"AdminVps_customerId_idx_b2a8a46c\" on \"AdminVps\"",
+        "sql": "CREATE INDEX \"AdminVps_customerId_idx_b2a8a46c\" ON \"AdminVps\" (\"customerId\")"
+      },
+      {
+        "description": "recreate index \"AdminVps_status_idx_e98638ab\" on \"AdminVps\"",
+        "sql": "CREATE INDEX \"AdminVps_status_idx_e98638ab\" ON \"AdminVps\" (\"status\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"AdminVps\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "AdminVps"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"AdminVps\""
+        }
+      },
+      {
+        "description": "verify temp table \"_prisma_new_AdminVps\" is gone",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "_prisma_new_AdminVps"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "temp table \"_prisma_new_AdminVps\""
+        }
+      },
+      {
+        "description": "verify \"AdminVps\" is stored as the rebuilt table",
+        "sql": "SELECT (SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'AdminVps') = 'CREATE TABLE \"AdminVps\" (\n  \"cpu\" INTEGER NOT NULL,\n  \"createdAt\" TEXT DEFAULT (strftime(''%Y-%m-%dT%H:%M:%fZ'',''now'')) NOT NULL,\n  \"currency\" TEXT DEFAULT ''DZD'' NOT NULL,\n  \"customerId\" TEXT NOT NULL,\n  \"customerName\" TEXT NOT NULL,\n  \"deletedAt\" TEXT,\n  \"deletedBy\" INTEGER,\n  \"externalId\" TEXT,\n  \"hostname\" TEXT NOT NULL,\n  \"id\" INTEGER PRIMARY KEY AUTOINCREMENT,\n  \"ipAddress\" TEXT NOT NULL,\n  \"location\" TEXT NOT NULL,\n  \"os\" TEXT NOT NULL,\n  \"powerState\" TEXT NOT NULL,\n  \"provider\" TEXT NOT NULL,\n  \"providerResourceId\" TEXT NOT NULL,\n  \"ramGb\" INTEGER NOT NULL,\n  \"renewalDate\" TEXT NOT NULL,\n  \"sellingPriceDzd\" TEXT NOT NULL,\n  \"status\" TEXT NOT NULL,\n  \"storageGb\" INTEGER NOT NULL,\n  \"supplierCostDzd\" TEXT NOT NULL,\n  \"updatedAt\" TEXT NOT NULL,\n  UNIQUE (\"externalId\")\n)'"
+      },
+      {
+        "description": "verify \"externalId\" nullability on \"AdminVps\"",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('AdminVps') WHERE name = 'externalId' AND \"notnull\" = 0"
+      },
+      {
+        "description": "verify unique constraint (externalId) on \"AdminVps\"",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('AdminVps') l WHERE l.\"unique\" = 1 AND (SELECT COUNT(*) FROM pragma_index_info(l.name)) = 1 AND (SELECT COUNT(*) FROM pragma_index_info(l.name) WHERE name IN ('externalId')) = 1)"
+      },
+      {
+        "description": "verify \"AdminVps\" has no unique constraint besides the expected ones",
+        "sql": "SELECT NOT EXISTS (SELECT 1 FROM pragma_index_list('AdminVps') l WHERE l.origin = 'u' AND NOT (((SELECT COUNT(*) FROM pragma_index_info(l.name)) = 1 AND (SELECT COUNT(*) FROM pragma_index_info(l.name) WHERE name IN ('externalId')) = 1)))"
+      }
+    ]
+  },
+  {
+    "id": "recreateTable.CustomerGroup",
+    "label": "Recreate table CustomerGroup",
+    "summary": "Recreates table CustomerGroup to apply schema changes: database/CustomerGroup/unique:externalId; database/CustomerGroup/column:externalId",
+    "operationClass": "widening",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "CustomerGroup"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"CustomerGroup\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "CustomerGroup"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"CustomerGroup\""
+        }
+      },
+      {
+        "description": "ensure temp table \"_prisma_new_CustomerGroup\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "_prisma_new_CustomerGroup"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "temp table \"_prisma_new_CustomerGroup\""
+        }
+      },
+      {
+        "description": "ensure table \"CustomerGroup\" has exactly the columns the rebuild copies or leaves out (createdAt, customerCount, description, discountPercent, id, name, updatedAt)",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('CustomerGroup')) = 7 AND (SELECT COUNT(*) FROM pragma_table_info('CustomerGroup') WHERE name IN ('createdAt', 'customerCount', 'description', 'discountPercent', 'id', 'name', 'updatedAt')) = 7"
+      }
+    ],
+    "execute": [
+      {
+        "description": "create new table \"_prisma_new_CustomerGroup\" with desired schema",
+        "sql": "CREATE TABLE \"_prisma_new_CustomerGroup\" (\n  \"createdAt\" TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL,\n  \"customerCount\" INTEGER DEFAULT 0 NOT NULL,\n  \"description\" TEXT,\n  \"discountPercent\" REAL DEFAULT 0 NOT NULL,\n  \"externalId\" TEXT,\n  \"id\" INTEGER PRIMARY KEY AUTOINCREMENT,\n  \"name\" TEXT NOT NULL,\n  \"updatedAt\" TEXT NOT NULL,\n  UNIQUE (\"externalId\")\n)"
+      },
+      {
+        "description": "copy data from \"CustomerGroup\" to \"_prisma_new_CustomerGroup\"",
+        "sql": "INSERT INTO \"_prisma_new_CustomerGroup\" (\"createdAt\", \"customerCount\", \"description\", \"discountPercent\", \"id\", \"name\", \"updatedAt\") SELECT \"createdAt\", \"customerCount\", \"description\", \"discountPercent\", \"id\", \"name\", \"updatedAt\" FROM \"CustomerGroup\""
+      },
+      {
+        "description": "drop old table \"CustomerGroup\"",
+        "sql": "DROP TABLE \"CustomerGroup\""
+      },
+      {
+        "description": "rename \"_prisma_new_CustomerGroup\" to \"CustomerGroup\"",
+        "sql": "ALTER TABLE \"_prisma_new_CustomerGroup\" RENAME TO \"CustomerGroup\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"CustomerGroup\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "CustomerGroup"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"CustomerGroup\""
+        }
+      },
+      {
+        "description": "verify temp table \"_prisma_new_CustomerGroup\" is gone",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "_prisma_new_CustomerGroup"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "temp table \"_prisma_new_CustomerGroup\""
+        }
+      },
+      {
+        "description": "verify \"CustomerGroup\" is stored as the rebuilt table",
+        "sql": "SELECT (SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'CustomerGroup') = 'CREATE TABLE \"CustomerGroup\" (\n  \"createdAt\" TEXT DEFAULT (strftime(''%Y-%m-%dT%H:%M:%fZ'',''now'')) NOT NULL,\n  \"customerCount\" INTEGER DEFAULT 0 NOT NULL,\n  \"description\" TEXT,\n  \"discountPercent\" REAL DEFAULT 0 NOT NULL,\n  \"externalId\" TEXT,\n  \"id\" INTEGER PRIMARY KEY AUTOINCREMENT,\n  \"name\" TEXT NOT NULL,\n  \"updatedAt\" TEXT NOT NULL,\n  UNIQUE (\"externalId\")\n)'"
+      },
+      {
+        "description": "verify \"externalId\" nullability on \"CustomerGroup\"",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('CustomerGroup') WHERE name = 'externalId' AND \"notnull\" = 0"
+      },
+      {
+        "description": "verify unique constraint (externalId) on \"CustomerGroup\"",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('CustomerGroup') l WHERE l.\"unique\" = 1 AND (SELECT COUNT(*) FROM pragma_index_info(l.name)) = 1 AND (SELECT COUNT(*) FROM pragma_index_info(l.name) WHERE name IN ('externalId')) = 1)"
+      },
+      {
+        "description": "verify \"CustomerGroup\" has no unique constraint besides the expected ones",
+        "sql": "SELECT NOT EXISTS (SELECT 1 FROM pragma_index_list('CustomerGroup') l WHERE l.origin = 'u' AND NOT (((SELECT COUNT(*) FROM pragma_index_info(l.name)) = 1 AND (SELECT COUNT(*) FROM pragma_index_info(l.name) WHERE name IN ('externalId')) = 1)))"
+      }
+    ]
+  },
+  {
+    "id": "recreateTable.HostingProvider",
+    "label": "Recreate table HostingProvider",
+    "summary": "Recreates table HostingProvider to apply schema changes: database/HostingProvider/unique:externalId; database/HostingProvider/column:externalId",
+    "operationClass": "widening",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "HostingProvider"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"HostingProvider\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "HostingProvider"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"HostingProvider\""
+        }
+      },
+      {
+        "description": "ensure temp table \"_prisma_new_HostingProvider\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "_prisma_new_HostingProvider"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "temp table \"_prisma_new_HostingProvider\""
+        }
+      },
+      {
+        "description": "ensure table \"HostingProvider\" has exactly the columns the rebuild copies or leaves out (activeServices, apiStatus, authMethod, connectionStatus, createdAt, endpoint, id, lastSync, location, maskedSecret, name, type, updatedAt, website)",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('HostingProvider')) = 14 AND (SELECT COUNT(*) FROM pragma_table_info('HostingProvider') WHERE name IN ('activeServices', 'apiStatus', 'authMethod', 'connectionStatus', 'createdAt', 'endpoint', 'id', 'lastSync', 'location', 'maskedSecret', 'name', 'type', 'updatedAt', 'website')) = 14"
+      }
+    ],
+    "execute": [
+      {
+        "description": "create new table \"_prisma_new_HostingProvider\" with desired schema",
+        "sql": "CREATE TABLE \"_prisma_new_HostingProvider\" (\n  \"activeServices\" INTEGER DEFAULT 0 NOT NULL,\n  \"apiStatus\" TEXT NOT NULL,\n  \"authMethod\" TEXT NOT NULL,\n  \"connectionStatus\" TEXT NOT NULL,\n  \"createdAt\" TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL,\n  \"endpoint\" TEXT NOT NULL,\n  \"externalId\" TEXT,\n  \"id\" INTEGER PRIMARY KEY AUTOINCREMENT,\n  \"lastSync\" TEXT,\n  \"location\" TEXT NOT NULL,\n  \"maskedSecret\" TEXT NOT NULL,\n  \"name\" TEXT NOT NULL,\n  \"type\" TEXT NOT NULL,\n  \"updatedAt\" TEXT NOT NULL,\n  \"website\" TEXT,\n  UNIQUE (\"externalId\")\n)"
+      },
+      {
+        "description": "copy data from \"HostingProvider\" to \"_prisma_new_HostingProvider\"",
+        "sql": "INSERT INTO \"_prisma_new_HostingProvider\" (\"activeServices\", \"apiStatus\", \"authMethod\", \"connectionStatus\", \"createdAt\", \"endpoint\", \"id\", \"lastSync\", \"location\", \"maskedSecret\", \"name\", \"type\", \"updatedAt\", \"website\") SELECT \"activeServices\", \"apiStatus\", \"authMethod\", \"connectionStatus\", \"createdAt\", \"endpoint\", \"id\", \"lastSync\", \"location\", \"maskedSecret\", \"name\", \"type\", \"updatedAt\", \"website\" FROM \"HostingProvider\""
+      },
+      {
+        "description": "drop old table \"HostingProvider\"",
+        "sql": "DROP TABLE \"HostingProvider\""
+      },
+      {
+        "description": "rename \"_prisma_new_HostingProvider\" to \"HostingProvider\"",
+        "sql": "ALTER TABLE \"_prisma_new_HostingProvider\" RENAME TO \"HostingProvider\""
+      },
+      {
+        "description": "recreate index \"HostingProvider_connectionStatus_idx_776a4b6e\" on \"HostingProvider\"",
+        "sql": "CREATE INDEX \"HostingProvider_connectionStatus_idx_776a4b6e\" ON \"HostingProvider\" (\"connectionStatus\")"
+      },
+      {
+        "description": "recreate index \"HostingProvider_type_idx_b6b604ea\" on \"HostingProvider\"",
+        "sql": "CREATE INDEX \"HostingProvider_type_idx_b6b604ea\" ON \"HostingProvider\" (\"type\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"HostingProvider\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "HostingProvider"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"HostingProvider\""
+        }
+      },
+      {
+        "description": "verify temp table \"_prisma_new_HostingProvider\" is gone",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "_prisma_new_HostingProvider"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "temp table \"_prisma_new_HostingProvider\""
+        }
+      },
+      {
+        "description": "verify \"HostingProvider\" is stored as the rebuilt table",
+        "sql": "SELECT (SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'HostingProvider') = 'CREATE TABLE \"HostingProvider\" (\n  \"activeServices\" INTEGER DEFAULT 0 NOT NULL,\n  \"apiStatus\" TEXT NOT NULL,\n  \"authMethod\" TEXT NOT NULL,\n  \"connectionStatus\" TEXT NOT NULL,\n  \"createdAt\" TEXT DEFAULT (strftime(''%Y-%m-%dT%H:%M:%fZ'',''now'')) NOT NULL,\n  \"endpoint\" TEXT NOT NULL,\n  \"externalId\" TEXT,\n  \"id\" INTEGER PRIMARY KEY AUTOINCREMENT,\n  \"lastSync\" TEXT,\n  \"location\" TEXT NOT NULL,\n  \"maskedSecret\" TEXT NOT NULL,\n  \"name\" TEXT NOT NULL,\n  \"type\" TEXT NOT NULL,\n  \"updatedAt\" TEXT NOT NULL,\n  \"website\" TEXT,\n  UNIQUE (\"externalId\")\n)'"
+      },
+      {
+        "description": "verify \"externalId\" nullability on \"HostingProvider\"",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('HostingProvider') WHERE name = 'externalId' AND \"notnull\" = 0"
+      },
+      {
+        "description": "verify unique constraint (externalId) on \"HostingProvider\"",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('HostingProvider') l WHERE l.\"unique\" = 1 AND (SELECT COUNT(*) FROM pragma_index_info(l.name)) = 1 AND (SELECT COUNT(*) FROM pragma_index_info(l.name) WHERE name IN ('externalId')) = 1)"
+      },
+      {
+        "description": "verify \"HostingProvider\" has no unique constraint besides the expected ones",
+        "sql": "SELECT NOT EXISTS (SELECT 1 FROM pragma_index_list('HostingProvider') l WHERE l.origin = 'u' AND NOT (((SELECT COUNT(*) FROM pragma_index_info(l.name)) = 1 AND (SELECT COUNT(*) FROM pragma_index_info(l.name) WHERE name IN ('externalId')) = 1)))"
+      }
+    ]
+  },
+  {
+    "id": "recreateTable.PaymentVerificationItem",
+    "label": "Recreate table PaymentVerificationItem",
+    "summary": "Recreates table PaymentVerificationItem to apply schema changes: database/PaymentVerificationItem/unique:externalId; database/PaymentVerificationItem/column:externalId",
+    "operationClass": "widening",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "PaymentVerificationItem"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"PaymentVerificationItem\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "PaymentVerificationItem"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"PaymentVerificationItem\""
+        }
+      },
+      {
+        "description": "ensure temp table \"_prisma_new_PaymentVerificationItem\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "_prisma_new_PaymentVerificationItem"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "temp table \"_prisma_new_PaymentVerificationItem\""
+        }
+      },
+      {
+        "description": "ensure table \"PaymentVerificationItem\" has exactly the columns the rebuild copies or leaves out (amountDzd, createdAt, currency, customerId, customerName, id, invoiceId, orderId, paymentMethod, protected, receiptFile, reference, status, submittedAt, updatedAt)",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('PaymentVerificationItem')) = 15 AND (SELECT COUNT(*) FROM pragma_table_info('PaymentVerificationItem') WHERE name IN ('amountDzd', 'createdAt', 'currency', 'customerId', 'customerName', 'id', 'invoiceId', 'orderId', 'paymentMethod', 'protected', 'receiptFile', 'reference', 'status', 'submittedAt', 'updatedAt')) = 15"
+      }
+    ],
+    "execute": [
+      {
+        "description": "create new table \"_prisma_new_PaymentVerificationItem\" with desired schema",
+        "sql": "CREATE TABLE \"_prisma_new_PaymentVerificationItem\" (\n  \"amountDzd\" TEXT NOT NULL,\n  \"createdAt\" TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL,\n  \"currency\" TEXT DEFAULT 'DZD' NOT NULL,\n  \"customerId\" TEXT NOT NULL,\n  \"customerName\" TEXT NOT NULL,\n  \"externalId\" TEXT,\n  \"id\" INTEGER PRIMARY KEY AUTOINCREMENT,\n  \"invoiceId\" TEXT NOT NULL,\n  \"orderId\" TEXT NOT NULL,\n  \"paymentMethod\" TEXT NOT NULL,\n  \"protected\" INTEGER DEFAULT 1 NOT NULL,\n  \"receiptFile\" TEXT NOT NULL,\n  \"reference\" TEXT NOT NULL,\n  \"status\" TEXT NOT NULL,\n  \"submittedAt\" TEXT NOT NULL,\n  \"updatedAt\" TEXT NOT NULL,\n  UNIQUE (\"externalId\")\n)"
+      },
+      {
+        "description": "copy data from \"PaymentVerificationItem\" to \"_prisma_new_PaymentVerificationItem\"",
+        "sql": "INSERT INTO \"_prisma_new_PaymentVerificationItem\" (\"amountDzd\", \"createdAt\", \"currency\", \"customerId\", \"customerName\", \"id\", \"invoiceId\", \"orderId\", \"paymentMethod\", \"protected\", \"receiptFile\", \"reference\", \"status\", \"submittedAt\", \"updatedAt\") SELECT \"amountDzd\", \"createdAt\", \"currency\", \"customerId\", \"customerName\", \"id\", \"invoiceId\", \"orderId\", \"paymentMethod\", \"protected\", \"receiptFile\", \"reference\", \"status\", \"submittedAt\", \"updatedAt\" FROM \"PaymentVerificationItem\""
+      },
+      {
+        "description": "drop old table \"PaymentVerificationItem\"",
+        "sql": "DROP TABLE \"PaymentVerificationItem\""
+      },
+      {
+        "description": "rename \"_prisma_new_PaymentVerificationItem\" to \"PaymentVerificationItem\"",
+        "sql": "ALTER TABLE \"_prisma_new_PaymentVerificationItem\" RENAME TO \"PaymentVerificationItem\""
+      },
+      {
+        "description": "recreate index \"PaymentVerificationItem_customerId_idx_b2a8a46c\" on \"PaymentVerificationItem\"",
+        "sql": "CREATE INDEX \"PaymentVerificationItem_customerId_idx_b2a8a46c\" ON \"PaymentVerificationItem\" (\"customerId\")"
+      },
+      {
+        "description": "recreate index \"PaymentVerificationItem_status_idx_e98638ab\" on \"PaymentVerificationItem\"",
+        "sql": "CREATE INDEX \"PaymentVerificationItem_status_idx_e98638ab\" ON \"PaymentVerificationItem\" (\"status\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"PaymentVerificationItem\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "PaymentVerificationItem"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"PaymentVerificationItem\""
+        }
+      },
+      {
+        "description": "verify temp table \"_prisma_new_PaymentVerificationItem\" is gone",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "_prisma_new_PaymentVerificationItem"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "temp table \"_prisma_new_PaymentVerificationItem\""
+        }
+      },
+      {
+        "description": "verify \"PaymentVerificationItem\" is stored as the rebuilt table",
+        "sql": "SELECT (SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'PaymentVerificationItem') = 'CREATE TABLE \"PaymentVerificationItem\" (\n  \"amountDzd\" TEXT NOT NULL,\n  \"createdAt\" TEXT DEFAULT (strftime(''%Y-%m-%dT%H:%M:%fZ'',''now'')) NOT NULL,\n  \"currency\" TEXT DEFAULT ''DZD'' NOT NULL,\n  \"customerId\" TEXT NOT NULL,\n  \"customerName\" TEXT NOT NULL,\n  \"externalId\" TEXT,\n  \"id\" INTEGER PRIMARY KEY AUTOINCREMENT,\n  \"invoiceId\" TEXT NOT NULL,\n  \"orderId\" TEXT NOT NULL,\n  \"paymentMethod\" TEXT NOT NULL,\n  \"protected\" INTEGER DEFAULT 1 NOT NULL,\n  \"receiptFile\" TEXT NOT NULL,\n  \"reference\" TEXT NOT NULL,\n  \"status\" TEXT NOT NULL,\n  \"submittedAt\" TEXT NOT NULL,\n  \"updatedAt\" TEXT NOT NULL,\n  UNIQUE (\"externalId\")\n)'"
+      },
+      {
+        "description": "verify \"externalId\" nullability on \"PaymentVerificationItem\"",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('PaymentVerificationItem') WHERE name = 'externalId' AND \"notnull\" = 0"
+      },
+      {
+        "description": "verify unique constraint (externalId) on \"PaymentVerificationItem\"",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('PaymentVerificationItem') l WHERE l.\"unique\" = 1 AND (SELECT COUNT(*) FROM pragma_index_info(l.name)) = 1 AND (SELECT COUNT(*) FROM pragma_index_info(l.name) WHERE name IN ('externalId')) = 1)"
+      },
+      {
+        "description": "verify \"PaymentVerificationItem\" has no unique constraint besides the expected ones",
+        "sql": "SELECT NOT EXISTS (SELECT 1 FROM pragma_index_list('PaymentVerificationItem') l WHERE l.origin = 'u' AND NOT (((SELECT COUNT(*) FROM pragma_index_info(l.name)) = 1 AND (SELECT COUNT(*) FROM pragma_index_info(l.name) WHERE name IN ('externalId')) = 1)))"
+      }
+    ]
+  },
+  {
+    "id": "recreateTable.ProviderServer",
+    "label": "Recreate table ProviderServer",
+    "summary": "Recreates table ProviderServer to apply schema changes: database/ProviderServer/unique:externalId; database/ProviderServer/column:externalId",
+    "operationClass": "widening",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "ProviderServer"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"ProviderServer\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "ProviderServer"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"ProviderServer\""
+        }
+      },
+      {
+        "description": "ensure temp table \"_prisma_new_ProviderServer\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "_prisma_new_ProviderServer"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "temp table \"_prisma_new_ProviderServer\""
+        }
+      },
+      {
+        "description": "ensure table \"ProviderServer\" has exactly the columns the rebuild copies or leaves out (acceptingOrders, activeServices, cpuPercent, createdAt, id, ipAddress, lastCheck, location, name, providerId, ramPercent, serverType, status, storagePercent, updatedAt)",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('ProviderServer')) = 15 AND (SELECT COUNT(*) FROM pragma_table_info('ProviderServer') WHERE name IN ('acceptingOrders', 'activeServices', 'cpuPercent', 'createdAt', 'id', 'ipAddress', 'lastCheck', 'location', 'name', 'providerId', 'ramPercent', 'serverType', 'status', 'storagePercent', 'updatedAt')) = 15"
+      }
+    ],
+    "execute": [
+      {
+        "description": "create new table \"_prisma_new_ProviderServer\" with desired schema",
+        "sql": "CREATE TABLE \"_prisma_new_ProviderServer\" (\n  \"acceptingOrders\" INTEGER DEFAULT 1 NOT NULL,\n  \"activeServices\" INTEGER DEFAULT 0 NOT NULL,\n  \"cpuPercent\" REAL,\n  \"createdAt\" TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL,\n  \"externalId\" TEXT,\n  \"id\" INTEGER PRIMARY KEY AUTOINCREMENT,\n  \"ipAddress\" TEXT NOT NULL,\n  \"lastCheck\" TEXT,\n  \"location\" TEXT NOT NULL,\n  \"name\" TEXT NOT NULL,\n  \"providerId\" INTEGER NOT NULL,\n  \"ramPercent\" REAL,\n  \"serverType\" TEXT NOT NULL,\n  \"status\" TEXT NOT NULL,\n  \"storagePercent\" REAL,\n  \"updatedAt\" TEXT NOT NULL,\n  UNIQUE (\"externalId\"),\n  FOREIGN KEY (\"providerId\") REFERENCES \"HostingProvider\" (\"id\") ON DELETE CASCADE\n)"
+      },
+      {
+        "description": "copy data from \"ProviderServer\" to \"_prisma_new_ProviderServer\"",
+        "sql": "INSERT INTO \"_prisma_new_ProviderServer\" (\"acceptingOrders\", \"activeServices\", \"cpuPercent\", \"createdAt\", \"id\", \"ipAddress\", \"lastCheck\", \"location\", \"name\", \"providerId\", \"ramPercent\", \"serverType\", \"status\", \"storagePercent\", \"updatedAt\") SELECT \"acceptingOrders\", \"activeServices\", \"cpuPercent\", \"createdAt\", \"id\", \"ipAddress\", \"lastCheck\", \"location\", \"name\", \"providerId\", \"ramPercent\", \"serverType\", \"status\", \"storagePercent\", \"updatedAt\" FROM \"ProviderServer\""
+      },
+      {
+        "description": "drop old table \"ProviderServer\"",
+        "sql": "DROP TABLE \"ProviderServer\""
+      },
+      {
+        "description": "rename \"_prisma_new_ProviderServer\" to \"ProviderServer\"",
+        "sql": "ALTER TABLE \"_prisma_new_ProviderServer\" RENAME TO \"ProviderServer\""
+      },
+      {
+        "description": "recreate index \"ProviderServer_providerId_idx_d1904c54\" on \"ProviderServer\"",
+        "sql": "CREATE INDEX \"ProviderServer_providerId_idx_d1904c54\" ON \"ProviderServer\" (\"providerId\")"
+      },
+      {
+        "description": "recreate index \"ProviderServer_status_idx_e98638ab\" on \"ProviderServer\"",
+        "sql": "CREATE INDEX \"ProviderServer_status_idx_e98638ab\" ON \"ProviderServer\" (\"status\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"ProviderServer\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "ProviderServer"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"ProviderServer\""
+        }
+      },
+      {
+        "description": "verify temp table \"_prisma_new_ProviderServer\" is gone",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "_prisma_new_ProviderServer"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "temp table \"_prisma_new_ProviderServer\""
+        }
+      },
+      {
+        "description": "verify \"ProviderServer\" is stored as the rebuilt table",
+        "sql": "SELECT (SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'ProviderServer') = 'CREATE TABLE \"ProviderServer\" (\n  \"acceptingOrders\" INTEGER DEFAULT 1 NOT NULL,\n  \"activeServices\" INTEGER DEFAULT 0 NOT NULL,\n  \"cpuPercent\" REAL,\n  \"createdAt\" TEXT DEFAULT (strftime(''%Y-%m-%dT%H:%M:%fZ'',''now'')) NOT NULL,\n  \"externalId\" TEXT,\n  \"id\" INTEGER PRIMARY KEY AUTOINCREMENT,\n  \"ipAddress\" TEXT NOT NULL,\n  \"lastCheck\" TEXT,\n  \"location\" TEXT NOT NULL,\n  \"name\" TEXT NOT NULL,\n  \"providerId\" INTEGER NOT NULL,\n  \"ramPercent\" REAL,\n  \"serverType\" TEXT NOT NULL,\n  \"status\" TEXT NOT NULL,\n  \"storagePercent\" REAL,\n  \"updatedAt\" TEXT NOT NULL,\n  UNIQUE (\"externalId\"),\n  FOREIGN KEY (\"providerId\") REFERENCES \"HostingProvider\" (\"id\") ON DELETE CASCADE\n)'"
+      },
+      {
+        "description": "verify \"externalId\" nullability on \"ProviderServer\"",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('ProviderServer') WHERE name = 'externalId' AND \"notnull\" = 0"
+      },
+      {
+        "description": "verify unique constraint (externalId) on \"ProviderServer\"",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('ProviderServer') l WHERE l.\"unique\" = 1 AND (SELECT COUNT(*) FROM pragma_index_info(l.name)) = 1 AND (SELECT COUNT(*) FROM pragma_index_info(l.name) WHERE name IN ('externalId')) = 1)"
+      },
+      {
+        "description": "verify \"ProviderServer\" has no unique constraint besides the expected ones",
+        "sql": "SELECT NOT EXISTS (SELECT 1 FROM pragma_index_list('ProviderServer') l WHERE l.origin = 'u' AND NOT (((SELECT COUNT(*) FROM pragma_index_info(l.name)) = 1 AND (SELECT COUNT(*) FROM pragma_index_info(l.name) WHERE name IN ('externalId')) = 1)))"
+      }
+    ]
+  },
+  {
+    "id": "recreateTable.ProvisioningJob",
+    "label": "Recreate table ProvisioningJob",
+    "summary": "Recreates table ProvisioningJob to apply schema changes: database/ProvisioningJob/unique:externalId; database/ProvisioningJob/column:externalId",
+    "operationClass": "widening",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "ProvisioningJob"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"ProvisioningJob\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "ProvisioningJob"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"ProvisioningJob\""
+        }
+      },
+      {
+        "description": "ensure temp table \"_prisma_new_ProvisioningJob\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "_prisma_new_ProvisioningJob"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "temp table \"_prisma_new_ProvisioningJob\""
+        }
+      },
+      {
+        "description": "ensure table \"ProvisioningJob\" has exactly the columns the rebuild copies or leaves out (attempts, createdAt, customerName, errorMessage, id, operation, orderId, providerName, providerResponse, serviceName, status, updatedAt)",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('ProvisioningJob')) = 12 AND (SELECT COUNT(*) FROM pragma_table_info('ProvisioningJob') WHERE name IN ('attempts', 'createdAt', 'customerName', 'errorMessage', 'id', 'operation', 'orderId', 'providerName', 'providerResponse', 'serviceName', 'status', 'updatedAt')) = 12"
+      }
+    ],
+    "execute": [
+      {
+        "description": "create new table \"_prisma_new_ProvisioningJob\" with desired schema",
+        "sql": "CREATE TABLE \"_prisma_new_ProvisioningJob\" (\n  \"attempts\" INTEGER DEFAULT 0 NOT NULL,\n  \"createdAt\" TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL,\n  \"customerName\" TEXT NOT NULL,\n  \"errorMessage\" TEXT,\n  \"externalId\" TEXT,\n  \"id\" INTEGER PRIMARY KEY AUTOINCREMENT,\n  \"operation\" TEXT NOT NULL,\n  \"orderId\" TEXT NOT NULL,\n  \"providerName\" TEXT NOT NULL,\n  \"providerResponse\" TEXT,\n  \"serviceName\" TEXT NOT NULL,\n  \"status\" TEXT NOT NULL,\n  \"updatedAt\" TEXT NOT NULL,\n  UNIQUE (\"externalId\")\n)"
+      },
+      {
+        "description": "copy data from \"ProvisioningJob\" to \"_prisma_new_ProvisioningJob\"",
+        "sql": "INSERT INTO \"_prisma_new_ProvisioningJob\" (\"attempts\", \"createdAt\", \"customerName\", \"errorMessage\", \"id\", \"operation\", \"orderId\", \"providerName\", \"providerResponse\", \"serviceName\", \"status\", \"updatedAt\") SELECT \"attempts\", \"createdAt\", \"customerName\", \"errorMessage\", \"id\", \"operation\", \"orderId\", \"providerName\", \"providerResponse\", \"serviceName\", \"status\", \"updatedAt\" FROM \"ProvisioningJob\""
+      },
+      {
+        "description": "drop old table \"ProvisioningJob\"",
+        "sql": "DROP TABLE \"ProvisioningJob\""
+      },
+      {
+        "description": "rename \"_prisma_new_ProvisioningJob\" to \"ProvisioningJob\"",
+        "sql": "ALTER TABLE \"_prisma_new_ProvisioningJob\" RENAME TO \"ProvisioningJob\""
+      },
+      {
+        "description": "recreate index \"ProvisioningJob_orderId_idx_d284871b\" on \"ProvisioningJob\"",
+        "sql": "CREATE INDEX \"ProvisioningJob_orderId_idx_d284871b\" ON \"ProvisioningJob\" (\"orderId\")"
+      },
+      {
+        "description": "recreate index \"ProvisioningJob_status_idx_e98638ab\" on \"ProvisioningJob\"",
+        "sql": "CREATE INDEX \"ProvisioningJob_status_idx_e98638ab\" ON \"ProvisioningJob\" (\"status\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"ProvisioningJob\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "ProvisioningJob"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"ProvisioningJob\""
+        }
+      },
+      {
+        "description": "verify temp table \"_prisma_new_ProvisioningJob\" is gone",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "_prisma_new_ProvisioningJob"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "temp table \"_prisma_new_ProvisioningJob\""
+        }
+      },
+      {
+        "description": "verify \"ProvisioningJob\" is stored as the rebuilt table",
+        "sql": "SELECT (SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'ProvisioningJob') = 'CREATE TABLE \"ProvisioningJob\" (\n  \"attempts\" INTEGER DEFAULT 0 NOT NULL,\n  \"createdAt\" TEXT DEFAULT (strftime(''%Y-%m-%dT%H:%M:%fZ'',''now'')) NOT NULL,\n  \"customerName\" TEXT NOT NULL,\n  \"errorMessage\" TEXT,\n  \"externalId\" TEXT,\n  \"id\" INTEGER PRIMARY KEY AUTOINCREMENT,\n  \"operation\" TEXT NOT NULL,\n  \"orderId\" TEXT NOT NULL,\n  \"providerName\" TEXT NOT NULL,\n  \"providerResponse\" TEXT,\n  \"serviceName\" TEXT NOT NULL,\n  \"status\" TEXT NOT NULL,\n  \"updatedAt\" TEXT NOT NULL,\n  UNIQUE (\"externalId\")\n)'"
+      },
+      {
+        "description": "verify \"externalId\" nullability on \"ProvisioningJob\"",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('ProvisioningJob') WHERE name = 'externalId' AND \"notnull\" = 0"
+      },
+      {
+        "description": "verify unique constraint (externalId) on \"ProvisioningJob\"",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('ProvisioningJob') l WHERE l.\"unique\" = 1 AND (SELECT COUNT(*) FROM pragma_index_info(l.name)) = 1 AND (SELECT COUNT(*) FROM pragma_index_info(l.name) WHERE name IN ('externalId')) = 1)"
+      },
+      {
+        "description": "verify \"ProvisioningJob\" has no unique constraint besides the expected ones",
+        "sql": "SELECT NOT EXISTS (SELECT 1 FROM pragma_index_list('ProvisioningJob') l WHERE l.origin = 'u' AND NOT (((SELECT COUNT(*) FROM pragma_index_info(l.name)) = 1 AND (SELECT COUNT(*) FROM pragma_index_info(l.name) WHERE name IN ('externalId')) = 1)))"
+      }
+    ]
+  },
+  {
+    "id": "recreateTable.RefundRequest",
+    "label": "Recreate table RefundRequest",
+    "summary": "Recreates table RefundRequest to apply schema changes: database/RefundRequest/unique:externalId; database/RefundRequest/column:externalId",
+    "operationClass": "widening",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "RefundRequest"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"RefundRequest\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "RefundRequest"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"RefundRequest\""
+        }
+      },
+      {
+        "description": "ensure temp table \"_prisma_new_RefundRequest\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "_prisma_new_RefundRequest"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "temp table \"_prisma_new_RefundRequest\""
+        }
+      },
+      {
+        "description": "ensure table \"RefundRequest\" has exactly the columns the rebuild copies or leaves out (amountDzd, createdAt, currency, customerName, evidence, id, processedAt, protected, reason, requestDate, status, transactionId, updatedAt, userId, uuid)",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('RefundRequest')) = 15 AND (SELECT COUNT(*) FROM pragma_table_info('RefundRequest') WHERE name IN ('amountDzd', 'createdAt', 'currency', 'customerName', 'evidence', 'id', 'processedAt', 'protected', 'reason', 'requestDate', 'status', 'transactionId', 'updatedAt', 'userId', 'uuid')) = 15"
+      }
+    ],
+    "execute": [
+      {
+        "description": "create new table \"_prisma_new_RefundRequest\" with desired schema",
+        "sql": "CREATE TABLE \"_prisma_new_RefundRequest\" (\n  \"amountDzd\" TEXT NOT NULL,\n  \"createdAt\" TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL,\n  \"currency\" TEXT DEFAULT 'DZD' NOT NULL,\n  \"customerName\" TEXT NOT NULL,\n  \"evidence\" TEXT,\n  \"externalId\" TEXT,\n  \"id\" INTEGER PRIMARY KEY AUTOINCREMENT,\n  \"processedAt\" TEXT,\n  \"protected\" INTEGER DEFAULT 1 NOT NULL,\n  \"reason\" TEXT NOT NULL,\n  \"requestDate\" TEXT NOT NULL,\n  \"status\" TEXT NOT NULL,\n  \"transactionId\" TEXT,\n  \"updatedAt\" TEXT NOT NULL,\n  \"userId\" INTEGER,\n  \"uuid\" TEXT NOT NULL,\n  UNIQUE (\"externalId\"),\n  UNIQUE (\"uuid\"),\n  FOREIGN KEY (\"transactionId\") REFERENCES \"Transaction\" (\"id\") ON DELETE SET NULL\n)"
+      },
+      {
+        "description": "copy data from \"RefundRequest\" to \"_prisma_new_RefundRequest\"",
+        "sql": "INSERT INTO \"_prisma_new_RefundRequest\" (\"amountDzd\", \"createdAt\", \"currency\", \"customerName\", \"evidence\", \"id\", \"processedAt\", \"protected\", \"reason\", \"requestDate\", \"status\", \"transactionId\", \"updatedAt\", \"userId\", \"uuid\") SELECT \"amountDzd\", \"createdAt\", \"currency\", \"customerName\", \"evidence\", \"id\", \"processedAt\", \"protected\", \"reason\", \"requestDate\", \"status\", \"transactionId\", \"updatedAt\", \"userId\", \"uuid\" FROM \"RefundRequest\""
+      },
+      {
+        "description": "drop old table \"RefundRequest\"",
+        "sql": "DROP TABLE \"RefundRequest\""
+      },
+      {
+        "description": "rename \"_prisma_new_RefundRequest\" to \"RefundRequest\"",
+        "sql": "ALTER TABLE \"_prisma_new_RefundRequest\" RENAME TO \"RefundRequest\""
+      },
+      {
+        "description": "recreate index \"RefundRequest_status_idx_e98638ab\" on \"RefundRequest\"",
+        "sql": "CREATE INDEX \"RefundRequest_status_idx_e98638ab\" ON \"RefundRequest\" (\"status\")"
+      },
+      {
+        "description": "recreate index \"RefundRequest_transactionId_idx_d3180832\" on \"RefundRequest\"",
+        "sql": "CREATE INDEX \"RefundRequest_transactionId_idx_d3180832\" ON \"RefundRequest\" (\"transactionId\")"
+      },
+      {
+        "description": "recreate index \"RefundRequest_userId_idx_a489d58a\" on \"RefundRequest\"",
+        "sql": "CREATE INDEX \"RefundRequest_userId_idx_a489d58a\" ON \"RefundRequest\" (\"userId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"RefundRequest\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "RefundRequest"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"RefundRequest\""
+        }
+      },
+      {
+        "description": "verify temp table \"_prisma_new_RefundRequest\" is gone",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "_prisma_new_RefundRequest"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "temp table \"_prisma_new_RefundRequest\""
+        }
+      },
+      {
+        "description": "verify \"RefundRequest\" is stored as the rebuilt table",
+        "sql": "SELECT (SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'RefundRequest') = 'CREATE TABLE \"RefundRequest\" (\n  \"amountDzd\" TEXT NOT NULL,\n  \"createdAt\" TEXT DEFAULT (strftime(''%Y-%m-%dT%H:%M:%fZ'',''now'')) NOT NULL,\n  \"currency\" TEXT DEFAULT ''DZD'' NOT NULL,\n  \"customerName\" TEXT NOT NULL,\n  \"evidence\" TEXT,\n  \"externalId\" TEXT,\n  \"id\" INTEGER PRIMARY KEY AUTOINCREMENT,\n  \"processedAt\" TEXT,\n  \"protected\" INTEGER DEFAULT 1 NOT NULL,\n  \"reason\" TEXT NOT NULL,\n  \"requestDate\" TEXT NOT NULL,\n  \"status\" TEXT NOT NULL,\n  \"transactionId\" TEXT,\n  \"updatedAt\" TEXT NOT NULL,\n  \"userId\" INTEGER,\n  \"uuid\" TEXT NOT NULL,\n  UNIQUE (\"externalId\"),\n  UNIQUE (\"uuid\"),\n  FOREIGN KEY (\"transactionId\") REFERENCES \"Transaction\" (\"id\") ON DELETE SET NULL\n)'"
+      },
+      {
+        "description": "verify \"externalId\" nullability on \"RefundRequest\"",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('RefundRequest') WHERE name = 'externalId' AND \"notnull\" = 0"
+      },
+      {
+        "description": "verify unique constraint (externalId) on \"RefundRequest\"",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('RefundRequest') l WHERE l.\"unique\" = 1 AND (SELECT COUNT(*) FROM pragma_index_info(l.name)) = 1 AND (SELECT COUNT(*) FROM pragma_index_info(l.name) WHERE name IN ('externalId')) = 1)"
+      },
+      {
+        "description": "verify unique constraint (uuid) on \"RefundRequest\"",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('RefundRequest') l WHERE l.\"unique\" = 1 AND (SELECT COUNT(*) FROM pragma_index_info(l.name)) = 1 AND (SELECT COUNT(*) FROM pragma_index_info(l.name) WHERE name IN ('uuid')) = 1)"
+      },
+      {
+        "description": "verify \"RefundRequest\" has no unique constraint besides the expected ones",
+        "sql": "SELECT NOT EXISTS (SELECT 1 FROM pragma_index_list('RefundRequest') l WHERE l.origin = 'u' AND NOT (((SELECT COUNT(*) FROM pragma_index_info(l.name)) = 1 AND (SELECT COUNT(*) FROM pragma_index_info(l.name) WHERE name IN ('externalId')) = 1) OR ((SELECT COUNT(*) FROM pragma_index_info(l.name)) = 1 AND (SELECT COUNT(*) FROM pragma_index_info(l.name) WHERE name IN ('uuid')) = 1)))"
+      }
+    ]
+  },
+  {
+    "id": "dropTable.AdminProduct",
+    "label": "Drop table \"AdminProduct\"",
+    "summary": "Drops table AdminProduct which is not in the contract",
+    "operationClass": "destructive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "AdminProduct"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"AdminProduct\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "AdminProduct"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"AdminProduct\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "drop table \"AdminProduct\"",
+        "sql": "DROP TABLE \"AdminProduct\""
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"AdminProduct\" is gone",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "AdminProduct"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"AdminProduct\""
+        }
+      }
+    ]
+  }
+]

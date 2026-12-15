@@ -1,0 +1,11 @@
+{
+  "timestamp": 1797322553205,
+  "main": {
+    "file": "dev.db.backup_1797322553205.sqlite",
+    "hash": "a78e5ae9cc4758c6",
+    "size": 2756608
+  },
+  "wal": null,
+  "shm": null,
+  "sourceHash": "a78e5ae9cc4758c6"
+}

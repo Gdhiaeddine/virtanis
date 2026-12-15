@@ -459,3 +459,64 @@ node scripts/db-backup.mjs restore dev.db.backup_<timestamp>.sqlite
 - **Always fill `placeholder()` calls** in `migration.ts` before `node migration.ts`
 - **Test on copy of production data** before applying to production
 - **Keep SQLite WAL files** (`dev.db-wal`, `dev.db-shm`) with backups
+
+## Database target: SQLite or PostgreSQL
+
+One contract, two drivers, no provider code in business logic.
+
+| File | Rule |
+| --- | --- |
+| `src/prisma/contract.prisma` | The only schema. Provider-neutral (no `@db.*` native types), so the same contract emits for both targets. |
+| `src/prisma/db.ts` | The only file that knows the provider. `DATABASE_URL` starting with `postgres://` or `postgresql://` selects `@prisma/orm-postgres`; anything else is a SQLite file path. It also installs `globalThis.Temporal` — without it every `DatetimeTemporal` read fails with `RUNTIME.TEMPORAL_UNAVAILABLE`. |
+| `src/prisma/orm.ts` | Normalises the ORM addressing: SQLite exposes `db.orm.User`, Postgres `db.orm.public.User`. Repositories write `this.prisma.orm.User` and are portable. `prisma.transaction()` gives the same normalised models inside a transaction. |
+| `src/prisma/prisma.service.ts` | Injects the shared client and the normalised namespace. |
+
+Environment mapping:
+
+```dotenv
+# development / test
+DATABASE_URL="./dev.db"          # or file:test.db?mode=memory&cache=shared
+
+# staging / production
+DATABASE_URL="postgresql://user:pass@host:5432/virtanis?schema=public&sslmode=require"
+```
+
+Migrations are planned per environment from the same contract; never edit a
+database's ref policies to force a plan through.
+
+### Known blocker before Postgres can run
+
+`contract.prisma` types every timestamp with `DatetimeTemporal`, which is a
+**SQLite codec alias** (`sqlite/datetime-temporal@1`). The Postgres target
+cannot resolve it, so `prisma contract emit` fails there with
+`PSL_UNRESOLVED_REFERENCE: Cannot find type "DatetimeTemporal"`. The runtime
+switch in `db.ts` is in place, but no Postgres contract can be emitted until
+this is resolved. Two options:
+
+1. **Provider-neutral timestamps (recommended).** Replace `DatetimeTemporal`
+   with `DateTime`, which emits `sqlite/datetime@1` on SQLite and a timestamptz
+   codec on Postgres. This changes the value type from `Temporal.Instant` to
+   `Date` everywhere, so every mapper must be updated, and `dev.db` needs a
+   migration. `temporal.UpdatedAt` already resolves on both targets.
+2. **Postgres only.** Run Postgres in development too. Then the contract has a
+   single target, the alias problem disappears, and dev matches production
+   exactly — no per-provider code paths to maintain.
+
+Either way, the application code does not change: `this.prisma.orm.<Model>` and
+`prisma.transaction()` already hide the addressing difference.
+
+### Repository layer status
+
+The database is the source of truth. These repositories read and write it
+directly:
+
+- `src/users/users.repository.ts` — lookup by email or uuid, account creation, and the per-customer summary.
+- `src/tickets/tickets.repository.ts` — ticket plus its first reply, in one transaction.
+- `src/checkout/checkout.repository.ts` — order and the subscription it pays for, in one transaction, idempotent per `orderId`.
+- `src/portal/portal.repository.ts` — builds the portal snapshot by querying normalised tables (domains, subscriptions, mailboxes, etc.) and writes changes back via granular upserts (via `snapshot-sync.ts` helper).
+- `src/admin/admin.repository.ts` — builds the admin snapshot by querying all admin tables and writes changes back via granular upserts (via `snapshot-sync.ts` helper).
+
+**Completed 2026-12-15:** Both portal and admin repositories now use Prisma as the single source of truth. The old JSON files (`virtanis-portal.json`, `virtanis-admin.json`, `virtanis-db.json`, `checkout-idempotency.json`, `webhook-idempotency.json`) and the legacy access layer (`src/common/customer-db.ts`, `src/common/json-file.ts`, `src/portal/portal.seed.ts`, `src/admin/admin.seed.ts`) have been removed. Seeding is performed once via `scripts/migrate-from-json.mjs`, not lazy first-read.
+
+Rule: no JSON store sits beside the database. Seeding is
+`node scripts/migrate-from-json.mjs`, run once, not a lazy first read.

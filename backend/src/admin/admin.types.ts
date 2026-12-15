@@ -35,8 +35,8 @@ export interface AdminCustomer {
   lastLogin: string;
   activeServices: number;
   totalSpendingDzd: number;
-  status: 'Active' | 'Inactive' | 'Suspended' | 'Unverified';
-  riskFlag: 'None' | 'Low' | 'High';
+  status: string; // 'Active' | 'Inactive' | 'Suspended' | 'Unverified'
+  riskFlag: string; // 'None' | 'Low' | 'High'
   internalNotes: string[];
 }
 
@@ -54,7 +54,7 @@ export interface AdminService {
   customerId: string;
   customerName: string;
   name: string;
-  type: 'Web Hosting' | 'VPS' | 'Domain' | 'Email';
+  type: string; // 'Web Hosting' | 'VPS' | 'Domain' | 'Email'
   providerName: string;
   serverName: string;
   domainOrHost: string;
@@ -65,7 +65,7 @@ export interface AdminService {
   diskUsedGb?: number;
   diskLimitGb?: number;
   softQuota?: boolean;
-  status: 'Active' | 'Pending' | 'Suspended' | 'Expired' | 'Provisioning';
+  status: string; // 'Active' | 'Pending' | 'Suspended' | 'Expired' | 'Provisioning'
 }
 
 export interface AdminDomain {
@@ -85,7 +85,7 @@ export interface AdminDomain {
   purchasePriceDzd: number;
   sellingPriceDzd: number;
   renewalPriceDzd: number;
-  status: 'Active' | 'Expiring Soon' | 'Pending' | 'Failed';
+  status: string; // 'Active' | 'Expiring Soon' | 'Pending' | 'Failed'
 }
 
 export interface AdminVps {
@@ -101,8 +101,8 @@ export interface AdminVps {
   ramGb: number;
   storageGb: number;
   os: string;
-  powerState: 'Online' | 'Offline';
-  status: 'Active' | 'Suspended' | 'Pending';
+  powerState: string; // 'Online' | 'Offline'
+  status: string; // 'Active' | 'Suspended' | 'Pending'
   renewalDate: string;
   sellingPriceDzd: number;
   supplierCostDzd: number;
@@ -118,7 +118,7 @@ export interface AdminEmailService {
   storageLimitGb: number;
   provider: string;
   abuseWarning?: string;
-  status: 'Active' | 'Suspended';
+  status: string; // 'Active' | 'Suspended'
 }
 
 export interface AdminSslCert {
@@ -130,7 +130,7 @@ export interface AdminSslCert {
   provider: string;
   issueDate: string;
   expirationDate: string;
-  status: 'Active' | 'Expiring' | 'Expired' | 'Failed';
+  status: string; // 'Active' | 'Expiring' | 'Expired' | 'Failed'
 }
 
 export interface AdminBackup {
@@ -138,12 +138,12 @@ export interface AdminBackup {
   customerId: string;
   customerName: string;
   serviceName: string;
-  backupType: 'Automated Daily' | 'Manual Snapshot' | 'Pre-Upgrade';
+  backupType: string; // 'Automated Daily' | 'Manual Snapshot' | 'Pre-Upgrade'
   provider: string;
   backupDate: string;
   sizeGb: number;
   retentionDate: string;
-  status: 'Completed' | 'Failed' | 'Processing';
+  status: string; // 'Completed' | 'Failed' | 'Processing'
 }
 
 export interface AdminOrder {
@@ -209,8 +209,8 @@ export interface RefundRequest {
   amountDzd: number;
   reason: string;
   requestDate: string;
-  status: 'Pending' | 'Approved' | 'Rejected' | 'Processed';
-  evidence?: string;
+  status: string; // 'Pending' | 'Approved' | 'Rejected' | 'Processed'
+  evidence: string | null;
 }
 
 export interface AdminProduct {
@@ -230,7 +230,7 @@ export interface AdminProduct {
 export interface CouponPromotion {
   id: string;
   code: string;
-  discountType: 'Percentage' | 'Fixed DZD';
+  discountType: string; // 'Percentage' | 'Fixed DZD'
   discountValue: number;
   validUntil: string;
   maxUses: number;
@@ -244,16 +244,16 @@ export interface CouponPromotion {
 export interface HostingProvider {
   id: string;
   name: string;
-  type: 'Web Hosting Panel' | 'KVM / Cloud' | 'Domain Registrar' | 'DNS';
+  type: string; // 'Web Hosting Panel' | 'KVM / Cloud' | 'Domain Registrar' | 'DNS'
   location: string;
   website: string;
   endpoint: string;
   authMethod: string;
   maskedSecret: string;
-  connectionStatus: 'Online' | 'Warning' | 'Offline';
-  apiStatus: 'Healthy' | 'Degraded';
+  connectionStatus: string; // 'Online' | 'Warning' | 'Offline'
+  apiStatus: string; // 'Healthy' | 'Degraded'
   activeServices: number;
-  lastSync: string;
+  lastSync: string | null;
 }
 
 export interface ProviderServer {
@@ -263,14 +263,14 @@ export interface ProviderServer {
   providerName: string;
   location: string;
   ipAddress: string;
-  serverType: 'Shared Web' | 'KVM Hypervisor' | 'Mail / DNS';
+  serverType: string; // 'Shared Web' | 'KVM Hypervisor' | 'Mail / DNS'
   activeServices: number;
   cpuPercent: number | null;
   ramPercent: number | null;
   storagePercent: number | null;
   acceptingOrders: boolean;
-  status: 'Online' | 'Warning' | 'Offline' | 'Maintenance';
-  lastCheck: string;
+  status: string; // 'Online' | 'Warning' | 'Offline' | 'Maintenance'
+  lastCheck: string | null;
 }
 
 export interface ProvisioningJob {
@@ -279,24 +279,22 @@ export interface ProvisioningJob {
   orderId: string;
   serviceName: string;
   providerName: string;
-  operation:
-    'create_account' | 'provision_vps' | 'issue_ssl' | 'register_domain';
-  status:
-    'Queued' | 'Processing' | 'Completed' | 'Failed' | 'Retrying' | 'Cancelled';
+  operation: string; // 'create_account' | 'provision_vps' | 'issue_ssl' | 'register_domain'
+  status: string; // 'Queued' | 'Processing' | 'Completed' | 'Failed' | 'Retrying' | 'Cancelled'
   attempts: number;
   createdAt: string;
-  errorMessage?: string;
-  providerResponse: string;
+  errorMessage: string | null;
+  providerResponse: string | null;
 }
 
 export interface AdminDnsZone {
   id: string;
   domain: string;
-  provider: 'PowerDNS' | 'Cloudflare';
+  provider: string; // 'PowerDNS' | 'Cloudflare'
   recordsCount: number;
-  dnssecStatus: 'Enabled' | 'Disabled';
-  zoneStatus: 'Active' | 'Syncing';
-  lastSync: string;
+  dnssecStatus: string; // 'Enabled' | 'Disabled'
+  zoneStatus: string; // 'Active' | 'Syncing'
+  lastSync: string | null;
 }
 
 export interface AdminTicket {
@@ -305,16 +303,16 @@ export interface AdminTicket {
   customerId: string;
   customerName: string;
   subject: string;
-  department: 'Technical Support' | 'Billing' | 'Domains' | 'VPS' | 'Sales';
+  department: string; // 'Technical Support' | 'Billing' | 'Domains' | 'VPS' | 'Sales'
   assignedStaff: string;
-  priority: 'Low' | 'Normal' | 'High' | 'Urgent';
-  status: 'Open' | 'Pending' | 'Answered' | 'Closed';
+  priority: string; // 'Low' | 'Normal' | 'High' | 'Urgent'
+  status: string; // 'Open' | 'Pending' | 'Answered' | 'Closed'
   relatedService: string;
   lastUpdate: string;
   messages: {
     id: string;
     author: string;
-    kind: 'customer' | 'staff' | 'internal_note';
+    kind: string; // 'customer' | 'staff' | 'internal_note'
     body: string;
     createdAt: string;
   }[];
@@ -344,7 +342,7 @@ export interface AutomatedTask {
   lastExecution: string;
   nextExecution: string;
   enabled: boolean;
-  status: 'Active' | 'Failed' | 'Processing';
+  status: string; // 'Active' | 'Failed' | 'Processing'
 }
 
 export interface NotificationTemplate {
@@ -363,7 +361,7 @@ export interface StaffMember {
   roleLabel: string;
   mfaEnabled: boolean;
   lastLogin: string;
-  status: 'Active' | 'Suspended';
+  status: string; // 'Active' | 'Suspended'
 }
 
 export interface AuditLogEntry {
@@ -373,15 +371,15 @@ export interface AuditLogEntry {
   action: string;
   resource: string;
   ipAddress: string;
-  result: 'Success' | 'Denied' | 'Failed';
+  result: string; // 'Success' | 'Denied' | 'Failed'
 }
 
 export interface IntegrationItem {
   id: string;
   name: string;
   category: string;
-  status: 'Connected' | 'Configured' | 'Disconnected';
-  lastSync: string;
+  status: string; // 'Connected' | 'Configured' | 'Disconnected'
+  lastSync: string | null;
 }
 
 export interface SystemSettings {
@@ -389,8 +387,8 @@ export interface SystemSettings {
   websiteUrl: string;
   supportEmail: string;
   businessAddress: string;
-  defaultLanguage: 'EN' | 'FR';
-  currency: 'DZD';
+  defaultLanguage: string; // 'EN' | 'FR'
+  currency: string; // 'DZD'
   dateFormat: string;
   timeZone: string;
   invoicePrefix: string;

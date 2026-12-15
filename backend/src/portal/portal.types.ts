@@ -1,7 +1,7 @@
 export type ServiceStatus =
   'Active' | 'Pending' | 'Suspended' | 'Expired' | 'Provisioning';
 
-export type DomainStatus = 'Active' | 'Expiring Soon' | 'Pending' | 'Expired';
+export type DomainStatus = string;
 
 export type InvoiceStatus =
   'Paid' | 'Unpaid' | 'Overdue' | 'Cancelled' | 'Refunded';
@@ -15,19 +15,16 @@ export type OrderStatus =
   | 'Failed'
   | 'Cancelled';
 
-export type TicketStatus =
-  'Open' | 'Waiting for Customer' | 'Answered' | 'Closed';
+export type TicketStatus = string;
 
-export type TicketDepartment =
-  'Technical Support' | 'Billing' | 'Domains' | 'VPS' | 'Sales';
+export type TicketDepartment = string;
 
 export type TicketPriority = 'Low' | 'Normal' | 'High' | 'Urgent';
 
 export type DnsRecordType =
   'A' | 'AAAA' | 'CNAME' | 'MX' | 'TXT' | 'SRV' | 'CAA';
 
-export type SslStatus =
-  'Active' | 'Pending' | 'Expiring Soon' | 'Expired' | 'Error';
+export type SslStatus = string;
 
 export interface DomainRecord {
   id: string;
@@ -85,7 +82,7 @@ export interface EmailMailbox {
   domain: string;
   quotaMb: number;
   usedMb: number;
-  status: 'Active' | 'Suspended';
+  status: string; // 'Active' | 'Suspended'
   createdAt: string;
   isDemo?: boolean;
 }
@@ -95,7 +92,7 @@ export interface HostingDatabase {
   userId: string;
   hostingId: string;
   name: string;
-  type: 'MySQL 8.0' | 'PostgreSQL 16' | 'Redis 7';
+  type: string; // 'MySQL 8.0' | 'PostgreSQL 16' | 'Redis 7'
   username: string;
   createdAt: string;
   isDemo?: boolean;
@@ -121,12 +118,12 @@ export interface BackupRecord {
   serviceId: string;
   serviceName: string;
   targetName: string;
-  serviceType: 'Web Hosting' | 'VPS';
+  serviceType: string; // 'Web Hosting' | 'VPS'
   createdAt: string;
   sizeGb: number;
-  backupType: 'Automated Daily' | 'Pre-Update Snapshot' | 'Manual';
+  backupType: string; // 'Automated Daily' | 'Pre-Update Snapshot' | 'Manual'
   retentionUntil: string;
-  status: 'Available' | 'Restoring' | 'Archived';
+  status: string; // 'Available' | 'Restoring' | 'Archived'
   downloadSupported: boolean;
   isDemo?: boolean;
 }
@@ -144,7 +141,7 @@ export interface HostingServiceRecord {
   createdAt: string;
   renewsAt: string;
   priceDzd: number;
-  billingPeriod: 'year' | 'month';
+  billingPeriod: string; // 'year' | 'month'
   username: string;
   ftpHost: string;
   ftpPort: number;
@@ -185,11 +182,11 @@ export interface VpsServerRecord {
   sshUser: string;
   sshPort: number;
   status: ServiceStatus;
-  powerState: 'Running' | 'Stopped' | 'Restarting';
+  powerState: string; // 'Running' | 'Stopped' | 'Restarting'
   priceDzd: number;
   renewsAt: string;
   backupSchedule: string;
-  isDemo?: boolean;
+  createdAt: string;
 }
 
 export interface PortalOrderRecord {
@@ -229,9 +226,9 @@ export interface TransactionRecord {
   userId: string;
   date: string;
   invoiceNumber: string;
-  paymentMethod: 'CIB' | 'Edahabia' | 'Bank Transfer' | 'BaridiMob';
+  paymentMethod: string; // 'CIB' | 'Edahabia' | 'Bank Transfer' | 'BaridiMob' | 'Bank_Transfer' | 'Chargily'
   amountDzd: number;
-  status: 'Succeeded' | 'Pending' | 'Failed';
+  status: string; // 'Succeeded' | 'Pending' | 'Failed'
   reference: string;
   isDemo?: boolean;
 }

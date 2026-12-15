@@ -531,7 +531,7 @@ export class AdminService {
           if (!job) throw new Error('Provisioning job not found');
           job.status = 'Completed';
           job.attempts += 1;
-          job.errorMessage = undefined;
+          job.errorMessage = null;
           job.providerResponse = '200 OK â€” Provisioned on manual retry';
           snap.auditLogs = appendAudit(
             snap,

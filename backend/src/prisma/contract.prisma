@@ -267,6 +267,7 @@ model CustomerProfile {
 
 model CustomerGroup {
   id              Int      @id @default(autoincrement())
+  externalId      String?  @unique
   name            String
   description     String?
   discountPercent Float    @default(0)
@@ -687,6 +688,8 @@ model Order {
   phone             String?
   planId            String
   planName          String
+  /** Marketing label shown to the customer; falls back to plan + domain. */
+  productLabel      String?
   category          String       // web, vps
   domainOption      String       // new, existing, subdomain
   domainName        String?
@@ -919,6 +922,7 @@ model CreditNote {
 model RefundRequest {
   id            Int       @id @default(autoincrement())
   uuid          String    @unique @onCreate(uuid())
+  externalId    String?   @unique
   userId        Int?
   customerName  String
   transactionId String?
@@ -1006,6 +1010,8 @@ model TicketAttachment {
 
 model AdminCustomer {
   id                  Int      @id @default(autoincrement())
+  /** Public identifier carried over from the JSON store (e.g. CUST-1001). */
+  externalId          String?  @unique
   name                String
   email               String
   phone               String
@@ -1033,6 +1039,7 @@ model AdminCustomer {
 
 model AdminService {
   id                  Int      @id @default(autoincrement())
+  externalId          String?  @unique
   providerResourceId  String
   customerId          String
   customerName        String
@@ -1061,6 +1068,7 @@ model AdminService {
 
 model AdminDomain {
   id                  Int      @id @default(autoincrement())
+  externalId          String?  @unique
   registrarDomainId   String
   domain              String
   customerId          String
@@ -1090,6 +1098,7 @@ model AdminDomain {
 
 model AdminVps {
   id                  Int      @id @default(autoincrement())
+  externalId          String?  @unique
   providerResourceId  String
   customerId          String
   customerName        String
@@ -1143,6 +1152,7 @@ model AdminOrder {
 
 model AdminInvoice {
   id                  Int      @id @default(autoincrement())
+  externalId          String?  @unique
   invoiceNumber       String   @unique
   customerId          String
   customerName        String
@@ -1167,6 +1177,7 @@ model AdminInvoice {
 
 model PaymentVerificationItem {
   id                Int      @id @default(autoincrement())
+  externalId        String?  @unique
   customerId        String
   customerName      String
   orderId           String
@@ -1206,26 +1217,86 @@ model AdminTransaction {
   @@index([status])
 }
 
-model AdminProduct {
+// The staff console also tracks the email service, certificates and backup
+// runs sold to a customer. They are distinct from the portal's per-subscription
+// rows: these are the provider-side records staff act on.
+model AdminEmailService {
   id                Int      @id @default(autoincrement())
-  name              String
-  category          String    // Shared Hosting, Domains, VPS, Email Services, Add-ons
-  description       String
-  sellingPriceDzd   Decimal
-  billingPeriod     String    // year, month
-  supplierCostDzd   Decimal
-  currency          String       @default("DZD")
-  providerName      String
-  activeSubscribers Int       @default(0)
-  enabled           Boolean   @default(true)
-  specsSummary      String
+  externalId        String?  @unique
+  customerId        String
+  customerName      String
+  domain            String
+  mailboxCount      Int      @default(0)
+  storageUsedGb     Float    @default(0)
+  storageLimitGb    Float    @default(0)
+  provider          String
+  abuseWarning      String?
+  status            String    // Active, Suspended
   createdAt DatetimeTemporal  @default(now())
   updatedAt         temporal.UpdatedAt
-  deletedAt         DatetimeTemporal?
-  deletedBy         Int?
 
-  @@index([category])
-  @@index([enabled])
+  @@index([customerId])
+  @@index([status])
+}
+
+model AdminSslCertificate {
+  id                Int      @id @default(autoincrement())
+  externalId        String?  @unique
+  customerId        String
+  customerName      String
+  domain            String
+  certType          String
+  provider          String
+  issueDate         String
+  expirationDate    String
+  status            String    // Active, Expiring, Expired, Failed
+  createdAt DatetimeTemporal  @default(now())
+  updatedAt         temporal.UpdatedAt
+
+  @@index([customerId])
+  @@index([status])
+}
+
+model AdminBackup {
+  id                Int      @id @default(autoincrement())
+  externalId        String?  @unique
+  customerId        String
+  customerName      String
+  serviceName       String
+  backupType        String    // Automated Daily, Manual Snapshot, Pre-Upgrade
+  provider          String
+  backupDate        String
+  sizeGb            Float
+  retentionDate     String
+  status            String    // Completed, Failed, Processing
+  createdAt DatetimeTemporal  @default(now())
+  updatedAt         temporal.UpdatedAt
+
+  @@index([customerId])
+  @@index([status])
+}
+
+// Single-row table (id = 1): the staff console's global settings.
+model AdminSetting {
+  id                    Int      @id
+  companyName           String
+  websiteUrl            String
+  supportEmail          String
+  businessAddress       String
+  defaultLanguage       String   @default("EN")
+  currency              String   @default("DZD")
+  dateFormat            String
+  timeZone              String
+  invoicePrefix         String
+  gracePeriodDays       Int      @default(7)
+  requireAdminMfa       Boolean  @default(true)
+  sessionTimeoutHours   Int      @default(12)
+  maintenanceMode       Boolean  @default(false)
+  maintenanceMessage    String
+  backupSchedule        String
+  backupRetentionDays   Int      @default(30)
+  createdAt DatetimeTemporal  @default(now())
+  updatedAt             temporal.UpdatedAt
 }
 
 model ProductCategory {
@@ -1464,6 +1535,7 @@ model CouponPromotion {
 
 model HostingProvider {
   id                  Int      @id @default(autoincrement())
+  externalId          String?  @unique
   name                String
   type                String    // Web Hosting Panel, KVM / Cloud, Domain Registrar, DNS
   location            String
@@ -1484,6 +1556,7 @@ model HostingProvider {
 
 model ProviderServer {
   id                  Int      @id @default(autoincrement())
+  externalId          String?  @unique
   name                String
   providerId          Int
   provider            HostingProvider @relation(fields: [providerId], references: [id], onDelete: Cascade)
@@ -1669,6 +1742,7 @@ enum EventSource {
 
 model ProvisioningJob {
   id                  Int      @id @default(autoincrement())
+  externalId          String?  @unique
   customerName        String
   orderId             String
   serviceName         String
@@ -1858,6 +1932,7 @@ model AdminDnsZone {
 
 model AdminTicket {
   id                  Int      @id @default(autoincrement())
+  externalId          String?  @unique
   ticketNumber        String   @unique
   customerId          String
   customerName        String
@@ -2116,6 +2191,20 @@ model WebhookEvent {
   @@index([eventType])
   @@index([processed])
   @@index([createdAt])
+}
+
+// Replaces the JSON idempotency stores: one row per handled request key.
+model IdempotencyRecord {
+  id        Int      @id @default(autoincrement())
+  scope     String   // checkout, webhook
+  key       String
+  orderId   String?
+  response  Json?
+  createdAt DatetimeTemporal @default(now())
+  expiresAt DatetimeTemporal
+
+  @@unique([scope, key])
+  @@index([expiresAt])
 }
 
 // ============================================================================

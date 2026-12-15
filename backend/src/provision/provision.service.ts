@@ -115,6 +115,7 @@ export class ProvisionService {
           priceDzd: vpsPlan.priceDzd,
           renewsAt: renew.toString().slice(0, 10),
           backupSchedule: 'Daily at 03:00 UTC (7-day retention)',
+          createdAt: today,
         });
 
         const ord = snap.orders.find((o) => o.orderId === input.orderId);

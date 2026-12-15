@@ -1,5 +1,4 @@
 import crypto from 'node:crypto';
-import { Temporal } from 'temporal-polyfill';
 import {
   BadRequestException,
   BadGatewayException,
@@ -21,7 +20,6 @@ import type {
   PaymentMethod,
 } from './checkout.dto.js';
 import { CheckoutRepository } from './checkout.repository.js';
-import { PrismaService } from '../prisma/prisma.service.js';
 import { readJsonFile, writeJsonFile, DATA_DIR } from '../common/json-file.js';
 import path from 'node:path';
 
@@ -106,10 +104,7 @@ async function saveIdempotency(key: string, orderId: string, response: unknown):
 
 @Injectable()
 export class CheckoutService {
-  constructor(
-    private readonly checkoutRepository: CheckoutRepository,
-    private readonly prisma: PrismaService,
-  ) {}
+  constructor(private readonly checkoutRepository: CheckoutRepository) {}
 
   async submit(
     body: CheckoutPayload,
@@ -204,7 +199,7 @@ export class CheckoutService {
             failure_url: `${checkoutBase}?status=failed&order=${encodeURIComponent(orderId)}&plan=${encodeURIComponent(plan.id)}`,
             webhook_endpoint: `${origin}/api/webhooks/chargily`,
             locale,
-            description: `${plan.name} (${plan.category})${domainPriceDzd > 0 ? ` + ${domainName}` : ''} — ${orderId}`,
+            description: `${plan.name} (${plan.category})${domainPriceDzd > 0 ? ` + ${domainName}` : ''} â€” ${orderId}`,
             metadata: {
               orderId,
               planId: plan.id,
@@ -223,27 +218,7 @@ export class CheckoutService {
         if (chargilyRes.ok) {
           const data = (await chargilyRes.json()) as { checkout_url?: string };
           if (data.checkout_url) {
-            // Write to Prisma in transaction
-            await this.createOrderAndSubscriptionInTransaction({
-              orderId,
-              email,
-              fullName,
-              phone,
-              planId: plan.id,
-              planName: plan.name,
-              category: plan.category === 'KVM VPS' ? 'vps' : 'web',
-              domainOption,
-              domainName,
-              domainPriceDzd,
-              totalAmountDzd,
-              paymentMethod,
-              receiptRef,
-              priceDzd: plan.priceDzd,
-              billingPeriod: plan.period,
-              status: 'pending_verification',
-            });
-
-            // Keep JSON portal snapshot in sync
+            // Record the order and the subscription it pays for.
             await this.checkoutRepository.recordOrderAndSubscription({
               orderId,
               userId: session?.userId,
@@ -297,8 +272,8 @@ export class CheckoutService {
           <div style="background:#050505;color:#ffffff;padding:28px;font-family:Arial,sans-serif;border-radius:12px;">
             <p style="color:#ef4444;font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;margin:0 0 8px;">New Hosting Order</p>
             <h1 style="margin:0 0 18px;font-size:24px;">Order ${escapeHtml(orderId)}</h1>
-            <p><strong>Plan:</strong> ${escapeHtml(plan.name)} (${escapeHtml(plan.category)}) — ${plan.priceDzd.toLocaleString('en-US')} DA / ${plan.period}</p>
-            ${domainPriceDzd > 0 ? `<p><strong>Domain Registration:</strong> ${escapeHtml(domainName)} — ${domainPriceDzd.toLocaleString('en-US')} DA / year</p>` : ''}
+            <p><strong>Plan:</strong> ${escapeHtml(plan.name)} (${escapeHtml(plan.category)}) â€” ${plan.priceDzd.toLocaleString('en-US')} DA / ${plan.period}</p>
+            ${domainPriceDzd > 0 ? `<p><strong>Domain Registration:</strong> ${escapeHtml(domainName)} â€” ${domainPriceDzd.toLocaleString('en-US')} DA / year</p>` : ''}
             <p><strong>Total Due:</strong> ${totalAmountDzd.toLocaleString('en-US')} DA</p>
             <p><strong>Payment Method:</strong> ${escapeHtml(paymentMethod)}</p>
             ${receiptRef ? `<p><strong>Transfer Reference:</strong> ${escapeHtml(receiptRef)}</p>` : ''}
@@ -317,27 +292,7 @@ export class CheckoutService {
       }
     }
 
-    // Write to Prisma in transaction
-    await this.createOrderAndSubscriptionInTransaction({
-      orderId,
-      email,
-      fullName,
-      phone,
-      planId: plan.id,
-      planName: plan.name,
-      category: plan.category === 'KVM VPS' ? 'vps' : 'web',
-      domainOption,
-      domainName,
-      domainPriceDzd,
-      totalAmountDzd,
-      paymentMethod,
-      receiptRef,
-      priceDzd: plan.priceDzd,
-      billingPeriod: plan.period,
-      status: 'pending_verification',
-    });
-
-    // Keep JSON portal snapshot in sync
+    // Record the order and the subscription it pays for
     await this.checkoutRepository.recordOrderAndSubscription({
       orderId,
       userId: session?.userId,
@@ -372,109 +327,5 @@ export class CheckoutService {
       await saveIdempotency(idempotencyKey, orderId, manualResponse);
     }
     return manualResponse;
-  }
-
-  /**
-   * Creates Order + Subscription in a single database transaction.
-   * Keeps JSON portal snapshot in sync via CheckoutRepository (separate).
-   *
-   * Session ids are JSON-store strings (`usr_…`) and do not map to Prisma's
-   * numeric `User.id`, so the row is resolved by email inside the transaction
-   * (same fallback CheckoutRepository uses). Guest checkouts link nothing.
-   */
-  private async createOrderAndSubscriptionInTransaction(input: {
-    orderId: string;
-    email: string;
-    fullName: string;
-    phone: string;
-    planId: string;
-    planName: string;
-    category: 'web' | 'vps';
-    domainOption: string;
-    domainName: string;
-    domainPriceDzd: number;
-    totalAmountDzd: number;
-    paymentMethod: PaymentMethod;
-    receiptRef: string;
-    priceDzd: number;
-    billingPeriod: string;
-    status: string;
-  }): Promise<void> {
-    const now = Temporal.Now.instant();
-    let renew = now;
-    if (input.billingPeriod === 'year') {
-      renew = renew.add({ years: 1 });
-    } else {
-      renew = renew.add({ months: 1 });
-    }
-
-    await this.prisma.db.transaction(async (tx) => {
-      // Map checkout PaymentMethod to Prisma PaymentMethod enum
-      const prismaPaymentMethod =
-        input.paymentMethod === 'chargily'
-          ? 'Chargily'
-          : input.paymentMethod === 'baridimob'
-            ? 'BaridiMob'
-            : 'Bank_Transfer';
-
-      // Link to the Prisma user when one exists for this email.
-      const prismaUser = await tx.orm.User.where({
-        email: input.email.trim().toLowerCase(),
-      }).first();
-      const prismaUserId = prismaUser?.id ?? null;
-
-      // Create Order
-      await tx.orm.Order.create({
-        uuid: crypto.randomUUID(),
-        orderId: input.orderId,
-        userId: prismaUserId,
-        email: input.email,
-        fullName: input.fullName,
-        phone: input.phone,
-        planId: input.planId,
-        planName: input.planName,
-        category: input.category,
-        domainOption: input.domainOption,
-        domainName: input.domainName || null,
-        domainPriceDzd: String(input.domainPriceDzd),
-        totalAmountDzd: String(input.totalAmountDzd),
-        paymentMethod: prismaPaymentMethod,
-        receiptRef: input.receiptRef || null,
-        status: input.status as any,
-        notes: null,
-      });
-
-      // Create Subscription
-      await tx.orm.Subscription.create({
-        uuid: crypto.randomUUID(),
-        userId: prismaUserId,
-        orderId: input.orderId,
-        planId: input.planId,
-        planName: input.planName,
-        category: input.category,
-        domain: input.domainName || 'app.virtanis.dz',
-        status: (input.status === 'paid' ? 'Active' : 'Pending') as any,
-        priceDzd: String(input.priceDzd),
-        billingPeriod: input.billingPeriod,
-        renewsAt: renew,
-        username: null,
-        ftpHost: null,
-        ftpPort: null,
-        controlPanelUrl: null,
-        nameservers: [],
-        diskUsedGb: 0,
-        diskLimitGb: 0,
-        mailboxesUsed: 0,
-        mailboxesLimit: 0,
-        databasesUsed: 0,
-        databasesLimit: 0,
-        trafficUsedGb: 0,
-        trafficLimitGb: 0,
-        websites: [],
-      });
-    }, {
-      isolationLevel: 'Serializable',
-      timeout: 5000,
-    });
   }
 }
