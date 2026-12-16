@@ -2,13 +2,17 @@
 
 import React from "react";
 import { useAdmin } from "../_components/AdminContext";
+import { usePermissions } from "../_components/usePermissions";
 import { AdminBadge, AdminDataTable, AdminLoadingState, AdminPageHeader } from "../_components/ui";
 import type { RefundRequest } from "@/lib/admin-types";
 
 export default function AdminRefundsPage() {
   const { data, loading, runAction } = useAdmin();
+  const { can } = usePermissions();
   if (loading) return <AdminLoadingState />;
   if (!data) return null;
+
+  const canProcessRefund = can("refund.process");
 
   return (
     <div className="space-y-5">
@@ -32,7 +36,7 @@ export default function AdminRefundsPage() {
             header: "Actions",
             className: "text-right",
             render: (r) =>
-              r.status === "Pending" ? (
+              canProcessRefund && r.status === "Pending" ? (
                 <div className="inline-flex gap-2">
                   <button type="button" onClick={() => runAction({ action: "refund.process", refundId: r.id, status: "Approved" })} className="text-xs text-emerald-700 hover:underline cursor-pointer">Approve</button>
                   <button type="button" onClick={() => runAction({ action: "refund.process", refundId: r.id, status: "Rejected" })} className="text-xs text-[#dc2626] hover:underline cursor-pointer">Reject</button>

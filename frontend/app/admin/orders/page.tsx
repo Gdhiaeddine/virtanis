@@ -4,11 +4,13 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { Plus } from "lucide-react";
 import { useAdmin } from "../_components/AdminContext";
+import { usePermissions } from "../_components/usePermissions";
 import { AdminBadge, AdminDataTable, AdminLoadingState, AdminPageHeader } from "../_components/ui";
 import type { AdminOrder } from "@/lib/admin-types";
 
 export default function AdminOrdersPage() {
   const { data, loading, runAction } = useAdmin();
+  const { can } = usePermissions();
   const [showCreate, setShowCreate] = useState(false);
   const [customerId, setCustomerId] = useState("CUST-1001");
   const [product, setProduct] = useState("V-Business Hosting");
@@ -18,23 +20,28 @@ export default function AdminOrdersPage() {
   if (loading) return <AdminLoadingState />;
   if (!data) return null;
 
+  const canCreateOrder = can("order.create");
+  const canRetryProvision = can("order.retryProvision");
+
   return (
     <div className="space-y-5">
       <AdminPageHeader
         title="Orders Management"
         subtitle="Track customer orders with separate payment and provisioning statuses."
         actions={
-          <button
-            type="button"
-            onClick={() => setShowCreate((v) => !v)}
-            className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-md bg-[#111111] text-white text-xs font-medium cursor-pointer"
-          >
-            <Plus className="w-3.5 h-3.5 text-[#ef4444]" /> Create Manual Order
-          </button>
+          canCreateOrder && (
+            <button
+              type="button"
+              onClick={() => setShowCreate((v) => !v)}
+              className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-md bg-[#111111] text-white text-xs font-medium cursor-pointer"
+            >
+              <Plus className="w-3.5 h-3.5 text-[#ef4444]" /> Create Manual Order
+            </button>
+          )
         }
       />
 
-      {showCreate && (
+      {canCreateOrder && showCreate && (
         <form
           onSubmit={async (e) => {
             e.preventDefault();
@@ -92,7 +99,7 @@ export default function AdminOrdersPage() {
             render: (o) => (
               <div className="inline-flex gap-2">
                 <Link href={`/admin/orders/${o.orderId}`} className="text-xs font-medium hover:underline">View</Link>
-                {o.provisioningStatus === "Failed" && o.paymentStatus === "Paid" && (
+                {canRetryProvision && o.provisioningStatus === "Failed" && o.paymentStatus === "Paid" && (
                   <button type="button" onClick={() => runAction({ action: "order.retryProvision", orderId: o.orderId })} className="text-xs text-[#dc2626] hover:underline cursor-pointer">
                     Retry
                   </button>

@@ -4,11 +4,13 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { Plus } from "lucide-react";
 import { useAdmin } from "../_components/AdminContext";
+import { usePermissions } from "../_components/usePermissions";
 import { AdminBadge, AdminDataTable, AdminLoadingState, AdminPageHeader } from "../_components/ui";
 import type { AdminInvoice } from "@/lib/admin-types";
 
 export default function AdminInvoicesPage() {
   const { data, loading, runAction } = useAdmin();
+  const { can } = usePermissions();
   const [showCreate, setShowCreate] = useState(false);
   const [customerId, setCustomerId] = useState("CUST-1001");
   const [description, setDescription] = useState("");
@@ -17,23 +19,28 @@ export default function AdminInvoicesPage() {
   if (loading) return <AdminLoadingState />;
   if (!data) return null;
 
+  const canCreateInvoice = can("invoice.create");
+  const canMarkPaid = can("invoice.markPaid");
+
   return (
     <div className="space-y-5">
       <AdminPageHeader
         title="Invoices Management"
         subtitle="Manage customer invoices in DZD. All invoice edits and payment overrides are audit-logged."
         actions={
-          <button
-            type="button"
-            onClick={() => setShowCreate((v) => !v)}
-            className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-md bg-[#111111] text-white text-xs font-medium cursor-pointer"
-          >
-            <Plus className="w-3.5 h-3.5 text-[#ef4444]" /> Create Invoice
-          </button>
+          canCreateInvoice && (
+            <button
+              type="button"
+              onClick={() => setShowCreate((v) => !v)}
+              className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-md bg-[#111111] text-white text-xs font-medium cursor-pointer"
+            >
+              <Plus className="w-3.5 h-3.5 text-[#ef4444]" /> Create Invoice
+            </button>
+          )
         }
       />
 
-      {showCreate && (
+      {canCreateInvoice && showCreate && (
         <form
           onSubmit={async (e) => {
             e.preventDefault();

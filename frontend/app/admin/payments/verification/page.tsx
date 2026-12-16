@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { CheckCircle2, FileCheck2, XCircle } from "lucide-react";
 import { useAdmin } from "../../_components/AdminContext";
+import { usePermissions } from "../../_components/usePermissions";
 import {
   AdminBadge,
   AdminConfirmDialog,
@@ -13,10 +14,14 @@ import type { PaymentVerificationItem } from "@/lib/admin-types";
 
 export default function AdminPaymentVerificationPage() {
   const { data, loading, runAction } = useAdmin();
+  const { can } = usePermissions();
   const [confirmApprove, setConfirmApprove] = useState<PaymentVerificationItem | null>(null);
 
   if (loading) return <AdminLoadingState />;
   if (!data) return null;
+
+  const canApprovePayment = can("payment.approve");
+  const canRejectPayment = can("payment.reject");
 
   return (
     <div className="space-y-5">
@@ -45,20 +50,24 @@ export default function AdminPaymentVerificationPage() {
 
             {v.status === "Pending" && (
               <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setConfirmApprove(v)}
-                  className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded bg-[#111111] text-white text-xs font-medium hover:bg-zinc-800 cursor-pointer"
-                >
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" /> Approve &amp; Provision
-                </button>
-                <button
-                  type="button"
-                  onClick={() => runAction({ action: "payment.reject", verificationId: v.id })}
-                  className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded border border-red-200 bg-red-50 text-[#dc2626] text-xs font-medium cursor-pointer"
-                >
-                  <XCircle className="w-3.5 h-3.5" /> Reject
-                </button>
+                {canApprovePayment && (
+                  <button
+                    type="button"
+                    onClick={() => setConfirmApprove(v)}
+                    className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded bg-[#111111] text-white text-xs font-medium hover:bg-zinc-800 cursor-pointer"
+                  >
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" /> Approve &amp; Provision
+                  </button>
+                )}
+                {canRejectPayment && (
+                  <button
+                    type="button"
+                    onClick={() => runAction({ action: "payment.reject", verificationId: v.id })}
+                    className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded border border-red-200 bg-red-50 text-[#dc2626] text-xs font-medium cursor-pointer"
+                  >
+                    <XCircle className="w-3.5 h-3.5" /> Reject
+                  </button>
+                )}
               </div>
             )}
           </div>
