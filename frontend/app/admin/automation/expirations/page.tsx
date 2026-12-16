@@ -1,11 +1,13 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import { useAdmin } from "../../_components/AdminContext";
-import { AdminBadge, AdminLoadingState, AdminPageHeader } from "../../_components/ui";
+import { AdminBadge, AdminConfirmDialog, AdminLoadingState, AdminPageHeader } from "../../_components/ui";
+import type { AdminDomain } from "@/lib/admin-types";
 
 export default function AdminExpirationsPage() {
   const { data, loading, runAction } = useAdmin();
+  const [confirmRenew, setConfirmRenew] = useState<AdminDomain | null>(null);
   if (loading) return <AdminLoadingState />;
   if (!data) return null;
 
@@ -27,7 +29,7 @@ export default function AdminExpirationsPage() {
               </div>
               <div className="flex items-center gap-2">
                 <AdminBadge status={d.status} />
-                <button type="button" onClick={() => runAction({ action: "domain.renew", domainId: d.id })} className="text-xs text-[#dc2626] hover:underline cursor-pointer">
+                <button type="button" onClick={() => setConfirmRenew(d)} className="text-xs text-[#dc2626] hover:underline cursor-pointer">
                   Renew
                 </button>
               </div>
@@ -48,6 +50,20 @@ export default function AdminExpirationsPage() {
           ))}
         </div>
       </div>
+
+      <AdminConfirmDialog
+        open={Boolean(confirmRenew)}
+        title={`Renew ${confirmRenew?.domain ?? "Domain"} for 1 Year?`}
+        description={`This charges the renewal fee (${confirmRenew?.renewalPriceDzd.toLocaleString("en-US") ?? ""} DA) and extends ${confirmRenew?.customerName ?? "the customer"}'s domain by one year.`}
+        confirmLabel="Renew Domain"
+        onCancel={() => setConfirmRenew(null)}
+        onConfirm={async () => {
+          const target = confirmRenew;
+          setConfirmRenew(null);
+          if (!target) return;
+          await runAction({ action: "domain.renew", domainId: target.id });
+        }}
+      />
     </div>
   );
 }

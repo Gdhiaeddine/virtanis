@@ -6,6 +6,7 @@ import { useParams } from "next/navigation";
 import { ArrowLeft, Paperclip, Send } from "lucide-react";
 import { usePortal } from "../../_components/PortalContext";
 import {
+  ConfirmDialog,
   DashboardLoadingState,
   PageHeader,
   StatusBadge,
@@ -16,6 +17,7 @@ export default function TicketDetailsPage() {
   const { data, loading, runAction } = usePortal();
   const [replyText, setReplyText] = useState("");
   const [attachmentName, setAttachmentName] = useState("");
+  const [confirmClose, setConfirmClose] = useState(false);
 
   if (loading) return <DashboardLoadingState />;
   const ticket = data?.tickets.find((t) => t.id === params.id);
@@ -55,9 +57,7 @@ export default function TicketDetailsPage() {
             {ticket.status !== "Closed" && (
               <button
                 type="button"
-                onClick={() =>
-                  runAction({ action: "ticket.close", ticketId: ticket.id })
-                }
+                onClick={() => setConfirmClose(true)}
                 className="h-8 px-3 rounded-md border border-[#EAEAEA] bg-white text-xs font-medium hover:bg-[#FAFAFA] cursor-pointer"
               >
                 Close Ticket
@@ -150,6 +150,19 @@ export default function TicketDetailsPage() {
           </div>
         </form>
       )}
+
+      <ConfirmDialog
+        open={confirmClose}
+        title="Close This Support Ticket?"
+        description="Closed tickets stop accepting replies. You can open a new ticket if you need further help."
+        confirmLabel="Close Ticket"
+        destructive
+        onCancel={() => setConfirmClose(false)}
+        onConfirm={async () => {
+          setConfirmClose(false);
+          await runAction({ action: "ticket.close", ticketId: ticket.id });
+        }}
+      />
     </div>
   );
 }

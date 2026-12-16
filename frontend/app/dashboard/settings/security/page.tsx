@@ -16,6 +16,7 @@ export default function SecuritySettingsPage() {
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmDisable2fa, setConfirmDisable2fa] = useState(false);
+  const [confirmRevokeId, setConfirmRevokeId] = useState<string | null>(null);
   const [twoFactorSetup, setTwoFactorSetup] = useState<{
     secret: string;
     otpauthUrl: string;
@@ -265,12 +266,7 @@ export default function SecuritySettingsPage() {
               {!s.current && (
                 <button
                   type="button"
-                  onClick={() =>
-                    runAction({
-                      action: "settings.revokeSession",
-                      sessionId: s.id,
-                    })
-                  }
+                  onClick={() => setConfirmRevokeId(s.id)}
                   className="h-8 px-3 rounded-md border border-[#EAEAEA] text-xs font-medium text-[#dc2626] hover:bg-red-50 cursor-pointer"
                 >
                   Revoke
@@ -318,6 +314,21 @@ export default function SecuritySettingsPage() {
         onConfirm={async () => {
           setConfirmDisable2fa(false);
           await runAction({ action: "settings.toggle2fa", enabled: false });
+        }}
+      />
+
+      <ConfirmDialog
+        open={Boolean(confirmRevokeId)}
+        title="Revoke This Session?"
+        description="The selected device will be signed out immediately and must authenticate again to access your account."
+        confirmLabel="Revoke Session"
+        destructive
+        onCancel={() => setConfirmRevokeId(null)}
+        onConfirm={async () => {
+          const id = confirmRevokeId;
+          setConfirmRevokeId(null);
+          if (!id) return;
+          await runAction({ action: "settings.revokeSession", sessionId: id });
         }}
       />
     </div>

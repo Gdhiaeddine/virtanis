@@ -16,6 +16,7 @@ export default function AdminVpsDetailsPage() {
   const params = useParams<{ id: string }>();
   const { data, loading, runAction } = useAdmin();
   const [confirmOff, setConfirmOff] = useState(false);
+  const [confirmReboot, setConfirmReboot] = useState(false);
 
   if (loading) return <AdminLoadingState />;
   const v = data?.vps.find((x) => x.id === params.id);
@@ -38,7 +39,7 @@ export default function AdminVpsDetailsPage() {
             <button type="button" onClick={() => runAction({ action: "vps.power", vpsId: v.id, command: "Online" })} className="inline-flex items-center gap-1 h-8 px-3 rounded bg-[#111111] text-white text-xs cursor-pointer">
               <Play className="w-3 h-3" /> Start
             </button>
-            <button type="button" onClick={() => runAction({ action: "vps.power", vpsId: v.id, command: "Restart" })} className="inline-flex items-center gap-1 h-8 px-3 rounded border border-[#EAEAEA] bg-white text-xs cursor-pointer">
+            <button type="button" onClick={() => setConfirmReboot(true)} className="inline-flex items-center gap-1 h-8 px-3 rounded border border-[#EAEAEA] bg-white text-xs cursor-pointer">
               <RotateCw className="w-3 h-3" /> Reboot
             </button>
             <button type="button" onClick={() => setConfirmOff(true)} className="inline-flex items-center gap-1 h-8 px-3 rounded border border-red-200 bg-red-50 text-[#dc2626] text-xs cursor-pointer">
@@ -79,6 +80,19 @@ export default function AdminVpsDetailsPage() {
         onConfirm={async () => {
           setConfirmOff(false);
           await runAction({ action: "vps.power", vpsId: v.id, command: "Offline" });
+        }}
+      />
+
+      <AdminConfirmDialog
+        open={confirmReboot}
+        title={`Reboot ${v.hostname}?`}
+        description="Rebooting this customer VPS will briefly interrupt all hosted services."
+        confirmLabel="Reboot VPS"
+        destructive
+        onCancel={() => setConfirmReboot(false)}
+        onConfirm={async () => {
+          setConfirmReboot(false);
+          await runAction({ action: "vps.power", vpsId: v.id, command: "Restart" });
         }}
       />
     </div>

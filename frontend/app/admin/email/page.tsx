@@ -1,13 +1,14 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import { AlertTriangle } from "lucide-react";
 import { useAdmin } from "../_components/AdminContext";
-import { AdminBadge, AdminDataTable, AdminLoadingState, AdminPageHeader } from "../_components/ui";
+import { AdminBadge, AdminConfirmDialog, AdminDataTable, AdminLoadingState, AdminPageHeader } from "../_components/ui";
 import type { AdminEmailService } from "@/lib/admin-types";
 
 export default function AdminEmailPage() {
   const { data, loading, runAction } = useAdmin();
+  const [confirmSuspend, setConfirmSuspend] = useState<AdminEmailService | null>(null);
   if (loading) return <AdminLoadingState />;
   if (!data) return null;
 
@@ -51,13 +52,17 @@ export default function AdminEmailPage() {
             render: (e) => (
               <button
                 type="button"
-                onClick={() =>
-                  runAction({
-                    action: "email.toggleStatus",
-                    emailId: e.id,
-                    status: e.status === "Active" ? "Suspended" : "Active",
-                  })
-                }
+                onClick={() => {
+                  if (e.status === "Active") {
+                    setConfirmSuspend(e);
+                  } else {
+                    void runAction({
+                      action: "email.toggleStatus",
+                      emailId: e.id,
+                      status: "Active",
+                    });
+                  }
+                }}
                 className="text-xs text-[#dc2626] hover:underline cursor-pointer"
               >
                 {e.status === "Active" ? "Suspend" : "Restore"}
@@ -65,6 +70,25 @@ export default function AdminEmailPage() {
             ),
           },
         ]}
+      />
+
+      <AdminConfirmDialog
+        open={Boolean(confirmSuspend)}
+        title={`Suspend Email Service for ${confirmSuspend?.domain ?? "Domain"}?`}
+        description={`Suspending this service stops mail delivery for ${confirmSuspend?.mailboxCount ?? 0} mailboxes belonging to ${confirmSuspend?.customerName ?? "the customer"}.`}
+        confirmLabel="Suspend Service"
+        destructive
+        onCancel={() => setConfirmSuspend(null)}
+        onConfirm={async () => {
+          const target = confirmSuspend;
+          setConfirmSuspend(null);
+          if (!target) return;
+          await runAction({
+            action: "email.toggleStatus",
+            emailId: target.id,
+            status: "Suspended",
+          });
+        }}
       />
     </div>
   );

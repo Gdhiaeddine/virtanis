@@ -1,14 +1,16 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import { Play } from "lucide-react";
 import { useAdmin } from "../../_components/AdminContext";
 import { usePermissions } from "../../_components/usePermissions";
-import { AdminBadge, AdminLoadingState, AdminPageHeader } from "../../_components/ui";
+import { AdminBadge, AdminConfirmDialog, AdminLoadingState, AdminPageHeader } from "../../_components/ui";
+import type { AutomatedTask } from "@/lib/admin-types";
 
 export default function AdminAutomatedTasksPage() {
   const { data, loading, runAction } = useAdmin();
   const { can } = usePermissions();
+  const [confirmRun, setConfirmRun] = useState<AutomatedTask | null>(null);
   if (loading) return <AdminLoadingState />;
   if (!data) return null;
 
@@ -43,7 +45,7 @@ export default function AdminAutomatedTasksPage() {
                     </button>
                   )}
                   {canRunTask && (
-                    <button type="button" onClick={() => runAction({ action: "task.runNow", taskId: t.id })} className="inline-flex items-center gap-1 h-7 px-2.5 rounded bg-[#111111] text-white text-xs cursor-pointer">
+                    <button type="button" onClick={() => setConfirmRun(t)} className="inline-flex items-center gap-1 h-7 px-2.5 rounded bg-[#111111] text-white text-xs cursor-pointer">
                       <Play className="w-3 h-3" /> Run Now
                     </button>
                   )}
@@ -53,6 +55,21 @@ export default function AdminAutomatedTasksPage() {
           </tbody>
         </table>
       </div>
+
+      <AdminConfirmDialog
+        open={Boolean(confirmRun)}
+        title={`Run "${confirmRun?.name ?? "Task"}" Now?`}
+        description={`This triggers ${confirmRun?.name ?? "the automated task"} immediately outside its schedule (${confirmRun?.frequency ?? ""}). It may renew domains, suspend services, or modify provider resources.`}
+        confirmLabel="Run Task Now"
+        destructive
+        onCancel={() => setConfirmRun(null)}
+        onConfirm={async () => {
+          const target = confirmRun;
+          setConfirmRun(null);
+          if (!target) return;
+          await runAction({ action: "task.runNow", taskId: target.id });
+        }}
+      />
     </div>
   );
 }

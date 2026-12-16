@@ -1,12 +1,13 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import { useAdmin } from "../../_components/AdminContext";
-import { AdminBadge, AdminDataTable, AdminLoadingState, AdminPageHeader } from "../../_components/ui";
+import { AdminBadge, AdminConfirmDialog, AdminDataTable, AdminLoadingState, AdminPageHeader } from "../../_components/ui";
 import type { ProviderServer } from "@/lib/admin-types";
 
 export default function AdminProviderServersPage() {
   const { data, loading, runAction } = useAdmin();
+  const [confirmMaintenance, setConfirmMaintenance] = useState<ProviderServer | null>(null);
   if (loading) return <AdminLoadingState />;
   if (!data) return null;
 
@@ -35,7 +36,13 @@ export default function AdminProviderServersPage() {
             render: (s) => (
               <button
                 type="button"
-                onClick={() => runAction({ action: "server.toggleMaintenance", serverId: s.id })}
+                onClick={() => {
+                  if (s.status === "Maintenance") {
+                    void runAction({ action: "server.toggleMaintenance", serverId: s.id });
+                  } else {
+                    setConfirmMaintenance(s);
+                  }
+                }}
                 className="text-xs font-medium text-[#111111] hover:text-[#dc2626] cursor-pointer"
               >
                 {s.status === "Maintenance" ? "Exit Maintenance" : "Maintenance Mode"}
@@ -43,6 +50,21 @@ export default function AdminProviderServersPage() {
             ),
           },
         ]}
+      />
+
+      <AdminConfirmDialog
+        open={Boolean(confirmMaintenance)}
+        title={`Put ${confirmMaintenance?.name ?? "Server"} into Maintenance Mode?`}
+        description={`${confirmMaintenance?.name ?? "This server"} currently hosts ${confirmMaintenance?.activeServices ?? 0} active services. Maintenance mode pauses new orders and may affect customer workloads.`}
+        confirmLabel="Enter Maintenance"
+        destructive
+        onCancel={() => setConfirmMaintenance(null)}
+        onConfirm={async () => {
+          const target = confirmMaintenance;
+          setConfirmMaintenance(null);
+          if (!target) return;
+          await runAction({ action: "server.toggleMaintenance", serverId: target.id });
+        }}
       />
     </div>
   );

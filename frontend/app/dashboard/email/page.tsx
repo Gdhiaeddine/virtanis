@@ -18,6 +18,7 @@ export default function EmailServicesPage() {
   const [localPart, setLocalPart] = useState("");
   const [quotaMb, setQuotaMb] = useState(1024);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [confirmResetId, setConfirmResetId] = useState<string | null>(null);
 
   if (loading) return <DashboardLoadingState />;
   if (!data) return null;
@@ -205,12 +206,7 @@ export default function EmailServicesPage() {
                 </button>
                 <button
                   type="button"
-                  onClick={() =>
-                    runAction({
-                      action: "hosting.resetMailboxPassword",
-                      mailboxId: m.id,
-                    })
-                  }
+                  onClick={() => setConfirmResetId(m.id)}
                   className="text-xs font-medium text-[#111111] hover:underline cursor-pointer inline-flex items-center gap-1"
                 >
                   <KeyRound className="w-3 h-3" /> Reset
@@ -240,6 +236,21 @@ export default function EmailServicesPage() {
           setConfirmDeleteId(null);
           if (!id) return;
           await runAction({ action: "hosting.deleteMailbox", mailboxId: id });
+        }}
+      />
+
+      <ConfirmDialog
+        open={Boolean(confirmResetId)}
+        title="Reset Mailbox Password?"
+        description="The current password will stop working immediately. All connected mail clients must be updated with the new password."
+        confirmLabel="Reset Password"
+        destructive
+        onCancel={() => setConfirmResetId(null)}
+        onConfirm={async () => {
+          const id = confirmResetId;
+          setConfirmResetId(null);
+          if (!id) return;
+          await runAction({ action: "hosting.resetMailboxPassword", mailboxId: id });
         }}
       />
     </div>

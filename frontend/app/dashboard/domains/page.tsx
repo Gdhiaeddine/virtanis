@@ -1,10 +1,11 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import { Clock, Globe, Plus, RefreshCw, ShieldCheck } from "lucide-react";
 import { usePortal } from "../_components/PortalContext";
 import {
+  ConfirmDialog,
   DashboardLoadingState,
   DataTable,
   PageHeader,
@@ -15,9 +16,12 @@ import type { DomainRecord } from "@/lib/portal-types";
 
 export default function DomainsPage() {
   const { data, loading, runAction } = usePortal();
+  const [confirmRenewId, setConfirmRenewId] = useState<string | null>(null);
 
   if (loading) return <DashboardLoadingState />;
   if (!data) return null;
+
+  const renewTarget = data.domains.find((d) => d.id === confirmRenewId);
 
   const total = data.domains.length;
   const active = data.domains.filter((d) => d.status === "Active").length;
@@ -131,9 +135,7 @@ export default function DomainsPage() {
                 </Link>
                 <button
                   type="button"
-                  onClick={() =>
-                    runAction({ action: "domain.renew", domainId: d.id })
-                  }
+                  onClick={() => setConfirmRenewId(d.id)}
                   className="h-8 px-2.5 rounded-md border border-[#EAEAEA] bg-white text-xs font-medium text-[#111111] hover:bg-[#F3F3F3] cursor-pointer"
                 >
                   Renew
@@ -148,6 +150,22 @@ export default function DomainsPage() {
             ),
           },
         ]}
+      />
+
+      <ConfirmDialog
+        open={Boolean(confirmRenewId)}
+        title={`Renew ${renewTarget?.name ?? "Domain"} for 1 Year?`}
+        description={`This will charge the renewal fee (${
+          renewTarget ? renewTarget.renewalPriceDzd.toLocaleString("en-US") : "—"
+        } DA) and extend the registration expiration by one year.`}
+        confirmLabel="Renew Domain"
+        onCancel={() => setConfirmRenewId(null)}
+        onConfirm={async () => {
+          const id = confirmRenewId;
+          setConfirmRenewId(null);
+          if (!id) return;
+          await runAction({ action: "domain.renew", domainId: id });
+        }}
       />
     </div>
   );

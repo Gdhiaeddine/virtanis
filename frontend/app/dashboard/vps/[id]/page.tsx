@@ -34,10 +34,11 @@ export default function VpsDetailsPage() {
   const [tab, setTab] = useState<VpsTab>("overview");
   const [rdnsInput, setRdnsInput] = useState("");
   const [reinstallOs, setReinstallOs] = useState("Ubuntu 24.04 LTS");
-  const [confirmCmd, setConfirmCmd] = useState<"stop" | "reinstall" | null>(
-    null
-  );
+  const [confirmCmd, setConfirmCmd] = useState<
+    "stop" | "restart" | "reinstall" | null
+  >(null);
   const [confirmRestoreId, setConfirmRestoreId] = useState<string | null>(null);
+  const [confirmResetRoot, setConfirmResetRoot] = useState(false);
 
   if (loading) return <DashboardLoadingState />;
   const server = data?.vps.find((v) => v.id === params.id);
@@ -195,9 +196,7 @@ export default function VpsDetailsPage() {
             </button>
             <button
               type="button"
-              onClick={() =>
-                runAction({ action: "vps.power", vpsId: server.id, command: "restart" })
-              }
+              onClick={() => setConfirmCmd("restart")}
               className="inline-flex items-center gap-2 h-9 px-4 rounded-lg border border-[#EAEAEA] bg-white text-xs font-medium hover:bg-[#FAFAFA] cursor-pointer"
             >
               <RotateCw className="w-3.5 h-3.5" /> Restart
@@ -315,9 +314,7 @@ export default function VpsDetailsPage() {
           </p>
           <button
             type="button"
-            onClick={() =>
-              runAction({ action: "vps.resetRootPassword", vpsId: server.id })
-            }
+            onClick={() => setConfirmResetRoot(true)}
             className="inline-flex items-center gap-2 h-9 px-4 rounded-lg bg-[#111111] text-white text-xs font-medium hover:bg-zinc-800 cursor-pointer"
           >
             <KeyRound className="w-3.5 h-3.5" /> Reset Root Password
@@ -449,14 +446,24 @@ export default function VpsDetailsPage() {
         title={
           confirmCmd === "reinstall"
             ? `Reinstall ${server.name} with ${reinstallOs}?`
-            : `Power off ${server.name}?`
+            : confirmCmd === "restart"
+              ? `Restart ${server.name}?`
+              : `Power off ${server.name}?`
         }
         description={
           confirmCmd === "reinstall"
             ? "All files, databases, and configurations on the primary disk will be permanently erased."
-            : "Stopping the VPS will immediately terminate all running services until started again."
+            : confirmCmd === "restart"
+              ? "Restarting the VPS will briefly interrupt all running services on the server."
+              : "Stopping the VPS will immediately terminate all running services until started again."
         }
-        confirmLabel={confirmCmd === "reinstall" ? "Reinstall OS" : "Stop Server"}
+        confirmLabel={
+          confirmCmd === "reinstall"
+            ? "Reinstall OS"
+            : confirmCmd === "restart"
+              ? "Restart Server"
+              : "Stop Server"
+        }
         destructive
         onCancel={() => setConfirmCmd(null)}
         onConfirm={async () => {
@@ -484,6 +491,19 @@ export default function VpsDetailsPage() {
           setConfirmRestoreId(null);
           if (!id) return;
           await runAction({ action: "backup.restore", backupId: id });
+        }}
+      />
+
+      <ConfirmDialog
+        open={confirmResetRoot}
+        title="Reset Root Password?"
+        description="The existing root password will be invalidated immediately. Any automation or sessions using it will lose access until updated."
+        confirmLabel="Reset Root Password"
+        destructive
+        onCancel={() => setConfirmResetRoot(false)}
+        onConfirm={async () => {
+          setConfirmResetRoot(false);
+          await runAction({ action: "vps.resetRootPassword", vpsId: server.id });
         }}
       />
     </div>

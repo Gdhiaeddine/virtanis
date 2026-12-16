@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Plus } from "lucide-react";
 import { useAdmin } from "../_components/AdminContext";
 import { usePermissions } from "../_components/usePermissions";
-import { AdminBadge, AdminDataTable, AdminLoadingState, AdminPageHeader } from "../_components/ui";
+import { AdminBadge, AdminConfirmDialog, AdminDataTable, AdminLoadingState, AdminPageHeader } from "../_components/ui";
 import type { AdminOrder } from "@/lib/admin-types";
 
 export default function AdminOrdersPage() {
@@ -16,6 +16,7 @@ export default function AdminOrdersPage() {
   const [product, setProduct] = useState("V-Business Hosting");
   const [domain, setDomain] = useState("");
   const [amountDzd, setAmountDzd] = useState(7000);
+  const [confirmRetry, setConfirmRetry] = useState<AdminOrder | null>(null);
 
   if (loading) return <AdminLoadingState />;
   if (!data) return null;
@@ -100,7 +101,7 @@ export default function AdminOrdersPage() {
               <div className="inline-flex gap-2">
                 <Link href={`/admin/orders/${o.orderId}`} className="text-xs font-medium hover:underline">View</Link>
                 {canRetryProvision && o.provisioningStatus === "Failed" && o.paymentStatus === "Paid" && (
-                  <button type="button" onClick={() => runAction({ action: "order.retryProvision", orderId: o.orderId })} className="text-xs text-[#dc2626] hover:underline cursor-pointer">
+                  <button type="button" onClick={() => setConfirmRetry(o)} className="text-xs text-[#dc2626] hover:underline cursor-pointer">
                     Retry
                   </button>
                 )}
@@ -108,6 +109,21 @@ export default function AdminOrdersPage() {
             ),
           },
         ]}
+      />
+
+      <AdminConfirmDialog
+        open={Boolean(confirmRetry)}
+        title={`Retry Provisioning for ${confirmRetry?.orderId ?? ""}?`}
+        description={`This re-runs service provisioning for ${confirmRetry?.domain ?? "the order"}. If the provider already created resources, retrying may create duplicates or overwrite existing state.`}
+        confirmLabel="Retry Provisioning"
+        destructive
+        onCancel={() => setConfirmRetry(null)}
+        onConfirm={async () => {
+          const target = confirmRetry;
+          setConfirmRetry(null);
+          if (!target) return;
+          await runAction({ action: "order.retryProvision", orderId: target.orderId });
+        }}
       />
     </div>
   );

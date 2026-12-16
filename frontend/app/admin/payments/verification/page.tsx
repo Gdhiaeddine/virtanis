@@ -16,6 +16,7 @@ export default function AdminPaymentVerificationPage() {
   const { data, loading, runAction } = useAdmin();
   const { can } = usePermissions();
   const [confirmApprove, setConfirmApprove] = useState<PaymentVerificationItem | null>(null);
+  const [confirmReject, setConfirmReject] = useState<PaymentVerificationItem | null>(null);
 
   if (loading) return <AdminLoadingState />;
   if (!data) return null;
@@ -62,7 +63,7 @@ export default function AdminPaymentVerificationPage() {
                 {canRejectPayment && (
                   <button
                     type="button"
-                    onClick={() => runAction({ action: "payment.reject", verificationId: v.id })}
+                    onClick={() => setConfirmReject(v)}
                     className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded border border-red-200 bg-red-50 text-[#dc2626] text-xs font-medium cursor-pointer"
                   >
                     <XCircle className="w-3.5 h-3.5" /> Reject
@@ -85,6 +86,21 @@ export default function AdminPaymentVerificationPage() {
           setConfirmApprove(null);
           if (!target) return;
           await runAction({ action: "payment.approve", verificationId: target.id });
+        }}
+      />
+
+      <AdminConfirmDialog
+        open={Boolean(confirmReject)}
+        title={`Reject Payment ${confirmReject?.reference ?? ""}?`}
+        description={`Rejecting this ${confirmReject?.amountDzd.toLocaleString("en-US") ?? ""} DA receipt for order ${confirmReject?.orderId ?? ""} marks the verification as failed and notifies the customer.`}
+        confirmLabel="Reject Payment"
+        destructive
+        onCancel={() => setConfirmReject(null)}
+        onConfirm={async () => {
+          const target = confirmReject;
+          setConfirmReject(null);
+          if (!target) return;
+          await runAction({ action: "payment.reject", verificationId: target.id });
         }}
       />
     </div>

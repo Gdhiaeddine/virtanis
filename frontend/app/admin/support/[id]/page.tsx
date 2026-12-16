@@ -5,13 +5,14 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { ArrowLeft, Lock, Send } from "lucide-react";
 import { useAdmin } from "../../_components/AdminContext";
-import { AdminBadge, AdminLoadingState, AdminPageHeader } from "../../_components/ui";
+import { AdminBadge, AdminConfirmDialog, AdminLoadingState, AdminPageHeader } from "../../_components/ui";
 
 export default function AdminTicketDetailsPage() {
   const params = useParams<{ id: string }>();
   const { data, loading, runAction } = useAdmin();
   const [body, setBody] = useState("");
   const [kind, setKind] = useState<"staff" | "internal_note">("staff");
+  const [confirmClose, setConfirmClose] = useState(false);
 
   if (loading) return <AdminLoadingState />;
   const ticket = data?.tickets.find((t) => t.id === params.id);
@@ -32,7 +33,7 @@ export default function AdminTicketDetailsPage() {
           <div className="flex items-center gap-2">
             <AdminBadge status={ticket.status} />
             {ticket.status !== "Closed" ? (
-              <button type="button" onClick={() => runAction({ action: "ticket.setStatus", ticketId: ticket.id, status: "Closed" })} className="h-8 px-3 rounded border border-[#EAEAEA] bg-white text-xs cursor-pointer">
+              <button type="button" onClick={() => setConfirmClose(true)} className="h-8 px-3 rounded border border-[#EAEAEA] bg-white text-xs cursor-pointer">
                 Close Ticket
               </button>
             ) : (
@@ -111,6 +112,19 @@ export default function AdminTicketDetailsPage() {
           </dl>
         </aside>
       </div>
+
+      <AdminConfirmDialog
+        open={confirmClose}
+        title={`Close Ticket ${ticket.ticketNumber}?`}
+        description="Closing this ticket prevents the customer from replying. You can reopen it later if needed."
+        confirmLabel="Close Ticket"
+        destructive
+        onCancel={() => setConfirmClose(false)}
+        onConfirm={async () => {
+          setConfirmClose(false);
+          await runAction({ action: "ticket.setStatus", ticketId: ticket.id, status: "Closed" });
+        }}
+      />
     </div>
   );
 }

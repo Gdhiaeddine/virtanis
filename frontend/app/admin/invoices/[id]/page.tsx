@@ -5,12 +5,13 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { ArrowLeft, Printer } from "lucide-react";
 import { useAdmin } from "../../_components/AdminContext";
-import { AdminBadge, AdminLoadingState, AdminPageHeader } from "../../_components/ui";
+import { AdminBadge, AdminConfirmDialog, AdminLoadingState, AdminPageHeader } from "../../_components/ui";
 
 export default function AdminInvoiceDetailsPage() {
   const params = useParams<{ id: string }>();
   const { data, loading, runAction } = useAdmin();
   const [evidence, setEvidence] = useState("");
+  const [confirmMarkPaid, setConfirmMarkPaid] = useState(false);
 
   if (loading) return <AdminLoadingState />;
   const inv = data?.invoices.find((i) => i.id === params.id);
@@ -58,9 +59,9 @@ export default function AdminInvoiceDetailsPage() {
 
         {inv.status !== "Paid" && (
           <form
-            onSubmit={async (e) => {
+            onSubmit={(e) => {
               e.preventDefault();
-              await runAction({ action: "invoice.markPaid", invoiceId: inv.id, evidence });
+              setConfirmMarkPaid(true);
             }}
             className="pt-4 border-t border-[#EAEAEA] flex flex-col sm:flex-row gap-2"
           >
@@ -77,6 +78,19 @@ export default function AdminInvoiceDetailsPage() {
           </form>
         )}
       </div>
+
+      <AdminConfirmDialog
+        open={confirmMarkPaid}
+        title={`Mark Invoice ${inv.invoiceNumber} as Paid?`}
+        description={`This records a manual payment of ${inv.amountDzd.toLocaleString("en-US")} DA with evidence "${evidence}" and bypasses payment verification. This action is audit-logged and cannot be undone.`}
+        confirmLabel="Mark as Paid"
+        destructive
+        onCancel={() => setConfirmMarkPaid(false)}
+        onConfirm={async () => {
+          setConfirmMarkPaid(false);
+          await runAction({ action: "invoice.markPaid", invoiceId: inv.id, evidence });
+        }}
+      />
     </div>
   );
 }

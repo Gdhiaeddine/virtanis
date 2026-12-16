@@ -1,15 +1,16 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { ArrowLeft, RefreshCw } from "lucide-react";
 import { useAdmin } from "../../_components/AdminContext";
-import { AdminBadge, AdminLoadingState, AdminPageHeader } from "../../_components/ui";
+import { AdminBadge, AdminConfirmDialog, AdminLoadingState, AdminPageHeader } from "../../_components/ui";
 
 export default function AdminOrderDetailsPage() {
   const params = useParams<{ id: string }>();
   const { data, loading, runAction } = useAdmin();
+  const [confirmRetry, setConfirmRetry] = useState(false);
 
   if (loading) return <AdminLoadingState />;
   const order = data?.orders.find((o) => o.orderId === params.id);
@@ -33,7 +34,7 @@ export default function AdminOrderDetailsPage() {
             {order.paymentStatus === "Paid" && order.provisioningStatus !== "Completed" && (
               <button
                 type="button"
-                onClick={() => runAction({ action: "order.retryProvision", orderId: order.orderId })}
+                onClick={() => setConfirmRetry(true)}
                 className="inline-flex items-center gap-1.5 h-8 px-3 rounded bg-[#111111] text-white text-xs cursor-pointer"
               >
                 <RefreshCw className="w-3.5 h-3.5" /> Retry Provisioning
@@ -53,6 +54,19 @@ export default function AdminOrderDetailsPage() {
           <div className="py-2 flex justify-between"><dt className="text-[#666666]">Internal Notes</dt><dd>{order.internalNotes}</dd></div>
         </dl>
       </div>
+
+      <AdminConfirmDialog
+        open={confirmRetry}
+        title={`Retry Provisioning for ${order.orderId}?`}
+        description={`This re-runs service provisioning for ${order.domain}. If the provider already created resources, retrying may create duplicates or overwrite existing state.`}
+        confirmLabel="Retry Provisioning"
+        destructive
+        onCancel={() => setConfirmRetry(false)}
+        onConfirm={async () => {
+          setConfirmRetry(false);
+          await runAction({ action: "order.retryProvision", orderId: order.orderId });
+        }}
+      />
     </div>
   );
 }

@@ -1,14 +1,20 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import { useAdmin } from "../_components/AdminContext";
 import { usePermissions } from "../_components/usePermissions";
-import { AdminBadge, AdminDataTable, AdminLoadingState, AdminPageHeader } from "../_components/ui";
+import { AdminBadge, AdminConfirmDialog, AdminDataTable, AdminLoadingState, AdminPageHeader } from "../_components/ui";
 import type { RefundRequest } from "@/lib/admin-types";
+
+type PendingRefundAction = {
+  refund: RefundRequest;
+  status: "Approved" | "Rejected";
+};
 
 export default function AdminRefundsPage() {
   const { data, loading, runAction } = useAdmin();
   const { can } = usePermissions();
+  const [pendingAction, setPendingAction] = useState<PendingRefundAction | null>(null);
   if (loading) return <AdminLoadingState />;
   if (!data) return null;
 
@@ -38,14 +44,37 @@ export default function AdminRefundsPage() {
             render: (r) =>
               canProcessRefund && r.status === "Pending" ? (
                 <div className="inline-flex gap-2">
-                  <button type="button" onClick={() => runAction({ action: "refund.process", refundId: r.id, status: "Approved" })} className="text-xs text-emerald-700 hover:underline cursor-pointer">Approve</button>
-                  <button type="button" onClick={() => runAction({ action: "refund.process", refundId: r.id, status: "Rejected" })} className="text-xs text-[#dc2626] hover:underline cursor-pointer">Reject</button>
+                  <button type="button" onClick={() => setPendingAction({ refund: r, status: "Approved" })} className="text-xs text-emerald-700 hover:underline cursor-pointer">Approve</button>
+                  <button type="button" onClick={() => setPendingAction({ refund: r, status: "Rejected" })} className="text-xs text-[#dc2626] hover:underline cursor-pointer">Reject</button>
                 </div>
               ) : (
                 <span className="text-[11px] text-[#777777]">Reviewed</span>
               ),
           },
         ]}
+      />
+
+      <AdminConfirmDialog
+        open={Boolean(pendingAction)}
+        title={
+          pendingAction?.status === "Approved"
+            ? `Approve Refund ${pendingAction.refund.id}?`
+            : `Reject Refund ${pendingAction?.refund.id ?? ""}?`
+        }
+        description={
+          pendingAction?.status === "Approved"
+            ? `Approving this refund returns ${pendingAction.refund.amountDzd.toLocaleString("en-US")} DA to ${pendingAction.refund.customerName} via the original payment method. This cannot be undone.`
+            : `Rejecting this refund closes the request for ${pendingAction?.refund.customerName ?? "the customer"} and no funds will be returned.`
+        }
+        confirmLabel={pendingAction?.status === "Approved" ? "Approve Refund" : "Reject Refund"}
+        destructive={pendingAction?.status === "Rejected"}
+        onCancel={() => setPendingAction(null)}
+        onConfirm={async () => {
+          const action = pendingAction;
+          setPendingAction(null);
+          if (!action) return;
+          await runAction({ action: "refund.process", refundId: action.refund.id, status: action.status });
+        }}
       />
     </div>
   );

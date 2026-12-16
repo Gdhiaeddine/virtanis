@@ -1,11 +1,12 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import { AlertCircle, CheckCircle2, Clock, Globe } from "lucide-react";
 import { useAdmin } from "../_components/AdminContext";
 import {
   AdminBadge,
+  AdminConfirmDialog,
   AdminDataTable,
   AdminLoadingState,
   AdminPageHeader,
@@ -15,6 +16,7 @@ import type { AdminDomain } from "@/lib/admin-types";
 
 export default function AdminDomainsPage() {
   const { data, loading, runAction } = useAdmin();
+  const [confirmRenew, setConfirmRenew] = useState<AdminDomain | null>(null);
   if (loading) return <AdminLoadingState />;
   if (!data) return null;
 
@@ -63,13 +65,27 @@ export default function AdminDomainsPage() {
             render: (d) => (
               <div className="inline-flex items-center gap-2">
                 <Link href={`/admin/domains/${d.id}`} className="text-xs font-medium hover:underline">Details</Link>
-                <button type="button" onClick={() => runAction({ action: "domain.renew", domainId: d.id })} className="text-xs text-[#dc2626] hover:underline cursor-pointer">
+                <button type="button" onClick={() => setConfirmRenew(d)} className="text-xs text-[#dc2626] hover:underline cursor-pointer">
                   Renew
                 </button>
               </div>
             ),
           },
         ]}
+      />
+
+      <AdminConfirmDialog
+        open={Boolean(confirmRenew)}
+        title={`Renew ${confirmRenew?.domain ?? "Domain"} for 1 Year?`}
+        description={`This charges the renewal fee (${confirmRenew?.renewalPriceDzd.toLocaleString("en-US") ?? ""} DA) and extends the domain by one year via the registrar API.`}
+        confirmLabel="Renew Domain"
+        onCancel={() => setConfirmRenew(null)}
+        onConfirm={async () => {
+          const target = confirmRenew;
+          setConfirmRenew(null);
+          if (!target) return;
+          await runAction({ action: "domain.renew", domainId: target.id });
+        }}
       />
     </div>
   );

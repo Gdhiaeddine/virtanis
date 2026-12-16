@@ -1,13 +1,14 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import { RefreshCw } from "lucide-react";
 import { useAdmin } from "../../_components/AdminContext";
-import { AdminBadge, AdminDataTable, AdminLoadingState, AdminPageHeader } from "../../_components/ui";
+import { AdminBadge, AdminConfirmDialog, AdminDataTable, AdminLoadingState, AdminPageHeader } from "../../_components/ui";
 import type { ProvisioningJob } from "@/lib/admin-types";
 
 export default function AdminProvisioningQueuePage() {
   const { data, loading, runAction } = useAdmin();
+  const [confirmRetry, setConfirmRetry] = useState<ProvisioningJob | null>(null);
   if (loading) return <AdminLoadingState />;
   if (!data) return null;
 
@@ -40,7 +41,7 @@ export default function AdminProvisioningQueuePage() {
               j.status === "Failed" ? (
                 <button
                   type="button"
-                  onClick={() => runAction({ action: "job.retry", jobId: j.id })}
+                  onClick={() => setConfirmRetry(j)}
                   className="inline-flex items-center gap-1 h-7 px-2.5 rounded bg-[#111111] text-white text-xs cursor-pointer"
                 >
                   <RefreshCw className="w-3 h-3" /> Retry Job
@@ -50,6 +51,21 @@ export default function AdminProvisioningQueuePage() {
               ),
           },
         ]}
+      />
+
+      <AdminConfirmDialog
+        open={Boolean(confirmRetry)}
+        title={`Retry Provisioning Job ${confirmRetry?.id ?? ""}?`}
+        description={`This re-runs "${confirmRetry?.operation ?? "provisioning"}" for ${confirmRetry?.serviceName ?? "the service"} (${confirmRetry?.customerName ?? "customer"}). Prior partial provider resources may be duplicated.`}
+        confirmLabel="Retry Job"
+        destructive
+        onCancel={() => setConfirmRetry(null)}
+        onConfirm={async () => {
+          const target = confirmRetry;
+          setConfirmRetry(null);
+          if (!target) return;
+          await runAction({ action: "job.retry", jobId: target.id });
+        }}
       />
     </div>
   );

@@ -28,6 +28,7 @@ export default function DomainDetailsPage() {
   const [customNs1, setCustomNs1] = useState("ns1.custom-dns.net");
   const [customNs2, setCustomNs2] = useState("ns2.custom-dns.net");
   const [confirmUnlock, setConfirmUnlock] = useState(false);
+  const [confirmRenew, setConfirmRenew] = useState(false);
 
   const domain = data?.domains.find((d) => d.id === params.id);
   const [contacts, setContacts] = useState(
@@ -393,9 +394,7 @@ export default function DomainDetailsPage() {
 
           <button
             type="button"
-            onClick={() =>
-              runAction({ action: "domain.renew", domainId: domain.id })
-            }
+            onClick={() => setConfirmRenew(true)}
             className="inline-flex items-center gap-2 h-9 px-4 rounded-lg bg-[#111111] text-white text-sm font-medium hover:bg-zinc-800 cursor-pointer"
           >
             <RefreshCw className="w-4 h-4" /> Renew Domain Now (+1 Year)
@@ -475,6 +474,18 @@ export default function DomainDetailsPage() {
             action: "domain.toggleLock",
             domainId: domain.id,
           });
+        }}
+      />
+
+      <ConfirmDialog
+        open={confirmRenew}
+        title={`Renew ${domain.name} for 1 Year?`}
+        description={`This will charge the renewal fee (${domain.renewalPriceDzd.toLocaleString("en-US")} DA) and extend the registration expiration by one year.`}
+        confirmLabel="Renew Domain"
+        onCancel={() => setConfirmRenew(false)}
+        onConfirm={async () => {
+          setConfirmRenew(false);
+          await runAction({ action: "domain.renew", domainId: domain.id });
         }}
       />
     </div>

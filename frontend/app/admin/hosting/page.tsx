@@ -1,11 +1,12 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import { HardDrive, Server } from "lucide-react";
 import { useAdmin } from "../_components/AdminContext";
 import {
   AdminBadge,
+  AdminConfirmDialog,
   AdminDataTable,
   AdminLoadingState,
   AdminPageHeader,
@@ -15,6 +16,7 @@ import type { AdminService } from "@/lib/admin-types";
 
 export default function AdminHostingPage() {
   const { data, loading, runAction } = useAdmin();
+  const [confirmSuspend, setConfirmSuspend] = useState<AdminService | null>(null);
   if (loading) return <AdminLoadingState />;
   if (!data) return null;
 
@@ -76,13 +78,17 @@ export default function AdminHostingPage() {
                 <Link href={`/admin/hosting/${h.id}`} className="text-xs font-medium hover:underline">Manage</Link>
                 <button
                   type="button"
-                  onClick={() =>
-                    runAction({
-                      action: "service.toggleStatus",
-                      serviceId: h.id,
-                      status: h.status === "Active" ? "Suspended" : "Active",
-                    })
-                  }
+                  onClick={() => {
+                    if (h.status === "Active") {
+                      setConfirmSuspend(h);
+                    } else {
+                      void runAction({
+                        action: "service.toggleStatus",
+                        serviceId: h.id,
+                        status: "Active",
+                      });
+                    }
+                  }}
                   className="text-xs text-[#dc2626] hover:underline cursor-pointer"
                 >
                   {h.status === "Active" ? "Suspend" : "Unsuspend"}
@@ -91,6 +97,25 @@ export default function AdminHostingPage() {
             ),
           },
         ]}
+      />
+
+      <AdminConfirmDialog
+        open={Boolean(confirmSuspend)}
+        title={`Suspend ${confirmSuspend?.name ?? "Service"}?`}
+        description={`Suspending ${confirmSuspend?.id ?? ""} will halt traffic on ${confirmSuspend?.domainOrHost ?? ""} for ${confirmSuspend?.customerName ?? "the customer"} via the provider API.`}
+        confirmLabel="Suspend Service"
+        destructive
+        onCancel={() => setConfirmSuspend(null)}
+        onConfirm={async () => {
+          const target = confirmSuspend;
+          setConfirmSuspend(null);
+          if (!target) return;
+          await runAction({
+            action: "service.toggleStatus",
+            serviceId: target.id,
+            status: "Suspended",
+          });
+        }}
       />
     </div>
   );

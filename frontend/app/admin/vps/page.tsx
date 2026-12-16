@@ -1,10 +1,11 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import { useAdmin } from "../_components/AdminContext";
 import {
   AdminBadge,
+  AdminConfirmDialog,
   AdminDataTable,
   AdminLoadingState,
   AdminPageHeader,
@@ -13,6 +14,7 @@ import type { AdminVps } from "@/lib/admin-types";
 
 export default function AdminVpsPage() {
   const { data, loading, runAction } = useAdmin();
+  const [confirmReboot, setConfirmReboot] = useState<AdminVps | null>(null);
   if (loading) return <AdminLoadingState />;
   if (!data) return null;
 
@@ -50,13 +52,28 @@ export default function AdminVpsPage() {
             render: (v) => (
               <div className="inline-flex gap-2">
                 <Link href={`/admin/vps/${v.id}`} className="text-xs font-medium hover:underline">Manage</Link>
-                <button type="button" onClick={() => runAction({ action: "vps.power", vpsId: v.id, command: "Restart" })} className="text-xs text-[#dc2626] hover:underline cursor-pointer">
+                <button type="button" onClick={() => setConfirmReboot(v)} className="text-xs text-[#dc2626] hover:underline cursor-pointer">
                   Reboot
                 </button>
               </div>
             ),
           },
         ]}
+      />
+
+      <AdminConfirmDialog
+        open={Boolean(confirmReboot)}
+        title={`Reboot ${confirmReboot?.hostname ?? "VPS"}?`}
+        description={`Rebooting ${confirmReboot?.customerName ?? "the customer"}'s VPS (${confirmReboot?.id ?? ""}) will briefly interrupt all hosted services.`}
+        confirmLabel="Reboot VPS"
+        destructive
+        onCancel={() => setConfirmReboot(null)}
+        onConfirm={async () => {
+          const target = confirmReboot;
+          setConfirmReboot(null);
+          if (!target) return;
+          await runAction({ action: "vps.power", vpsId: target.id, command: "Restart" });
+        }}
       />
     </div>
   );

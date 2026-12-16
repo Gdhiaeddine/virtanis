@@ -45,6 +45,16 @@ export default function HostingDetailsPage() {
     "MySQL 8.0" | "PostgreSQL 16" | "Redis 7"
   >("MySQL 8.0");
   const [confirmRestoreId, setConfirmRestoreId] = useState<string | null>(null);
+  const [confirmDeleteMailboxId, setConfirmDeleteMailboxId] = useState<
+    string | null
+  >(null);
+  const [confirmDeleteDbId, setConfirmDeleteDbId] = useState<string | null>(
+    null
+  );
+  const [confirmResetMailboxId, setConfirmResetMailboxId] = useState<
+    string | null
+  >(null);
+  const [confirmResetFtp, setConfirmResetFtp] = useState(false);
 
   if (loading) return <DashboardLoadingState />;
   const hosting = data?.hosting.find((h) => h.id === params.id);
@@ -393,24 +403,14 @@ export default function HostingDetailsPage() {
                     <td className="px-4 py-3 text-right space-x-2">
                       <button
                         type="button"
-                        onClick={() =>
-                          runAction({
-                            action: "hosting.resetMailboxPassword",
-                            mailboxId: mb.id,
-                          })
-                        }
+                        onClick={() => setConfirmResetMailboxId(mb.id)}
                         className="text-xs font-medium text-[#111111] hover:underline cursor-pointer"
                       >
                         Reset Password
                       </button>
                       <button
                         type="button"
-                        onClick={() =>
-                          runAction({
-                            action: "hosting.deleteMailbox",
-                            mailboxId: mb.id,
-                          })
-                        }
+                        onClick={() => setConfirmDeleteMailboxId(mb.id)}
                         className="text-xs font-medium text-[#dc2626] hover:underline cursor-pointer"
                       >
                         Delete
@@ -514,12 +514,7 @@ export default function HostingDetailsPage() {
                       </button>
                       <button
                         type="button"
-                        onClick={() =>
-                          runAction({
-                            action: "hosting.deleteDatabase",
-                            databaseId: db.id,
-                          })
-                        }
+                        onClick={() => setConfirmDeleteDbId(db.id)}
                         className="text-xs font-medium text-[#dc2626] hover:underline cursor-pointer inline-flex items-center gap-1"
                       >
                         <Trash2 className="w-3.5 h-3.5" /> Delete
@@ -665,12 +660,7 @@ export default function HostingDetailsPage() {
 
           <button
             type="button"
-            onClick={() =>
-              runAction({
-                action: "hosting.resetFtpPassword",
-                hostingId: hosting.id,
-              })
-            }
+            onClick={() => setConfirmResetFtp(true)}
             className="inline-flex items-center gap-2 h-9 px-4 rounded-lg bg-[#111111] text-white text-xs font-medium hover:bg-zinc-800 cursor-pointer"
           >
             <KeyRound className="w-3.5 h-3.5" /> Reset FTP / Panel Password
@@ -690,6 +680,67 @@ export default function HostingDetailsPage() {
           const id = confirmRestoreId;
           setConfirmRestoreId(null);
           await runAction({ action: "backup.restore", backupId: id });
+        }}
+      />
+
+      <ConfirmDialog
+        open={Boolean(confirmDeleteMailboxId)}
+        title="Delete This Mailbox?"
+        description="The mailbox and all messages stored in it will be permanently deleted. This cannot be undone."
+        confirmLabel="Delete Mailbox"
+        destructive
+        onCancel={() => setConfirmDeleteMailboxId(null)}
+        onConfirm={async () => {
+          const id = confirmDeleteMailboxId;
+          setConfirmDeleteMailboxId(null);
+          if (!id) return;
+          await runAction({ action: "hosting.deleteMailbox", mailboxId: id });
+        }}
+      />
+
+      <ConfirmDialog
+        open={Boolean(confirmDeleteDbId)}
+        title="Delete This Database?"
+        description="The database and all of its tables and data will be permanently removed. Create a backup before continuing."
+        confirmLabel="Delete Database"
+        destructive
+        onCancel={() => setConfirmDeleteDbId(null)}
+        onConfirm={async () => {
+          const id = confirmDeleteDbId;
+          setConfirmDeleteDbId(null);
+          if (!id) return;
+          await runAction({ action: "hosting.deleteDatabase", databaseId: id });
+        }}
+      />
+
+      <ConfirmDialog
+        open={Boolean(confirmResetMailboxId)}
+        title="Reset Mailbox Password?"
+        description="The current password will stop working immediately. Update every connected mail client with the new password."
+        confirmLabel="Reset Password"
+        destructive
+        onCancel={() => setConfirmResetMailboxId(null)}
+        onConfirm={async () => {
+          const id = confirmResetMailboxId;
+          setConfirmResetMailboxId(null);
+          if (!id) return;
+          await runAction({ action: "hosting.resetMailboxPassword", mailboxId: id });
+        }}
+      />
+
+      <ConfirmDialog
+        open={confirmResetFtp}
+        title="Reset FTP / Panel Password?"
+        description="This invalidates the current FTP and panel credentials for this hosting account. Existing scripts and deploy pipelines will fail until updated."
+        confirmLabel="Reset Password"
+        destructive
+        onCancel={() => setConfirmResetFtp(false)}
+        onConfirm={async () => {
+          setConfirmResetFtp(false);
+          await runAction({
+            action: "hosting.resetFtpPassword",
+            hostingId: hosting.id,
+          });
         }}
       />
     </div>

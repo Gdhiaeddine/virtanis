@@ -3,11 +3,13 @@
 import React, { useState } from "react";
 import { Plus } from "lucide-react";
 import { useAdmin } from "../_components/AdminContext";
-import { AdminBadge, AdminLoadingState, AdminPageHeader } from "../_components/ui";
+import { AdminBadge, AdminConfirmDialog, AdminLoadingState, AdminPageHeader } from "../_components/ui";
+import type { AdminProduct } from "@/lib/admin-types";
 
 export default function AdminProductsPage() {
   const { data, loading, runAction } = useAdmin();
   const [showCreate, setShowCreate] = useState(false);
+  const [confirmDisable, setConfirmDisable] = useState<AdminProduct | null>(null);
   const [name, setName] = useState("");
   const [category, setCategory] = useState<"Shared Hosting" | "Domains" | "VPS" | "Email Services" | "Add-ons">("Shared Hosting");
   const [sellingPriceDzd, setSellingPriceDzd] = useState(5000);
@@ -140,7 +142,10 @@ export default function AdminProductsPage() {
                 <span className="text-[#666666]">{p.activeSubscribers} active subscribers</span>
                 <button
                   type="button"
-                  onClick={() => runAction({ action: "product.toggle", productId: p.id })}
+                  onClick={() => {
+                    if (p.enabled) setConfirmDisable(p);
+                    else void runAction({ action: "product.toggle", productId: p.id });
+                  }}
                   className="h-7 px-2.5 rounded border border-[#EAEAEA] font-medium hover:bg-[#FAFAFA] cursor-pointer"
                 >
                   {p.enabled ? "Disable" : "Enable"}
@@ -150,6 +155,21 @@ export default function AdminProductsPage() {
           );
         })}
       </div>
+
+      <AdminConfirmDialog
+        open={Boolean(confirmDisable)}
+        title={`Disable ${confirmDisable?.name ?? "Product"}?`}
+        description={`Disabling this product removes it from new orders. It currently has ${confirmDisable?.activeSubscribers ?? 0} active subscribers whose existing services are unaffected.`}
+        confirmLabel="Disable Product"
+        destructive
+        onCancel={() => setConfirmDisable(null)}
+        onConfirm={async () => {
+          const target = confirmDisable;
+          setConfirmDisable(null);
+          if (!target) return;
+          await runAction({ action: "product.toggle", productId: target.id });
+        }}
+      />
     </div>
   );
 }
