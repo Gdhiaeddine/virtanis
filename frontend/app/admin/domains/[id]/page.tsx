@@ -5,11 +5,13 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { ArrowLeft, Lock, RefreshCw } from "lucide-react";
 import { useAdmin } from "../../_components/AdminContext";
+import { usePermissions } from "../../_components/usePermissions";
 import { AdminBadge, AdminLoadingState, AdminPageHeader } from "../../_components/ui";
 
 export default function AdminDomainDetailsPage() {
   const params = useParams<{ id: string }>();
   const { data, loading, runAction } = useAdmin();
+  const { can } = usePermissions();
   const [tab, setTab] = useState<"overview" | "registrar" | "dns" | "billing">("overview");
 
   if (loading) return <AdminLoadingState />;
@@ -21,6 +23,9 @@ export default function AdminDomainDetailsPage() {
       </div>
     );
   }
+
+  const canToggleLock = can("domain.toggleLock");
+  const canRenew = can("domain.renew");
 
   return (
     <div className="space-y-5">
@@ -34,12 +39,16 @@ export default function AdminDomainDetailsPage() {
         actions={
           <div className="flex items-center gap-2">
             <AdminBadge status={dom.status} />
-            <button type="button" onClick={() => runAction({ action: "domain.toggleLock", domainId: dom.id })} className="inline-flex items-center gap-1.5 h-8 px-3 rounded border border-[#EAEAEA] bg-white text-xs font-medium cursor-pointer">
-              <Lock className="w-3.5 h-3.5" /> {dom.locked ? "Unlock" : "Lock"}
-            </button>
-            <button type="button" onClick={() => runAction({ action: "domain.renew", domainId: dom.id })} className="inline-flex items-center gap-1.5 h-8 px-3 rounded bg-[#111111] text-white text-xs font-medium cursor-pointer">
-              <RefreshCw className="w-3.5 h-3.5" /> Renew
-            </button>
+            {canToggleLock && (
+              <button type="button" onClick={() => runAction({ action: "domain.toggleLock", domainId: dom.id })} className="inline-flex items-center gap-1.5 h-8 px-3 rounded border border-[#EAEAEA] bg-white text-xs font-medium cursor-pointer">
+                <Lock className="w-3.5 h-3.5" /> {dom.locked ? "Unlock" : "Lock"}
+              </button>
+            )}
+            {canRenew && (
+              <button type="button" onClick={() => runAction({ action: "domain.renew", domainId: dom.id })} className="inline-flex items-center gap-1.5 h-8 px-3 rounded bg-[#111111] text-white text-xs font-medium cursor-pointer">
+                <RefreshCw className="w-3.5 h-3.5" /> Renew
+              </button>
+            )}
           </div>
         }
       />

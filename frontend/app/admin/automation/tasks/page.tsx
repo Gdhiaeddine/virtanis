@@ -3,12 +3,17 @@
 import React from "react";
 import { Play } from "lucide-react";
 import { useAdmin } from "../../_components/AdminContext";
+import { usePermissions } from "../../_components/usePermissions";
 import { AdminBadge, AdminLoadingState, AdminPageHeader } from "../../_components/ui";
 
 export default function AdminAutomatedTasksPage() {
   const { data, loading, runAction } = useAdmin();
+  const { can } = usePermissions();
   if (loading) return <AdminLoadingState />;
   if (!data) return null;
+
+  const canToggleTask = can("task.toggle");
+  const canRunTask = can("task.runNow");
 
   return (
     <div className="space-y-5">
@@ -32,12 +37,16 @@ export default function AdminAutomatedTasksPage() {
                 <td className="px-4 py-3 text-[#666666]">{t.lastExecution.slice(0, 16).replace("T", " ")}</td>
                 <td className="px-4 py-3"><AdminBadge status={t.enabled ? t.status : "Inactive"} /></td>
                 <td className="px-4 py-3 text-right space-x-2">
-                  <button type="button" onClick={() => runAction({ action: "task.toggle", taskId: t.id })} className="text-xs hover:underline cursor-pointer">
-                    {t.enabled ? "Disable" : "Enable"}
-                  </button>
-                  <button type="button" onClick={() => runAction({ action: "task.runNow", taskId: t.id })} className="inline-flex items-center gap-1 h-7 px-2.5 rounded bg-[#111111] text-white text-xs cursor-pointer">
-                    <Play className="w-3 h-3" /> Run Now
-                  </button>
+                  {canToggleTask && (
+                    <button type="button" onClick={() => runAction({ action: "task.toggle", taskId: t.id })} className="text-xs hover:underline cursor-pointer">
+                      {t.enabled ? "Disable" : "Enable"}
+                    </button>
+                  )}
+                  {canRunTask && (
+                    <button type="button" onClick={() => runAction({ action: "task.runNow", taskId: t.id })} className="inline-flex items-center gap-1 h-7 px-2.5 rounded bg-[#111111] text-white text-xs cursor-pointer">
+                      <Play className="w-3 h-3" /> Run Now
+                    </button>
+                  )}
                 </td>
               </tr>
             ))}

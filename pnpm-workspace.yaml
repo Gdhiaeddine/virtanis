@@ -1,6 +1,7 @@
 packages:
   - frontend
   - backend
+  - shared
 
 allowBuilds:
   sharp: true

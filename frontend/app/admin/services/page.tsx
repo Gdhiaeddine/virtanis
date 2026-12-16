@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { CheckCircle2, Clock, PauseCircle, Server, XCircle } from "lucide-react";
 import { useAdmin } from "../_components/AdminContext";
+import { usePermissions } from "../_components/usePermissions";
 import {
   AdminBadge,
   AdminConfirmDialog,
@@ -16,10 +17,13 @@ import type { AdminService } from "@/lib/admin-types";
 
 export default function AdminServicesPage() {
   const { data, loading, runAction } = useAdmin();
+  const { can } = usePermissions();
   const [confirmSvc, setConfirmSvc] = useState<AdminService | null>(null);
 
   if (loading) return <AdminLoadingState />;
   if (!data) return null;
+
+  const canToggleService = can("service.toggleStatus");
 
   return (
     <div className="space-y-5">
@@ -90,11 +94,12 @@ export default function AdminServicesPage() {
             className: "text-right",
             render: (s) => (
               <div className="inline-flex items-center gap-2">
-                {s.status === "Active" ? (
+                {canToggleService && s.status === "Active" ? (
                   <button type="button" onClick={() => setConfirmSvc(s)} className="text-xs text-[#dc2626] hover:underline cursor-pointer">
                     Suspend
                   </button>
-                ) : (
+                ) : null}
+                {canToggleService && s.status !== "Active" ? (
                   <button
                     type="button"
                     onClick={() => runAction({ action: "service.toggleStatus", serviceId: s.id, status: "Active" })}
@@ -102,27 +107,29 @@ export default function AdminServicesPage() {
                   >
                     Unsuspend
                   </button>
-                )}
+                ) : null}
               </div>
             ),
           },
         ]}
       />
 
-      <AdminConfirmDialog
-        open={Boolean(confirmSvc)}
-        title={`Suspend ${confirmSvc?.name ?? "Service"}?`}
-        description={`Suspending ${confirmSvc?.id ?? ""} will halt traffic on ${confirmSvc?.domainOrHost ?? ""} via the provider API.`}
-        confirmLabel="Suspend Service"
-        destructive
-        onCancel={() => setConfirmSvc(null)}
-        onConfirm={async () => {
-          const target = confirmSvc;
-          setConfirmSvc(null);
-          if (!target) return;
-          await runAction({ action: "service.toggleStatus", serviceId: target.id, status: "Suspended" });
-        }}
-      />
+      {canToggleService && (
+        <AdminConfirmDialog
+          open={Boolean(confirmSvc)}
+          title={`Suspend ${confirmSvc?.name ?? "Service"}?`}
+          description={`Suspending ${confirmSvc?.id ?? ""} will halt traffic on ${confirmSvc?.domainOrHost ?? ""} via the provider API.`}
+          confirmLabel="Suspend Service"
+          destructive
+          onCancel={() => setConfirmSvc(null)}
+          onConfirm={async () => {
+            const target = confirmSvc;
+            setConfirmSvc(null);
+            if (!target) return;
+            await runAction({ action: "service.toggleStatus", serviceId: target.id, status: "Suspended" });
+          }}
+        />
+      )}
     </div>
   );
 }

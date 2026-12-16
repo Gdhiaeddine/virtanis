@@ -336,24 +336,46 @@ model EmailVerificationToken {
 }
 
 model StaffMember {
-  id          Int       @id @default(autoincrement())
-  email       String    @unique
-  name        String
-  role        UserRole
-  roleLabel   String
-  mfaEnabled  Boolean   @default(true)
-  lastLoginAt DatetimeTemporal?
-  status      String    @default("Active") // Active, Suspended
-  createdAt DatetimeTemporal  @default(now())
-  updatedAt   temporal.UpdatedAt
-  deletedAt   DatetimeTemporal?
-  deletedBy   Int?
+  id                   Int       @id @default(autoincrement())
+  email                String    @unique
+  name                 String
+  role                 UserRole
+  roleLabel            String
+  passwordHash         String    // scrypt hash, same as User
+  mfaEnabled           Boolean   @default(true)
+  totpSecretEncrypted  String?   // encrypted TOTP secret for 2FA
+  lastLoginAt          DatetimeTemporal?
+  status               String    @default("Active") // Active, Suspended
+  createdAt            DatetimeTemporal  @default(now())
+  updatedAt            temporal.UpdatedAt
+  deletedAt            DatetimeTemporal?
+  deletedBy            Int?
 
   // Relations
-  auditLogs       AuditLogEntry[] @relation("StaffAuditLogs")
-  assignedTickets AdminTicket[] @relation("AssignedTickets")
-  userId          Int?    @unique
-  user            User?   @relation("StaffAdminProfile", fields: [userId], references: [id], onDelete: SetNull)
+  auditLogs        AuditLogEntry[] @relation("StaffAuditLogs")
+  assignedTickets  AdminTicket[]   @relation("AssignedTickets")
+  sessions         StaffSession[]  @relation("StaffSessions")
+  userId           Int?            @unique
+  user             User?           @relation("StaffAdminProfile", fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([email])
+  @@index([status])
+}
+
+model StaffSession {
+  id            String   @id @onCreate(uuid())
+  staffId       Int
+  staff         StaffMember @relation("StaffSessions", fields: [staffId], references: [id], onDelete: Cascade)
+  device        String
+  browser       String
+  ipAddress     String
+  lastActivity DatetimeTemporal @default(now())
+  current       Boolean  @default(false)
+  createdAt DatetimeTemporal @default(now())
+  expiresAt DatetimeTemporal
+
+  @@index([staffId])
+  @@index([expiresAt])
 }
 
 model Role {

@@ -300,6 +300,10 @@
       "model": "StaffMember",
       "namespace": "__unbound__"
     },
+    "StaffSession": {
+      "model": "StaffSession",
+      "namespace": "__unbound__"
+    },
     "Subscription": {
       "model": "Subscription",
       "namespace": "__unbound__"
@@ -13524,6 +13528,13 @@
                   "kind": "scalar"
                 }
               },
+              "passwordHash": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
               "role": {
                 "nullable": false,
                 "type": {
@@ -13546,6 +13557,13 @@
               },
               "status": {
                 "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "totpSecretEncrypted": {
+                "nullable": true,
                 "type": {
                   "codecId": "sqlite/text@1",
                   "kind": "scalar"
@@ -13597,6 +13615,21 @@
                   "namespace": "__unbound__"
                 }
               },
+              "sessions": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "staffId"
+                  ]
+                },
+                "to": {
+                  "model": "StaffSession",
+                  "namespace": "__unbound__"
+                }
+              },
               "user": {
                 "cardinality": "N:1",
                 "nullable": true,
@@ -13640,6 +13673,9 @@
                 "name": {
                   "column": "name"
                 },
+                "passwordHash": {
+                  "column": "passwordHash"
+                },
                 "role": {
                   "column": "role"
                 },
@@ -13648,6 +13684,9 @@
                 },
                 "status": {
                   "column": "status"
+                },
+                "totpSecretEncrypted": {
+                  "column": "totpSecretEncrypted"
                 },
                 "updatedAt": {
                   "column": "updatedAt"
@@ -13658,6 +13697,124 @@
               },
               "namespaceId": "__unbound__",
               "table": "StaffMember"
+            }
+          },
+          "StaffSession": {
+            "fields": {
+              "browser": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/datetime-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "current": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/boolean@1",
+                  "kind": "scalar"
+                }
+              },
+              "device": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "expiresAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/datetime-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "ipAddress": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "lastActivity": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/datetime-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "staffId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/integer@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "staff": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "staffId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "StaffMember",
+                  "namespace": "__unbound__"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "browser": {
+                  "column": "browser"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "current": {
+                  "column": "current"
+                },
+                "device": {
+                  "column": "device"
+                },
+                "expiresAt": {
+                  "column": "expiresAt"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "ipAddress": {
+                  "column": "ipAddress"
+                },
+                "lastActivity": {
+                  "column": "lastActivity"
+                },
+                "staffId": {
+                  "column": "staffId"
+                }
+              },
+              "namespaceId": "__unbound__",
+              "table": "StaffSession"
             }
           },
           "Subscription": {
@@ -26211,6 +26368,11 @@
                   "dataType": "sqlite/text",
                   "nullable": false
                 },
+                "passwordHash": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
                 "role": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
@@ -26235,6 +26397,11 @@
                     "value": "Active"
                   },
                   "nullable": false
+                },
+                "totpSecretEncrypted": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true
                 },
                 "updatedAt": {
                   "codecId": "sqlite/datetime@1",
@@ -26271,7 +26438,16 @@
                   }
                 }
               ],
-              "indexes": [],
+              "indexes": [
+                {
+                  "columns": [
+                    "status"
+                  ],
+                  "name": "StaffMember_status_idx_e98638ab",
+                  "prefix": "StaffMember_status_idx",
+                  "unique": false
+                }
+              ],
               "primaryKey": {
                 "columns": [
                   "id"
@@ -26289,6 +26465,113 @@
                   ]
                 }
               ]
+            },
+            "StaffSession": {
+              "columns": {
+                "browser": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "createdAt": {
+                  "codecId": "sqlite/datetime-temporal@1",
+                  "dataType": "sqlite/datetime",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "current": {
+                  "codecId": "sqlite/boolean@1",
+                  "dataType": "sqlite/boolean",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nullable": false
+                },
+                "device": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "expiresAt": {
+                  "codecId": "sqlite/datetime-temporal@1",
+                  "dataType": "sqlite/datetime",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "ipAddress": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "lastActivity": {
+                  "codecId": "sqlite/datetime-temporal@1",
+                  "dataType": "sqlite/datetime",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "staffId": {
+                  "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "StaffSession_staffId_idx_ce92c64e"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "staffId"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "StaffSession"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "StaffMember"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "expiresAt"
+                  ],
+                  "name": "StaffSession_expiresAt_idx_6b6b8c10",
+                  "prefix": "StaffSession_expiresAt_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "staffId"
+                  ],
+                  "name": "StaffSession_staffId_idx_ce92c64e",
+                  "prefix": "StaffSession_staffId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
             },
             "Subscription": {
               "columns": {
@@ -28808,10 +29091,10 @@
         "id": "__unbound__"
       }
     },
-    "storageHash": "a973a462480e062ef9eb07597c761e2b683239ee7b2d0f2b01f880a9cba6c880"
+    "storageHash": "76c62106e2df6167db87c0e7b3fbceafb83fcb409ded2649ee129b682cee9ab1"
   },
   "execution": {
-    "executionHash": "636f441cab8c3232410a20ea00b7f7b36f80870063e74323b7f5699e0cbf7c09",
+    "executionHash": "b76198ebbfb6d32f89af640170021191f884f712b893a90e235b58a2ebd040fc",
     "mutations": {
       "defaults": [
         {
@@ -30091,6 +30374,17 @@
           "ref": {
             "entry": "StaffMember",
             "field": "updatedAt",
+            "namespace": "__unbound__"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "StaffSession",
+            "field": "id",
             "namespace": "__unbound__"
           }
         },

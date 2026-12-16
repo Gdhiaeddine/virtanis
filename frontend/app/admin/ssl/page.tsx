@@ -2,13 +2,17 @@
 
 import React from "react";
 import { useAdmin } from "../_components/AdminContext";
+import { usePermissions } from "../_components/usePermissions";
 import { AdminBadge, AdminDataTable, AdminLoadingState, AdminPageHeader } from "../_components/ui";
 import type { AdminSslCert } from "@/lib/admin-types";
 
 export default function AdminSslPage() {
   const { data, loading, runAction } = useAdmin();
+  const { can } = usePermissions();
   if (loading) return <AdminLoadingState />;
   if (!data) return null;
+
+  const canRenew = can("ssl.renew");
 
   return (
     <div className="space-y-5">
@@ -35,9 +39,13 @@ export default function AdminSslPage() {
             header: "Actions",
             className: "text-right",
             render: (c) => (
-              <button type="button" onClick={() => runAction({ action: "ssl.renew", sslId: c.id })} className="text-xs font-medium text-[#111111] hover:text-[#dc2626] cursor-pointer">
-                Renew / Reissue
-              </button>
+              <React.Fragment>
+                {canRenew && (
+                  <button type="button" onClick={() => runAction({ action: "ssl.renew", sslId: c.id })} className="text-xs font-medium text-[#111111] hover:text-[#dc2626] cursor-pointer">
+                    Renew / Reissue
+                  </button>
+                )}
+              </React.Fragment>
             ),
           },
         ]}

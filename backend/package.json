@@ -33,6 +33,7 @@
     "db:scheduled": "node scripts/scheduled-backup.mjs"
   },
   "dependencies": {
+    "@virtanis/shared": "workspace:*",
     "@nestjs/bullmq": "^12.0.2",
     "@nestjs/common": "^12.0.1",
     "@nestjs/config": "12.1.1",

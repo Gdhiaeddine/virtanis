@@ -1,38 +1,10 @@
 ﻿import crypto from 'node:crypto';
+import { canPerformAdminAction as sharedCanPerformAdminAction } from '@virtanis/shared/rbac';
 import type { UserRole } from '../auth/session.js';
 import type { AdminSnapshot, AuditLogEntry } from './admin.types.js';
-export function canPerformAdminAction(
-  role: UserRole | undefined,
-  action: string,
-): boolean {
-  if (!role || role === 'customer') return false;
-  if (role === 'super_admin' || role === 'admin') return true;
 
-  if (role === 'billing') {
-    return (
-      action.startsWith('payment.') ||
-      action.startsWith('invoice.') ||
-      action.startsWith('refund.') ||
-      action.startsWith('order.')
-    );
-  }
-  if (role === 'tech_support') {
-    return (
-      action.startsWith('service.') ||
-      action.startsWith('domain.') ||
-      action.startsWith('vps.') ||
-      action.startsWith('ticket.') ||
-      action.startsWith('job.') ||
-      action.startsWith('server.') ||
-      action.startsWith('backup.') ||
-      action.startsWith('ssl.')
-    );
-  }
-  if (role === 'support_agent') {
-    return action.startsWith('ticket.') || action.startsWith('kb.');
-  }
-  return false;
-}
+// Re-export the shared RBAC function for backend use
+export const canPerformAdminAction = sharedCanPerformAdminAction;
 
 export function appendAudit(
   snap: AdminSnapshot,

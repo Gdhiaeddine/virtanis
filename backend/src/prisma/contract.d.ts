@@ -16,9 +16,9 @@ import type {
 } from '@prisma/orm-sqlite/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'a973a462480e062ef9eb07597c761e2b683239ee7b2d0f2b01f880a9cba6c880'>;
+  StorageHashBase<'76c62106e2df6167db87c0e7b3fbceafb83fcb409ded2649ee129b682cee9ab1'>;
 export type ExecutionHash =
-  ExecutionHashBase<'636f441cab8c3232410a20ea00b7f7b36f80870063e74323b7f5699e0cbf7c09'>;
+  ExecutionHashBase<'b76198ebbfb6d32f89af640170021191f884f712b893a90e235b58a2ebd040fc'>;
 export type ProfileHash =
   ProfileHashBase<'357fbac0a0cecb0c2788ca86b5b7cbba92d4ecb7ea5d11531a4492675188cd2b'>;
 
@@ -2348,15 +2348,31 @@ export namespace Models {
     lastLoginAt: FieldOutputTypes['__unbound__']['StaffMember']['lastLoginAt'];
     mfaEnabled: FieldOutputTypes['__unbound__']['StaffMember']['mfaEnabled'];
     name: FieldOutputTypes['__unbound__']['StaffMember']['name'];
+    passwordHash: FieldOutputTypes['__unbound__']['StaffMember']['passwordHash'];
     role: FieldOutputTypes['__unbound__']['StaffMember']['role'];
     roleLabel: FieldOutputTypes['__unbound__']['StaffMember']['roleLabel'];
     status: FieldOutputTypes['__unbound__']['StaffMember']['status'];
+    totpSecretEncrypted: FieldOutputTypes['__unbound__']['StaffMember']['totpSecretEncrypted'];
     updatedAt: FieldOutputTypes['__unbound__']['StaffMember']['updatedAt'];
     userId: FieldOutputTypes['__unbound__']['StaffMember']['userId'];
     assignedTickets: AdminTicket[];
     auditLogs: AuditLogEntry[];
+    sessions: StaffSession[];
     user: User | null;
-    readonly [RelationKeys]?: 'assignedTickets' | 'auditLogs' | 'user';
+    readonly [RelationKeys]?: 'assignedTickets' | 'auditLogs' | 'sessions' | 'user';
+  };
+  export type StaffSession = {
+    browser: FieldOutputTypes['__unbound__']['StaffSession']['browser'];
+    createdAt: FieldOutputTypes['__unbound__']['StaffSession']['createdAt'];
+    current: FieldOutputTypes['__unbound__']['StaffSession']['current'];
+    device: FieldOutputTypes['__unbound__']['StaffSession']['device'];
+    expiresAt: FieldOutputTypes['__unbound__']['StaffSession']['expiresAt'];
+    id: FieldOutputTypes['__unbound__']['StaffSession']['id'];
+    ipAddress: FieldOutputTypes['__unbound__']['StaffSession']['ipAddress'];
+    lastActivity: FieldOutputTypes['__unbound__']['StaffSession']['lastActivity'];
+    staffId: FieldOutputTypes['__unbound__']['StaffSession']['staffId'];
+    staff: StaffMember;
+    readonly [RelationKeys]?: 'staff';
   };
   export type Subscription = {
     billingPeriod: FieldOutputTypes['__unbound__']['Subscription']['billingPeriod'];
@@ -2702,6 +2718,7 @@ export declare const models: {
   ServiceUsage: Models.ServiceUsage;
   SslCertificate: Models.SslCertificate;
   StaffMember: Models.StaffMember;
+  StaffSession: Models.StaffSession;
   Subscription: Models.Subscription;
   SupportDepartment: Models.SupportDepartment;
   SuspensionJob: Models.SuspensionJob;
@@ -11910,6 +11927,12 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly passwordHash: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
                 readonly role: {
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
@@ -11932,6 +11955,12 @@ type ContractBase = Omit<
                   };
                   readonly many: false;
                 };
+                readonly totpSecretEncrypted: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly updatedAt: {
                   readonly dataType: 'sqlite/datetime';
                   readonly codecId: 'sqlite/datetime@1';
@@ -11950,7 +11979,14 @@ type ContractBase = Omit<
                 { readonly columns: readonly ['email'] },
                 { readonly columns: readonly ['userId'] },
               ];
-              indexes: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'StaffMember_status_idx_e98638ab';
+                  readonly prefix: 'StaffMember_status_idx';
+                  readonly columns: readonly ['status'];
+                  readonly unique: false;
+                },
+              ];
               foreignKeys: readonly [
                 {
                   readonly source: {
@@ -11961,6 +11997,100 @@ type ContractBase = Omit<
                   readonly target: {
                     readonly namespaceId: '__unbound__' & NamespaceId;
                     readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly StaffSession: {
+              columns: {
+                readonly browser: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'sqlite/datetime';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly many: false;
+                };
+                readonly current: {
+                  readonly dataType: 'sqlite/boolean';
+                  readonly codecId: 'sqlite/boolean@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/boolean@1', false>;
+                  };
+                  readonly many: false;
+                };
+                readonly device: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly expiresAt: {
+                  readonly dataType: 'sqlite/datetime';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly ipAddress: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly lastActivity: {
+                  readonly dataType: 'sqlite/datetime';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly many: false;
+                };
+                readonly staffId: {
+                  readonly dataType: 'sqlite/integer';
+                  readonly codecId: 'sqlite/integer@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'StaffSession_expiresAt_idx_6b6b8c10';
+                  readonly prefix: 'StaffSession_expiresAt_idx';
+                  readonly columns: readonly ['expiresAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'StaffSession_staffId_idx_ce92c64e';
+                  readonly prefix: 'StaffSession_staffId_idx';
+                  readonly columns: readonly ['staffId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'StaffSession';
+                    readonly columns: readonly ['staffId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'StaffMember';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -14416,6 +14546,10 @@ type ContractBase = Omit<
     readonly StaffMember: {
       readonly namespace: '__unbound__' & NamespaceId;
       readonly model: 'StaffMember';
+    };
+    readonly StaffSession: {
+      readonly namespace: '__unbound__' & NamespaceId;
+      readonly model: 'StaffSession';
     };
     readonly Subscription: {
       readonly namespace: '__unbound__' & NamespaceId;
@@ -21571,6 +21705,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
+              readonly passwordHash: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
               readonly role: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
@@ -21581,6 +21719,10 @@ type ContractBase = Omit<
               };
               readonly status: {
                 readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly totpSecretEncrypted: {
+                readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
               readonly updatedAt: {
@@ -21615,6 +21757,17 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['staffId'];
                 };
               };
+              readonly sessions: {
+                readonly to: {
+                  readonly namespace: '__unbound__' & NamespaceId;
+                  readonly model: 'StaffSession';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['staffId'];
+                };
+              };
               readonly user: {
                 readonly to: {
                   readonly namespace: '__unbound__' & NamespaceId;
@@ -21640,11 +21793,91 @@ type ContractBase = Omit<
                 readonly lastLoginAt: { readonly column: 'lastLoginAt' };
                 readonly mfaEnabled: { readonly column: 'mfaEnabled' };
                 readonly name: { readonly column: 'name' };
+                readonly passwordHash: { readonly column: 'passwordHash' };
                 readonly role: { readonly column: 'role' };
                 readonly roleLabel: { readonly column: 'roleLabel' };
                 readonly status: { readonly column: 'status' };
+                readonly totpSecretEncrypted: { readonly column: 'totpSecretEncrypted' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
                 readonly userId: { readonly column: 'userId' };
+              };
+            };
+          };
+          readonly StaffSession: {
+            readonly fields: {
+              readonly browser: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
+              };
+              readonly current: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/boolean@1' };
+              };
+              readonly device: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly expiresAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly ipAddress: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly lastActivity: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
+              };
+              readonly staffId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+              };
+            };
+            readonly relations: {
+              readonly staff: {
+                readonly to: {
+                  readonly namespace: '__unbound__' & NamespaceId;
+                  readonly model: 'StaffMember';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['staffId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'StaffSession';
+              readonly namespaceId: '__unbound__';
+              readonly fields: {
+                readonly browser: { readonly column: 'browser' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly current: { readonly column: 'current' };
+                readonly device: { readonly column: 'device' };
+                readonly expiresAt: { readonly column: 'expiresAt' };
+                readonly id: { readonly column: 'id' };
+                readonly ipAddress: { readonly column: 'ipAddress' };
+                readonly lastActivity: { readonly column: 'lastActivity' };
+                readonly staffId: { readonly column: 'staffId' };
               };
             };
           };
@@ -24757,6 +24990,14 @@ type ContractBase = Omit<
           readonly ref: {
             readonly entry: 'StaffMember';
             readonly field: 'updatedAt';
+            readonly namespace: '__unbound__';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'StaffSession';
+            readonly field: 'id';
             readonly namespace: '__unbound__';
           };
         },

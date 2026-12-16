@@ -73,28 +73,90 @@ export class AuthService {
       throw new BadRequestException('Email and password are required.');
     }
 
-    // Staff / Admin login check
-    const adminSnap = await this.adminRepository.getSnapshot();
-    const staff = adminSnap.staff.find((s) => s.email.toLowerCase() === email);
-    if (staff && password === 'VirtanisAdmin2026!') {
+    // Staff / Admin login check - query StaffMember directly for passwordHash
+    const staff = await this.prisma.orm.StaffMember.where({ email }).first();
+
+    if (staff) {
       if (staff.status !== 'Active') {
         throw new ForbiddenException('Administrator account is suspended.');
       }
-      const token = createSessionToken(staff.id, staff.email, staff.role);
+
+      // Verify password using scrypt (same as customer auth)
+      if (!verifyPassword(password, staff.passwordHash)) {
+        throw new UnauthorizedException('Invalid email or password.');
+      }
+
+      // Check MFA enforcement from system settings
+      const settings = await this.prisma.orm.AdminSetting.where({ id: 1 }).first();
+      const requireAdminMfa = settings?.requireAdminMfa ?? true;
+
+      // Optional Two-Factor Authentication (TOTP) challenge for staff
+      if (requireAdminMfa && staff.mfaEnabled) {
+        const totpCode = body?.totpCode?.trim();
+        if (!totpCode) {
+          return {
+            token: null,
+            response: {
+              ok: false,
+              requiresTwoFactor: true,
+              message: 'Two-factor authentication code required.',
+            },
+          };
+        }
+        // Staff TOTP secret stored in StaffMember.notifications JSON or separate field
+        // For now, check if there's an encrypted secret in a staff-specific field
+        // We'll need to add a totpSecretEncrypted field to StaffMember model
+        const encryptedSecret = (staff as any).totpSecretEncrypted ?? null;
+        if (encryptedSecret) {
+          const secret = decryptTotpSecret(encryptedSecret, getAuthSecret());
+          if (!secret || !verifyTotpCode(secret, totpCode)) {
+            throw new UnauthorizedException('Invalid two-factor authentication code.');
+          }
+        }
+      }
+
+      // Create persistent server-side session for revocation & audit
+      let sessionId: string | undefined;
+      sessionId = `ses_${crypto.randomBytes(12).toString('hex')}`;
+      const now = Temporal.Now.instant();
+      const { device, browser } = parseClientInfo(meta?.userAgent);
+      await this.prisma.orm.StaffSession.create({
+        id: sessionId,
+        staffId: staff.id,
+        device,
+        browser,
+        ipAddress: meta?.ipAddress || '0.0.0.0',
+        lastActivity: now,
+        current: false,
+        createdAt: now,
+        expiresAt: now.add({ hours: 24 * 7 }), // 7 days
+      });
+
+      // Update last login
+      await this.prisma.orm.StaffMember.where({ id: staff.id }).update({
+        lastLoginAt: now,
+      });
+
+      const token = createSessionToken(String(staff.id), staff.email, staff.role, sessionId);
       return {
         token,
         response: {
           ok: true,
           user: {
-            id: staff.id,
+            id: String(staff.id),
             fullName: staff.name,
             email: staff.email,
             role: staff.role,
-          },
+            phone: '',
+            createdAt: new Date().toISOString(),
+          } as PublicUser,
           redirectTo: '/admin/dashboard',
         },
       };
     }
+
+    // Load admin snapshot for customer status checks
+    const adminSnap = await this.adminRepository.getSnapshot();
 
     const user = await this.usersRepository.findByEmail(email);
     if (!user || !verifyPassword(password, user.passwordHash)) {
@@ -349,7 +411,14 @@ export class AuthService {
 
   async logout(token: string | undefined): Promise<void> {
     const session = verifySessionToken(token);
-    if (session?.sessionId) {
+    if (!session?.sessionId) return;
+
+    const isStaff = session.role && session.role !== 'customer';
+    if (isStaff) {
+      await this.prisma.orm.StaffSession.where({ id: session.sessionId })
+        .delete()
+        .catch(() => {});
+    } else {
       await this.prisma.orm.UserSession.where({ id: session.sessionId })
         .delete()
         .catch(() => {});
@@ -360,16 +429,47 @@ export class AuthService {
     const session = verifySessionToken(token);
     if (!session) return { user: null };
 
+    const isStaff = session.role && session.role !== 'customer';
+
     if (session.sessionId) {
-      const dbSession = await this.prisma.orm.UserSession.where({
-        id: session.sessionId,
-      }).first();
-      if (!dbSession) return { user: null };
-      const now = Temporal.Now.instant();
-      if (dbSession.expiresAt && Temporal.Instant.compare(now, dbSession.expiresAt) >= 0) {
-        await this.prisma.orm.UserSession.where({ id: dbSession.id }).delete().catch(() => {});
-        return { user: null };
+      if (isStaff) {
+        const dbSession = await this.prisma.orm.StaffSession.where({
+          id: session.sessionId,
+        }).first();
+        if (!dbSession) return { user: null };
+        const now = Temporal.Now.instant();
+        if (dbSession.expiresAt && Temporal.Instant.compare(now, dbSession.expiresAt) >= 0) {
+          await this.prisma.orm.StaffSession.where({ id: dbSession.id }).delete().catch(() => {});
+          return { user: null };
+        }
+      } else {
+        const dbSession = await this.prisma.orm.UserSession.where({
+          id: session.sessionId,
+        }).first();
+        if (!dbSession) return { user: null };
+        const now = Temporal.Now.instant();
+        if (dbSession.expiresAt && Temporal.Instant.compare(now, dbSession.expiresAt) >= 0) {
+          await this.prisma.orm.UserSession.where({ id: dbSession.id }).delete().catch(() => {});
+          return { user: null };
+        }
       }
+    }
+
+    if (isStaff) {
+      const staff = await this.prisma.orm.StaffMember.where({
+        id: Number(session.userId),
+      }).first();
+      if (!staff) return { user: null };
+      return {
+        user: {
+          id: String(staff.id),
+          fullName: staff.name,
+          email: staff.email,
+          role: staff.role,
+          phone: '',
+          createdAt: staff.createdAt ? staff.createdAt.toString() : new Date().toISOString(),
+        } as PublicUser,
+      };
     }
 
     const user = await this.usersRepository.findById(session.userId);

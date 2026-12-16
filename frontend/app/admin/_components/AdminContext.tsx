@@ -27,7 +27,7 @@ interface AdminContextValue {
   showToast: (message: string, type?: "success" | "error") => void;
 }
 
-const AdminContext = createContext<AdminContextValue | null>(null);
+export const AdminContext = createContext<AdminContextValue | null>(null);
 
 export function AdminProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();

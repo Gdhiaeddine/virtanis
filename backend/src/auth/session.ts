@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import { UnauthorizedException } from '@nestjs/common';
+import { UserRole, isAdminRole as sharedIsAdminRole } from '@virtanis/shared/rbac';
 
 export const SESSION_COOKIE_NAME = 'virtanis_session';
 const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 7; // 7 days
@@ -29,17 +30,9 @@ export function verifyPassword(password: string, storedHash: string): boolean {
   return crypto.timingSafeEqual(derived, storedBuf);
 }
 
-export type UserRole =
-  | 'customer'
-  | 'super_admin'
-  | 'admin'
-  | 'tech_support'
-  | 'billing'
-  | 'support_agent';
-
-export function isAdminRole(role?: UserRole): boolean {
-  return Boolean(role && role !== 'customer');
-}
+// Re-export shared types and functions
+export type { UserRole };
+export const isAdminRole = sharedIsAdminRole;
 
 export interface SessionPayload {
   userId: string;

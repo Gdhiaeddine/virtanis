@@ -50,7 +50,7 @@ export default function SecuritySettingsPage() {
   if (!data) return null;
 
   return (
-    <div className="space-y-6 max-w-4xl">
+    <div className="space-y-6">
       <PageHeader
         title="Security Settings"
         subtitle="Manage your password, two-factor authentication, active sessions, and security log."
