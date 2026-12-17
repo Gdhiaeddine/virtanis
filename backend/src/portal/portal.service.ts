@@ -1,17 +1,19 @@
 ﻿import crypto from 'node:crypto';
-import { HttpException, Injectable } from '@nestjs/common';
+import { HttpException, Inject, Injectable } from '@nestjs/common';
 import type { SessionPayload } from '../auth/session.js';
 import {
   sendPaymentReceiptEmail,
   sendTicketNotificationEmail,
 } from '../lib/mailer.js';
+import type { IDnsProvider } from '../lib/providers/dns-provider.interface.js';
+import type { IHostingPanel } from '../lib/providers/hosting-panel.interface.js';
+import type { IVpsHypervisor } from '../lib/providers/vps-hypervisor.interface.js';
 import {
-  issuePanelSsl,
-  syncPanelDatabase,
-  syncPanelMailbox,
-} from '../lib/providers/hosting-panel.js';
-import { syncDnsRecordToProvider } from '../lib/providers/dns-provider.js';
-import { executeVpsPower } from '../lib/providers/vps-hypervisor.js';
+  DNS_PROVIDER,
+  HOSTING_PANEL,
+  VPS_HYPERVISOR,
+} from '../lib/providers/providers.module.js';
+import { PrismaService } from '../prisma/prisma.service.js';
 import type { ActionPayload } from './portal.dto.js';
 import {
   addActivity,
@@ -22,7 +24,37 @@ import { PortalRepository } from './portal.repository.js';
 
 @Injectable()
 export class PortalService {
-  constructor(private readonly portalRepository: PortalRepository) {}
+  constructor(
+    private readonly portalRepository: PortalRepository,
+    @Inject(DNS_PROVIDER) private readonly dnsProvider: IDnsProvider,
+    @Inject(HOSTING_PANEL) private readonly hostingPanel: IHostingPanel,
+    @Inject(VPS_HYPERVISOR) private readonly vpsHypervisor: IVpsHypervisor,
+    private readonly prisma: PrismaService,
+  ) {}
+
+  private async getHostingProviderId(): Promise<number> {
+    const providers = await this.prisma.orm.HostingProvider.where({
+      connectionStatus: 'Online',
+    }).all();
+    const hostingProviders = providers.filter(p => p.type === 'Web Hosting Panel' || p.type === 'Shared Web');
+    return hostingProviders[0]?.id ?? 1;
+  }
+
+  private async getVpsProviderId(): Promise<number> {
+    const providers = await this.prisma.orm.HostingProvider.where({
+      connectionStatus: 'Online',
+    }).all();
+    const vpsProviders = providers.filter(p => p.type === 'KVM / Cloud' || p.type === 'VPS');
+    return vpsProviders[0]?.id ?? 1;
+  }
+
+  private async getDnsProviderId(): Promise<number> {
+    const providers = await this.prisma.orm.HostingProvider.where({
+      connectionStatus: 'Online',
+    }).all();
+    const dnsProviders = providers.filter(p => p.type === 'Domain Registrar' || p.type === 'DNS');
+    return dnsProviders[0]?.id ?? 1;
+  }
 
   getSnapshot(session: SessionPayload) {
     return this.portalRepository.getSnapshot(
@@ -163,8 +195,8 @@ export class PortalService {
               if (!dom) throw new Error('Domain not found');
               const err = validateDnsRecordInput(body);
               if (err) throw new Error(err);
-              await syncDnsRecordToProvider({
-                action: 'upsert',
+              const dnsProviderId = await this.getDnsProviderId();
+              await this.dnsProvider.upsertRecord(dnsProviderId, {
                 domainName: dom.name,
                 type: body.type,
                 name: body.name.trim(),
@@ -220,8 +252,8 @@ export class PortalService {
                 (r) => r.id === body.recordId && r.userId === session.userId,
               );
               if (!rec) throw new Error('DNS record not found');
-              await syncDnsRecordToProvider({
-                action: 'delete',
+              const dnsProviderId = await this.getDnsProviderId();
+              await this.dnsProvider.deleteRecord(dnsProviderId, {
                 domainName: rec.domainName,
                 type: rec.type,
                 name: rec.name,
@@ -281,7 +313,8 @@ export class PortalService {
               if (snap.mailboxes.some((m) => m.address === address)) {
                 throw new Error('Mailbox already exists');
               }
-              await syncPanelMailbox({
+              const hostingProviderId = await this.getHostingProviderId();
+              await this.hostingPanel.syncMailbox(hostingProviderId, {
                 action: 'create',
                 username: h.username,
                 domain: h.primaryDomain,
@@ -355,7 +388,8 @@ export class PortalService {
               if (!clean) throw new Error('Invalid database name');
               const dbName = `${h.username}_${clean}`;
               const dbUser = `${h.username}_u${Math.floor(10 + Math.random() * 89)}`;
-              await syncPanelDatabase({
+              const hostingProviderId = await this.getHostingProviderId();
+              await this.hostingPanel.syncDatabase(hostingProviderId, {
                 action: 'create',
                 username: h.username,
                 dbName,
@@ -420,7 +454,9 @@ export class PortalService {
               const matchedHosting = snap.hosting.find(
                 (h) => h.id === body.hostingId,
               );
-              await issuePanelSsl(
+              const hostingProviderId = await this.getHostingProviderId();
+              await this.hostingPanel.issueSsl(
+                hostingProviderId,
                 matchedHosting?.username ?? 'virtanis',
                 cleanDomain,
               );
@@ -491,7 +527,12 @@ export class PortalService {
                 (v) => v.id === body.vpsId && v.userId === session.userId,
               );
               if (!server) throw new Error('VPS not found');
-              await executeVpsPower(server.id, body.command);
+              const vpsProviderId = await this.getVpsProviderId();
+              await this.vpsHypervisor.executePower(
+                vpsProviderId,
+                server.id,
+                body.command,
+              );
               if (body.command === 'start') server.powerState = 'Running';
               if (body.command === 'stop') server.powerState = 'Stopped';
               if (body.command === 'restart') server.powerState = 'Running';

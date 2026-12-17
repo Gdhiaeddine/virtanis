@@ -18,15 +18,15 @@ export interface IVpsHypervisor {
   readonly providerName: 'proxmox' | 'sandbox';
   readonly isConfigured: boolean;
 
-  provisionInstance(input: {
+  provisionInstance(providerId: number, input: {
     planId: string;
     hostname: string;
     os?: string;
   }): Promise<ProvisionedVpsResult>;
 
-  executePower(vpsId: string, command: 'start' | 'stop' | 'restart' | 'reinstall'): Promise<void>;
+  executePower(providerId: number, vpsId: string, command: 'start' | 'stop' | 'restart' | 'reinstall'): Promise<void>;
 
-  generateConsoleUrl(vpsId: string, publicIp: string): string;
+  generateConsoleUrl(providerId: number, vpsId: string, publicIp: string): Promise<string>;
 }
 
 /** Sandbox implementation for local development */
@@ -34,8 +34,7 @@ export class SandboxVpsHypervisor implements IVpsHypervisor {
   readonly providerName = 'sandbox' as const;
   readonly isConfigured = false;
 
-  async provisionInstance(input: { planId: string; hostname: string; os?: string }): Promise<ProvisionedVpsResult> {
-    console.log('[Sandbox VPS] provisionInstance:', input);
+  async provisionInstance(providerId: number, input: { planId: string; hostname: string; os?: string }): Promise<ProvisionedVpsResult> {
     const plan = VPS_PLANS.find((p) => p.id === input.planId) ?? VPS_PLANS[0];
     const vmNum = Math.floor(200 + Math.random() * 700);
 
@@ -53,11 +52,10 @@ export class SandboxVpsHypervisor implements IVpsHypervisor {
     };
   }
 
-  async executePower(): Promise<void> {
-    console.log('[Sandbox VPS] executePower called');
+  async executePower(providerId: number): Promise<void> {
   }
 
-  generateConsoleUrl(vpsId: string, publicIp: string): string {
+  async generateConsoleUrl(providerId: number, vpsId: string, publicIp: string): Promise<string> {
     return `https://console.virtanis.net/novnc?vm=${encodeURIComponent(vpsId)}&ip=${encodeURIComponent(publicIp)}&sandbox=true`;
   }
 }
@@ -109,7 +107,7 @@ export class ProxmoxHypervisor implements IVpsHypervisor {
     return res.json();
   }
 
-  async provisionInstance(input: { planId: string; hostname: string; os?: string }): Promise<ProvisionedVpsResult> {
+  async provisionInstance(providerId: number, input: { planId: string; hostname: string; os?: string }): Promise<ProvisionedVpsResult> {
     const plan = VPS_PLANS.find((p) => p.id === input.planId) ?? VPS_PLANS[0];
     const vmNum = Math.floor(200 + Math.random() * 700);
 
@@ -137,7 +135,7 @@ export class ProxmoxHypervisor implements IVpsHypervisor {
     };
   }
 
-  async executePower(vpsId: string, command: 'start' | 'stop' | 'restart' | 'reinstall'): Promise<void> {
+  async executePower(providerId: number, vpsId: string, command: 'start' | 'stop' | 'restart' | 'reinstall'): Promise<void> {
     const map: Record<string, string> = {
       start: 'start',
       stop: 'shutdown',
@@ -152,7 +150,7 @@ export class ProxmoxHypervisor implements IVpsHypervisor {
     }
   }
 
-  generateConsoleUrl(vpsId: string, publicIp: string): string {
+  async generateConsoleUrl(providerId: number, vpsId: string, publicIp: string): Promise<string> {
     const token = crypto.randomBytes(12).toString('hex');
     const base = process.env.PROXMOX_PUBLIC_CONSOLE_URL?.trim() || 'https://console.virtanis.net/novnc';
     return `${base}?vm=${encodeURIComponent(vpsId)}&ip=${encodeURIComponent(publicIp)}&ticket=${token}`;

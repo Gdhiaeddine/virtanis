@@ -3,6 +3,7 @@ import { Queue, Worker, Job } from 'bullmq';
 import { InjectQueue } from '@nestjs/bullmq';
 
 import { QUEUE_NAMES, type BackupVerificationJob } from '../queue.types.js';
+import { errorMessageForLog } from '../../common/log-sanitizer.js';
 import { PortalRepository } from '../../portal/portal.repository.js';
 import { createRedisConnection } from '../redis.connection.js';
 import { DeadLetterProcessor } from './dead-letter.processor.js';
@@ -57,7 +58,7 @@ export class BackupVerificationProcessor {
     worker.on('failed', async (job: Job<BackupVerificationJob> | undefined, error: Error) => {
       if (job && job.attemptsMade >= (job.opts.attempts ?? 3)) {
         this.logger.error(
-          `Job ${job.id} failed permanently after ${job.attemptsMade} attempts: ${error.message}`,
+          `Job ${job.id} failed permanently after ${job.attemptsMade} attempts: ${errorMessageForLog(error)}`,
         );
         await this.deadLetterProcessor.moveToDeadLetter(
           QUEUE_NAMES.BACKUP_VERIFICATION,

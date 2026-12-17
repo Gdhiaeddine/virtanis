@@ -1,0 +1,113 @@
+[
+  {
+    "id": "recreateTable.AuditLogEntry",
+    "label": "Recreate table AuditLogEntry",
+    "summary": "Recreates table AuditLogEntry to apply schema changes: database/AuditLogEntry/column:hash",
+    "operationClass": "widening",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "AuditLogEntry"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"AuditLogEntry\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "AuditLogEntry"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"AuditLogEntry\""
+        }
+      },
+      {
+        "description": "ensure temp table \"_prisma_new_AuditLogEntry\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "_prisma_new_AuditLogEntry"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "temp table \"_prisma_new_AuditLogEntry\""
+        }
+      },
+      {
+        "description": "ensure table \"AuditLogEntry\" has exactly the columns the rebuild copies or leaves out (action, createdAt, details, hash, id, ipAddress, prevHash, resource, result, staffId, staffName, timestamp)",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('AuditLogEntry')) = 12 AND (SELECT COUNT(*) FROM pragma_table_info('AuditLogEntry') WHERE name IN ('action', 'createdAt', 'details', 'hash', 'id', 'ipAddress', 'prevHash', 'resource', 'result', 'staffId', 'staffName', 'timestamp')) = 12"
+      }
+    ],
+    "execute": [
+      {
+        "description": "create new table \"_prisma_new_AuditLogEntry\" with desired schema",
+        "sql": "CREATE TABLE \"_prisma_new_AuditLogEntry\" (\n  \"action\" TEXT NOT NULL,\n  \"createdAt\" TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL,\n  \"details\" TEXT,\n  \"hash\" TEXT,\n  \"id\" INTEGER PRIMARY KEY AUTOINCREMENT,\n  \"ipAddress\" TEXT NOT NULL,\n  \"prevHash\" TEXT,\n  \"resource\" TEXT NOT NULL,\n  \"result\" TEXT NOT NULL,\n  \"staffId\" INTEGER,\n  \"staffName\" TEXT NOT NULL,\n  \"timestamp\" TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL,\n  FOREIGN KEY (\"staffId\") REFERENCES \"StaffMember\" (\"id\") ON DELETE SET NULL\n)"
+      },
+      {
+        "description": "copy data from \"AuditLogEntry\" to \"_prisma_new_AuditLogEntry\"",
+        "sql": "INSERT INTO \"_prisma_new_AuditLogEntry\" (\"action\", \"createdAt\", \"details\", \"hash\", \"id\", \"ipAddress\", \"prevHash\", \"resource\", \"result\", \"staffId\", \"staffName\", \"timestamp\") SELECT \"action\", \"createdAt\", \"details\", \"hash\", \"id\", \"ipAddress\", \"prevHash\", \"resource\", \"result\", \"staffId\", \"staffName\", \"timestamp\" FROM \"AuditLogEntry\""
+      },
+      {
+        "description": "drop old table \"AuditLogEntry\"",
+        "sql": "DROP TABLE \"AuditLogEntry\""
+      },
+      {
+        "description": "rename \"_prisma_new_AuditLogEntry\" to \"AuditLogEntry\"",
+        "sql": "ALTER TABLE \"_prisma_new_AuditLogEntry\" RENAME TO \"AuditLogEntry\""
+      },
+      {
+        "description": "recreate index \"AuditLogEntry_action_idx_cd0d2116\" on \"AuditLogEntry\"",
+        "sql": "CREATE INDEX \"AuditLogEntry_action_idx_cd0d2116\" ON \"AuditLogEntry\" (\"action\")"
+      },
+      {
+        "description": "recreate index \"AuditLogEntry_staffId_idx_ce92c64e\" on \"AuditLogEntry\"",
+        "sql": "CREATE INDEX \"AuditLogEntry_staffId_idx_ce92c64e\" ON \"AuditLogEntry\" (\"staffId\")"
+      },
+      {
+        "description": "recreate index \"AuditLogEntry_staffName_idx_a0880cee\" on \"AuditLogEntry\"",
+        "sql": "CREATE INDEX \"AuditLogEntry_staffName_idx_a0880cee\" ON \"AuditLogEntry\" (\"staffName\")"
+      },
+      {
+        "description": "recreate index \"AuditLogEntry_timestamp_idx_a2429bb8\" on \"AuditLogEntry\"",
+        "sql": "CREATE INDEX \"AuditLogEntry_timestamp_idx_a2429bb8\" ON \"AuditLogEntry\" (\"timestamp\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"AuditLogEntry\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "AuditLogEntry"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"AuditLogEntry\""
+        }
+      },
+      {
+        "description": "verify temp table \"_prisma_new_AuditLogEntry\" is gone",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "_prisma_new_AuditLogEntry"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "temp table \"_prisma_new_AuditLogEntry\""
+        }
+      },
+      {
+        "description": "verify \"AuditLogEntry\" is stored as the rebuilt table",
+        "sql": "SELECT (SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'AuditLogEntry') = 'CREATE TABLE \"AuditLogEntry\" (\n  \"action\" TEXT NOT NULL,\n  \"createdAt\" TEXT DEFAULT (strftime(''%Y-%m-%dT%H:%M:%fZ'',''now'')) NOT NULL,\n  \"details\" TEXT,\n  \"hash\" TEXT,\n  \"id\" INTEGER PRIMARY KEY AUTOINCREMENT,\n  \"ipAddress\" TEXT NOT NULL,\n  \"prevHash\" TEXT,\n  \"resource\" TEXT NOT NULL,\n  \"result\" TEXT NOT NULL,\n  \"staffId\" INTEGER,\n  \"staffName\" TEXT NOT NULL,\n  \"timestamp\" TEXT DEFAULT (strftime(''%Y-%m-%dT%H:%M:%fZ'',''now'')) NOT NULL,\n  FOREIGN KEY (\"staffId\") REFERENCES \"StaffMember\" (\"id\") ON DELETE SET NULL\n)'"
+      },
+      {
+        "description": "verify \"hash\" nullability on \"AuditLogEntry\"",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('AuditLogEntry') WHERE name = 'hash' AND \"notnull\" = 0"
+      }
+    ]
+  }
+]

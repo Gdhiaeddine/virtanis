@@ -5,6 +5,7 @@ import {
   HealthCheckService,
 } from '@nestjs/terminus';
 import { Public } from '../auth/public.decorator.js';
+import { Throttle } from '@nestjs/throttler';
 import { DatabaseHealthIndicator } from './indicators/database.health.js';
 import { RedisHealthIndicator } from './indicators/redis.health.js';
 import { WorkerHealthIndicator } from './indicators/worker.health.js';
@@ -15,6 +16,7 @@ import { ProvidersHealthIndicator } from './indicators/providers.health.js';
  * guards still run, they just skip authentication for these paths.
  */
 @Public()
+@Throttle({ short: { limit: 100, ttl: 60000 } }) // 100 requests per minute per IP
 @Controller('health')
 export class HealthController {
   constructor(

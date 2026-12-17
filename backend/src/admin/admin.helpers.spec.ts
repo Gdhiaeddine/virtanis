@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canPerformAdminAction } from './admin.helpers.js';
+import { canPerformAdminAction, requiresMfaForAction } from './admin.helpers.js';
 import type { UserRole } from '../auth/session.js';
 
 describe('canPerformAdminAction - RBAC matrix', () => {
@@ -136,5 +136,45 @@ describe('canPerformAdminAction - RBAC matrix', () => {
     // tech_support can do domain.* but not domainx.*
     expect(canPerformAdminAction('tech_support', 'domain.renew')).toBe(true);
     expect(canPerformAdminAction('tech_support', 'domainx.renew')).toBe(false);
+  });
+});
+
+describe('requiresMfaForAction - sensitive operations', () => {
+  it.each([
+    'payment.approve',
+    'payment.reject',
+    'refund.process',
+    'invoice.create',
+    'invoice.markPaid',
+    'order.create',
+    'order.retryProvision',
+    'customer.toggleStatus',
+    'service.toggleStatus',
+    'email.toggleStatus',
+    'domain.toggleLock',
+    'domain.renew',
+    'vps.power',
+    'backup.restore',
+    'server.toggleMaintenance',
+    'job.retry',
+    'task.runNow',
+    'staff.create',
+    'settings.save',
+  ])('requires MFA for %s', (action) => {
+    expect(requiresMfaForAction(action)).toBe(true);
+  });
+
+  it.each([
+    'customer.create',
+    'customer.addNote',
+    'group.create',
+    'ticket.reply',
+    'ticket.setStatus',
+    'kb.create',
+    'product.toggle',
+    'provider.test',
+    'unknown.action',
+  ])('does not require step-up MFA for %s', (action) => {
+    expect(requiresMfaForAction(action)).toBe(false);
   });
 });

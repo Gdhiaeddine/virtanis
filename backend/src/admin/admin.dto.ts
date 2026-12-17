@@ -1,6 +1,6 @@
 ﻿import type { UserRole } from '../auth/session.js';
 
-export type AdminAction =
+type AdminActionPayload =
   | {
       action: 'customer.create';
       name: string;
@@ -112,3 +112,9 @@ export type AdminAction =
       gracePeriodDays: number;
       maintenanceMode: boolean;
     };
+
+/**
+ * Every admin action may carry a fresh TOTP code for step-up verification
+ * on sensitive operations.
+ */
+export type AdminAction = AdminActionPayload & { totpCode?: string };

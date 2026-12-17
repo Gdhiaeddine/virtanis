@@ -14,7 +14,13 @@ import {
   verifyPassword,
   verifySessionToken,
 } from './session.js';
-import { decryptTotpSecret, verifyTotpCode } from './totp.js';
+import {
+  buildOtpAuthUri,
+  decryptTotpSecret,
+  encryptTotpSecret,
+  generateTotpSecret,
+  verifyTotpCode,
+} from './totp.js';
 import { toPublicUser, type PublicUser } from '../users/users.dto.js';
 import { UsersRepository } from '../users/users.repository.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -24,6 +30,7 @@ import {
   sendPasswordResetEmail,
 } from '../lib/mailer.js';
 import type { LoginDto, RegisterDto } from './auth.dto.js';
+import { computeAuditHash, getPrevAuditHash } from '../admin/audit-hash.js';
 
 const EMAIL_VERIFICATION_TTL_HOURS = 24;
 const PASSWORD_RESET_TTL_HOURS = 1;
@@ -62,6 +69,42 @@ export class AuthService {
     private readonly prisma: PrismaService,
   ) {}
 
+  private async logStaffAuthEvent(
+    staffId: number,
+    staffName: string,
+    action: string,
+    ipAddress: string,
+    result: 'Success' | 'Denied' | 'Failed',
+    details?: Record<string, unknown>,
+  ): Promise<void> {
+    const timestamp = Temporal.Now.instant().toString();
+    const prevHash = await getPrevAuditHash(this.prisma);
+    const hash = computeAuditHash({
+      id: '0', // placeholder, will be assigned by DB
+      timestamp,
+      staffId,
+      staffName,
+      action,
+      resource: 'Staff Authentication',
+      ipAddress,
+      result,
+      details,
+    }, prevHash);
+
+    await this.prisma.orm.AuditLogEntry.create({
+      staffId,
+      staffName,
+      action,
+      resource: 'Staff Authentication',
+      ipAddress,
+      result,
+      details: (details ?? null) as any,
+      timestamp: Temporal.Now.instant(),
+      prevHash,
+      hash,
+    });
+  }
+
   async login(
     body: (LoginDto & { totpCode?: string }) | undefined,
     meta?: { userAgent?: string; ipAddress?: string },
@@ -83,6 +126,14 @@ export class AuthService {
 
       // Verify password using scrypt (same as customer auth)
       if (!verifyPassword(password, staff.passwordHash)) {
+        await this.logStaffAuthEvent(
+          staff.id,
+          staff.name,
+          'Staff Login',
+          meta?.ipAddress || '0.0.0.0',
+          'Failed',
+          { reason: 'invalid_password' },
+        );
         throw new UnauthorizedException('Invalid email or password.');
       }
 
@@ -90,10 +141,22 @@ export class AuthService {
       const settings = await this.prisma.orm.AdminSetting.where({ id: 1 }).first();
       const requireAdminMfa = settings?.requireAdminMfa ?? true;
 
-      // Optional Two-Factor Authentication (TOTP) challenge for staff
-      if (requireAdminMfa && staff.mfaEnabled) {
+      // TOTP challenge for staff with an enrolled authenticator
+      if (
+        requireAdminMfa &&
+        staff.mfaEnabled &&
+        staff.totpSecretEncrypted
+      ) {
         const totpCode = body?.totpCode?.trim();
         if (!totpCode) {
+          await this.logStaffAuthEvent(
+            staff.id,
+            staff.name,
+            'Staff Login',
+            meta?.ipAddress || '0.0.0.0',
+            'Denied',
+            { reason: 'mfa_code_missing' },
+          );
           return {
             token: null,
             response: {
@@ -103,15 +166,20 @@ export class AuthService {
             },
           };
         }
-        // Staff TOTP secret stored in StaffMember.notifications JSON or separate field
-        // For now, check if there's an encrypted secret in a staff-specific field
-        // We'll need to add a totpSecretEncrypted field to StaffMember model
-        const encryptedSecret = (staff as any).totpSecretEncrypted ?? null;
-        if (encryptedSecret) {
-          const secret = decryptTotpSecret(encryptedSecret, getAuthSecret());
-          if (!secret || !verifyTotpCode(secret, totpCode)) {
-            throw new UnauthorizedException('Invalid two-factor authentication code.');
-          }
+        const secret = decryptTotpSecret(
+          staff.totpSecretEncrypted,
+          getAuthSecret(),
+        );
+        if (!secret || !verifyTotpCode(secret, totpCode)) {
+          await this.logStaffAuthEvent(
+            staff.id,
+            staff.name,
+            'Staff Login',
+            meta?.ipAddress || '0.0.0.0',
+            'Failed',
+            { reason: 'mfa_code_invalid' },
+          );
+          throw new UnauthorizedException('Invalid two-factor authentication code.');
         }
       }
 
@@ -136,6 +204,15 @@ export class AuthService {
       await this.prisma.orm.StaffMember.where({ id: staff.id }).update({
         lastLoginAt: now,
       });
+
+      await this.logStaffAuthEvent(
+        staff.id,
+        staff.name,
+        'Staff Login',
+        meta?.ipAddress || '0.0.0.0',
+        'Success',
+        { mfaUsed: Boolean(staff.totpSecretEncrypted) },
+      );
 
       const token = createSessionToken(String(staff.id), staff.email, staff.role, sessionId);
       return {
@@ -409,12 +486,179 @@ export class AuthService {
     return { ok: true, message: 'Password reset successfully. You can now sign in with your new password.' };
   }
 
-  async logout(token: string | undefined): Promise<void> {
+  private async requireStaffSession(token: string | undefined) {
+    const session = verifySessionToken(token);
+    if (!session || !session.role || session.role === 'customer') {
+      throw new UnauthorizedException('Staff authentication required.');
+    }
+
+    const staffId = Number(session.userId);
+    const staff = Number.isFinite(staffId)
+      ? await this.prisma.orm.StaffMember.where({ id: staffId }).first()
+      : await this.prisma.orm.StaffMember.where({
+          email: session.email.toLowerCase(),
+        }).first();
+
+    if (!staff || staff.status !== 'Active') {
+      throw new UnauthorizedException('Staff account is unavailable.');
+    }
+
+    if (session.sessionId) {
+      const dbSession = await this.prisma.orm.StaffSession.where({
+        id: session.sessionId,
+      }).first();
+      if (!dbSession || dbSession.staffId !== staff.id) {
+        throw new UnauthorizedException('Session has been revoked.');
+      }
+      const now = Temporal.Now.instant();
+      if (dbSession.expiresAt && Temporal.Instant.compare(now, dbSession.expiresAt) >= 0) {
+        await this.prisma.orm.StaffSession.where({ id: dbSession.id })
+          .delete()
+          .catch(() => {});
+        throw new UnauthorizedException('Session has expired.');
+      }
+    }
+
+    return staff;
+  }
+
+  async staffMfaStatus(token: string | undefined) {
+    const staff = await this.requireStaffSession(token);
+    return {
+      mfaEnabled: Boolean(staff.mfaEnabled),
+      mfaConfigured: Boolean(staff.totpSecretEncrypted),
+      pendingSetup: Boolean(staff.totpPendingEncrypted),
+    };
+  }
+
+  async staffMfaSetup(token: string | undefined, ipAddress: string) {
+    const staff = await this.requireStaffSession(token);
+    const secret = generateTotpSecret();
+    const encrypted = encryptTotpSecret(secret, getAuthSecret());
+    await this.prisma.orm.StaffMember.where({ id: staff.id }).update({
+      totpPendingEncrypted: encrypted,
+    });
+    await this.logStaffAuthEvent(
+      staff.id,
+      staff.name,
+      'MFA Setup Initiated',
+      ipAddress,
+      'Success',
+      {},
+    );
+    return {
+      secret,
+      otpauthUrl: buildOtpAuthUri(secret, staff.email, 'Virtanis Admin'),
+    };
+  }
+
+  async staffMfaEnable(token: string | undefined, code: string | undefined, ipAddress: string) {
+    const staff = await this.requireStaffSession(token);
+    const normalized = (code ?? '').trim();
+    if (!normalized) {
+      throw new BadRequestException('Authentication code is required.');
+    }
+    if (!staff.totpPendingEncrypted) {
+      throw new BadRequestException(
+        'No pending MFA setup found. Start setup first.',
+      );
+    }
+    const secret = decryptTotpSecret(staff.totpPendingEncrypted, getAuthSecret());
+    if (!secret || !verifyTotpCode(secret, normalized)) {
+      await this.logStaffAuthEvent(
+        staff.id,
+        staff.name,
+        'MFA Enable',
+        ipAddress,
+        'Failed',
+        { reason: 'invalid_code' },
+      );
+      throw new UnauthorizedException(
+        'Invalid multi-factor authentication code.',
+      );
+    }
+    await this.prisma.orm.StaffMember.where({ id: staff.id }).update({
+      totpSecretEncrypted: staff.totpPendingEncrypted,
+      totpPendingEncrypted: null,
+      mfaEnabled: true,
+    });
+    await this.logStaffAuthEvent(
+      staff.id,
+      staff.name,
+      'MFA Enabled',
+      ipAddress,
+      'Success',
+      {},
+    );
+    return { ok: true, mfaEnabled: true, mfaConfigured: true };
+  }
+
+  async staffMfaDisable(token: string | undefined, code: string | undefined, ipAddress: string) {
+    const staff = await this.requireStaffSession(token);
+    const settings = await this.prisma.orm.AdminSetting.where({ id: 1 }).first();
+    if ((settings?.requireAdminMfa ?? true) && staff.totpSecretEncrypted) {
+      throw new ForbiddenException(
+        'MFA is required by administrator security policy and cannot be disabled.',
+      );
+    }
+    if (staff.totpSecretEncrypted) {
+      const normalized = (code ?? '').trim();
+      if (!normalized) {
+        throw new BadRequestException('Authentication code is required.');
+      }
+      const secret = decryptTotpSecret(
+        staff.totpSecretEncrypted,
+        getAuthSecret(),
+      );
+      if (!secret || !verifyTotpCode(secret, normalized)) {
+        await this.logStaffAuthEvent(
+          staff.id,
+          staff.name,
+          'MFA Disable',
+          ipAddress,
+          'Failed',
+          { reason: 'invalid_code' },
+        );
+        throw new UnauthorizedException(
+          'Invalid multi-factor authentication code.',
+        );
+      }
+    }
+    await this.prisma.orm.StaffMember.where({ id: staff.id }).update({
+      totpSecretEncrypted: null,
+      totpPendingEncrypted: null,
+      mfaEnabled: false,
+    });
+    await this.logStaffAuthEvent(
+      staff.id,
+      staff.name,
+      'MFA Disabled',
+      ipAddress,
+      'Success',
+      {},
+    );
+    return { ok: true, mfaEnabled: false, mfaConfigured: false };
+  }
+
+  async logout(token: string | undefined, ipAddress: string): Promise<void> {
     const session = verifySessionToken(token);
     if (!session?.sessionId) return;
 
     const isStaff = session.role && session.role !== 'customer';
     if (isStaff) {
+      const staff = await this.prisma.orm.StaffMember.where({
+        id: Number(session.userId),
+      }).first();
+      if (staff) {
+        await this.logStaffAuthEvent(
+          staff.id,
+          staff.name,
+          'Staff Logout',
+          ipAddress,
+          'Success',
+          {},
+        );
+      }
       await this.prisma.orm.StaffSession.where({ id: session.sessionId })
         .delete()
         .catch(() => {});

@@ -1,31 +1,60 @@
 import type { DnsRecordType } from '../../portal/portal.types.js';
+import { ProviderCredentialService } from './provider-credential.service.js';
 
-function getDnsConfig() {
+export type DnsProviderKind = 'powerdns' | 'cloudflare' | 'sandbox';
+
+interface DnsConfig {
+  provider: DnsProviderKind;
+  apiUrl: string;
+  apiToken: string;
+}
+
+async function getDnsConfig(
+  credentialService: ProviderCredentialService,
+  providerId: number,
+): Promise<DnsConfig> {
+  // Try to get credentials from database first
+  const creds = await credentialService.getAllDecrypted(providerId);
+
+  if (creds.api_url && creds.api_token) {
+    return {
+      provider: (creds.provider_type as DnsProviderKind) ?? 'sandbox',
+      apiUrl: creds.api_url,
+      apiToken: creds.api_token,
+    };
+  }
+
+  // Fallback to environment variables (for backward compatibility)
   const provider = (process.env.DNS_PROVIDER ?? '').toLowerCase();
   const apiUrl = process.env.DNS_API_URL?.trim() ?? '';
   const apiToken = process.env.DNS_API_TOKEN?.trim() ?? '';
+
   return {
     provider:
       apiUrl &&
       apiToken &&
       (provider === 'powerdns' || provider === 'cloudflare')
-        ? (provider as 'powerdns' | 'cloudflare')
-        : ('sandbox' as const),
+        ? (provider as DnsProviderKind)
+        : 'sandbox',
     apiUrl,
     apiToken,
   };
 }
 
-export async function syncDnsRecordToProvider(input: {
-  action: 'upsert' | 'delete';
-  domainName: string;
-  type: DnsRecordType;
-  name: string;
-  value: string;
-  ttl: number;
-  priority?: number;
-}): Promise<void> {
-  const cfg = getDnsConfig();
+export async function syncDnsRecordToProvider(
+  credentialService: ProviderCredentialService,
+  providerId: number,
+  input: {
+    action: 'upsert' | 'delete';
+    domainName: string;
+    type: DnsRecordType;
+    name: string;
+    value: string;
+    ttl: number;
+    priority?: number;
+  },
+): Promise<void> {
+  const cfg = await getDnsConfig(credentialService, providerId);
   if (cfg.provider === 'sandbox') return;
 
   if (cfg.provider === 'powerdns') {

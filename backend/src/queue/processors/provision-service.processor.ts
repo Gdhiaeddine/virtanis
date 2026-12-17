@@ -3,6 +3,7 @@ import { Queue, Worker, Job } from 'bullmq';
 import { InjectQueue } from '@nestjs/bullmq';
 
 import { QUEUE_NAMES, type ProvisionServiceJob } from '../queue.types.js';
+import { errorMessageForLog } from '../../common/log-sanitizer.js';
 import { ProvisionService } from '../../provision/provision.service.js';
 import { createRedisConnection } from '../redis.connection.js';
 import { DeadLetterProcessor } from './dead-letter.processor.js';
@@ -51,7 +52,7 @@ export class ProvisionServiceProcessor {
     worker.on('failed', async (job: Job<ProvisionServiceJob> | undefined, error: Error) => {
       if (job && job.attemptsMade >= (job.opts.attempts ?? 5)) {
         this.logger.error(
-          `Job ${job.id} failed permanently after ${job.attemptsMade} attempts: ${error.message}`,
+          `Job ${job.id} failed permanently after ${job.attemptsMade} attempts: ${errorMessageForLog(error)}`,
         );
         await this.deadLetterProcessor.moveToDeadLetter(
           QUEUE_NAMES.PROVISION_SERVICES,

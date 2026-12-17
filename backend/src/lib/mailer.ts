@@ -1,3 +1,9 @@
+import {
+  formatErrorForLog,
+  redactSecrets,
+  sanitizeLogValue,
+} from '../common/log-sanitizer.js';
+
 const BREVO_API_URL = 'https://api.brevo.com/v3/smtp/email';
 
 const FROM_EMAIL =
@@ -66,7 +72,7 @@ export async function sendEmailSafe(params: {
 
     const responseText = await response.text();
     console.log('[Brevo] Response status:', response.status);
-    console.log('[Brevo] Response body:', responseText);
+    console.log('[Brevo] Response body:', redactSecrets(responseText));
 
     if (!response.ok) {
       let error;
@@ -75,7 +81,7 @@ export async function sendEmailSafe(params: {
       } catch {
         error = responseText;
       }
-      console.error('Brevo delivery error:', response.status, error);
+      console.error('Brevo delivery error:', response.status, sanitizeLogValue(error));
       
       // Common Brevo errors
       if (response.status === 401) {
@@ -89,7 +95,7 @@ export async function sendEmailSafe(params: {
       console.log('[Brevo] Email sent successfully!');
     }
   } catch (err) {
-    console.error('Brevo delivery error:', err);
+    console.error('Brevo delivery error:', formatErrorForLog(err));
   }
 }
 

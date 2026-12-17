@@ -4478,6 +4478,13 @@
                   "kind": "scalar"
                 }
               },
+              "hash": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
               "id": {
                 "nullable": false,
                 "type": {
@@ -4487,6 +4494,13 @@
               },
               "ipAddress": {
                 "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "prevHash": {
+                "nullable": true,
                 "type": {
                   "codecId": "sqlite/text@1",
                   "kind": "scalar"
@@ -4557,11 +4571,17 @@
                 "details": {
                   "column": "details"
                 },
+                "hash": {
+                  "column": "hash"
+                },
                 "id": {
                   "column": "id"
                 },
                 "ipAddress": {
                   "column": "ipAddress"
+                },
+                "prevHash": {
+                  "column": "prevHash"
                 },
                 "resource": {
                   "column": "resource"
@@ -13562,6 +13582,13 @@
                   "kind": "scalar"
                 }
               },
+              "totpPendingEncrypted": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
               "totpSecretEncrypted": {
                 "nullable": true,
                 "type": {
@@ -13684,6 +13711,9 @@
                 },
                 "status": {
                   "column": "status"
+                },
+                "totpPendingEncrypted": {
+                  "column": "totpPendingEncrypted"
                 },
                 "totpSecretEncrypted": {
                   "column": "totpSecretEncrypted"
@@ -18728,6 +18758,11 @@
                   "dataType": "sqlite/json",
                   "nullable": true
                 },
+                "hash": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true
+                },
                 "id": {
                   "codecId": "sqlite/integer@1",
                   "dataType": "sqlite/integer",
@@ -18741,6 +18776,11 @@
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
                   "nullable": false
+                },
+                "prevHash": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true
                 },
                 "resource": {
                   "codecId": "sqlite/text@1",
@@ -26398,6 +26438,11 @@
                   },
                   "nullable": false
                 },
+                "totpPendingEncrypted": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true
+                },
                 "totpSecretEncrypted": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
@@ -29091,7 +29136,7 @@
         "id": "__unbound__"
       }
     },
-    "storageHash": "76c62106e2df6167db87c0e7b3fbceafb83fcb409ded2649ee129b682cee9ab1"
+    "storageHash": "c8cce042f23ebfbdda293da2df6f33fea160ba5d9961f89abc2ce312d3a916c3"
   },
   "execution": {
     "executionHash": "b76198ebbfb6d32f89af640170021191f884f712b893a90e235b58a2ebd040fc",

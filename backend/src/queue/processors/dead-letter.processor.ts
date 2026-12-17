@@ -3,6 +3,10 @@ import { Queue, Worker, Job } from 'bullmq';
 import { InjectQueue } from '@nestjs/bullmq';
 
 import { QUEUE_NAMES, type DeadLetterJob, type QueueName } from '../queue.types.js';
+import {
+  errorMessageForLog,
+  redactSecrets,
+} from '../../common/log-sanitizer.js';
 import { createRedisConnection } from '../redis.connection.js';
 
 interface PrimaryQueueConfig {
@@ -77,10 +81,10 @@ export class DeadLetterProcessor implements OnModuleInit {
         // We just log the failure details for visibility
         this.logger.error(
           `💀 DEAD LETTER [${queueName}] Job ${job.data.originalJobId} ` +
-          `from ${job.data.originalQueue} failed after ${job.data.attemptsMade} attempts: ${job.data.failureReason}`,
+          `from ${job.data.originalQueue} failed after ${job.data.attemptsMade} attempts: ${redactSecrets(job.data.failureReason)}`,
         );
         if (job.data.stackTrace) {
-          this.logger.debug(`Stack trace: ${job.data.stackTrace}`);
+          this.logger.debug(`Stack trace: ${redactSecrets(job.data.stackTrace)}`);
         }
         // Return success to mark DLQ job as completed (retained due to removeOnComplete)
         return { inspected: true, at: new Date().toISOString() };
@@ -114,10 +118,10 @@ export class DeadLetterProcessor implements OnModuleInit {
       originalQueue: primaryQueueName,
       originalJobId: failedJob.id ?? 'unknown',
       originalData: failedJob.data,
-      failureReason: error.message,
+      failureReason: errorMessageForLog(error),
       failedAt: new Date().toISOString(),
       attemptsMade: failedJob.attemptsMade,
-      stackTrace: error.stack,
+      stackTrace: error.stack ? redactSecrets(error.stack) : undefined,
     };
 
     try {
@@ -132,7 +136,7 @@ export class DeadLetterProcessor implements OnModuleInit {
       );
     } catch (dlqError) {
       this.logger.error(
-        `Failed to move job ${failedJob.id} to DLQ: ${dlqError instanceof Error ? dlqError.message : String(dlqError)}`,
+        `Failed to move job ${failedJob.id} to DLQ: ${errorMessageForLog(dlqError)}`,
       );
     }
   }

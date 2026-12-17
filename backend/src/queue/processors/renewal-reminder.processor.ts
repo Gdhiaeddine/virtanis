@@ -3,6 +3,7 @@ import { Queue, Worker, Job } from 'bullmq';
 import { InjectQueue } from '@nestjs/bullmq';
 
 import { QUEUE_NAMES, type RenewalReminderJob } from '../queue.types.js';
+import { errorMessageForLog } from '../../common/log-sanitizer.js';
 import { sendRenewalReminderEmail } from '../../lib/mailer.js';
 import { createRedisConnection } from '../redis.connection.js';
 import { DeadLetterProcessor } from './dead-letter.processor.js';
@@ -47,7 +48,7 @@ export class RenewalReminderProcessor {
     worker.on('failed', async (job: Job<RenewalReminderJob> | undefined, error: Error) => {
       if (job && job.attemptsMade >= (job.opts.attempts ?? 3)) {
         this.logger.error(
-          `Job ${job.id} failed permanently after ${job.attemptsMade} attempts: ${error.message}`,
+          `Job ${job.id} failed permanently after ${job.attemptsMade} attempts: ${errorMessageForLog(error)}`,
         );
         await this.deadLetterProcessor.moveToDeadLetter(
           QUEUE_NAMES.RENEWAL_REMINDERS,

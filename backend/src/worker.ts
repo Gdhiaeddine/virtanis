@@ -1,6 +1,7 @@
 import { NestFactory } from '@nestjs/core';
 import { QueueProcessorsModule } from './queue/queue-processors.module.js';
 import { attachErrorHandler } from './common/error-events.js';
+import { formatErrorForLog } from './common/log-sanitizer.js';
 import { RenewalReminderProcessor } from './queue/processors/renewal-reminder.processor.js';
 import { SuspendServiceProcessor } from './queue/processors/suspend-service.processor.js';
 import { ProvisionServiceProcessor } from './queue/processors/provision-service.processor.js';
@@ -49,6 +50,6 @@ async function bootstrap() {
 }
 
 bootstrap().catch((err) => {
-  console.error('[Worker] Failed to start:', err);
+  console.error('[Worker] Failed to start:', formatErrorForLog(err));
   process.exit(1);
 });

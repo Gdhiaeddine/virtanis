@@ -1,4 +1,5 @@
 import type { EventEmitter } from 'node:events';
+import { redactSecrets } from './log-sanitizer.js';
 
 /** How long the same error on the same emitter stays suppressed. */
 const THROTTLE_MS = 60_000;
@@ -35,7 +36,7 @@ export function attachErrorHandler(
   log: (line: string) => void,
 ): void {
   emitter.on('error', (error: unknown) => {
-    const message = describeErrorEvent(error);
+    const message = redactSecrets(describeErrorEvent(error));
     const now = Date.now();
     const last = lastLogged.get(name);
     if (last && last.message === message && now - last.at < THROTTLE_MS) {

@@ -150,6 +150,8 @@ export class AdminRepository {
         email: staffRecord.email,
         role: staffRecord.role as any,
         roleLabel: staffRecord.roleLabel,
+        mfaEnabled: staffRecord.mfaEnabled ?? true,
+        mfaConfigured: Boolean(staffRecord.totpSecretEncrypted),
       },
       customers: customersArray,
       groups: groupsArray,
@@ -665,6 +667,7 @@ export class AdminRepository {
         role: s.role,
         roleLabel: s.roleLabel,
         mfaEnabled: s.mfaEnabled,
+        mfaConfigured: Boolean(s.totpSecretEncrypted),
         lastLogin: iso(s.lastLoginAt),
         status: s.status,
       });
@@ -678,11 +681,15 @@ export class AdminRepository {
       result.push({
         id: String(a.id),
         timestamp: iso(a.timestamp),
+        staffId: a.staffId,
         staffName: a.staffName,
         action: a.action,
         resource: a.resource,
         ipAddress: a.ipAddress,
         result: a.result,
+        details: (a.details ?? null) as any,
+        prevHash: a.prevHash ?? null,
+        hash: a.hash ?? null,
       });
     }
     return result;
@@ -762,7 +769,31 @@ export class AdminRepository {
   private async syncTasks(tx: any, records: any[]) { /* ... */ }
   private async syncTemplates(tx: any, records: any[]) { /* ... */ }
   private async syncStaff(tx: any, records: any[]) { /* ... */ }
-  private async syncAuditLogs(tx: any, records: any[]) { /* ... */ }
+  private async syncAuditLogs(tx: any, records: any[]) {
+    // Audit logs are append-only; we only create new entries that don't exist yet
+    for (const r of records) {
+      const existing = await tx.orm.AuditLogEntry.where({
+        action: r.action,
+        resource: r.resource,
+        timestamp: { equals: r.timestamp },
+        staffName: r.staffName,
+      }).first();
+      if (!existing) {
+        await tx.orm.AuditLogEntry.create({
+          staffName: r.staffName,
+          staffId: r.staffId ?? null,
+          action: r.action,
+          resource: r.resource,
+          ipAddress: r.ipAddress,
+          result: r.result,
+          details: (r.details ?? null) as any,
+          timestamp: r.timestamp,
+          prevHash: r.prevHash ?? null,
+          hash: r.hash ?? null,
+        });
+      }
+    }
+  }
   private async syncIntegrations(tx: any, records: any[]) { /* ... */ }
   private async syncSettings(tx: any, settings: any) { /* ... */ }
 }

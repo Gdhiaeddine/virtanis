@@ -1,0 +1,317 @@
+[
+  {
+    "id": "table.StaffSession",
+    "label": "Create table StaffSession",
+    "summary": "Creates table StaffSession with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "StaffSession"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"StaffSession\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "StaffSession"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"StaffSession\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"StaffSession\"",
+        "sql": "CREATE TABLE \"StaffSession\" (\n  \"browser\" TEXT NOT NULL,\n  \"createdAt\" TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),\n  \"current\" INTEGER NOT NULL DEFAULT 0,\n  \"device\" TEXT NOT NULL,\n  \"expiresAt\" TEXT NOT NULL,\n  \"id\" TEXT NOT NULL,\n  \"ipAddress\" TEXT NOT NULL,\n  \"lastActivity\" TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),\n  \"staffId\" INTEGER NOT NULL,\n  PRIMARY KEY (\"id\"),\n  FOREIGN KEY (\"staffId\") REFERENCES \"StaffMember\" (\"id\") ON DELETE CASCADE\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"StaffSession\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "StaffSession"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"StaffSession\""
+        }
+      },
+      {
+        "description": "verify table \"StaffSession\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('StaffSession')) = 9 AND (SELECT COUNT(*) FROM pragma_table_info('StaffSession') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('browser', 'text', 1, 0), ('createdAt', 'text', 1, 0), ('current', 'integer', 1, 0), ('device', 'text', 1, 0), ('expiresAt', 'text', 1, 0), ('id', 'text', 1, 1), ('ipAddress', 'text', 1, 0), ('lastActivity', 'text', 1, 0), ('staffId', 'integer', 1, 0))) = 9"
+      }
+    ]
+  },
+  {
+    "id": "index.StaffMember.StaffMember_status_idx_e98638ab",
+    "label": "Create index StaffMember_status_idx_e98638ab on StaffMember",
+    "summary": "Creates index StaffMember_status_idx_e98638ab on StaffMember",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "StaffMember_status_idx_e98638ab",
+        "table": "StaffMember"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"StaffMember_status_idx_e98638ab\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "StaffMember_status_idx_e98638ab"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"StaffMember_status_idx_e98638ab\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"StaffMember_status_idx_e98638ab\"",
+        "sql": "CREATE INDEX \"StaffMember_status_idx_e98638ab\" ON \"StaffMember\" (\"status\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"StaffMember_status_idx_e98638ab\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "StaffMember_status_idx_e98638ab"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"StaffMember_status_idx_e98638ab\""
+        }
+      },
+      {
+        "description": "verify index \"StaffMember_status_idx_e98638ab\" on \"StaffMember\" covers (status)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('StaffMember') WHERE name = 'StaffMember_status_idx_e98638ab' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('StaffMember_status_idx_e98638ab')) = 1 AND (SELECT COUNT(*) FROM pragma_index_info('StaffMember_status_idx_e98638ab') WHERE (seqno, name) IN (VALUES (0, 'status'))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.StaffSession.StaffSession_expiresAt_idx_6b6b8c10",
+    "label": "Create index StaffSession_expiresAt_idx_6b6b8c10 on StaffSession",
+    "summary": "Creates index StaffSession_expiresAt_idx_6b6b8c10 on StaffSession",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "StaffSession_expiresAt_idx_6b6b8c10",
+        "table": "StaffSession"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"StaffSession_expiresAt_idx_6b6b8c10\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "StaffSession_expiresAt_idx_6b6b8c10"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"StaffSession_expiresAt_idx_6b6b8c10\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"StaffSession_expiresAt_idx_6b6b8c10\"",
+        "sql": "CREATE INDEX \"StaffSession_expiresAt_idx_6b6b8c10\" ON \"StaffSession\" (\"expiresAt\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"StaffSession_expiresAt_idx_6b6b8c10\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "StaffSession_expiresAt_idx_6b6b8c10"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"StaffSession_expiresAt_idx_6b6b8c10\""
+        }
+      },
+      {
+        "description": "verify index \"StaffSession_expiresAt_idx_6b6b8c10\" on \"StaffSession\" covers (expiresAt)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('StaffSession') WHERE name = 'StaffSession_expiresAt_idx_6b6b8c10' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('StaffSession_expiresAt_idx_6b6b8c10')) = 1 AND (SELECT COUNT(*) FROM pragma_index_info('StaffSession_expiresAt_idx_6b6b8c10') WHERE (seqno, name) IN (VALUES (0, 'expiresAt'))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.StaffSession.StaffSession_staffId_idx_ce92c64e",
+    "label": "Create index StaffSession_staffId_idx_ce92c64e on StaffSession",
+    "summary": "Creates index StaffSession_staffId_idx_ce92c64e on StaffSession",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "StaffSession_staffId_idx_ce92c64e",
+        "table": "StaffSession"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"StaffSession_staffId_idx_ce92c64e\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "StaffSession_staffId_idx_ce92c64e"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"StaffSession_staffId_idx_ce92c64e\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"StaffSession_staffId_idx_ce92c64e\"",
+        "sql": "CREATE INDEX \"StaffSession_staffId_idx_ce92c64e\" ON \"StaffSession\" (\"staffId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"StaffSession_staffId_idx_ce92c64e\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "StaffSession_staffId_idx_ce92c64e"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"StaffSession_staffId_idx_ce92c64e\""
+        }
+      },
+      {
+        "description": "verify index \"StaffSession_staffId_idx_ce92c64e\" on \"StaffSession\" covers (staffId)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('StaffSession') WHERE name = 'StaffSession_staffId_idx_ce92c64e' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('StaffSession_staffId_idx_ce92c64e')) = 1 AND (SELECT COUNT(*) FROM pragma_index_info('StaffSession_staffId_idx_ce92c64e') WHERE (seqno, name) IN (VALUES (0, 'staffId'))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "recreateTable.StaffMember",
+    "label": "Recreate table StaffMember",
+    "summary": "Recreates table StaffMember to apply schema changes: database/StaffMember/column:passwordHash; database/StaffMember/column:totpPendingEncrypted; database/StaffMember/column:totpSecretEncrypted",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "StaffMember"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"StaffMember\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "StaffMember"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"StaffMember\""
+        }
+      },
+      {
+        "description": "ensure temp table \"_prisma_new_StaffMember\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "_prisma_new_StaffMember"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "temp table \"_prisma_new_StaffMember\""
+        }
+      },
+      {
+        "description": "ensure table \"StaffMember\" has exactly the columns the rebuild copies or leaves out (createdAt, deletedAt, deletedBy, email, id, lastLoginAt, mfaEnabled, name, role, roleLabel, status, updatedAt, userId)",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('StaffMember')) = 13 AND (SELECT COUNT(*) FROM pragma_table_info('StaffMember') WHERE name IN ('createdAt', 'deletedAt', 'deletedBy', 'email', 'id', 'lastLoginAt', 'mfaEnabled', 'name', 'role', 'roleLabel', 'status', 'updatedAt', 'userId')) = 13"
+      }
+    ],
+    "execute": [
+      {
+        "description": "create new table \"_prisma_new_StaffMember\" with desired schema",
+        "sql": "CREATE TABLE \"_prisma_new_StaffMember\" (\n  \"createdAt\" TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL,\n  \"deletedAt\" TEXT,\n  \"deletedBy\" INTEGER,\n  \"email\" TEXT NOT NULL,\n  \"id\" INTEGER PRIMARY KEY AUTOINCREMENT,\n  \"lastLoginAt\" TEXT,\n  \"mfaEnabled\" INTEGER DEFAULT 1 NOT NULL,\n  \"name\" TEXT NOT NULL,\n  \"passwordHash\" TEXT NOT NULL,\n  \"role\" TEXT NOT NULL,\n  \"roleLabel\" TEXT NOT NULL,\n  \"status\" TEXT DEFAULT 'Active' NOT NULL,\n  \"totpPendingEncrypted\" TEXT,\n  \"totpSecretEncrypted\" TEXT,\n  \"updatedAt\" TEXT NOT NULL,\n  \"userId\" INTEGER,\n  UNIQUE (\"email\"),\n  UNIQUE (\"userId\"),\n  FOREIGN KEY (\"userId\") REFERENCES \"User\" (\"id\") ON DELETE SET NULL\n)"
+      },
+      {
+        "description": "copy data from \"StaffMember\" to \"_prisma_new_StaffMember\"",
+        "sql": "INSERT INTO \"_prisma_new_StaffMember\" (\"createdAt\", \"deletedAt\", \"deletedBy\", \"email\", \"id\", \"lastLoginAt\", \"mfaEnabled\", \"name\", \"passwordHash\", \"role\", \"roleLabel\", \"status\", \"updatedAt\", \"userId\") SELECT \"createdAt\", \"deletedAt\", \"deletedBy\", \"email\", \"id\", \"lastLoginAt\", \"mfaEnabled\", \"name\", '', \"role\", \"roleLabel\", \"status\", \"updatedAt\", \"userId\" FROM \"StaffMember\""
+      },
+      {
+        "description": "drop old table \"StaffMember\"",
+        "sql": "DROP TABLE \"StaffMember\""
+      },
+      {
+        "description": "rename \"_prisma_new_StaffMember\" to \"StaffMember\"",
+        "sql": "ALTER TABLE \"_prisma_new_StaffMember\" RENAME TO \"StaffMember\""
+      },
+      {
+        "description": "recreate index \"StaffMember_status_idx_e98638ab\" on \"StaffMember\"",
+        "sql": "CREATE INDEX \"StaffMember_status_idx_e98638ab\" ON \"StaffMember\" (\"status\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"StaffMember\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "StaffMember"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"StaffMember\""
+        }
+      },
+      {
+        "description": "verify temp table \"_prisma_new_StaffMember\" is gone",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "_prisma_new_StaffMember"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "temp table \"_prisma_new_StaffMember\""
+        }
+      },
+      {
+        "description": "verify \"StaffMember\" is stored as the rebuilt table",
+        "sql": "SELECT (SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'StaffMember') = 'CREATE TABLE \"StaffMember\" (\n  \"createdAt\" TEXT DEFAULT (strftime(''%Y-%m-%dT%H:%M:%fZ'',''now'')) NOT NULL,\n  \"deletedAt\" TEXT,\n  \"deletedBy\" INTEGER,\n  \"email\" TEXT NOT NULL,\n  \"id\" INTEGER PRIMARY KEY AUTOINCREMENT,\n  \"lastLoginAt\" TEXT,\n  \"mfaEnabled\" INTEGER DEFAULT 1 NOT NULL,\n  \"name\" TEXT NOT NULL,\n  \"passwordHash\" TEXT NOT NULL,\n  \"role\" TEXT NOT NULL,\n  \"roleLabel\" TEXT NOT NULL,\n  \"status\" TEXT DEFAULT ''Active'' NOT NULL,\n  \"totpPendingEncrypted\" TEXT,\n  \"totpSecretEncrypted\" TEXT,\n  \"updatedAt\" TEXT NOT NULL,\n  \"userId\" INTEGER,\n  UNIQUE (\"email\"),\n  UNIQUE (\"userId\"),\n  FOREIGN KEY (\"userId\") REFERENCES \"User\" (\"id\") ON DELETE SET NULL\n)'"
+      },
+      {
+        "description": "verify \"passwordHash\" nullability on \"StaffMember\"",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('StaffMember') WHERE name = 'passwordHash' AND \"notnull\" = 1"
+      },
+      {
+        "description": "verify \"totpPendingEncrypted\" nullability on \"StaffMember\"",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('StaffMember') WHERE name = 'totpPendingEncrypted' AND \"notnull\" = 0"
+      },
+      {
+        "description": "verify \"totpSecretEncrypted\" nullability on \"StaffMember\"",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('StaffMember') WHERE name = 'totpSecretEncrypted' AND \"notnull\" = 0"
+      }
+    ]
+  }
+]

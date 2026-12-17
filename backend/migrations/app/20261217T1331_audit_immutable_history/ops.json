@@ -1,0 +1,106 @@
+[
+  {
+    "id": "column.AuditLogEntry.prevHash",
+    "label": "Add column prevHash on AuditLogEntry",
+    "summary": "Adds column prevHash on AuditLogEntry",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "prevHash",
+        "table": "AuditLogEntry"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"prevHash\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "AuditLogEntry",
+          "prevHash"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"prevHash\" on \"AuditLogEntry\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"prevHash\"",
+        "sql": "ALTER TABLE \"AuditLogEntry\" ADD COLUMN \"prevHash\" TEXT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"prevHash\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "AuditLogEntry",
+          "prevHash"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"prevHash\" on \"AuditLogEntry\""
+        }
+      },
+      {
+        "description": "verify column \"prevHash\" on \"AuditLogEntry\" has type TEXT and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('AuditLogEntry') WHERE name = 'prevHash' AND LOWER(type) = 'text' AND \"notnull\" = 0"
+      }
+    ]
+  },
+  {
+    "id": "column.AuditLogEntry.hash",
+    "label": "Add column hash on AuditLogEntry",
+    "summary": "Adds column hash on AuditLogEntry",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "hash",
+        "table": "AuditLogEntry"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"hash\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "AuditLogEntry",
+          "hash"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"hash\" on \"AuditLogEntry\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"hash\"",
+        "sql": "ALTER TABLE \"AuditLogEntry\" ADD COLUMN \"hash\" TEXT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"hash\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "AuditLogEntry",
+          "hash"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"hash\" on \"AuditLogEntry\""
+        }
+      },
+      {
+        "description": "verify column \"hash\" on \"AuditLogEntry\" has type TEXT and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('AuditLogEntry') WHERE name = 'hash' AND LOWER(type) = 'text' AND \"notnull\" = 0"
+      }
+    ]
+  }
+]

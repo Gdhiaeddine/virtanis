@@ -7,6 +7,7 @@ import {
   HttpException,
   Post,
   Query,
+  Req,
 } from '@nestjs/common';
 import { Cookies } from '@nestjs/common';
 import { requireSession } from '../auth/session.js';
@@ -14,6 +15,7 @@ import { isAdminRole, SESSION_COOKIE_NAME } from '../auth/session.js';
 import { AdminService } from './admin.service.js';
 import { DeadLetterProcessor } from '../queue/processors/dead-letter.processor.js';
 import { type QueueName } from '../queue/queue.types.js';
+import type { Request } from 'express';
 
 @Controller('admin')
 export class AdminController {
@@ -33,7 +35,11 @@ export class AdminController {
 
   @Post('action')
   @HttpCode(200)
-  action(@Body() body: unknown, @Cookies(SESSION_COOKIE_NAME) token?: string) {
+  action(
+    @Body() body: unknown,
+    @Cookies(SESSION_COOKIE_NAME) token?: string,
+    @Req() req?: Request,
+  ) {
     const session = requireSession(token);
     if (!isAdminRole(session.role)) {
       throw new ForbiddenException('Forbidden');
@@ -41,9 +47,14 @@ export class AdminController {
     if (body == null) {
       throw new HttpException('Invalid JSON payload', 400);
     }
+    const ipAddress =
+      (req?.headers['x-forwarded-for'] as string)?.split(',')[0]?.trim() ??
+      req?.ip ??
+      '0.0.0.0';
     return this.admin.executeAction(
       session,
       body as Parameters<AdminService['executeAction']>[1],
+      ipAddress,
     );
   }
 

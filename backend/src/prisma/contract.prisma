@@ -343,7 +343,8 @@ model StaffMember {
   roleLabel            String
   passwordHash         String    // scrypt hash, same as User
   mfaEnabled           Boolean   @default(true)
-  totpSecretEncrypted  String?   // encrypted TOTP secret for 2FA
+  totpSecretEncrypted  String?   // encrypted active TOTP secret for 2FA
+  totpPendingEncrypted String?   // encrypted TOTP secret awaiting verification
   lastLoginAt          DatetimeTemporal?
   status               String    @default("Active") // Active, Suspended
   createdAt            DatetimeTemporal  @default(now())
@@ -2028,7 +2029,7 @@ model NotificationTemplate {
 
 model AuditLogEntry {
   id          Int         @id @default(autoincrement())
-  timestamp DatetimeTemporal    @default(now())
+  timestamp   DatetimeTemporal    @default(now())
   staffName   String
   staffId     Int?
   staff       StaffMember? @relation("StaffAuditLogs", fields: [staffId], references: [id], onDelete: SetNull)
@@ -2037,7 +2038,9 @@ model AuditLogEntry {
   ipAddress   String
   result      String   // Success, Denied, Failed
   details     Json?
-  createdAt DatetimeTemporal   @default(now())
+  createdAt   DatetimeTemporal   @default(now())
+  prevHash    String?
+  hash        String?
 
   @@index([staffName])
   @@index([staffId])

@@ -360,6 +360,7 @@ export interface StaffMember {
   role: UserRole;
   roleLabel: string;
   mfaEnabled: boolean;
+  mfaConfigured?: boolean;
   lastLogin: string;
   status: string; // 'Active' | 'Suspended'
 }
@@ -367,11 +368,15 @@ export interface StaffMember {
 export interface AuditLogEntry {
   id: string;
   timestamp: string;
+  staffId?: number;
   staffName: string;
   action: string;
   resource: string;
   ipAddress: string;
   result: string; // 'Success' | 'Denied' | 'Failed'
+  details?: Record<string, unknown>;
+  prevHash?: string;
+  hash?: string;
 }
 
 export interface IntegrationItem {
@@ -408,6 +413,8 @@ export interface AdminSnapshot {
     email: string;
     role: UserRole;
     roleLabel: string;
+    mfaEnabled?: boolean;
+    mfaConfigured?: boolean;
   };
   customers: AdminCustomer[];
   groups: CustomerGroup[];

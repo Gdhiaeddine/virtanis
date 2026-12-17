@@ -19,6 +19,7 @@ import type {
   PaymentMethod,
 } from './checkout.dto.js';
 import { CheckoutRepository } from './checkout.repository.js';
+import { formatErrorForLog } from '../common/log-sanitizer.js';
 import { readJsonFile, writeJsonFile, DATA_DIR } from '../common/json-file.js';
 import { sendEmailSafe } from '../lib/mailer.js';
 import path from 'node:path';
@@ -251,7 +252,7 @@ export class CheckoutService {
           }
         }
       } catch (err) {
-        console.error('Chargily Pay checkout creation failed:', err);
+        console.error('Chargily Pay checkout creation failed:', formatErrorForLog(err));
         throw new BadGatewayException(
           'Unable to initialize Chargily Pay checkout. Please try BaridiMob/CCP or try again.',
         );
@@ -284,7 +285,7 @@ export class CheckoutService {
         `,
       });
     } catch (err) {
-      console.error('Failed to send order email:', err);
+      console.error('Failed to send order email:', formatErrorForLog(err));
     }
 
     // Record the order and the subscription it pays for

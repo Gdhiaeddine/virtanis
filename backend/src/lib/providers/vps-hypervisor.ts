@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import { VPS_PLANS } from '../hosting-plans.js';
+import { ProviderCredentialService } from './provider-credential.service.js';
 
 export interface ProvisionedVpsResult {
   provider: 'proxmox' | 'sandbox';
@@ -14,7 +15,32 @@ export interface ProvisionedVpsResult {
   os: string;
 }
 
-function getProxmoxConfig() {
+interface ProxmoxConfig {
+  enabled: boolean;
+  apiUrl: string;
+  tokenId: string;
+  tokenSecret: string;
+  node: string;
+}
+
+async function getProxmoxConfig(
+  credentialService: ProviderCredentialService,
+  providerId: number,
+): Promise<ProxmoxConfig> {
+  // Try to get credentials from database first
+  const creds = await credentialService.getAllDecrypted(providerId);
+
+  if (creds.api_url && creds.token_id && creds.token_secret) {
+    return {
+      enabled: true,
+      apiUrl: creds.api_url,
+      tokenId: creds.token_id,
+      tokenSecret: creds.token_secret,
+      node: creds.node ?? 'dz-alg-pve01',
+    };
+  }
+
+  // Fallback to environment variables (for backward compatibility)
   const apiUrl = process.env.PROXMOX_API_URL?.trim() ?? '';
   const tokenId = process.env.PROXMOX_TOKEN_ID?.trim() ?? '';
   const tokenSecret = process.env.PROXMOX_TOKEN_SECRET?.trim() ?? '';
@@ -30,11 +56,13 @@ function getProxmoxConfig() {
 }
 
 async function callProxmox(
+  credentialService: ProviderCredentialService,
+  providerId: number,
   path: string,
   method: 'GET' | 'POST' | 'PUT' = 'POST',
   body?: Record<string, string | number>,
 ): Promise<unknown> {
-  const cfg = getProxmoxConfig();
+  const cfg = await getProxmoxConfig(credentialService, providerId);
   if (!cfg.enabled) return null;
 
   const init: RequestInit = {
@@ -59,17 +87,21 @@ async function callProxmox(
   return res.json();
 }
 
-export async function provisionVpsInstance(input: {
-  planId: string;
-  hostname: string;
-  os?: string;
-}): Promise<ProvisionedVpsResult> {
-  const cfg = getProxmoxConfig();
+export async function provisionVpsInstance(
+  credentialService: ProviderCredentialService,
+  providerId: number,
+  input: {
+    planId: string;
+    hostname: string;
+    os?: string;
+  },
+): Promise<ProvisionedVpsResult> {
+  const cfg = await getProxmoxConfig(credentialService, providerId);
   const plan = VPS_PLANS.find((p) => p.id === input.planId) ?? VPS_PLANS[0];
   const vmNum = Math.floor(200 + Math.random() * 700);
 
   if (cfg.enabled) {
-    await callProxmox(`/nodes/${cfg.node}/qemu`, 'POST', {
+    await callProxmox(credentialService, providerId, `/nodes/${cfg.node}/qemu`, 'POST', {
       vmid: vmNum,
       name: input.hostname,
       cores: plan.specs.vcpu,
@@ -93,10 +125,12 @@ export async function provisionVpsInstance(input: {
 }
 
 export async function executeVpsPower(
+  credentialService: ProviderCredentialService,
+  providerId: number,
   vpsId: string,
   command: 'start' | 'stop' | 'restart' | 'reinstall',
 ): Promise<void> {
-  const cfg = getProxmoxConfig();
+  const cfg = await getProxmoxConfig(credentialService, providerId);
   if (!cfg.enabled) return;
 
   const map: Record<string, string> = {
@@ -106,6 +140,8 @@ export async function executeVpsPower(
   };
   if (command in map) {
     await callProxmox(
+      credentialService,
+      providerId,
       `/nodes/${cfg.node}/qemu/${vpsId}/status/${map[command]}`,
       'POST',
     );
@@ -113,6 +149,8 @@ export async function executeVpsPower(
 }
 
 export async function generateVpsConsoleTicket(
+  credentialService: ProviderCredentialService,
+  providerId: number,
   vpsId: string,
   publicIp: string,
 ): Promise<string> {

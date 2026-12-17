@@ -5,7 +5,7 @@ export interface IDnsProvider {
   readonly providerName: string;
   readonly isConfigured: boolean;
 
-  upsertRecord(input: {
+  upsertRecord(providerId: number, input: {
     domainName: string;
     type: DnsRecordType;
     name: string;
@@ -14,7 +14,7 @@ export interface IDnsProvider {
     priority?: number;
   }): Promise<void>;
 
-  deleteRecord(input: {
+  deleteRecord(providerId: number, input: {
     domainName: string;
     type: DnsRecordType;
     name: string;
@@ -29,12 +29,10 @@ export class SandboxDnsProvider implements IDnsProvider {
   readonly providerName = 'sandbox';
   readonly isConfigured = false;
 
-  async upsertRecord(): Promise<void> {
-    console.log('[Sandbox DNS] upsertRecord called');
+  async upsertRecord(providerId: number): Promise<void> {
   }
 
-  async deleteRecord(): Promise<void> {
-    console.log('[Sandbox DNS] deleteRecord called');
+  async deleteRecord(providerId: number): Promise<void> {
   }
 }
 
@@ -52,7 +50,7 @@ export class PowerDnsProvider implements IDnsProvider {
     this.isConfigured = Boolean(config.apiUrl && config.apiKey);
   }
 
-  async upsertRecord(input: {
+  async upsertRecord(providerId: number, input: {
     domainName: string;
     type: DnsRecordType;
     name: string;
@@ -98,7 +96,7 @@ export class PowerDnsProvider implements IDnsProvider {
     }
   }
 
-  async deleteRecord(input: {
+  async deleteRecord(providerId: number, input: {
     domainName: string;
     type: DnsRecordType;
     name: string;
@@ -146,11 +144,11 @@ export class CloudflareDnsProvider implements IDnsProvider {
   readonly providerName = 'cloudflare';
   readonly isConfigured = false;
 
-  async upsertRecord(): Promise<void> {
+  async upsertRecord(providerId: number): Promise<void> {
     throw new Error('Cloudflare DNS provider not yet implemented');
   }
 
-  async deleteRecord(): Promise<void> {
+  async deleteRecord(providerId: number): Promise<void> {
     throw new Error('Cloudflare DNS provider not yet implemented');
   }
 }

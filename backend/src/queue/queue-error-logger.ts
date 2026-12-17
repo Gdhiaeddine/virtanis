@@ -2,6 +2,7 @@ import { InjectQueue } from '@nestjs/bullmq';
 import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import type { Queue } from 'bullmq';
 import { attachErrorHandler } from '../common/error-events.js';
+import { redactSecrets } from '../common/log-sanitizer.js';
 import { QUEUE_NAMES } from './queue.types.js';
 
 /**
@@ -28,7 +29,7 @@ export class QueueErrorLogger implements OnModuleInit {
   onModuleInit(): void {
     for (const queue of this.queues()) {
       attachErrorHandler(queue, queue.name, (line) =>
-        this.logger.error(`Queue "${queue.name}": ${line}`),
+        this.logger.error(`Queue "${queue.name}": ${redactSecrets(line)}`),
       );
     }
   }

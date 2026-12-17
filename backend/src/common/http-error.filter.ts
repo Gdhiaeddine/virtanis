@@ -9,6 +9,7 @@ import {
 import type { Response } from 'express';
 import { PinoLogger } from './pino-logger.js';
 import { REQUEST_ID_HEADER } from './request-id.middleware.js';
+import { redactSecrets, sanitizeErrorForLog } from './log-sanitizer.js';
 
 /**
  * The API contract fixes error bodies as `{ error: string }`, so every
@@ -72,7 +73,7 @@ export class HttpErrorFilter implements ExceptionFilter {
         res.status(status).json(body);
         return;
       }
-      let message = messageOf(body, exception);
+      let message = redactSecrets(messageOf(body, exception));
       if (status === 400 && JSON_PARSE_FAILURE.test(message)) {
         message =
           JSON_PARSE_MESSAGE_BY_PATH[path ?? ''] ??
@@ -91,7 +92,7 @@ export class HttpErrorFilter implements ExceptionFilter {
     };
     const status = error.statusCode ?? error.status;
     if (typeof status === 'number' && status >= 400 && status < 500) {
-      let message = error.message ?? 'Bad Request';
+      let message = redactSecrets(error.message ?? 'Bad Request');
       if (
         error.type === 'entity.parse.failed' ||
         JSON_PARSE_FAILURE.test(message)
@@ -105,8 +106,19 @@ export class HttpErrorFilter implements ExceptionFilter {
       return;
     }
 
-    const stack = exception instanceof Error ? exception.stack : String(exception);
-    pino.error({ requestId, path, stack, err: exception }, `Internal server error: ${error.message ?? 'Unknown error'}`);
+    const message = redactSecrets(error.message ?? 'Unknown error');
+    const stack =
+      exception instanceof Error
+        ? redactSecrets(
+            exception.stack ?? `${exception.name}: ${exception.message}`,
+          )
+        : redactSecrets(String(exception));
+    // Never pass the raw exception object: SDK/HTTP errors can retain request
+    // config or headers (including provider credentials) as enumerable fields.
+    pino.error(
+      { requestId, path, stack, err: sanitizeErrorForLog(exception) },
+      `Internal server error: ${message}`,
+    );
     res
       .status(HttpStatus.INTERNAL_SERVER_ERROR)
       .json({ error: 'Internal server error' });

@@ -7,6 +7,7 @@ import { sendEmailSafe } from '../lib/mailer.js';
 import type { ChargilyWebhookEvent } from './webhooks.dto.js';
 import type { ProvisionServiceJob } from '../queue/queue.types.js';
 import { readJsonFile, writeJsonFile, DATA_DIR } from '../common/json-file.js';
+import { formatErrorForLog } from '../common/log-sanitizer.js';
 import path from 'node:path';
 
 const RECIPIENT_EMAIL = 'guettafdhiaeddine@gmail.com';
@@ -139,7 +140,7 @@ export class WebhooksService {
         });
       } catch (err) {
         // Nothing was committed, so a 5xx lets Chargily retry cleanly.
-        console.error('Failed to record Chargily payment confirmation:', err);
+        console.error('Failed to record Chargily payment confirmation:', formatErrorForLog(err));
         throw new HttpException('Unable to record payment confirmation.', 500);
       }
 
@@ -150,7 +151,7 @@ export class WebhooksService {
       } catch (err) {
         console.error(
           'Failed to enqueue provisioning job on Chargily webhook:',
-          err,
+          formatErrorForLog(err),
         );
       }
 
@@ -174,7 +175,7 @@ export class WebhooksService {
           `,
         });
       } catch (err) {
-        console.error('Failed to send paid webhook notification:', err);
+        console.error('Failed to send paid webhook notification:', formatErrorForLog(err));
       }
     }
 

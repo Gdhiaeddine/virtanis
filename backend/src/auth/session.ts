@@ -96,11 +96,15 @@ export function verifySessionToken(
 }
 
 export function getSessionCookieOptions() {
+  const isProduction = process.env.NODE_ENV === 'production';
+  // Cross-site (different registrable domains: virtanis.net vs api.virtanis.net)
+  // requires SameSite=None + Secure for credentials: 'include' to work.
+  // In development (localhost), SameSite=Lax is fine since frontend+API share site.
   return {
     name: SESSION_COOKIE_NAME,
     httpOnly: true,
-    sameSite: 'lax' as const,
-    secure: process.env.NODE_ENV === 'production',
+    sameSite: isProduction ? ('none' as const) : ('lax' as const),
+    secure: isProduction,
     path: '/',
     maxAge: SESSION_MAX_AGE_SECONDS,
   };

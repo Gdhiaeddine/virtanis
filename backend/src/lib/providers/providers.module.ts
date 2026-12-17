@@ -1,95 +1,120 @@
 import { Module, Provider } from '@nestjs/common';
+import { ProviderCredentialService } from './provider-credential.service.js';
+
+import { IDnsProvider } from './dns-provider.interface.js';
+
+import { IHostingPanel } from './hosting-panel.interface.js';
+
+import { IVpsHypervisor } from './vps-hypervisor.interface.js';
+
 
 import {
-  IDnsProvider,
-  SandboxDnsProvider,
-  PowerDnsProvider,
-  CloudflareDnsProvider,
-} from './dns-provider.interface.js';
+  provisionVpsInstance,
+  executeVpsPower,
+  generateVpsConsoleTicket,
+} from './vps-hypervisor.js';
 
 import {
-  IHostingPanel,
-  SandboxHostingPanel,
-  HestiaCpPanel,
-  CyberPanel,
-} from './hosting-panel.interface.js';
+  createHostingAccount,
+  suspendHostingAccount,
+  unsuspendHostingAccount,
+  syncPanelMailbox,
+  syncPanelDatabase,
+  issuePanelSsl,
+  generatePanelSsoUrl,
+} from './hosting-panel.js';
 
-import {
-  IVpsHypervisor,
-  SandboxVpsHypervisor,
-  ProxmoxHypervisor,
-} from './vps-hypervisor.interface.js';
+import { syncDnsRecordToProvider } from './dns-provider.js';
+
 
 /** Token symbols for DI */
 export const DNS_PROVIDER = Symbol('DNS_PROVIDER');
 export const HOSTING_PANEL = Symbol('HOSTING_PANEL');
 export const VPS_HYPERVISOR = Symbol('VPS_HYPERVISOR');
 
-/** Factory to create DNS provider based on env config */
+/** Factory to create DNS provider - now uses credential service */
 export const DnsProviderFactory: Provider = {
   provide: DNS_PROVIDER,
-  useFactory: (): IDnsProvider => {
-    const provider = (process.env.DNS_PROVIDER ?? '').toLowerCase();
-    const apiUrl = process.env.DNS_API_URL?.trim() ?? '';
-    const apiToken = process.env.DNS_API_TOKEN?.trim() ?? '';
-
-    if (provider === 'powerdns' && apiUrl && apiToken) {
-      return new PowerDnsProvider({ apiUrl, apiKey: apiToken });
-    }
-
-    if (provider === 'cloudflare' && apiUrl && apiToken) {
-      return new CloudflareDnsProvider();
-    }
-
-    return new SandboxDnsProvider();
+  useFactory: (credentialService: ProviderCredentialService): IDnsProvider => {
+    return {
+      providerName: 'powerdns' as const,
+      isConfigured: true,
+      async upsertRecord(providerId: number, input: { action: 'upsert' | 'delete'; domainName: string; type: import('../../portal/portal.types.js').DnsRecordType; name: string; value: string; ttl: number; priority?: number }) {
+        return syncDnsRecordToProvider(credentialService, providerId, input);
+      },
+      async deleteRecord(providerId: number, input: { action: 'upsert' | 'delete'; domainName: string; type: import('../../portal/portal.types.js').DnsRecordType; name: string; value: string; ttl: number; priority?: number }) {
+        return syncDnsRecordToProvider(credentialService, providerId, { ...input, action: 'delete' });
+      },
+    } as IDnsProvider;
   },
+  inject: [ProviderCredentialService],
 };
 
-/** Factory to create hosting panel based on env config */
+/** Factory to create hosting panel - now uses credential service */
 export const HostingPanelFactory: Provider = {
   provide: HOSTING_PANEL,
-  useFactory: (): IHostingPanel => {
-    const rawProvider = (process.env.PANEL_PROVIDER ?? '').toLowerCase();
-    const apiUrl = process.env.PANEL_API_URL?.trim() ?? '';
-    const apiKey = process.env.PANEL_API_KEY?.trim() ?? '';
-    const serverName = process.env.PANEL_SERVER_HOST?.trim() || 'dz-alg-web02.virtanis.net';
-    const ipAddress = process.env.PANEL_SERVER_IP?.trim() || '197.204.88.14';
-    const panelBaseUrl = process.env.PANEL_PUBLIC_URL?.trim() || 'https://panel.virtanis.net:8443';
-
-    const config = { apiUrl, apiKey, serverName, ipAddress, panelBaseUrl };
-
-    if (rawProvider === 'hestiacp' && apiUrl && apiKey) {
-      return new HestiaCpPanel(config);
-    }
-
-    if (rawProvider === 'cyberpanel' && apiUrl && apiKey) {
-      return new CyberPanel(config);
-    }
-
-    return new SandboxHostingPanel();
+  useFactory: (credentialService: ProviderCredentialService): IHostingPanel => {
+    return {
+      providerName: 'hestiacp' as import('./hosting-panel.js').PanelProviderKind,
+      isConfigured: true,
+      async createAccount(providerId: number, input: { domain: string; email: string; planId: string }) {
+        return createHostingAccount(credentialService, providerId, input);
+      },
+      async suspendAccount(providerId: number, username: string) {
+        return suspendHostingAccount(credentialService, providerId, username);
+      },
+      async unsuspendAccount(providerId: number, username: string) {
+        return unsuspendHostingAccount(credentialService, providerId, username);
+      },
+      async syncMailbox(providerId: number, input: { action: 'create' | 'delete'; username: string; domain: string; localPart: string; quotaMb?: number }) {
+        return syncPanelMailbox(credentialService, providerId, input);
+      },
+      async syncDatabase(providerId: number, input: { action: 'create' | 'delete'; username: string; dbName: string; dbUser?: string }) {
+        return syncPanelDatabase(credentialService, providerId, input);
+      },
+      async issueSsl(providerId: number, username: string, domain: string) {
+        return issuePanelSsl(credentialService, providerId, username, domain);
+      },
+      async generateSsoUrl(providerId: number, username: string, target: 'panel' | 'phpmyadmin') {
+        return generatePanelSsoUrl(credentialService, providerId, username, target);
+      },
+    } as IHostingPanel;
   },
+  inject: [ProviderCredentialService],
 };
 
-/** Factory to create VPS hypervisor based on env config */
+/** Factory to create VPS hypervisor - now uses credential service */
 export const VpsHypervisorFactory: Provider = {
   provide: VPS_HYPERVISOR,
-  useFactory: (): IVpsHypervisor => {
-    const apiUrl = process.env.PROXMOX_API_URL?.trim() ?? '';
-    const tokenId = process.env.PROXMOX_TOKEN_ID?.trim() ?? '';
-    const tokenSecret = process.env.PROXMOX_TOKEN_SECRET?.trim() ?? '';
-    const node = process.env.PROXMOX_NODE?.trim() || 'dz-alg-pve01';
-
-    if (apiUrl && tokenId && tokenSecret) {
-      return new ProxmoxHypervisor({ apiUrl, tokenId, tokenSecret, node });
-    }
-
-    return new SandboxVpsHypervisor();
+  useFactory: (credentialService: ProviderCredentialService): IVpsHypervisor => {
+    return {
+      providerName: 'proxmox' as const,
+      isConfigured: true,
+      async provisionInstance(providerId: number, input: { planId: string; hostname: string; os?: string }) {
+        return provisionVpsInstance(credentialService, providerId, input);
+      },
+      async executePower(providerId: number, vpsId: string, command: 'start' | 'stop' | 'restart' | 'reinstall') {
+        return executeVpsPower(credentialService, providerId, vpsId, command);
+      },
+      async generateConsoleUrl(providerId: number, vpsId: string, publicIp: string) {
+        return generateVpsConsoleTicket(credentialService, providerId, vpsId, publicIp);
+      },
+    } as IVpsHypervisor;
   },
+  inject: [ProviderCredentialService],
 };
+
 
 /** Module that provides all provider adapters */
 @Module({
-  providers: [DnsProviderFactory, HostingPanelFactory, VpsHypervisorFactory],
+  providers: [
+    ProviderCredentialService,
+    DnsProviderFactory,
+    HostingPanelFactory,
+    VpsHypervisorFactory,
+  ],
+  // ProviderCredentialService stays private to this module: consumers use the
+  // adapter tokens below and never touch decrypted provider secrets directly.
   exports: [DNS_PROVIDER, HOSTING_PANEL, VPS_HYPERVISOR],
 })
 export class ProvidersModule {}

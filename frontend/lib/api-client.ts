@@ -8,6 +8,34 @@ import type { paths, operations, components } from '../src/types/api';
 const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001';
 
 /**
+ * Structured API error that preserves HTTP status and machine-readable codes
+ * (for example `mfa_required` / `mfa_setup_required`).
+ */
+export class ApiError extends Error {
+  status: number;
+  code: string;
+  data: Record<string, unknown>;
+
+  constructor(status: number, body: Record<string, unknown>) {
+    const code =
+      typeof body.error === 'string'
+        ? body.error
+        : typeof body.code === 'string'
+          ? body.code
+          : `HTTP_${status}`;
+    const message =
+      typeof body.message === 'string' && body.message.length > 0
+        ? body.message
+        : code;
+    super(message);
+    this.name = 'ApiError';
+    this.status = status;
+    this.code = code;
+    this.data = body;
+  }
+}
+
+/**
  * Extract request/response types from an operation
  */
 export type OperationRequest<Op extends keyof operations> = operations[Op] extends { requestBody: infer R } ? R : never;
@@ -75,22 +103,71 @@ async function apiFetch<Op extends keyof operations>(
     });
   }
 
+  // Include CSRF token for state-changing requests (double-submit cookie pattern)
+  const stateChangingMethods = ['POST', 'PUT', 'PATCH', 'DELETE'];
+  let headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+    ...options.headers,
+  };
+  
+  if (stateChangingMethods.includes(options.method)) {
+    // Read CSRF token from cookie (set by backend, non-HttpOnly)
+    const csrfCookie = document.cookie
+      .split('; ')
+      .find(row => row.startsWith('virtanis_csrf_token='));
+    if (csrfCookie) {
+      headers['x-csrf-token'] = csrfCookie.split('=')[1];
+    }
+  }
+
   const response = await fetch(url.toString(), {
     method: options.method,
-    headers: {
-      'Content-Type': 'application/json',
-      ...options.headers,
-    },
+    headers,
     credentials: 'include', // Include cookies (virtanis_session)
     body: options.body ? JSON.stringify(options.body) : undefined,
   });
 
   if (!response.ok) {
     const error = await response.json().catch(() => ({ error: response.statusText }));
-    throw new Error(error.error ?? `HTTP ${response.status}`);
+    throw new ApiError(response.status, error as Record<string, unknown>);
   }
 
   return response.json();
+}
+
+/**
+ * Un-typed request helper for endpoints not yet present in the generated
+ * OpenAPI operation map (e.g. staff MFA enrollment endpoints).
+ */
+export async function apiRequest<T = Record<string, unknown>>(
+  path: string,
+  options: { method?: string; body?: unknown } = {},
+): Promise<T> {
+  const stateChangingMethods = ['POST', 'PUT', 'PATCH', 'DELETE'];
+  let headers: Record<string, string> = { 'Content-Type': 'application/json' };
+  
+  if (stateChangingMethods.includes(options.method ?? 'GET')) {
+    const csrfCookie = document.cookie
+      .split('; ')
+      .find(row => row.startsWith('virtanis_csrf_token='));
+    if (csrfCookie) {
+      headers['x-csrf-token'] = csrfCookie.split('=')[1];
+    }
+  }
+
+  const response = await fetch(new URL(path, API_BASE).toString(), {
+    method: options.method ?? 'GET',
+    headers,
+    credentials: 'include',
+    body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
+  });
+
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({ error: response.statusText }));
+    throw new ApiError(response.status, error as Record<string, unknown>);
+  }
+
+  return response.json() as Promise<T>;
 }
 
 /**
@@ -115,6 +192,28 @@ export const api = {
 
   logout: () =>
     apiFetch('AuthController_logout', { method: 'POST' }) as Promise<OperationResponse<'AuthController_logout'>>,
+
+  // Staff MFA enrollment / step-up status
+  mfa: {
+    status: () =>
+      apiRequest<{ mfaEnabled: boolean; mfaConfigured: boolean; pendingSetup: boolean }>(
+        '/api/auth/mfa/status',
+      ),
+    setup: () =>
+      apiRequest<{ secret: string; otpauthUrl: string }>('/api/auth/mfa/setup', {
+        method: 'POST',
+      }),
+    enable: (code: string) =>
+      apiRequest<{ ok: boolean; mfaEnabled: boolean; mfaConfigured: boolean }>(
+        '/api/auth/mfa/enable',
+        { method: 'POST', body: { code } },
+      ),
+    disable: (code: string) =>
+      apiRequest<{ ok: boolean; mfaEnabled: boolean; mfaConfigured: boolean }>(
+        '/api/auth/mfa/disable',
+        { method: 'POST', body: { code } },
+      ),
+  },
 
   // Domains
   checkDomain: (domain: string, exclude?: string) =>

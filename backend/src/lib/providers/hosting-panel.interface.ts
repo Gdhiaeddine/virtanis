@@ -17,17 +17,17 @@ export interface IHostingPanel {
   readonly providerName: PanelProviderKind;
   readonly isConfigured: boolean;
 
-  createAccount(input: {
+  createAccount(providerId: number, input: {
     domain: string;
     email: string;
     planId: string;
   }): Promise<ProvisionedHostingResult>;
 
-  suspendAccount(username: string): Promise<void>;
+  suspendAccount(providerId: number, username: string): Promise<void>;
 
-  unsuspendAccount(username: string): Promise<void>;
+  unsuspendAccount(providerId: number, username: string): Promise<void>;
 
-  syncMailbox(input: {
+  syncMailbox(providerId: number, input: {
     action: 'create' | 'delete';
     username: string;
     domain: string;
@@ -35,16 +35,16 @@ export interface IHostingPanel {
     quotaMb?: number;
   }): Promise<void>;
 
-  syncDatabase(input: {
+  syncDatabase(providerId: number, input: {
     action: 'create' | 'delete';
     username: string;
     dbName: string;
     dbUser?: string;
   }): Promise<void>;
 
-  issueSsl(username: string, domain: string): Promise<void>;
+  issueSsl(providerId: number, username: string, domain: string): Promise<void>;
 
-  generateSsoUrl(username: string, target: 'panel' | 'phpmyadmin'): string;
+  generateSsoUrl(providerId: number, username: string, target: 'panel' | 'phpmyadmin'): Promise<string>;
 }
 
 function mapPlanToPanelPackage(planId: string) {
@@ -66,8 +66,7 @@ export class SandboxHostingPanel implements IHostingPanel {
   readonly providerName: PanelProviderKind = 'sandbox';
   readonly isConfigured = false;
 
-  async createAccount(input: { domain: string; email: string; planId: string }): Promise<ProvisionedHostingResult> {
-    console.log('[Sandbox Panel] createAccount:', input);
+  async createAccount(providerId: number, input: { domain: string; email: string; planId: string }): Promise<ProvisionedHostingResult> {
     const pkg = mapPlanToPanelPackage(input.planId);
     const username = input.domain.replace(/[^a-z0-9]/gi, '').toLowerCase().slice(0, 8) || `vrt${crypto.randomBytes(2).toString('hex')}`;
     return {
@@ -81,27 +80,22 @@ export class SandboxHostingPanel implements IHostingPanel {
     };
   }
 
-  async suspendAccount(username: string): Promise<void> {
-    console.log('[Sandbox Panel] suspendAccount:', username);
+  async suspendAccount(providerId: number, username: string): Promise<void> {
   }
 
-  async unsuspendAccount(username: string): Promise<void> {
-    console.log('[Sandbox Panel] unsuspendAccount:', username);
+  async unsuspendAccount(providerId: number, username: string): Promise<void> {
   }
 
-  async syncMailbox(): Promise<void> {
-    console.log('[Sandbox Panel] syncMailbox called');
+  async syncMailbox(providerId: number, input: { action: 'create' | 'delete'; username: string; domain: string; localPart: string; quotaMb?: number }): Promise<void> {
   }
 
-  async syncDatabase(): Promise<void> {
-    console.log('[Sandbox Panel] syncDatabase called');
+  async syncDatabase(providerId: number, input: { action: 'create' | 'delete'; username: string; dbName: string; dbUser?: string }): Promise<void> {
   }
 
-  async issueSsl(): Promise<void> {
-    console.log('[Sandbox Panel] issueSsl called');
+  async issueSsl(providerId: number, username: string, domain: string): Promise<void> {
   }
 
-  generateSsoUrl(username: string, target: 'panel' | 'phpmyadmin'): string {
+  async generateSsoUrl(providerId: number, username: string, target: 'panel' | 'phpmyadmin'): Promise<string> {
     const pathSuffix = target === 'phpmyadmin' ? '/phpmyadmin/' : '/';
     return `https://panel.virtanis.net:8443${pathSuffix}?sso_user=${encodeURIComponent(username)}&sandbox=true`;
   }
@@ -148,7 +142,7 @@ export class HestiaCpPanel implements IHostingPanel {
     }
   }
 
-  async createAccount(input: { domain: string; email: string; planId: string }): Promise<ProvisionedHostingResult> {
+  async createAccount(providerId: number, input: { domain: string; email: string; planId: string }): Promise<ProvisionedHostingResult> {
     const pkg = mapPlanToPanelPackage(input.planId);
     const cleanUser = input.domain.replace(/[^a-z0-9]/gi, '').toLowerCase().slice(0, 8) || `vrt${crypto.randomBytes(2).toString('hex')}`;
     const ephemeralSecret = crypto.randomBytes(18).toString('base64url');
@@ -176,15 +170,15 @@ export class HestiaCpPanel implements IHostingPanel {
     };
   }
 
-  async suspendAccount(username: string): Promise<void> {
+  async suspendAccount(providerId: number, username: string): Promise<void> {
     await this.callApi('v-suspend-user', { arg1: username });
   }
 
-  async unsuspendAccount(username: string): Promise<void> {
+  async unsuspendAccount(providerId: number, username: string): Promise<void> {
     await this.callApi('v-unsuspend-user', { arg1: username });
   }
 
-  async syncMailbox(input: { action: 'create' | 'delete'; username: string; domain: string; localPart: string; quotaMb?: number }): Promise<void> {
+  async syncMailbox(providerId: number, input: { action: 'create' | 'delete'; username: string; domain: string; localPart: string; quotaMb?: number }): Promise<void> {
     if (input.action === 'create') {
       await this.callApi('v-add-mail-account', {
         arg1: input.username,
@@ -202,7 +196,7 @@ export class HestiaCpPanel implements IHostingPanel {
     }
   }
 
-  async syncDatabase(input: { action: 'create' | 'delete'; username: string; dbName: string; dbUser?: string }): Promise<void> {
+  async syncDatabase(providerId: number, input: { action: 'create' | 'delete'; username: string; dbName: string; dbUser?: string }): Promise<void> {
     if (input.action === 'create') {
       await this.callApi('v-add-database', {
         arg1: input.username,
@@ -218,14 +212,14 @@ export class HestiaCpPanel implements IHostingPanel {
     }
   }
 
-  async issueSsl(username: string, domain: string): Promise<void> {
+  async issueSsl(providerId: number, username: string, domain: string): Promise<void> {
     await this.callApi('v-add-letsencrypt-domain', {
       arg1: username,
       arg2: domain,
     });
   }
 
-  generateSsoUrl(username: string, target: 'panel' | 'phpmyadmin'): string {
+  async generateSsoUrl(providerId: number, username: string, target: 'panel' | 'phpmyadmin'): Promise<string> {
     const exp = Math.floor(Date.now() / 1000) + 120;
     const secret = process.env.AUTH_SECRET || 'virtanis-local-dev-secret-change-in-prod';
     const sig = crypto.createHmac('sha256', secret).update(`${username}:${target}:${exp}`).digest('hex').slice(0, 24);
@@ -271,7 +265,7 @@ export class CyberPanel implements IHostingPanel {
     }
   }
 
-  async createAccount(input: { domain: string; email: string; planId: string }): Promise<ProvisionedHostingResult> {
+  async createAccount(providerId: number, input: { domain: string; email: string; planId: string }): Promise<ProvisionedHostingResult> {
     const pkg = mapPlanToPanelPackage(input.planId);
     const cleanUser = input.domain.replace(/[^a-z0-9]/gi, '').toLowerCase().slice(0, 8) || `vrt${crypto.randomBytes(2).toString('hex')}`;
     const ephemeralSecret = crypto.randomBytes(18).toString('base64url');
@@ -296,33 +290,33 @@ export class CyberPanel implements IHostingPanel {
     };
   }
 
-  async suspendAccount(username: string): Promise<void> {
+  async suspendAccount(providerId: number, username: string): Promise<void> {
     await this.callApi('submitWebsiteStatus', {
       websiteName: username,
       state: 'Suspend',
     });
   }
 
-  async unsuspendAccount(username: string): Promise<void> {
+  async unsuspendAccount(providerId: number, username: string): Promise<void> {
     await this.callApi('submitWebsiteStatus', {
       websiteName: username,
       state: 'Activate',
     });
   }
 
-  async syncMailbox(): Promise<void> {
+  async syncMailbox(providerId: number, input: { action: 'create' | 'delete'; username: string; domain: string; localPart: string; quotaMb?: number }): Promise<void> {
     throw new Error('CyberPanel mailbox sync not yet implemented');
   }
 
-  async syncDatabase(): Promise<void> {
+  async syncDatabase(providerId: number, input: { action: 'create' | 'delete'; username: string; dbName: string; dbUser?: string }): Promise<void> {
     throw new Error('CyberPanel database sync not yet implemented');
   }
 
-  async issueSsl(): Promise<void> {
+  async issueSsl(providerId: number, username: string, domain: string): Promise<void> {
     throw new Error('CyberPanel SSL not yet implemented');
   }
 
-  generateSsoUrl(username: string, target: 'panel' | 'phpmyadmin'): string {
+  async generateSsoUrl(providerId: number, username: string, target: 'panel' | 'phpmyadmin'): Promise<string> {
     const pathSuffix = target === 'phpmyadmin' ? '/phpmyadmin/' : '/';
     return `${this.panelBaseUrl}${pathSuffix}?sso_user=${encodeURIComponent(username)}`;
   }

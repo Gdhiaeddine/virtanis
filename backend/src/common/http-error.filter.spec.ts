@@ -65,4 +65,29 @@ describe('HttpErrorFilter', () => {
       error: 'Internal server error',
     });
   });
+
+  it('redacts credentials from logged 500 errors and never logs the raw exception', () => {
+    const warn = vi.fn();
+    const error = vi.fn();
+    const pino = {
+      getLogger: () => ({ warn, error }),
+    } as unknown as PinoLogger;
+    const { host, status, json } = fakeHost('/api/providers');
+    const exception = Object.assign(
+      new Error('Provider rejected Bearer exception-secret'),
+      {
+        config: {
+          headers: { Authorization: 'Bearer config-secret' },
+        },
+      },
+    );
+
+    new HttpErrorFilter(pino).catch(exception, host);
+
+    const logged = JSON.stringify(error.mock.calls);
+    expect(logged).not.toMatch(/exception-secret|config-secret/);
+    expect(logged).toContain('[REDACTED]');
+    expect(status).toHaveBeenCalledWith(500);
+    expect(json).toHaveBeenCalledWith({ error: 'Internal server error' });
+  });
 });

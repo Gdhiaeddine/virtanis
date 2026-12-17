@@ -16,7 +16,7 @@ import type {
 } from '@prisma/orm-sqlite/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'76c62106e2df6167db87c0e7b3fbceafb83fcb409ded2649ee129b682cee9ab1'>;
+  StorageHashBase<'c8cce042f23ebfbdda293da2df6f33fea160ba5d9961f89abc2ce312d3a916c3'>;
 export type ExecutionHash =
   ExecutionHashBase<'b76198ebbfb6d32f89af640170021191f884f712b893a90e235b58a2ebd040fc'>;
 export type ProfileHash =
@@ -1388,8 +1388,10 @@ export namespace Models {
     action: FieldOutputTypes['__unbound__']['AuditLogEntry']['action'];
     createdAt: FieldOutputTypes['__unbound__']['AuditLogEntry']['createdAt'];
     details: FieldOutputTypes['__unbound__']['AuditLogEntry']['details'];
+    hash: FieldOutputTypes['__unbound__']['AuditLogEntry']['hash'];
     id: FieldOutputTypes['__unbound__']['AuditLogEntry']['id'];
     ipAddress: FieldOutputTypes['__unbound__']['AuditLogEntry']['ipAddress'];
+    prevHash: FieldOutputTypes['__unbound__']['AuditLogEntry']['prevHash'];
     resource: FieldOutputTypes['__unbound__']['AuditLogEntry']['resource'];
     result: FieldOutputTypes['__unbound__']['AuditLogEntry']['result'];
     staffId: FieldOutputTypes['__unbound__']['AuditLogEntry']['staffId'];
@@ -2352,6 +2354,7 @@ export namespace Models {
     role: FieldOutputTypes['__unbound__']['StaffMember']['role'];
     roleLabel: FieldOutputTypes['__unbound__']['StaffMember']['roleLabel'];
     status: FieldOutputTypes['__unbound__']['StaffMember']['status'];
+    totpPendingEncrypted: FieldOutputTypes['__unbound__']['StaffMember']['totpPendingEncrypted'];
     totpSecretEncrypted: FieldOutputTypes['__unbound__']['StaffMember']['totpSecretEncrypted'];
     updatedAt: FieldOutputTypes['__unbound__']['StaffMember']['updatedAt'];
     userId: FieldOutputTypes['__unbound__']['StaffMember']['userId'];
@@ -5056,6 +5059,12 @@ type ContractBase = Omit<
                   readonly nullable: true;
                   readonly many: false;
                 };
+                readonly hash: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly id: {
                   readonly dataType: 'sqlite/integer';
                   readonly codecId: 'sqlite/integer@1';
@@ -5070,6 +5079,12 @@ type ContractBase = Omit<
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly prevHash: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly resource: {
@@ -11955,6 +11970,12 @@ type ContractBase = Omit<
                   };
                   readonly many: false;
                 };
+                readonly totpPendingEncrypted: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly totpSecretEncrypted: {
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
@@ -16320,12 +16341,20 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/json@1' };
               };
+              readonly hash: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
               readonly id: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
               };
               readonly ipAddress: {
                 readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly prevHash: {
+                readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
               readonly resource: {
@@ -16373,8 +16402,10 @@ type ContractBase = Omit<
                 readonly action: { readonly column: 'action' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly details: { readonly column: 'details' };
+                readonly hash: { readonly column: 'hash' };
                 readonly id: { readonly column: 'id' };
                 readonly ipAddress: { readonly column: 'ipAddress' };
+                readonly prevHash: { readonly column: 'prevHash' };
                 readonly resource: { readonly column: 'resource' };
                 readonly result: { readonly column: 'result' };
                 readonly staffId: { readonly column: 'staffId' };
@@ -21721,6 +21752,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
+              readonly totpPendingEncrypted: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
               readonly totpSecretEncrypted: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
@@ -21797,6 +21832,7 @@ type ContractBase = Omit<
                 readonly role: { readonly column: 'role' };
                 readonly roleLabel: { readonly column: 'roleLabel' };
                 readonly status: { readonly column: 'status' };
+                readonly totpPendingEncrypted: { readonly column: 'totpPendingEncrypted' };
                 readonly totpSecretEncrypted: { readonly column: 'totpSecretEncrypted' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
                 readonly userId: { readonly column: 'userId' };

@@ -1,15 +1,11 @@
-import { BadRequestException, HttpException, Injectable } from '@nestjs/common';
-import { parseFormData } from '../common/request.js';
+import { HttpException, Injectable } from '@nestjs/common';
 import { sendEmailSafe } from '../lib/mailer.js';
+import { formatErrorForLog } from '../common/log-sanitizer.js';
 import type { ContactHeaders } from './contact.dto.js';
+import { ContactDto } from './contact.dto.js';
 
 const RECIPIENT_EMAIL = 'guettafdhiaeddine@gmail.com';
 const CONTACT_FORM_HEADER = 'virtanis-contact-form';
-
-function getStringValue(formData: FormData, key: string) {
-  const value = formData.get(key);
-  return typeof value === 'string' ? value.trim() : '';
-}
 
 function escapeHtml(value: string): string {
   return value
@@ -130,8 +126,7 @@ function isSameOriginContactRequest(
 @Injectable()
 export class ContactService {
   async submit(
-    raw: Buffer,
-    contentType: string,
+    body: ContactDto,
     requestOrigin: string,
     headers: ContactHeaders,
   ) {
@@ -143,26 +138,16 @@ export class ContactService {
       throw new HttpException('This request is not allowed.', 403);
     }
 
-    const formData = await parseFormData(raw, contentType);
-    const name = getStringValue(formData, 'name');
-    const email = getStringValue(formData, 'email');
-    const subject = getStringValue(formData, 'subject');
-    const message = getStringValue(formData, 'message');
-
-    if (!name || !email || !subject || !message) {
-      throw new BadRequestException('Please fill in every required field.');
-    }
-
-    const safeName = escapeHtml(name);
-    const safeEmail = escapeHtml(email);
-    const safeSubject = escapeHtml(subject);
-    const safeMessage = escapeHtml(message).replaceAll('\n', '<br />');
+    const safeName = escapeHtml(body.name);
+    const safeEmail = escapeHtml(body.email);
+    const safeSubject = escapeHtml(body.subject);
+    const safeMessage = escapeHtml(body.message).replaceAll('\n', '<br />');
 
     try {
       await sendEmailSafe({
         to: RECIPIENT_EMAIL,
-        replyTo: email,
-        subject: `Portfolio contact: ${subject}`,
+        replyTo: body.email,
+        subject: `Portfolio contact: ${body.subject}`,
         html: buildEmailHtml({
           name: safeName,
           email: safeEmail,
@@ -173,11 +158,20 @@ export class ContactService {
 
       return { ok: true };
     } catch (error) {
-      console.error('Failed to send contact email:', error);
+      console.error('Failed to send contact email:', formatErrorForLog(error));
       throw new HttpException(
         'Could not send your message. Please try again.',
         500,
       );
     }
+  }
+
+  private escapeHtml(value: string): string {
+    return value
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;')
+      .replaceAll("'", '&#39;');
   }
 }

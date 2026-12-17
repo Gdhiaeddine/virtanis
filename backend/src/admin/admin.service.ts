@@ -1,13 +1,23 @@
 ﻿import crypto from 'node:crypto';
-import { ForbiddenException, HttpException, Injectable } from '@nestjs/common';
-import type { SessionPayload } from '../auth/session.js';
+import {
+  ForbiddenException,
+  HttpException,
+  HttpStatus,
+  Injectable,
+} from '@nestjs/common';
+import { getAuthSecret, type SessionPayload } from '../auth/session.js';
+import { decryptTotpSecret, verifyTotpCode } from '../auth/totp.js';
 import {
   sendPaymentReceiptEmail,
   sendTicketNotificationEmail,
 } from '../lib/mailer.js';
 import { ProvisionService } from '../provision/provision.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { appendAudit, canPerformAdminAction } from './admin.helpers.js';
+import {
+  appendAudit,
+  canPerformAdminAction,
+  requiresMfaForAction,
+} from './admin.helpers.js';
 import { AdminRepository } from './admin.repository.js';
 import type { AdminAction } from './admin.dto.js';
 
@@ -34,29 +44,139 @@ export class AdminService {
             email: activeStaff.email,
             role: activeStaff.role,
             roleLabel: activeStaff.roleLabel,
+            mfaEnabled: activeStaff.mfaEnabled,
+            mfaConfigured: activeStaff.mfaConfigured,
           }
         : snapshot.currentAdmin,
     };
   }
 
-  async executeAction(session: SessionPayload, body: AdminAction) {
+  async executeAction(
+    session: SessionPayload,
+    body: AdminAction,
+    ipAddress: string,
+  ) {
     const snap = await this.adminRepository.getSnapshot();
-    const actor =
-      snap.staff.find(
-        (s) => s.email.toLowerCase() === session.email.toLowerCase(),
-      )?.name ?? session.email;
+    const staffRecord = snap.staff.find(
+      (s) => s.email.toLowerCase() === session.email.toLowerCase(),
+    );
+    const actor = staffRecord?.name ?? session.email;
+    const staffId = staffRecord ? Number(staffRecord.id) : Number(session.userId);
 
     if (!canPerformAdminAction(session.role, body.action)) {
       snap.auditLogs = appendAudit(
         snap,
+        staffId,
         actor,
         body.action,
         'RBAC Check',
+        ipAddress,
         'Denied',
       );
       await this.adminRepository.saveSnapshot(snap);
       throw new ForbiddenException(
         'Insufficient role permissions for this operation.',
+      );
+    }
+
+    // Sensitive operations require a fresh TOTP step-up proof from the acting
+    // staff member. This is enforced server-side so UI bypasses cannot skip it.
+    const mfaRequiredSetting = snap.settings?.requireAdminMfa !== false;
+    if (requiresMfaForAction(body.action) && mfaRequiredSetting) {
+      const dbStaffId = Number(session.userId);
+      const staff = Number.isFinite(dbStaffId)
+        ? await this.prisma.orm.StaffMember.where({ id: dbStaffId }).first()
+        : await this.prisma.orm.StaffMember.where({
+            email: session.email.toLowerCase(),
+          }).first();
+
+      if (!staff || !staff.totpSecretEncrypted) {
+        snap.auditLogs = appendAudit(
+          snap,
+          staffId,
+          actor,
+          body.action,
+          'MFA Step-Up',
+          ipAddress,
+          'Denied',
+          { reason: 'mfa_not_configured' },
+        );
+        await this.adminRepository.saveSnapshot(snap);
+        throw new HttpException(
+          {
+            error: 'mfa_setup_required',
+            code: 'mfa_setup_required',
+            message:
+              'Multi-factor authentication must be configured before performing this sensitive operation.',
+            requiresMfaSetup: true,
+          },
+          HttpStatus.FORBIDDEN,
+        );
+      }
+
+      const totpCode =
+        typeof body.totpCode === 'string' ? body.totpCode.trim() : '';
+      if (!totpCode) {
+        snap.auditLogs = appendAudit(
+          snap,
+          staffId,
+          actor,
+          body.action,
+          'MFA Step-Up',
+          ipAddress,
+          'Denied',
+          { reason: 'mfa_code_missing' },
+        );
+        await this.adminRepository.saveSnapshot(snap);
+        throw new HttpException(
+          {
+            error: 'mfa_required',
+            code: 'mfa_required',
+            message:
+              'This sensitive operation requires a fresh multi-factor authentication code.',
+            requiresMfa: true,
+          },
+          HttpStatus.FORBIDDEN,
+        );
+      }
+
+      const secret = decryptTotpSecret(
+        staff.totpSecretEncrypted,
+        getAuthSecret(),
+      );
+      if (!secret || !verifyTotpCode(secret, totpCode)) {
+        snap.auditLogs = appendAudit(
+          snap,
+          staffId,
+          actor,
+          body.action,
+          'MFA Step-Up',
+          ipAddress,
+          'Denied',
+          { reason: 'mfa_code_invalid' },
+        );
+        await this.adminRepository.saveSnapshot(snap);
+        throw new HttpException(
+          {
+            error: 'invalid_mfa_code',
+            code: 'invalid_mfa_code',
+            message: 'Invalid or expired multi-factor authentication code.',
+            requiresMfa: true,
+          },
+          HttpStatus.FORBIDDEN,
+        );
+      }
+
+      // Successful MFA verification for sensitive action
+      snap.auditLogs = appendAudit(
+        snap,
+        staffId,
+        actor,
+        body.action,
+        'MFA Step-Up',
+        ipAddress,
+        'Success',
+        { mfaVerified: true },
       );
     }
 
@@ -88,9 +208,13 @@ export class AdminService {
           snap.customers.unshift(newCust);
           snap.auditLogs = appendAudit(
             snap,
+            staffId,
             actor,
             'Created customer account',
             newCust.id,
+            ipAddress,
+            'Success',
+            { customerEmail: newCust.email, groupId: newCust.groupId },
           );
           message = `Customer ${newCust.name} (${newCust.id}) created`;
           break;
@@ -115,9 +239,13 @@ export class AdminService {
           }
           snap.auditLogs = appendAudit(
             snap,
+            staffId,
             actor,
             `Customer ${body.status}`,
             c.id,
+            ipAddress,
+            'Success',
+            { customerEmail: c.email, newStatus: body.status },
           );
           message = `Customer ${c.name} marked ${body.status}`;
           break;
@@ -130,9 +258,13 @@ export class AdminService {
           c.internalNotes.unshift(body.note.trim());
           snap.auditLogs = appendAudit(
             snap,
+            staffId,
             actor,
             'Added internal customer note',
             c.id,
+            ipAddress,
+            'Success',
+            { notePreview: body.note.trim().slice(0, 50) },
           );
           message = 'Internal note saved';
           break;
@@ -148,9 +280,13 @@ export class AdminService {
           });
           snap.auditLogs = appendAudit(
             snap,
+            staffId,
             actor,
             'Created customer group',
             body.name,
+            ipAddress,
+            'Success',
+            { discountPercent: body.discountPercent },
           );
           message = `Group "${body.name}" created`;
           break;
@@ -162,9 +298,13 @@ export class AdminService {
           s.status = body.status;
           snap.auditLogs = appendAudit(
             snap,
+            staffId,
             actor,
             `Service ${body.status}`,
             s.id,
+            ipAddress,
+            'Success',
+            { customerId: s.customerId, serviceType: s.type },
           );
           message = `Service ${s.id} updated to ${body.status}`;
           break;
@@ -176,9 +316,13 @@ export class AdminService {
           d.locked = !d.locked;
           snap.auditLogs = appendAudit(
             snap,
+            staffId,
             actor,
             `Domain lock ${d.locked ? 'enabled' : 'disabled'}`,
             d.domain,
+            ipAddress,
+            'Success',
+            { locked: d.locked },
           );
           message = `${d.domain} transfer lock ${d.locked ? 'enabled' : 'disabled'}`;
           break;
@@ -193,9 +337,13 @@ export class AdminService {
           d.status = 'Active';
           snap.auditLogs = appendAudit(
             snap,
+            staffId,
             actor,
             'Domain renewed (+1yr)',
             d.domain,
+            ipAddress,
+            'Success',
+            { newExpirationDate: d.expiresAt },
           );
           message = `${d.domain} renewed until ${d.expiresAt}`;
           break;
@@ -207,9 +355,13 @@ export class AdminService {
           v.powerState = body.command === 'Offline' ? 'Offline' : 'Online';
           snap.auditLogs = appendAudit(
             snap,
+            staffId,
             actor,
             `VPS power: ${body.command}`,
             v.hostname,
+            ipAddress,
+            'Success',
+            { command: body.command, newPowerState: v.powerState },
           );
           message = `${v.hostname}: ${body.command} executed`;
           break;
@@ -221,9 +373,13 @@ export class AdminService {
           e.status = body.status;
           snap.auditLogs = appendAudit(
             snap,
+            staffId,
             actor,
             `Email service ${body.status}`,
             e.domain,
+            ipAddress,
+            'Success',
+            { newStatus: body.status },
           );
           message = `Email service for ${e.domain} set to ${body.status}`;
           break;
@@ -239,9 +395,13 @@ export class AdminService {
           s.status = 'Active';
           snap.auditLogs = appendAudit(
             snap,
+            staffId,
             actor,
             'Renewed SSL certificate',
             s.domain,
+            ipAddress,
+            'Success',
+            { newExpirationDate: s.expirationDate },
           );
           message = `SSL renewed for ${s.domain}`;
           break;
@@ -252,9 +412,13 @@ export class AdminService {
           if (!b) throw new Error('Backup not found');
           snap.auditLogs = appendAudit(
             snap,
+            staffId,
             actor,
             'Triggered backup restore',
             `${b.id} (${b.serviceName})`,
+            ipAddress,
+            'Success',
+            { backupType: b.backupType, serviceName: b.serviceName },
           );
           message = `Restore initiated for ${b.serviceName}`;
           break;
@@ -294,9 +458,13 @@ export class AdminService {
           });
           snap.auditLogs = appendAudit(
             snap,
+            staffId,
             actor,
             'Approved manual payment & triggered provisioning',
             v.orderId,
+            ipAddress,
+            'Success',
+            { paymentReference: v.reference, amountDzd: v.amountDzd, invoiceId: v.invoiceId },
           );
           message = `Payment ${v.reference} approved and provisioning completed`;
           break;
@@ -310,9 +478,13 @@ export class AdminService {
           v.status = 'Rejected';
           snap.auditLogs = appendAudit(
             snap,
+            staffId,
             actor,
             'Rejected payment receipt',
             v.id,
+            ipAddress,
+            'Success',
+            { paymentReference: v.reference, amountDzd: v.amountDzd },
           );
           message = `Payment ${v.id} rejected`;
           break;
@@ -339,9 +511,13 @@ export class AdminService {
           });
           snap.auditLogs = appendAudit(
             snap,
+            staffId,
             actor,
             'Created manual order',
             orderId,
+            ipAddress,
+            'Success',
+            { customerId: cust.id, product: body.product, domain: body.domain, amountDzd: body.amountDzd },
           );
           message = `Order ${orderId} created`;
           break;
@@ -370,9 +546,13 @@ export class AdminService {
           ord.providerResponse = '200 OK â€” Provisioned on retry';
           snap.auditLogs = appendAudit(
             snap,
+            staffId,
             actor,
             'Retried order provisioning',
             ord.orderId,
+            ipAddress,
+            'Success',
+            { product: ord.product, domain: ord.domain },
           );
           message = `Order ${ord.orderId} provisioned successfully`;
           break;
@@ -398,7 +578,16 @@ export class AdminService {
             amountDzd: Number(body.amountDzd),
             status: 'Unpaid',
           });
-          snap.auditLogs = appendAudit(snap, actor, 'Created invoice', invNum);
+          snap.auditLogs = appendAudit(
+            snap,
+            staffId,
+            actor,
+            'Created invoice',
+            invNum,
+            ipAddress,
+            'Success',
+            { customerId: cust.id, description: body.description, amountDzd: body.amountDzd },
+          );
           message = `Invoice ${invNum} created`;
           break;
         }
@@ -423,9 +612,13 @@ export class AdminService {
           }
           snap.auditLogs = appendAudit(
             snap,
+            staffId,
             actor,
             'Marked invoice paid',
             inv.invoiceNumber,
+            ipAddress,
+            'Success',
+            { paymentEvidence: body.evidence, amountDzd: inv.amountDzd },
           );
           message = `${inv.invoiceNumber} marked as Paid`;
           break;
@@ -437,9 +630,13 @@ export class AdminService {
           r.status = body.status;
           snap.auditLogs = appendAudit(
             snap,
+            staffId,
             actor,
             `Refund ${body.status}`,
             r.id,
+            ipAddress,
+            'Success',
+            { previousStatus: r.status, newStatus: body.status, amountDzd: r.amountDzd },
           );
           message = `Refund ${r.id} updated to ${body.status}`;
           break;
@@ -462,9 +659,13 @@ export class AdminService {
           });
           snap.auditLogs = appendAudit(
             snap,
+            staffId,
             actor,
             'Created product package',
             body.name,
+            ipAddress,
+            'Success',
+            { category: body.category, sellingPriceDzd: body.sellingPriceDzd, billingPeriod: body.billingPeriod },
           );
           message = `Package ${body.name} created`;
           break;
@@ -476,9 +677,13 @@ export class AdminService {
           p.enabled = !p.enabled;
           snap.auditLogs = appendAudit(
             snap,
+            staffId,
             actor,
             `Product ${p.enabled ? 'enabled' : 'disabled'}`,
             p.name,
+            ipAddress,
+            'Success',
+            { enabled: p.enabled },
           );
           message = `${p.name} ${p.enabled ? 'enabled' : 'disabled'}`;
           break;
@@ -502,9 +707,13 @@ export class AdminService {
           });
           snap.auditLogs = appendAudit(
             snap,
+            staffId,
             actor,
             'Created promo coupon',
             body.code.toUpperCase(),
+            ipAddress,
+            'Success',
+            { discountType: body.discountType, discountValue: body.discountValue, maxUses: body.maxUses },
           );
           message = `Coupon ${body.code.toUpperCase()} created`;
           break;
@@ -518,9 +727,13 @@ export class AdminService {
           prv.apiStatus = 'Healthy';
           snap.auditLogs = appendAudit(
             snap,
+            staffId,
             actor,
             'Tested provider API connection',
             prv.name,
+            ipAddress,
+            'Success',
+            { providerType: prv.type },
           );
           message = `Connection verified: ${prv.name} (Healthy)`;
           break;
@@ -533,9 +746,13 @@ export class AdminService {
           srv.acceptingOrders = srv.status === 'Online';
           snap.auditLogs = appendAudit(
             snap,
+            staffId,
             actor,
             `Server status -> ${srv.status}`,
             srv.name,
+            ipAddress,
+            'Success',
+            { newStatus: srv.status, acceptingOrders: srv.acceptingOrders },
           );
           message = `${srv.name} set to ${srv.status}`;
           break;
@@ -550,9 +767,13 @@ export class AdminService {
           job.providerResponse = '200 OK â€” Provisioned on manual retry';
           snap.auditLogs = appendAudit(
             snap,
+            staffId,
             actor,
             'Retried provisioning job',
             job.id,
+            ipAddress,
+            'Success',
+            { previousStatus: 'Retrying', attempts: job.attempts },
           );
           message = `Job ${job.id} completed`;
           break;
@@ -589,11 +810,15 @@ export class AdminService {
           }
           snap.auditLogs = appendAudit(
             snap,
+            staffId,
             actor,
             body.kind === 'internal_note'
               ? 'Added internal ticket note'
               : 'Replied to ticket',
             t.ticketNumber,
+            ipAddress,
+            'Success',
+            { kind: body.kind, messagePreview: body.body.trim().slice(0, 50) },
           );
           message =
             body.kind === 'internal_note'
@@ -609,9 +834,13 @@ export class AdminService {
           t.lastUpdate = new Date().toISOString();
           snap.auditLogs = appendAudit(
             snap,
+            staffId,
             actor,
             `Ticket status -> ${body.status}`,
             t.ticketNumber,
+            ipAddress,
+            'Success',
+            { newStatus: body.status },
           );
           message = `Ticket ${t.ticketNumber} marked ${body.status}`;
           break;
@@ -628,9 +857,13 @@ export class AdminService {
           });
           snap.auditLogs = appendAudit(
             snap,
+            staffId,
             actor,
             'Published KB article',
             body.title,
+            ipAddress,
+            'Success',
+            { category: body.category },
           );
           message = 'Knowledge base article published';
           break;
@@ -642,9 +875,13 @@ export class AdminService {
           t.enabled = !t.enabled;
           snap.auditLogs = appendAudit(
             snap,
+            staffId,
             actor,
             `Automated task ${t.enabled ? 'enabled' : 'disabled'}`,
             t.name,
+            ipAddress,
+            'Success',
+            { enabled: t.enabled },
           );
           message = `${t.name} ${t.enabled ? 'enabled' : 'disabled'}`;
           break;
@@ -656,9 +893,13 @@ export class AdminService {
           t.lastExecution = new Date().toISOString();
           snap.auditLogs = appendAudit(
             snap,
+            staffId,
             actor,
             'Executed automated task',
             t.name,
+            ipAddress,
+            'Success',
+            {},
           );
           message = `Executed ${t.name}`;
           break;
@@ -677,9 +918,13 @@ export class AdminService {
           });
           snap.auditLogs = appendAudit(
             snap,
+            staffId,
             actor,
             'Added staff member',
             `${body.email} (${body.roleLabel})`,
+            ipAddress,
+            'Success',
+            { role: body.role, roleLabel: body.roleLabel },
           );
           message = `Staff account created for ${body.name}`;
           break;
@@ -692,9 +937,13 @@ export class AdminService {
           snap.settings.maintenanceMode = Boolean(body.maintenanceMode);
           snap.auditLogs = appendAudit(
             snap,
+            staffId,
             actor,
             'Updated system settings',
             'Global Settings',
+            ipAddress,
+            'Success',
+            { companyName: body.companyName, maintenanceMode: body.maintenanceMode, gracePeriodDays: body.gracePeriodDays },
           );
           message = 'System settings saved';
           break;
@@ -706,6 +955,18 @@ export class AdminService {
     } catch (err) {
       const errorMessage =
         err instanceof Error ? err.message : 'Operation failed';
+      // Record the failure in audit log before throwing
+      snap.auditLogs = appendAudit(
+        snap,
+        staffId,
+        actor,
+        body.action,
+        'Action Execution',
+        ipAddress,
+        'Failed',
+        { error: errorMessage },
+      );
+      await this.adminRepository.saveSnapshot(snap);
       throw new HttpException(errorMessage, 400);
     }
   }

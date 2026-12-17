@@ -3,11 +3,16 @@ import { Queue, Worker, Job } from 'bullmq';
 import { InjectQueue } from '@nestjs/bullmq';
 
 import { QUEUE_NAMES, type SuspendServiceJob } from '../queue.types.js';
-import { suspendHostingAccount } from '../../lib/providers/hosting-panel.js';
+import type { IHostingPanel } from '../../lib/providers/hosting-panel.interface.js';
 import type { IVpsHypervisor } from '../../lib/providers/vps-hypervisor.interface.js';
-import { VPS_HYPERVISOR } from '../../lib/providers/providers.module.js';
+import {
+  HOSTING_PANEL,
+  VPS_HYPERVISOR,
+} from '../../lib/providers/providers.module.js';
+import { errorMessageForLog } from '../../common/log-sanitizer.js';
 import { createRedisConnection } from '../redis.connection.js';
 import { DeadLetterProcessor } from './dead-letter.processor.js';
+import { PrismaService } from '../../prisma/prisma.service.js';
 
 @Injectable()
 export class SuspendServiceProcessor {
@@ -18,8 +23,27 @@ export class SuspendServiceProcessor {
     private readonly queue: Queue,
     @Inject(VPS_HYPERVISOR)
     private readonly vpsHypervisor: IVpsHypervisor,
+    @Inject(HOSTING_PANEL)
+    private readonly hostingPanel: IHostingPanel,
+    private readonly prisma: PrismaService,
     private readonly deadLetterProcessor: DeadLetterProcessor,
   ) {}
+
+  private async getHostingProviderId(): Promise<number> {
+    const providers = await this.prisma.orm.HostingProvider.where({
+      connectionStatus: 'Online',
+    }).all();
+    const hostingProviders = providers.filter(p => p.type === 'Web Hosting Panel' || p.type === 'Shared Web');
+    return hostingProviders[0]?.id ?? 1;
+  }
+
+  private async getVpsProviderId(): Promise<number> {
+    const providers = await this.prisma.orm.HostingProvider.where({
+      connectionStatus: 'Online',
+    }).all();
+    const vpsProviders = providers.filter(p => p.type === 'KVM / Cloud' || p.type === 'VPS');
+    return vpsProviders[0]?.id ?? 1;
+  }
 
   /** Create a worker that processes suspend service jobs */
   createWorker(): Worker<SuspendServiceJob> {
@@ -30,9 +54,11 @@ export class SuspendServiceProcessor {
         this.logger.log(`Suspending ${serviceType} service for ${username}: ${reason}`);
 
         if (serviceType === 'hosting') {
-          await suspendHostingAccount(username);
+          const hostingProviderId = await this.getHostingProviderId();
+          await this.hostingPanel.suspendAccount(hostingProviderId, username);
         } else if (serviceType === 'vps') {
-          await this.vpsHypervisor.executePower(username, 'stop');
+          const vpsProviderId = await this.getVpsProviderId();
+          await this.vpsHypervisor.executePower(vpsProviderId, username, 'stop');
         }
 
         this.logger.log(`Suspended ${serviceType} service for ${username}`);
@@ -48,7 +74,7 @@ export class SuspendServiceProcessor {
     worker.on('failed', async (job: Job<SuspendServiceJob> | undefined, error: Error) => {
       if (job && job.attemptsMade >= (job.opts.attempts ?? 3)) {
         this.logger.error(
-          `Job ${job.id} failed permanently after ${job.attemptsMade} attempts: ${error.message}`,
+          `Job ${job.id} failed permanently after ${job.attemptsMade} attempts: ${errorMessageForLog(error)}`,
         );
         await this.deadLetterProcessor.moveToDeadLetter(
           QUEUE_NAMES.SUSPEND_SERVICES,

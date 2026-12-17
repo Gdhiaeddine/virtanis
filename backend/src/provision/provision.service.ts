@@ -15,6 +15,7 @@ import type {
   ProvisionBody,
   ProvisionOrderInput,
 } from './provision.dto.js';
+import { formatErrorForLog } from '../common/log-sanitizer.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 
 @Injectable()
@@ -27,6 +28,30 @@ export class ProvisionService {
     @Inject(VPS_HYPERVISOR) private readonly vpsHypervisor: IVpsHypervisor,
     @Inject(DNS_PROVIDER) private readonly dnsProvider: IDnsProvider,
   ) {}
+
+  private async getHostingProviderId(): Promise<number> {
+    const providers = await this.prisma.orm.HostingProvider.where({
+      connectionStatus: 'Online',
+    }).all();
+    const hostingProviders = providers.filter(p => p.type === 'Web Hosting Panel' || p.type === 'Shared Web');
+    return hostingProviders[0]?.id ?? 1;
+  }
+
+  private async getVpsProviderId(): Promise<number> {
+    const providers = await this.prisma.orm.HostingProvider.where({
+      connectionStatus: 'Online',
+    }).all();
+    const vpsProviders = providers.filter(p => p.type === 'KVM / Cloud' || p.type === 'VPS');
+    return vpsProviders[0]?.id ?? 1;
+  }
+
+  private async getDnsProviderId(): Promise<number> {
+    const providers = await this.prisma.orm.HostingProvider.where({
+      connectionStatus: 'Online',
+    }).all();
+    const dnsProviders = providers.filter(p => p.type === 'Domain Registrar' || p.type === 'DNS');
+    return dnsProviders[0]?.id ?? 1;
+  }
 
   async run(body: ProvisionBody, session: SessionPayload | null) {
     if (!body.orderId || !body.planId) {
@@ -67,7 +92,8 @@ export class ProvisionService {
     if (input.category === 'vps') {
       const vpsPlan =
         VPS_PLANS.find((p) => p.id === input.planId) ?? VPS_PLANS[0];
-      const provisioned: ProvisionedVpsResult = await this.vpsHypervisor.provisionInstance({
+      const vpsProviderId = await this.getVpsProviderId();
+      const provisioned: ProvisionedVpsResult = await this.vpsHypervisor.provisionInstance(vpsProviderId, {
         planId: vpsPlan.id,
         hostname: cleanDomain,
       });
@@ -151,14 +177,15 @@ export class ProvisionService {
     const webPlan =
       HOSTING_PLANS.find((p) => p.id === input.planId) ?? HOSTING_PLANS[0];
     const pkg = mapPlanToPanelPackage(webPlan.id);
+    const hostingProviderId = await this.getHostingProviderId();
 
-    const provisioned: ProvisionedHostingResult = await this.hostingPanel.createAccount({
+    const provisioned: ProvisionedHostingResult = await this.hostingPanel.createAccount(hostingProviderId, {
       domain: cleanDomain,
       email: input.email,
       planId: webPlan.id,
     });
 
-    await this.hostingPanel.issueSsl(provisioned.username, cleanDomain);
+    await this.hostingPanel.issueSsl(hostingProviderId, provisioned.username, cleanDomain);
 
     const renew = now.add({ years: 1 });
     const serviceId = `hst_${crypto.randomBytes(4).toString('hex')}`;
@@ -405,7 +432,7 @@ export class ProvisionService {
         },
       );
     } catch (err) {
-      console.error('Failed to mirror provisioning into Prisma:', err);
+      console.error('Failed to mirror provisioning into Prisma:', formatErrorForLog(err));
     }
   }
 }

@@ -5,8 +5,10 @@ import { InjectQueue } from '@nestjs/bullmq';
 import { QUEUE_NAMES, type DnsSyncJob } from '../queue.types.js';
 import type { IDnsProvider } from '../../lib/providers/dns-provider.interface.js';
 import { DNS_PROVIDER } from '../../lib/providers/providers.module.js';
+import { errorMessageForLog } from '../../common/log-sanitizer.js';
 import { createRedisConnection } from '../redis.connection.js';
 import { DeadLetterProcessor } from './dead-letter.processor.js';
+import { PrismaService } from '../../prisma/prisma.service.js';
 
 @Injectable()
 export class DnsSyncProcessor {
@@ -17,8 +19,17 @@ export class DnsSyncProcessor {
     private readonly queue: Queue,
     @Inject(DNS_PROVIDER)
     private readonly dnsProvider: IDnsProvider,
+    private readonly prisma: PrismaService,
     private readonly deadLetterProcessor: DeadLetterProcessor,
   ) {}
+
+  private async getDnsProviderId(): Promise<number> {
+    const providers = await this.prisma.orm.HostingProvider.where({
+      connectionStatus: 'Online',
+    }).all();
+    const dnsProviders = providers.filter(p => p.type === 'Domain Registrar' || p.type === 'DNS');
+    return dnsProviders[0]?.id ?? 1;
+  }
 
   /** Create a worker that processes DNS sync jobs */
   createWorker(): Worker<DnsSyncJob> {
@@ -28,15 +39,12 @@ export class DnsSyncProcessor {
         const { action, domainName, type, name, value, ttl, priority } = job.data;
         this.logger.log(`DNS ${action} for ${domainName}: ${type} ${name} -> ${value}`);
 
-        if (!this.dnsProvider.isConfigured) {
-          this.logger.warn(`DNS provider ${this.dnsProvider.providerName} not configured, skipping`);
-          return { skipped: true, reason: 'Provider not configured' };
-        }
+        const providerId = await this.getDnsProviderId();
 
         if (action === 'upsert') {
-          await this.dnsProvider.upsertRecord({ domainName, type: type as any, name, value, ttl, priority });
+          await this.dnsProvider.upsertRecord(providerId, { domainName, type: type as any, name, value, ttl, priority });
         } else {
-          await this.dnsProvider.deleteRecord({ domainName, type: type as any, name, value, ttl, priority });
+          await this.dnsProvider.deleteRecord(providerId, { domainName, type: type as any, name, value, ttl, priority });
         }
 
         this.logger.log(`DNS ${action} completed for ${domainName}`);
@@ -52,7 +60,7 @@ export class DnsSyncProcessor {
     worker.on('failed', async (job: Job<DnsSyncJob> | undefined, error: Error) => {
       if (job && job.attemptsMade >= (job.opts.attempts ?? 3)) {
         this.logger.error(
-          `Job ${job.id} failed permanently after ${job.attemptsMade} attempts: ${error.message}`,
+          `Job ${job.id} failed permanently after ${job.attemptsMade} attempts: ${errorMessageForLog(error)}`,
         );
         await this.deadLetterProcessor.moveToDeadLetter(
           QUEUE_NAMES.DNS_SYNC,
