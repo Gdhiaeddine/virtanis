@@ -120,7 +120,7 @@ export class AuthService {
     const staff = await this.prisma.orm.StaffMember.where({ email }).first();
 
     if (staff) {
-      if (staff.status !== 'Active') {
+      if (staff.status !== 'Active' || staff.deletedAt) {
         throw new ForbiddenException('Administrator account is suspended.');
       }
 
@@ -242,10 +242,13 @@ export class AuthService {
 
     // Check email verification, soft-deletion, and customer account status
     const dbUser = await this.prisma.orm.User.where({ uuid: user.id }).first();
-    if (dbUser?.deletedAt) {
+    if (!dbUser) {
+      throw new UnauthorizedException('Invalid email or password.');
+    }
+    if (dbUser.deletedAt) {
       throw new ForbiddenException('This account has been deactivated.');
     }
-    if (dbUser && !dbUser.isVerified) {
+    if (!dbUser.isVerified) {
       throw new ForbiddenException(
         'Please verify your email address before signing in. Check your inbox for the verification link.',
       );
@@ -296,26 +299,23 @@ export class AuthService {
     }
 
     // Create persistent server-side session for revocation & audit
-    let sessionId: string | undefined;
-    if (dbUser) {
-      sessionId = `ses_${crypto.randomBytes(12).toString('hex')}`;
-      const now = Temporal.Now.instant();
-      const { device, browser } = parseClientInfo(meta?.userAgent);
-      await this.prisma.orm.UserSession.create({
-        id: sessionId,
-        userId: dbUser.id,
-        device,
-        browser,
-        ipAddress: meta?.ipAddress || '0.0.0.0',
-        lastActivity: now,
-        current: false,
-        createdAt: now,
-        expiresAt: now.add({ hours: SESSION_TTL_DAYS * 24 }),
-      });
-      await this.prisma.orm.User.where({ id: dbUser.id }).update({
-        lastLoginAt: now,
-      });
-    }
+    const sessionId = `ses_${crypto.randomBytes(12).toString('hex')}`;
+    const now = Temporal.Now.instant();
+    const { device, browser } = parseClientInfo(meta?.userAgent);
+    await this.prisma.orm.UserSession.create({
+      id: sessionId,
+      userId: dbUser.id,
+      device,
+      browser,
+      ipAddress: meta?.ipAddress || '0.0.0.0',
+      lastActivity: now,
+      current: false,
+      createdAt: now,
+      expiresAt: now.add({ hours: SESSION_TTL_DAYS * 24 }),
+    });
+    await this.prisma.orm.User.where({ id: dbUser.id }).update({
+      lastLoginAt: now,
+    });
 
     const token = createSessionToken(user.id, user.email, 'customer', sessionId);
     return { token, response: { ok: true, user: toPublicUser(user) } };
@@ -488,35 +488,42 @@ export class AuthService {
 
   private async requireStaffSession(token: string | undefined) {
     const session = verifySessionToken(token);
-    if (!session || !session.role || session.role === 'customer') {
+    if (
+      !session ||
+      !session.role ||
+      session.role === 'customer' ||
+      !session.sessionId
+    ) {
       throw new UnauthorizedException('Staff authentication required.');
     }
 
     const staffId = Number(session.userId);
-    const staff = Number.isFinite(staffId)
-      ? await this.prisma.orm.StaffMember.where({ id: staffId }).first()
-      : await this.prisma.orm.StaffMember.where({
-          email: session.email.toLowerCase(),
-        }).first();
-
-    if (!staff || staff.status !== 'Active') {
-      throw new UnauthorizedException('Staff account is unavailable.');
+    if (!Number.isFinite(staffId)) {
+      throw new UnauthorizedException('Staff authentication required.');
     }
 
-    if (session.sessionId) {
-      const dbSession = await this.prisma.orm.StaffSession.where({
-        id: session.sessionId,
-      }).first();
-      if (!dbSession || dbSession.staffId !== staff.id) {
-        throw new UnauthorizedException('Session has been revoked.');
-      }
-      const now = Temporal.Now.instant();
-      if (dbSession.expiresAt && Temporal.Instant.compare(now, dbSession.expiresAt) >= 0) {
-        await this.prisma.orm.StaffSession.where({ id: dbSession.id })
-          .delete()
-          .catch(() => {});
-        throw new UnauthorizedException('Session has expired.');
-      }
+    const dbSession = await this.prisma.orm.StaffSession.where({
+      id: session.sessionId,
+    }).first();
+    if (!dbSession || dbSession.staffId !== staffId) {
+      throw new UnauthorizedException('Session has been revoked.');
+    }
+    const now = Temporal.Now.instant();
+    if (dbSession.expiresAt && Temporal.Instant.compare(now, dbSession.expiresAt) >= 0) {
+      await this.prisma.orm.StaffSession.where({ id: dbSession.id })
+        .delete()
+        .catch(() => {});
+      throw new UnauthorizedException('Session has expired.');
+    }
+
+    const staff = await this.prisma.orm.StaffMember.where({
+      id: dbSession.staffId,
+    }).first();
+    if (!staff || staff.status !== 'Active' || staff.deletedAt) {
+      throw new UnauthorizedException('Staff account is unavailable.');
+    }
+    if (!staff.role || staff.role === 'customer') {
+      throw new UnauthorizedException('Staff account is unavailable.');
     }
 
     return staff;
@@ -671,39 +678,31 @@ export class AuthService {
 
   async me(token: string | undefined): Promise<{ user: PublicUser | null }> {
     const session = verifySessionToken(token);
-    if (!session) return { user: null };
+    if (!session || !session.sessionId) return { user: null };
 
     const isStaff = session.role && session.role !== 'customer';
-
-    if (session.sessionId) {
-      if (isStaff) {
-        const dbSession = await this.prisma.orm.StaffSession.where({
-          id: session.sessionId,
-        }).first();
-        if (!dbSession) return { user: null };
-        const now = Temporal.Now.instant();
-        if (dbSession.expiresAt && Temporal.Instant.compare(now, dbSession.expiresAt) >= 0) {
-          await this.prisma.orm.StaffSession.where({ id: dbSession.id }).delete().catch(() => {});
-          return { user: null };
-        }
-      } else {
-        const dbSession = await this.prisma.orm.UserSession.where({
-          id: session.sessionId,
-        }).first();
-        if (!dbSession) return { user: null };
-        const now = Temporal.Now.instant();
-        if (dbSession.expiresAt && Temporal.Instant.compare(now, dbSession.expiresAt) >= 0) {
-          await this.prisma.orm.UserSession.where({ id: dbSession.id }).delete().catch(() => {});
-          return { user: null };
-        }
-      }
-    }
+    const now = Temporal.Now.instant();
 
     if (isStaff) {
-      const staff = await this.prisma.orm.StaffMember.where({
-        id: Number(session.userId),
+      const dbSession = await this.prisma.orm.StaffSession.where({
+        id: session.sessionId,
       }).first();
-      if (!staff) return { user: null };
+      if (!dbSession || dbSession.staffId !== Number(session.userId)) {
+        return { user: null };
+      }
+      if (dbSession.expiresAt && Temporal.Instant.compare(now, dbSession.expiresAt) >= 0) {
+        await this.prisma.orm.StaffSession.where({ id: dbSession.id }).delete().catch(() => {});
+        return { user: null };
+      }
+      const staff = await this.prisma.orm.StaffMember.where({
+        id: dbSession.staffId,
+      }).first();
+      if (!staff || staff.status !== 'Active' || staff.deletedAt) {
+        return { user: null };
+      }
+      if (!staff.role || staff.role === 'customer') {
+        return { user: null };
+      }
       return {
         user: {
           id: String(staff.id),
@@ -716,7 +715,20 @@ export class AuthService {
       };
     }
 
-    const user = await this.usersRepository.findById(session.userId);
+    const dbSession = await this.prisma.orm.UserSession.where({
+      id: session.sessionId,
+    }).first();
+    if (!dbSession) return { user: null };
+    if (dbSession.expiresAt && Temporal.Instant.compare(now, dbSession.expiresAt) >= 0) {
+      await this.prisma.orm.UserSession.where({ id: dbSession.id }).delete().catch(() => {});
+      return { user: null };
+    }
+    const dbUser = await this.prisma.orm.User.where({ id: dbSession.userId }).first();
+    if (!dbUser || dbUser.deletedAt || dbUser.uuid !== session.userId) {
+      return { user: null };
+    }
+
+    const user = await this.usersRepository.findById(dbUser.uuid);
     if (!user) return { user: null };
 
     return { user: toPublicUser(user) };

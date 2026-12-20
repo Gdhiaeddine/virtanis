@@ -308,3 +308,93 @@ describe('AdminService MFA step-up for sensitive actions', () => {
     });
   });
 });
+
+describe('AdminService staff.create privilege boundaries', () => {
+  function makeMfaFreeService() {
+    const snapshot = makeSnapshot();
+    snapshot.settings.requireAdminMfa = false;
+    return { snapshot, ...makeService({ snapshot }) };
+  }
+
+  it('prevents an admin from creating a super_admin account', async () => {
+    const { service, snapshot } = makeMfaFreeService();
+
+    const error = await expectHttpError(
+      service.executeAction(
+        { ...session, role: 'admin' },
+        {
+          action: 'staff.create',
+          name: 'New Owner',
+          email: 'owner@virtanis.test',
+          role: 'super_admin',
+          roleLabel: 'Super Administrator',
+        },
+      ),
+    );
+
+    expect(error.getStatus()).toBe(400);
+    expect(snapshot.staff).toHaveLength(0);
+  });
+
+  it('rejects non-staff roles on staff.create', async () => {
+    const { service, snapshot } = makeMfaFreeService();
+
+    const error = await expectHttpError(
+      service.executeAction(
+        { ...session, role: 'super_admin' },
+        {
+          action: 'staff.create',
+          name: 'Customer Account',
+          email: 'customer@virtanis.test',
+          role: 'customer',
+          roleLabel: 'Customer',
+        },
+      ),
+    );
+
+    expect(error.getStatus()).toBe(400);
+    expect(snapshot.staff).toHaveLength(0);
+  });
+
+  it('creates staff with a canonical server-side role label', async () => {
+    const { service, snapshot } = makeMfaFreeService();
+
+    const result = await service.executeAction(
+      { ...session, role: 'admin' },
+      {
+        action: 'staff.create',
+        name: 'Support Staff',
+        email: 'support@virtanis.test',
+        role: 'tech_support',
+        roleLabel: 'Spoofed Label',
+      },
+    );
+
+    expect(result).toMatchObject({ ok: true });
+    expect(snapshot.staff).toHaveLength(1);
+    expect(snapshot.staff[0]).toMatchObject({
+      email: 'support@virtanis.test',
+      role: 'tech_support',
+      roleLabel: 'Technical Support',
+    });
+  });
+
+  it('applies the canonical role label in the audit entry', async () => {
+    const { service, snapshot } = makeMfaFreeService();
+
+    await service.executeAction(
+      { ...session, role: 'admin' },
+      {
+        action: 'staff.create',
+        name: 'Support Staff',
+        email: 'support@virtanis.test',
+        role: 'tech_support',
+        roleLabel: 'Spoofed Label',
+      },
+    );
+
+    expect(snapshot.auditLogs[0]).toMatchObject({
+      details: { role: 'tech_support', roleLabel: 'Technical Support' },
+    });
+  });
+});

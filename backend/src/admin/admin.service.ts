@@ -5,6 +5,11 @@ import {
   HttpStatus,
   Injectable,
 } from '@nestjs/common';
+import {
+  ROLE_LABELS,
+  STAFF_ROLES,
+  roleAtLeast,
+} from '@virtanis/shared/rbac';
 import { getAuthSecret, type SessionPayload } from '../auth/session.js';
 import { decryptTotpSecret, verifyTotpCode } from '../auth/totp.js';
 import {
@@ -906,12 +911,23 @@ export class AdminService {
         }
 
         case 'staff.create': {
+          // Only staff roles can be granted, and a staff member can never
+          // create an account with more privileges than their own role.
+          if (!STAFF_ROLES.includes(body.role)) {
+            throw new Error('Invalid staff role');
+          }
+          if (!session.role || !roleAtLeast(session.role, body.role)) {
+            throw new Error(
+              'Cannot create a staff member with a role higher than your own',
+            );
+          }
+          const roleLabel = ROLE_LABELS[body.role];
           snap.staff.push({
             id: `stf_${crypto.randomBytes(3).toString('hex')}`,
             name: body.name.trim(),
             email: body.email.trim().toLowerCase(),
             role: body.role,
-            roleLabel: body.roleLabel,
+            roleLabel,
             mfaEnabled: true,
             lastLogin: 'Pending',
             status: 'Active',
@@ -921,10 +937,10 @@ export class AdminService {
             staffId,
             actor,
             'Added staff member',
-            `${body.email} (${body.roleLabel})`,
+            `${body.email} (${roleLabel})`,
             ipAddress,
             'Success',
-            { role: body.role, roleLabel: body.roleLabel },
+            { role: body.role, roleLabel },
           );
           message = `Staff account created for ${body.name}`;
           break;

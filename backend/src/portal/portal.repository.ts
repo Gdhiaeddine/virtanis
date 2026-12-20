@@ -1175,11 +1175,15 @@ export class PortalRepository {
     };
     await syncCollection(tx, plan, existing, records);
 
-    // Replies are append-only per ticket
+    // Replies are append-only per ticket, and only tickets owned by this user
+    // may receive them.
     for (const ticket of records) {
       // Need numeric ticket id for FK
-      const dbTicket = await tx.orm.Ticket.where({ uuid: ticket.id }).first();
-      if (!dbTicket) continue;
+      const dbTicket = await tx.orm.Ticket.where({
+        uuid: ticket.id,
+        userId,
+      }).first();
+      if (!dbTicket || dbTicket.userId !== userId) continue;
       const existingReplies = await tx.orm.TicketReply.where({ ticketId: dbTicket.id }).all();
       for (const reply of ticket.replies) {
         // TicketReply uses numeric id; match by author + message + createdAt as proxy

@@ -17,6 +17,7 @@ import {
   type SessionPayload,
 } from '../auth/session.js';
 import { AdminService } from './admin.service.js';
+import { canPerformAdminAction } from './admin.helpers.js';
 import { DeadLetterProcessor } from '../queue/processors/dead-letter.processor.js';
 import { type QueueName } from '../queue/queue.types.js';
 import type { Request } from 'express';
@@ -63,8 +64,11 @@ export class AdminController {
   // Dead Letter Queue monitoring endpoints
   @Get('dlq/stats')
   async getDlqStats(@CurrentUser() session: SessionPayload) {
-    if (!isAdminRole(session.role)) {
-      throw new ForbiddenException('Forbidden');
+    if (
+      !isAdminRole(session.role) ||
+      !canPerformAdminAction(session.role, 'job.retry')
+    ) {
+      throw new ForbiddenException('Insufficient role permissions for this operation.');
     }
     return this.deadLetterProcessor.getDlqStats();
   }
@@ -75,8 +79,11 @@ export class AdminController {
     @Query('queue') queue?: string,
     @Query('limit') limit?: string,
   ) {
-    if (!isAdminRole(session.role)) {
-      throw new ForbiddenException('Forbidden');
+    if (
+      !isAdminRole(session.role) ||
+      !canPerformAdminAction(session.role, 'job.retry')
+    ) {
+      throw new ForbiddenException('Insufficient role permissions for this operation.');
     }
     if (!queue) {
       throw new HttpException('queue query parameter required', 400);
@@ -91,8 +98,11 @@ export class AdminController {
     @CurrentUser() session: SessionPayload,
     @Body() body: { queue: string; jobId: string } = { queue: '', jobId: '' },
   ) {
-    if (!isAdminRole(session.role)) {
-      throw new ForbiddenException('Forbidden');
+    if (
+      !isAdminRole(session.role) ||
+      !canPerformAdminAction(session.role, 'job.retry')
+    ) {
+      throw new ForbiddenException('Insufficient role permissions for this operation.');
     }
     if (!body.queue || !body.jobId) {
       throw new HttpException('queue and jobId required', 400);

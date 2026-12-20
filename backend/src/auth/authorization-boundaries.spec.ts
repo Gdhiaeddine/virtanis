@@ -4,8 +4,10 @@ import {
   type ExecutionContext,
 } from '@nestjs/common';
 import { describe, expect, it, vi } from 'vitest';
+import { AdminController } from '../admin/admin.controller.js';
 import { CronController } from '../cron/cron.controller.js';
 import { ProvisionController } from '../provision/provision.controller.js';
+import { AuthService } from './auth.service.js';
 import { AuthGuard } from './auth.guard.js';
 import {
   CSRF_COOKIE_NAME,
@@ -213,6 +215,37 @@ describe('AuthGuard session isolation', () => {
     );
   });
 
+  it('rejects signed tokens that do not carry a server-side session id', async () => {
+    const token = createSessionToken('usr_1', 'customer@example.com', 'customer');
+    const { prisma, calls } = prismaMock({});
+    const guard = new AuthGuard(reflectorReturning(false), prisma as never);
+    const request = { cookies: { virtanis_session: token } };
+
+    await expect(guard.canActivate(httpContext(request))).rejects.toBeInstanceOf(
+      UnauthorizedException,
+    );
+    expect(calls.userSession).not.toHaveBeenCalled();
+  });
+
+  it('rejects a staff token whose account has been soft-deleted', async () => {
+    const token = createSessionToken('13', 'admin@virtanis.test', 'super_admin', 'ses_staff');
+    const { prisma } = prismaMock({
+      staffSession: { id: 'ses_staff', staffId: 13, expiresAt: null },
+      staff: {
+        id: 13,
+        status: 'Active',
+        role: 'super_admin',
+        deletedAt: new Date().toISOString(),
+      },
+    });
+    const guard = new AuthGuard(reflectorReturning(false), prisma as never);
+    const request = { cookies: { virtanis_session: token } };
+
+    await expect(guard.canActivate(httpContext(request))).rejects.toBeInstanceOf(
+      UnauthorizedException,
+    );
+  });
+
   it('rejects a staff session whose account role is no longer a staff role', async () => {
     const token = createSessionToken('13', 'admin@virtanis.test', 'super_admin', 'ses_staff');
     const { prisma } = prismaMock({
@@ -322,12 +355,233 @@ describe('ProvisionController authorization boundaries', () => {
     expect(provision.run).toHaveBeenCalledTimes(1);
   });
 
+  it('rejects active staff whose role does not allow order provisioning', async () => {
+    const token = createSessionToken('13', 'agent@virtanis.test', 'support_agent', 'ses_staff');
+    const { controller, provision } = makeController({
+      staffSession: { id: 'ses_staff', staffId: 13, expiresAt: null },
+      staff: { id: 13, status: 'Active', role: 'support_agent' },
+    });
+
+    await expect(controller.run(body, undefined, token)).rejects.toBeInstanceOf(
+      ForbiddenException,
+    );
+    expect(provision.run).not.toHaveBeenCalled();
+  });
+
+  it('uses the fresh database role rather than the role claim in the token', async () => {
+    const token = createSessionToken('13', 'agent@virtanis.test', 'admin', 'ses_staff');
+    const { controller, provision } = makeController({
+      staffSession: { id: 'ses_staff', staffId: 13, expiresAt: null },
+      staff: { id: 13, status: 'Active', role: 'support_agent' },
+    });
+
+    await expect(controller.run(body, undefined, token)).rejects.toBeInstanceOf(
+      ForbiddenException,
+    );
+    expect(provision.run).not.toHaveBeenCalled();
+  });
+
+  it('rejects staff tokens without a server-side session id', async () => {
+    const token = createSessionToken('13', 'admin@virtanis.test', 'admin');
+    const { controller, provision } = makeController({
+      staff: { id: 13, status: 'Active', role: 'admin' },
+    });
+
+    await expect(controller.run(body, undefined, token)).rejects.toBeInstanceOf(
+      UnauthorizedException,
+    );
+    expect(provision.run).not.toHaveBeenCalled();
+  });
+
   it('rejects a revoked staff session cookie', async () => {
     const token = createSessionToken('13', 'admin@virtanis.test', 'admin', 'ses_revoked');
     const { controller } = makeController({ staffSession: null });
     await expect(controller.run(body, undefined, token)).rejects.toBeInstanceOf(
       UnauthorizedException,
     );
+  });
+});
+
+describe('AuthService account state checks', () => {
+  function makeAuthService(options: {
+    staffSession?: Record<string, unknown> | null;
+    userSession?: Record<string, unknown> | null;
+    staff?: Record<string, unknown> | null;
+    user?: Record<string, unknown> | null;
+    userRecord?: Record<string, unknown> | null;
+  }) {
+    const calls = {
+      staffSession: vi.fn(),
+      userSession: vi.fn(),
+      staff: vi.fn(),
+      user: vi.fn(),
+      findById: vi.fn(async () => options.userRecord ?? null),
+    };
+    const table = (
+      name: 'staffSession' | 'userSession' | 'staff' | 'user',
+      row: Record<string, unknown> | null | undefined,
+    ) => ({
+      where: (query: Record<string, unknown>) => {
+        calls[name](query);
+        return {
+          first: async () => row ?? null,
+          delete: async () => undefined,
+        };
+      },
+    });
+    const prisma = {
+      orm: {
+        StaffSession: table('staffSession', options.staffSession),
+        UserSession: table('userSession', options.userSession),
+        StaffMember: table('staff', options.staff),
+        User: table('user', options.user),
+      },
+    };
+    const service = new AuthService(
+      { findById: calls.findById } as never,
+      {} as never,
+      prisma as never,
+    );
+    return { service, calls };
+  }
+
+  const staffToken = createSessionToken(
+    '13',
+    'admin@virtanis.test',
+    'super_admin',
+    'ses_staff',
+  );
+
+  it('returns no user for a revoked staff session', async () => {
+    const { service } = makeAuthService({ staffSession: null });
+    await expect(service.me(staffToken)).resolves.toEqual({ user: null });
+  });
+
+  it('returns no user for a soft-deleted staff account', async () => {
+    const { service } = makeAuthService({
+      staffSession: { id: 'ses_staff', staffId: 13, expiresAt: null },
+      staff: {
+        id: 13,
+        name: 'Admin',
+        email: 'admin@virtanis.test',
+        role: 'super_admin',
+        status: 'Active',
+        deletedAt: new Date().toISOString(),
+      },
+    });
+    await expect(service.me(staffToken)).resolves.toEqual({ user: null });
+  });
+
+  it('uses the current database staff role in the session probe', async () => {
+    const { service } = makeAuthService({
+      staffSession: { id: 'ses_staff', staffId: 13, expiresAt: null },
+      staff: {
+        id: 13,
+        name: 'Admin',
+        email: 'admin@virtanis.test',
+        role: 'billing',
+        status: 'Active',
+        deletedAt: null,
+        createdAt: new Date(),
+      },
+    });
+    const result = await service.me(staffToken);
+    expect(result.user?.role).toBe('billing');
+  });
+
+  it('returns no user for a soft-deleted customer account', async () => {
+    const token = createSessionToken(
+      'usr_1',
+      'customer@example.com',
+      'customer',
+      'ses_customer',
+    );
+    const { service } = makeAuthService({
+      userSession: { id: 'ses_customer', userId: 7, expiresAt: null },
+      user: {
+        id: 7,
+        uuid: 'usr_1',
+        deletedAt: new Date().toISOString(),
+      },
+    });
+    await expect(service.me(token)).resolves.toEqual({ user: null });
+  });
+
+  it('rejects a revoked staff session for MFA management', async () => {
+    const { service } = makeAuthService({ staffSession: null });
+    await expect(service.staffMfaStatus(staffToken)).rejects.toBeInstanceOf(
+      UnauthorizedException,
+    );
+  });
+
+  it('rejects a demoted staff account for MFA management', async () => {
+    const { service } = makeAuthService({
+      staffSession: { id: 'ses_staff', staffId: 13, expiresAt: null },
+      staff: {
+        id: 13,
+        name: 'Admin',
+        email: 'admin@virtanis.test',
+        role: 'customer',
+        status: 'Active',
+        deletedAt: null,
+      },
+    });
+    await expect(service.staffMfaStatus(staffToken)).rejects.toBeInstanceOf(
+      UnauthorizedException,
+    );
+  });
+});
+
+describe('AdminController DLQ authorization boundaries', () => {
+  function makeController() {
+    const deadLetterProcessor = {
+      getDlqStats: vi.fn(async () => ({ total: 1 })),
+      getDlqJobs: vi.fn(async () => []),
+      retryDlqJob: vi.fn(async () => undefined),
+    };
+    const controller = new AdminController(
+      {} as never,
+      deadLetterProcessor as never,
+    );
+    return { controller, deadLetterProcessor };
+  }
+
+  function staffSession(role: 'support_agent' | 'billing' | 'tech_support' | 'admin') {
+    return {
+      userId: '13',
+      email: 'staff@virtanis.test',
+      role,
+      sessionId: 'ses_staff',
+      exp: Math.floor(Date.now() / 1000) + 3600,
+    };
+  }
+
+  it('rejects support agents and billing staff from DLQ access', async () => {
+    const { controller, deadLetterProcessor } = makeController();
+
+    for (const role of ['support_agent', 'billing'] as const) {
+      await expect(controller.getDlqStats(staffSession(role))).rejects.toBeInstanceOf(
+        ForbiddenException,
+      );
+      await expect(
+        controller.retryDlqJob(staffSession(role), { queue: 'dns-sync', jobId: 'job-1' }),
+      ).rejects.toBeInstanceOf(ForbiddenException);
+    }
+    expect(deadLetterProcessor.getDlqStats).not.toHaveBeenCalled();
+    expect(deadLetterProcessor.retryDlqJob).not.toHaveBeenCalled();
+  });
+
+  it('allows technical support and admins to manage DLQ jobs', async () => {
+    const { controller, deadLetterProcessor } = makeController();
+
+    for (const role of ['tech_support', 'admin'] as const) {
+      await expect(controller.getDlqStats(staffSession(role))).resolves.toEqual({ total: 1 });
+      await expect(
+        controller.retryDlqJob(staffSession(role), { queue: 'dns-sync', jobId: 'job-1' }),
+      ).resolves.toEqual({ ok: true, message: 'Job re-queued for retry' });
+    }
+    expect(deadLetterProcessor.getDlqStats).toHaveBeenCalledTimes(2);
+    expect(deadLetterProcessor.retryDlqJob).toHaveBeenCalledTimes(2);
   });
 });
 

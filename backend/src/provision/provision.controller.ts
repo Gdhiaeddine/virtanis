@@ -11,12 +11,14 @@ import {
 } from '@nestjs/common';
 import { Cookies } from '@nestjs/common';
 import { Temporal } from 'temporal-polyfill';
+import { canPerformAdminAction } from '../admin/admin.helpers.js';
 import { Public } from '../auth/public.decorator.js';
 import {
   SESSION_COOKIE_NAME,
   isAdminRole,
   verifySessionToken,
   type SessionPayload,
+  type UserRole,
 } from '../auth/session.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { ProvisionService } from './provision.service.js';
@@ -56,7 +58,15 @@ export class ProvisionController {
       if (!isAdminRole(session.role)) {
         throw new ForbiddenException('Forbidden');
       }
-      await this.assertActiveStaffSession(session);
+      const staffRole = await this.assertActiveStaffSession(session);
+      // Provisioning runs provider operations against an order, so the fresh
+      // database role must permit the equivalent admin action.
+      if (!canPerformAdminAction(staffRole, 'order.retryProvision')) {
+        throw new ForbiddenException(
+          'Insufficient role permissions for this operation.',
+        );
+      }
+      session.role = staffRole;
     }
 
     if (body == null) {
@@ -69,8 +79,10 @@ export class ProvisionController {
     );
   }
 
-  private async assertActiveStaffSession(session: SessionPayload): Promise<void> {
-    if (!session.sessionId) return;
+  private async assertActiveStaffSession(session: SessionPayload): Promise<UserRole> {
+    if (!session.sessionId) {
+      throw new UnauthorizedException('Session has been revoked');
+    }
 
     const dbSession = await this.prisma.orm.StaffSession.where({
       id: session.sessionId,
@@ -93,8 +105,10 @@ export class ProvisionController {
     if (!staff || staff.status !== 'Active' || staff.deletedAt) {
       throw new UnauthorizedException('Account is inactive');
     }
-    if (!isAdminRole(staff.role as SessionPayload['role'])) {
+    const staffRole = staff.role as UserRole;
+    if (!isAdminRole(staffRole)) {
       throw new ForbiddenException('Forbidden');
     }
+    return staffRole;
   }
 }

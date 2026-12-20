@@ -143,7 +143,9 @@ check(
 //    RBAC-checked. `provider.test` is restricted to admin/super_admin.
 const adminController = read('admin/admin.controller.ts');
 const adminRoutes = (adminController.match(/@(?:Get|Post|Put|Patch|Delete)\(/g) ?? []).length;
-const adminSessionChecks = (adminController.match(/requireSession\(token\)/g) ?? []).length;
+const adminSessionChecks = (
+  adminController.match(/requireSession\(token\)|@CurrentUser\(\)/g) ?? []
+).length;
 const adminRoleChecks = (adminController.match(/isAdminRole\(session\.role\)/g) ?? []).length;
 check(
   'every AdminController route checks both session and staff role',
