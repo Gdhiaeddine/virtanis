@@ -1,10 +1,12 @@
 import { Body, Controller, Headers, HttpCode, Post, Req } from '@nestjs/common';
 import type { Request as ExpressRequest } from 'express';
+import { Public } from '../auth/public.decorator.js';
 import { getRequestOrigin } from '../common/request.js';
 import { ContactService } from './contact.service.js';
 import { Throttle } from '@nestjs/throttler';
 import { ContactDto } from './contact.dto.js';
 
+@Public()
 @Controller('contact')
 @Throttle({ medium: { limit: 5, ttl: 3600000 } }) // 5 submissions per hour per IP
 export class ContactController {

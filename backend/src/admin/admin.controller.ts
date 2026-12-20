@@ -9,9 +9,13 @@ import {
   Query,
   Req,
 } from '@nestjs/common';
-import { Cookies } from '@nestjs/common';
-import { requireSession } from '../auth/session.js';
-import { isAdminRole, SESSION_COOKIE_NAME } from '../auth/session.js';
+import {
+  CurrentUser,
+} from '../auth/auth.guard.js';
+import {
+  isAdminRole,
+  type SessionPayload,
+} from '../auth/session.js';
 import { AdminService } from './admin.service.js';
 import { DeadLetterProcessor } from '../queue/processors/dead-letter.processor.js';
 import { type QueueName } from '../queue/queue.types.js';
@@ -25,8 +29,7 @@ export class AdminController {
   ) {}
 
   @Get()
-  getSnapshot(@Cookies(SESSION_COOKIE_NAME) token?: string) {
-    const session = requireSession(token);
+  getSnapshot(@CurrentUser() session: SessionPayload) {
     if (!isAdminRole(session.role)) {
       throw new ForbiddenException('Forbidden: Staff role required');
     }
@@ -37,10 +40,9 @@ export class AdminController {
   @HttpCode(200)
   action(
     @Body() body: unknown,
-    @Cookies(SESSION_COOKIE_NAME) token?: string,
+    @CurrentUser() session: SessionPayload,
     @Req() req?: Request,
   ) {
-    const session = requireSession(token);
     if (!isAdminRole(session.role)) {
       throw new ForbiddenException('Forbidden');
     }
@@ -60,8 +62,7 @@ export class AdminController {
 
   // Dead Letter Queue monitoring endpoints
   @Get('dlq/stats')
-  async getDlqStats(@Cookies(SESSION_COOKIE_NAME) token?: string) {
-    const session = requireSession(token);
+  async getDlqStats(@CurrentUser() session: SessionPayload) {
     if (!isAdminRole(session.role)) {
       throw new ForbiddenException('Forbidden');
     }
@@ -70,11 +71,10 @@ export class AdminController {
 
   @Get('dlq/jobs')
   async getDlqJobs(
-    @Cookies(SESSION_COOKIE_NAME) token?: string,
+    @CurrentUser() session: SessionPayload,
     @Query('queue') queue?: string,
     @Query('limit') limit?: string,
   ) {
-    const session = requireSession(token);
     if (!isAdminRole(session.role)) {
       throw new ForbiddenException('Forbidden');
     }
@@ -88,10 +88,9 @@ export class AdminController {
   @Post('dlq/retry')
   @HttpCode(200)
   async retryDlqJob(
-    @Cookies(SESSION_COOKIE_NAME) token?: string,
+    @CurrentUser() session: SessionPayload,
     @Body() body: { queue: string; jobId: string } = { queue: '', jobId: '' },
   ) {
-    const session = requireSession(token);
     if (!isAdminRole(session.role)) {
       throw new ForbiddenException('Forbidden');
     }

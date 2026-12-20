@@ -8,8 +8,10 @@ import {
 } from '@nestjs/common';
 import { Cookies } from '@nestjs/common';
 import { requireSession, SESSION_COOKIE_NAME } from '../auth/session.js';
+import { Roles } from '../auth/roles.guard.js';
 import { PortalService } from './portal.service.js';
 
+@Roles('customer')
 @Controller('portal')
 export class PortalController {
   constructor(private readonly portal: PortalService) {}

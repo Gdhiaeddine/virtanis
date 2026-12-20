@@ -43,7 +43,7 @@ export class RolesGuard implements CanActivate {
 
     const userRole = user.role ?? 'customer';
     const hasRole = requiredRoles.some(
-      (role) => role === userRole || this.roleIncludes(role, userRole),
+      (role) => role === userRole || this.roleIncludes(userRole, role),
     );
 
     if (!hasRole) {
@@ -55,8 +55,8 @@ export class RolesGuard implements CanActivate {
     return true;
   }
 
-  private roleIncludes(required: UserRole, userRole: UserRole): boolean {
-    // Admin hierarchy: super_admin > admin > tech_support > billing > support_agent
+  private roleIncludes(userRole: UserRole, required: UserRole): boolean {
+    // A higher role inherits the permissions of the roles below it.
     const hierarchy: Record<UserRole, UserRole[]> = {
       super_admin: ['super_admin', 'admin', 'tech_support', 'billing', 'support_agent'],
       admin: ['admin', 'tech_support', 'billing', 'support_agent'],
@@ -66,6 +66,6 @@ export class RolesGuard implements CanActivate {
       customer: [],
     };
 
-    return hierarchy[required]?.includes(userRole) ?? false;
+    return hierarchy[userRole]?.includes(required) ?? false;
   }
 }

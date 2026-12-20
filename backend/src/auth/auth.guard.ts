@@ -8,7 +8,11 @@ import {
 import { Reflector } from '@nestjs/core';
 import { Temporal } from 'temporal-polyfill';
 import { PrismaService } from '../prisma/prisma.service.js';
-import { verifySessionToken, type SessionPayload } from './session.js';
+import {
+  isAdminRole,
+  verifySessionToken,
+  type SessionPayload,
+} from './session.js';
 import { IS_PUBLIC_KEY } from './public.decorator.js';
 
 /**
@@ -43,20 +47,55 @@ export class AuthGuard implements CanActivate {
     }
 
     if (session.sessionId) {
-      const dbSession = await this.prisma.orm.UserSession.where({
-        id: session.sessionId,
-      }).first();
-      if (!dbSession) {
-        throw new UnauthorizedException('Session has been revoked');
-      }
       const now = Temporal.Now.instant();
-      if (dbSession.expiresAt && Temporal.Instant.compare(now, dbSession.expiresAt) >= 0) {
-        await this.prisma.orm.UserSession.where({ id: dbSession.id }).delete().catch(() => {});
-        throw new UnauthorizedException('Session has expired');
-      }
-      const dbUser = await this.prisma.orm.User.where({ id: dbSession.userId }).first();
-      if (!dbUser || dbUser.deletedAt) {
-        throw new UnauthorizedException('Account is inactive');
+
+      if (isAdminRole(session.role)) {
+        const dbSession = await this.prisma.orm.StaffSession.where({
+          id: session.sessionId,
+        }).first();
+        if (!dbSession) {
+          throw new UnauthorizedException('Session has been revoked');
+        }
+        if (dbSession.staffId !== Number(session.userId)) {
+          throw new UnauthorizedException('Session has been revoked');
+        }
+        if (dbSession.expiresAt && Temporal.Instant.compare(now, dbSession.expiresAt) >= 0) {
+          await this.prisma.orm.StaffSession.where({ id: dbSession.id }).delete().catch(() => {});
+          throw new UnauthorizedException('Session has expired');
+        }
+        const dbStaff = await this.prisma.orm.StaffMember.where({
+          id: dbSession.staffId,
+        }).first();
+        if (!dbStaff || dbStaff.status !== 'Active' || dbStaff.deletedAt) {
+          throw new UnauthorizedException('Account is inactive');
+        }
+        // Never trust a stale role baked into the token: authorization must
+        // reflect the staff member's current role in the database.
+        const currentRole = dbStaff.role as SessionPayload['role'];
+        if (!isAdminRole(currentRole)) {
+          throw new UnauthorizedException('Account is not authorized');
+        }
+        session.role = currentRole;
+        session.email = dbStaff.email;
+      } else {
+        const dbSession = await this.prisma.orm.UserSession.where({
+          id: session.sessionId,
+        }).first();
+        if (!dbSession) {
+          throw new UnauthorizedException('Session has been revoked');
+        }
+        if (dbSession.expiresAt && Temporal.Instant.compare(now, dbSession.expiresAt) >= 0) {
+          await this.prisma.orm.UserSession.where({ id: dbSession.id }).delete().catch(() => {});
+          throw new UnauthorizedException('Session has expired');
+        }
+        const dbUser = await this.prisma.orm.User.where({ id: dbSession.userId }).first();
+        if (!dbUser || dbUser.deletedAt) {
+          throw new UnauthorizedException('Account is inactive');
+        }
+        // Customer tokens carry the user's uuid (not the numeric primary key).
+        if (dbUser.uuid !== session.userId) {
+          throw new UnauthorizedException('Session has been revoked');
+        }
       }
     }
 

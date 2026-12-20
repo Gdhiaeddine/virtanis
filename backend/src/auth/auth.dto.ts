@@ -17,11 +17,13 @@ function sanitizeString(value: string): string {
 
 /** POST /api/auth/login request body. */
 export class LoginDto {
+  @IsOptional()
   @IsEmail({}, { message: 'Invalid email format' })
   @Transform(({ value }) => sanitizeString(value).toLowerCase())
   @IsNotEmpty({ message: 'Email is required' })
   email: string;
 
+  @IsOptional()
   @IsString()
   @IsNotEmpty({ message: 'Password is required' })
   @MinLength(8, { message: 'Password must be at least 8 characters' })

@@ -7,6 +7,9 @@ import {
 } from '@nestjs/common';
 import { getAuthSecret } from './session.js';
 
+import { Reflector } from '@nestjs/core';
+import { IS_PUBLIC_KEY } from './public.decorator.js';
+
 export const CSRF_COOKIE_NAME = 'virtanis_csrf';
 export const CSRF_HEADER_NAME = 'x-csrf-token';
 
@@ -62,16 +65,22 @@ export function verifyCsrfToken(headerToken: string | undefined, cookieHash: str
  */
 @Injectable()
 export class CsrfGuard implements CanActivate {
+  constructor(private readonly reflector: Reflector) {}
+
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const request = context.switchToHttp().getRequest();
 
-    // Skip safe methods
-    if (['GET', 'HEAD', 'OPTIONS'].includes(request.method)) {
+    // Public endpoints authenticate with their own mechanism or not at all.
+    const isPublic = this.reflector.getAllAndOverride<boolean>(IS_PUBLIC_KEY, [
+      context.getHandler(),
+      context.getClass(),
+    ]);
+    if (isPublic) {
       return true;
     }
 
-    // Skip if already authenticated via API key / signature (webhooks, cron)
-    if (request.headers['x-provision-secret'] || request.headers['x-contact-form'] || request.headers['signature']) {
+    // Skip safe methods
+    if (['GET', 'HEAD', 'OPTIONS'].includes(request.method)) {
       return true;
     }
 

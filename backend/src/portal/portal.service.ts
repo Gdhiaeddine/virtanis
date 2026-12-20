@@ -452,12 +452,32 @@ export class PortalService {
               const cleanDomain = body.domain.trim().toLowerCase();
               if (!cleanDomain) throw new Error('Domain is required');
               const matchedHosting = snap.hosting.find(
-                (h) => h.id === body.hostingId,
+                (h) =>
+                  h.id === body.hostingId && h.userId === session.userId,
               );
+              if (body.hostingId && !matchedHosting) {
+                throw new Error('Hosting service not found');
+              }
+              const ownedHosting = matchedHosting ?? snap.hosting.find(
+                (h) =>
+                  h.userId === session.userId &&
+                  (h.primaryDomain.toLowerCase() === cleanDomain ||
+                    h.websites?.some(
+                      (w) => w.domain.toLowerCase() === cleanDomain,
+                    )),
+              );
+              const ownsDomain = snap.domains.some(
+                (d) =>
+                  d.userId === session.userId &&
+                  d.name.toLowerCase() === cleanDomain,
+              );
+              if (!ownedHosting && !ownsDomain) {
+                throw new Error('Domain is not attached to your account');
+              }
               const hostingProviderId = await this.getHostingProviderId();
               await this.hostingPanel.issueSsl(
                 hostingProviderId,
-                matchedHosting?.username ?? 'virtanis',
+                ownedHosting?.username ?? 'virtanis',
                 cleanDomain,
               );
               const now = new Date();
