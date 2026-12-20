@@ -51,7 +51,8 @@ export function canPerformAdminAction(
       action.startsWith('job.') ||
       action.startsWith('server.') ||
       action.startsWith('backup.') ||
-      action.startsWith('ssl.')
+      action.startsWith('ssl.') ||
+      action.startsWith('hosting.')
     );
   }
 

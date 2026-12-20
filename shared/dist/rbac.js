@@ -34,7 +34,8 @@ export function canPerformAdminAction(role, action) {
             action.startsWith('job.') ||
             action.startsWith('server.') ||
             action.startsWith('backup.') ||
-            action.startsWith('ssl.'));
+            action.startsWith('ssl.') ||
+            action.startsWith('hosting.'));
     }
     // support_agent: tickets, knowledge base
     if (role === 'support_agent') {

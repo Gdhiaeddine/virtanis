@@ -43,6 +43,8 @@ export class AdminRepository {
       auditLogs,
       integrations,
       settingsRow,
+      hostingServices,
+      providerOperations,
     ] = await Promise.all([
       this.prisma.orm.AdminCustomer.where({}).all(),
       this.prisma.orm.CustomerGroup.where({}).all(),
@@ -72,6 +74,8 @@ export class AdminRepository {
       this.prisma.orm.AuditLogEntry.where({}).all(),
       this.prisma.orm.IntegrationItem.where({}).all(),
       this.prisma.orm.AdminSetting.where({ id: 1 }).first(),
+      this.prisma.orm.HostingService.where({}).all(),
+      this.prisma.orm.ProviderOperation.where({}).all(),
     ]);
 
     const staffRecord = staff[0] ?? { id: 1, name: 'Admin', email: 'admin@virtanis.net', role: 'super_admin', roleLabel: 'Super Administrator' };
@@ -93,6 +97,8 @@ export class AdminRepository {
     const productsArray = this.buildProductsArray(products);
     const couponsArray = this.buildCouponsArray(coupons);
     const providersArray = this.buildProvidersArray(providers);
+    const hostingServicesArray = this.buildHostingServicesArray(hostingServices, providers);
+    const providerOperationsArray = this.buildProviderOperationsArray(providerOperations, providers);
     const serversArray = this.buildServersArray(servers);
     const provisioningJobsArray = this.buildProvisioningJobsArray(provisioningJobs);
     const dnsZonesArray = this.buildDnsZonesArray(dnsZones);
@@ -169,6 +175,8 @@ export class AdminRepository {
       products: productsArray,
       coupons: couponsArray,
       providers: providersArray,
+      hostingServices: hostingServicesArray,
+      providerOperations: providerOperationsArray,
       servers: serversArray,
       provisioningJobs: provisioningJobsArray,
       dnsZones: dnsZonesArray,
@@ -512,6 +520,71 @@ export class AdminRepository {
         apiStatus: p.apiStatus,
         activeServices: p.activeServices,
         lastSync: p.lastSync ?? null,
+        providerKind: p.providerKind ?? null,
+        defaultServer: p.defaultServer ?? null,
+        defaultPackage: p.defaultPackage ?? null,
+        maintenanceMode: Boolean(p.maintenanceMode),
+        capabilities: jsonOf(p.capabilities, {}),
+      });
+    }
+    return result;
+  }
+
+  private buildHostingServicesArray(hostingServices: any[], providers: any[]) {
+    const providerNames = new Map<number, string>();
+    for (const p of providers) providerNames.set(p.id, p.name);
+    const result = [];
+    for (const s of hostingServices) {
+      const config = jsonOf(s.config, {}) as Record<string, unknown>;
+      result.push({
+        id: s.id,
+        internalServiceId: s.internalServiceId ?? null,
+        subscriptionId: s.subscriptionId,
+        name: s.name,
+        serviceType: s.serviceType,
+        status: s.status,
+        providerId: s.providerId ?? null,
+        providerName: s.providerId ? providerNames.get(s.providerId) ?? '' : '',
+        providerRef: s.providerRef ?? null,
+        username: typeof config.username === 'string' ? config.username : s.providerRef ?? '',
+        packageName: typeof config.packageName === 'string' ? config.packageName : '',
+        serverName: typeof config.serverName === 'string' ? config.serverName : '',
+        ipAddress: typeof config.ipAddress === 'string' ? config.ipAddress : '',
+        createdAt: iso(s.createdAt),
+      });
+    }
+    return result;
+  }
+
+  private buildProviderOperationsArray(operations: any[], providers: any[]) {
+    const providerNames = new Map<number, string>();
+    for (const p of providers) providerNames.set(p.id, p.name);
+    const sorted = [...operations].sort((a, b) => {
+      const left = typeof iso(a.startedAt) === 'string' ? iso(a.startedAt) : '';
+      const right = typeof iso(b.startedAt) === 'string' ? iso(b.startedAt) : '';
+      return right.localeCompare(left);
+    });
+    const result = [];
+    for (const op of sorted.slice(0, 200)) {
+      result.push({
+        id: op.id,
+        providerId: op.providerId ?? null,
+        providerName: op.providerId ? providerNames.get(op.providerId) ?? '' : '',
+        internalServiceId: op.internalServiceId ?? null,
+        providerAccountRef: op.providerAccountRef ?? null,
+        providerKind: op.providerKind,
+        operation: op.operation,
+        status: op.status,
+        attempts: op.attempts,
+        actorType: op.actorType ?? null,
+        actorId: op.actorId ?? null,
+        errorCode: op.errorCode ?? null,
+        errorMessage: op.errorMessage ?? null,
+        requestSummary: jsonOf(op.requestSummary, {}),
+        responseSummary: jsonOf(op.responseSummary, {}),
+        startedAt: iso(op.startedAt),
+        completedAt: op.completedAt ? iso(op.completedAt) : null,
+        durationMs: op.durationMs ?? null,
       });
     }
     return result;

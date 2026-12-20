@@ -102,6 +102,8 @@ export function redactSecrets(input: unknown): string {
     )
     // Proxmox API token syntax: PVEAPIToken=<id>=<secret>
     .replace(/PVEAPIToken=[^\s"',;}\]]+/gi, `PVEAPIToken=${REDACTED}`)
+    // WHM API 1 header syntax: whm <reseller>:<token>
+    .replace(/\bwhm\s+[A-Za-z0-9._-]+:[A-Za-z0-9._-]+/gi, `whm ${REDACTED}`)
     // Authorization / cookie / X-API-Key headers and assignments
     .replace(
       AUTH_HEADER_RE,

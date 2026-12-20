@@ -29,6 +29,8 @@ function buildSeedAdminSnapshot(): AdminSnapshot {
       role: "super_admin",
       roleLabel: "Super Administrator",
     },
+    hostingServices: [],
+    providerOperations: [],
     customers: [
       {
         id: "CUST-1001",

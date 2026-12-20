@@ -1570,6 +1570,11 @@ model HostingProvider {
   apiStatus           String    // Healthy, Degraded
   activeServices      Int       @default(0)
   lastSync            String?
+  providerKind        String?
+  defaultServer       String?
+  defaultPackage      String?
+  maintenanceMode     Boolean   @default(false)
+  capabilities        Json?
   createdAt DatetimeTemporal  @default(now())
   updatedAt           temporal.UpdatedAt
 
@@ -1617,6 +1622,76 @@ model ProviderCredential {
   @@unique([providerId, name])
 }
 
+model ProviderOperation {
+  id                  String   @id @onCreate(uuid())
+  providerId          Int?
+  internalServiceId   String?
+  providerAccountRef  String?
+  providerKind        String
+  operation           String
+  status              String   @default("pending")
+  attempts            Int      @default(0)
+  idempotencyKey      String?  @unique
+  actorType           String?
+  actorId             String?
+  requestSummary      Json?
+  responseSummary     Json?
+  errorCode           String?
+  errorMessage        String?
+  startedAt           DatetimeTemporal  @default(now())
+  completedAt         DatetimeTemporal?
+  durationMs          Int?
+  createdAt           DatetimeTemporal  @default(now())
+  updatedAt           temporal.UpdatedAt
+
+  @@index([providerId])
+  @@index([internalServiceId])
+  @@index([operation])
+  @@index([status])
+  @@index([createdAt])
+}
+
+model ProviderSsoTicket {
+  id                  String   @id @onCreate(uuid())
+  tokenHash           String   @unique
+  userId              Int
+  hostingServiceId    String
+  providerId          Int
+  accountRef          String
+  target              String
+  expiresAt           DatetimeTemporal
+  usedAt              DatetimeTemporal?
+  createdAt           DatetimeTemporal  @default(now())
+
+  @@index([userId])
+  @@index([hostingServiceId])
+  @@index([expiresAt])
+}
+
+model BackupRestoreRequest {
+  id                  String   @id @onCreate(uuid())
+  providerId          Int?
+  internalServiceId   String?
+  providerAccountRef  String
+  backupRef           String
+  scope               String   @default("full")
+  databaseName        String?
+  status              String   @default("pending")
+  actorType           String
+  actorId             String?
+  errorCode           String?
+  errorMessage        String?
+  providerResponse    Json?
+  createdAt           DatetimeTemporal  @default(now())
+  completedAt         DatetimeTemporal?
+  updatedAt           temporal.UpdatedAt
+
+  @@index([providerId])
+  @@index([internalServiceId])
+  @@index([providerAccountRef])
+  @@index([status])
+}
+
 model DNSZone {
   id              String   @id @onCreate(uuid())
   domainId        Int      @unique
@@ -1659,6 +1734,7 @@ model HostingService {
   providerId      Int?
   provider        HostingProvider? @relation(fields: [providerId], references: [id], onDelete: SetNull)
   providerRef     String?       // external ID at provider
+  internalServiceId String?     @unique
   config          Json          // type-specific config
   metadata        Json?
   createdAt DatetimeTemporal      @default(now())
@@ -1695,6 +1771,9 @@ model ServiceUsage {
   metric          String        // disk_gb, bandwidth_gb, cpu_percent, ram_percent, mailbox_count, db_count
   value           Float
   unit            String        // GB, TB, %, count, Mbps
+  available       Boolean       @default(true)
+  unavailableReason String?
+  source          String?
   recordedAt DatetimeTemporal      @default(now())
 
   @@index([serviceId])

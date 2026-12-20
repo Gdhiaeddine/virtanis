@@ -4,6 +4,7 @@ import {
   HttpException,
   HttpStatus,
   Injectable,
+  Optional,
 } from '@nestjs/common';
 import {
   ROLE_LABELS,
@@ -24,7 +25,50 @@ import {
   requiresMfaForAction,
 } from './admin.helpers.js';
 import { AdminRepository } from './admin.repository.js';
+import { HostingAdminService } from './hosting-admin.service.js';
 import type { AdminAction } from './admin.dto.js';
+
+/**
+ * Phase 4 provider/hosting actions are orchestrated by HostingAdminService.
+ * They are intercepted before the legacy snapshot switch so every call goes
+ * through the provider adapter layer, encrypted credentials and operation log.
+ */
+const PHASE4_ADMIN_ACTIONS: ReadonlySet<string> = new Set([
+  'provider.configure',
+  'provider.test',
+  'provider.discover',
+  'provider.verifyJetBackup',
+  'provider.package.create',
+  'provider.package.update',
+  'hosting.provision',
+  'hosting.inspect',
+  'hosting.suspend',
+  'hosting.unsuspend',
+  'hosting.terminate',
+  'hosting.changePackage',
+  'hosting.changePassword',
+  'hosting.syncUsage',
+  'hosting.sslInspect',
+  'hosting.sslEnable',
+  'hosting.dnsList',
+  'hosting.dnsAdd',
+  'hosting.dnsEdit',
+  'hosting.dnsRemove',
+  'hosting.emailList',
+  'hosting.emailCreate',
+  'hosting.emailDelete',
+  'hosting.databaseList',
+  'hosting.databaseCreate',
+  'hosting.databaseDelete',
+  'hosting.databasePrivileges',
+  'hosting.ftpList',
+  'hosting.ftpCreate',
+  'hosting.ftpDelete',
+  'hosting.ftpPassword',
+  'hosting.backupsList',
+  'hosting.backupRestore',
+  'hosting.backupDownload',
+]);
 
 @Injectable()
 export class AdminService {
@@ -32,6 +76,7 @@ export class AdminService {
     private readonly adminRepository: AdminRepository,
     private readonly provision: ProvisionService,
     private readonly prisma: PrismaService,
+    @Optional() private readonly hostingAdmin?: HostingAdminService,
   ) {}
 
   async getSnapshot(session: SessionPayload) {
@@ -54,6 +99,89 @@ export class AdminService {
           }
         : snapshot.currentAdmin,
     };
+  }
+
+  private async executeHostingAdminAction(
+    body: AdminAction,
+    context: { staffId: number; actor: string; ipAddress: string },
+  ): Promise<{ message: string; data?: unknown }> {
+    const svc = this.hostingAdmin;
+    if (!svc) {
+      throw new Error('Provider integration is not available.');
+    }
+    const raw = body as unknown as Record<string, unknown>;
+    switch (body.action) {
+      case 'provider.configure':
+        return svc.configureProvider(raw, context);
+      case 'provider.test':
+        return svc.testProvider(body.providerId, context);
+      case 'provider.discover':
+        return svc.discoverAccounts(body.providerId, context);
+      case 'provider.verifyJetBackup':
+        return svc.verifyJetBackup(raw, context);
+      case 'provider.package.create':
+        return svc.createPackage(raw, context);
+      case 'provider.package.update':
+        return svc.updatePackage(raw, context);
+      case 'hosting.provision':
+        return svc.provisionAccount(raw, context);
+      case 'hosting.inspect':
+        return svc.inspectAccount(body.serviceId, context);
+      case 'hosting.suspend':
+        return svc.suspendAccount(raw, context);
+      case 'hosting.unsuspend':
+        return svc.unsuspendAccount(body.serviceId, context);
+      case 'hosting.terminate':
+        return svc.terminateAccount(raw, context);
+      case 'hosting.changePackage':
+        return svc.changePackage(raw, context);
+      case 'hosting.changePassword':
+        return svc.changePassword(raw, context);
+      case 'hosting.syncUsage':
+        return svc.syncUsage(body.serviceId, context);
+      case 'hosting.sslInspect':
+        return svc.sslInspect(raw, context);
+      case 'hosting.sslEnable':
+        return svc.sslEnable(raw, context);
+      case 'hosting.dnsList':
+        return svc.dnsList(raw, context);
+      case 'hosting.dnsAdd':
+        return svc.dnsAdd(raw, context);
+      case 'hosting.dnsEdit':
+        return svc.dnsEdit(raw, context);
+      case 'hosting.dnsRemove':
+        return svc.dnsRemove(raw, context);
+      case 'hosting.emailList':
+        return svc.emailList(raw, context);
+      case 'hosting.emailCreate':
+        return svc.emailCreate(raw, context);
+      case 'hosting.emailDelete':
+        return svc.emailDelete(raw, context);
+      case 'hosting.databaseList':
+        return svc.databaseList(raw, context);
+      case 'hosting.databaseCreate':
+        return svc.databaseCreate(raw, context);
+      case 'hosting.databaseDelete':
+        return svc.databaseDelete(raw, context);
+      case 'hosting.databasePrivileges':
+        return svc.databasePrivileges(raw, context);
+      case 'hosting.ftpList':
+        return svc.ftpList(raw, context);
+      case 'hosting.ftpCreate':
+        return svc.ftpCreate(raw, context);
+      case 'hosting.ftpDelete':
+        return svc.ftpDelete(raw, context);
+      case 'hosting.ftpPassword':
+        return svc.ftpPassword(raw, context);
+      case 'hosting.backupsList':
+        return svc.listBackups(raw, context);
+      case 'hosting.backupRestore':
+        return svc.restoreBackup(raw, context);
+      case 'hosting.backupDownload':
+        return svc.downloadBackup(raw, context);
+      default:
+        throw new Error('Unsupported provider action.');
+    }
   }
 
   async executeAction(
@@ -186,6 +314,32 @@ export class AdminService {
     }
 
     try {
+      if (PHASE4_ADMIN_ACTIONS.has(body.action)) {
+        const outcome = await this.executeHostingAdminAction(body, {
+          staffId,
+          actor,
+          ipAddress,
+        });
+        snap.auditLogs = appendAudit(
+          snap,
+          staffId,
+          actor,
+          body.action,
+          'Provider / Hosting',
+          ipAddress,
+          'Success',
+          { action: body.action },
+        );
+        await this.adminRepository.saveSnapshot(snap);
+        const refreshed = await this.adminRepository.getSnapshot();
+        return {
+          ok: true,
+          message: outcome.message,
+          snapshot: refreshed,
+          data: outcome.data ?? null,
+        };
+      }
+
       let message = 'Action completed';
 
       switch (body.action) {

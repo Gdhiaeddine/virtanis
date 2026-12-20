@@ -4,9 +4,12 @@ import {
   Get,
   HttpCode,
   HttpException,
+  Param,
   Post,
+  Res,
 } from '@nestjs/common';
 import { Cookies } from '@nestjs/common';
+import type { Response } from 'express';
 import { requireSession, SESSION_COOKIE_NAME } from '../auth/session.js';
 import { Roles } from '../auth/roles.guard.js';
 import { PortalService } from './portal.service.js';
@@ -32,5 +35,29 @@ export class PortalController {
       session,
       body as Parameters<PortalService['executeAction']>[1],
     );
+  }
+
+  @Get('hosting/:hostingId/phase4')
+  getHostingPhase4(
+    @Param('hostingId') hostingId: string,
+    @Cookies(SESSION_COOKIE_NAME) token?: string,
+  ) {
+    return this.portal.getHostingPhase4(requireSession(token), hostingId);
+  }
+
+  /**
+   * Consumes a one-time SSO ticket bound to the authenticated customer and
+   * redirects to the provider-generated, allowlist-validated session URL.
+   * Provider session URLs and API tokens never appear in JSON responses.
+   */
+  @Get('sso/:ticket')
+  async ssoRedirect(
+    @Param('ticket') ticket: string,
+    @Cookies(SESSION_COOKIE_NAME) token: string | undefined,
+    @Res() res: Response,
+  ) {
+    const session = requireSession(token);
+    const target = await this.portal.consumeSsoTicket(session, ticket);
+    return res.redirect(302, target);
   }
 }

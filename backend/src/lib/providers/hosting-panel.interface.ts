@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import { HOSTING_PLANS, type PlanId } from '../hosting-plans.js';
 
-export type PanelProviderKind = 'hestiacp' | 'cyberpanel' | 'directadmin' | 'sandbox';
+export type PanelProviderKind = 'hestiacp' | 'cyberpanel' | 'directadmin' | 'sandbox' | 'plus_datacenter';
 
 export interface ProvisionedHostingResult {
   provider: PanelProviderKind;

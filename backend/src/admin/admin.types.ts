@@ -254,6 +254,49 @@ export interface HostingProvider {
   apiStatus: string; // 'Healthy' | 'Degraded'
   activeServices: number;
   lastSync: string | null;
+  providerKind?: string | null;
+  defaultServer?: string | null;
+  defaultPackage?: string | null;
+  maintenanceMode?: boolean;
+  capabilities?: Record<string, boolean>;
+}
+
+export interface AdminHostingService {
+  id: string;
+  internalServiceId: string | null;
+  subscriptionId: number;
+  name: string;
+  serviceType: string;
+  status: string;
+  providerId: number | null;
+  providerName: string;
+  providerRef: string | null;
+  username: string;
+  packageName: string;
+  serverName: string;
+  ipAddress: string;
+  createdAt: string;
+}
+
+export interface AdminProviderOperation {
+  id: string;
+  providerId: number | null;
+  providerName: string;
+  internalServiceId: string | null;
+  providerAccountRef: string | null;
+  providerKind: string;
+  operation: string;
+  status: string;
+  attempts: number;
+  actorType: string | null;
+  actorId: string | null;
+  errorCode: string | null;
+  errorMessage: string | null;
+  requestSummary: Record<string, unknown>;
+  responseSummary: Record<string, unknown>;
+  startedAt: string;
+  completedAt: string | null;
+  durationMs: number | null;
 }
 
 export interface ProviderServer {
@@ -432,6 +475,8 @@ export interface AdminSnapshot {
   products: AdminProduct[];
   coupons: CouponPromotion[];
   providers: HostingProvider[];
+  hostingServices: AdminHostingService[];
+  providerOperations: AdminProviderOperation[];
   servers: ProviderServer[];
   provisioningJobs: ProvisioningJob[];
   dnsZones: AdminDnsZone[];

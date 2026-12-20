@@ -337,6 +337,83 @@ export interface SecurityEventRecord {
   createdAt: string;
 }
 
+export interface HostingUsageMetric {
+  metric: string;
+  label: string;
+  value: number | null;
+  unit: string;
+  available: boolean;
+  reason?: string;
+  source?: string;
+}
+
+export interface HostingUsageSnapshot {
+  metrics: HostingUsageMetric[];
+  source: string;
+  fetchedAt: string;
+  errors?: string[];
+}
+
+export interface HostingUsageHistoryEntry {
+  id: string;
+  metric: string;
+  value: number;
+  unit: string;
+  available: boolean;
+  unavailableReason: string | null;
+  source: string | null;
+  recordedAt: string;
+}
+
+export interface HostingSslInfo {
+  installed: boolean;
+  domain: string;
+  issuer: string | null;
+  type: string | null;
+  issuedAt: string | null;
+  expiresAt: string | null;
+  status: string;
+  autoRenew: boolean;
+  autoSslEnabled: boolean | null;
+}
+
+export interface HostingBackupItem {
+  id: string;
+  accountRef: string;
+  backupType: string;
+  createdAt: string;
+  sizeGb: number;
+  status: string;
+  downloadSupported: boolean;
+  contents: string[];
+}
+
+export interface HostingPhase4Overview {
+  hostingId: string;
+  subscriptionId: string;
+  internalServiceId: string;
+  provider: { id: number; kind: string };
+  capabilities: Record<string, boolean>;
+  usage: {
+    current: HostingUsageSnapshot | null;
+    history: HostingUsageHistoryEntry[];
+    error: string | null;
+  };
+  ssl: { info: HostingSslInfo | null; error: string | null };
+  backups: {
+    enabled: boolean;
+    items: HostingBackupItem[];
+    restoreAvailable: boolean;
+    downloadAvailable: boolean;
+    error: string | null;
+  };
+  history: {
+    events: { id: string; eventType: string; title: string; description: string | null; severity: string; source: string; createdAt: string }[];
+    operations: { id: string; operation: string; status: string; attempts: number; errorCode: string | null; errorMessage: string | null; startedAt: string; completedAt: string | null; durationMs: number | null }[];
+    restores: { id: string; backupRef: string; scope: string; databaseName: string | null; status: string; errorCode: string | null; errorMessage: string | null; createdAt: string; completedAt: string | null }[];
+  };
+}
+
 export interface PortalSnapshot {
   user: CustomerProfile;
   domains: DomainRecord[];

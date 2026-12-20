@@ -14,7 +14,7 @@ export declare const SESSION_MAX_AGE_SECONDS: number;
 export declare function getSessionCookieOptions(isProduction?: boolean): {
     name: string;
     httpOnly: boolean;
-    sameSite: "lax";
+    sameSite: 'lax';
     secure: boolean;
     path: string;
     maxAge: number;

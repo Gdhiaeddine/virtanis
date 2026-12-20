@@ -8,6 +8,8 @@ import { addActivity } from '../portal/portal.helpers.js';
 import { PortalRepository } from '../portal/portal.repository.js';
 import { UsersRepository } from '../users/users.repository.js';
 import { DNS_PROVIDER, HOSTING_PANEL, VPS_HYPERVISOR } from '../lib/providers/providers.module.js';
+import { ProviderRuntimeService } from '../lib/providers/provider-runtime.service.js';
+import { ProviderOperationService } from '../lib/providers/provider-operation.service.js';
 import type { IDnsProvider } from '../lib/providers/dns-provider.interface.js';
 import type { IHostingPanel, ProvisionedHostingResult } from '../lib/providers/hosting-panel.interface.js';
 import type { IVpsHypervisor, ProvisionedVpsResult } from '../lib/providers/vps-hypervisor.interface.js';
@@ -27,7 +29,32 @@ export class ProvisionService {
     @Inject(HOSTING_PANEL) private readonly hostingPanel: IHostingPanel,
     @Inject(VPS_HYPERVISOR) private readonly vpsHypervisor: IVpsHypervisor,
     @Inject(DNS_PROVIDER) private readonly dnsProvider: IDnsProvider,
+    private readonly providerRuntime: ProviderRuntimeService,
+    private readonly providerOperations: ProviderOperationService,
   ) {}
+
+  private async getPlusHostingProvider(): Promise<any | null> {
+    const providers = await this.prisma.orm.HostingProvider.where({}).all();
+    const plusKinds = new Set(['plus_datacenter', 'plus-datacenter', 'plusdatacenter', 'whm']);
+    const candidates = providers.filter(
+      (p) => !p.maintenanceMode && plusKinds.has(String(p.providerKind ?? '').toLowerCase()),
+    );
+    return (
+      candidates.find((p) => p.connectionStatus === 'Online') ??
+      candidates[0] ??
+      null
+    );
+  }
+
+  private generateHostingUsername(domain: string): string {
+    const base = domain
+      .toLowerCase()
+      .replace(/^www\./, '')
+      .replace(/[^a-z0-9]/g, '')
+      .slice(0, 8);
+    const start = /^[a-z]/.test(base) ? base : `v${base}`;
+    return `${start}${crypto.randomBytes(1).toString('hex')}`.slice(0, 16);
+  }
 
   private async getHostingProviderId(): Promise<number> {
     const providers = await this.prisma.orm.HostingProvider.where({
@@ -177,15 +204,81 @@ export class ProvisionService {
     const webPlan =
       HOSTING_PLANS.find((p) => p.id === input.planId) ?? HOSTING_PLANS[0];
     const pkg = mapPlanToPanelPackage(webPlan.id);
-    const hostingProviderId = await this.getHostingProviderId();
+    const plusProvider = await this.getPlusHostingProvider();
+    let hostingProviderId: number | null = null;
+    let internalServiceId: string | null = null;
+    let operationId: string | null = null;
+    let provisioned: ProvisionedHostingResult;
 
-    const provisioned: ProvisionedHostingResult = await this.hostingPanel.createAccount(hostingProviderId, {
-      domain: cleanDomain,
-      email: input.email,
-      planId: webPlan.id,
-    });
-
-    await this.hostingPanel.issueSsl(hostingProviderId, provisioned.username, cleanDomain);
+    if (plusProvider) {
+      hostingProviderId = plusProvider.id;
+      const subscription = await this.prisma.orm.Subscription.where({
+        orderId: input.orderId,
+      }).first();
+      internalServiceId = subscription?.uuid ?? null;
+      const username = this.generateHostingUsername(cleanDomain);
+      const packageName =
+        plusProvider.defaultPackage?.trim() || pkg.packageName;
+      const providerKind = plusProvider.providerKind ?? 'plus_datacenter';
+      const created = await this.providerOperations.run(
+        {
+          providerId: plusProvider.id,
+          providerKind,
+          operation: 'whm.createacct',
+          internalServiceId,
+          providerAccountRef: username,
+          actorType: 'system',
+          actorId: 'provisioning',
+          requestSummary: { domain: cleanDomain, username, packageName },
+        },
+        () =>
+          this.providerRuntime.createAccount(plusProvider.id, {
+            username,
+            domain: cleanDomain,
+            email: input.email,
+            plan: packageName,
+          }),
+      );
+      operationId = created.operationId;
+      const createdValue = created.value;
+      const panelHost = new URL(plusProvider.endpoint).hostname;
+      provisioned = {
+        provider: 'plus_datacenter',
+        username: createdValue.username || username,
+        serverName:
+          createdValue.serverName || plusProvider.defaultServer || panelHost,
+        ipAddress: createdValue.ipAddress,
+        controlPanelUrl: `https://${panelHost}:2083`,
+        nameservers: ['ns1.virtanis.net', 'ns2.virtanis.net'],
+        packageName: createdValue.packageName || packageName,
+      };
+      try {
+        await this.providerOperations.run(
+          {
+            providerId: plusProvider.id,
+            providerKind,
+            operation: 'whm.start_autossl_check',
+            internalServiceId,
+            providerAccountRef: provisioned.username,
+            actorType: 'system',
+            actorId: 'provisioning',
+            requestSummary: { username: provisioned.username, domain: cleanDomain },
+          },
+          () => this.providerRuntime.enableAutoSsl(plusProvider.id, provisioned.username),
+        );
+      } catch {
+        // SSL issuance is asynchronous at the provider and must not fail
+        // provisioning of an account that was already created.
+      }
+    } else {
+      hostingProviderId = await this.getHostingProviderId();
+      provisioned = await this.hostingPanel.createAccount(hostingProviderId, {
+        domain: cleanDomain,
+        email: input.email,
+        planId: webPlan.id,
+      });
+      await this.hostingPanel.issueSsl(hostingProviderId, provisioned.username, cleanDomain);
+    }
 
     const renew = now.add({ years: 1 });
     const serviceId = `hst_${crypto.randomBytes(4).toString('hex')}`;
@@ -204,6 +297,9 @@ export class ProvisionService {
         databasesLimit: pkg.databases,
         trafficLimitGb: pkg.diskGb * 30,
         phpVersion: pkg.nodejs ? 'PHP 8.3 + Node 20' : 'PHP 8.3',
+        providerId: hostingProviderId,
+        internalServiceId,
+        operationId,
       },
     });
 
@@ -309,6 +405,9 @@ export class ProvisionService {
       databasesLimit: number;
       trafficLimitGb: number;
       phpVersion: string;
+      providerId?: number | null;
+      internalServiceId?: string | null;
+      operationId?: string | null;
     };
   }): Promise<void> {
     try {
@@ -401,13 +500,14 @@ export class ProvisionService {
             }).first();
 
             if (!existing) {
-              await tx.orm.HostingService.create({
+              const createdService = await tx.orm.HostingService.create({
                 subscriptionId: subscription.id,
                 serviceType: 'WEBSITE',
                 name: input.domain,
                 status: 'Active',
-                providerId: null,
+                providerId: input.hosting.providerId ?? null,
                 providerRef: input.hosting.provisioned.username,
+                internalServiceId: input.hosting.internalServiceId ?? null,
                 config: {
                   provider: input.hosting.provisioned.provider,
                   packageName: input.hosting.provisioned.packageName,
@@ -416,12 +516,27 @@ export class ProvisionService {
                   controlPanelUrl: input.hosting.provisioned.controlPanelUrl,
                   documentRoot: '/public_html',
                   phpVersion: input.hosting.phpVersion,
-                },
+                } as any,
                 metadata: {
                   orderId: input.orderId,
                   planId: input.planId,
                   planName: input.planName,
-                },
+                  operationId: input.hosting.operationId ?? null,
+                } as any,
+              });
+              await tx.orm.ServiceEvent.create({
+                serviceId: createdService.id,
+                userId: subscription.userId ?? null,
+                eventType: 'PROVISIONING_COMPLETED',
+                title: 'Hosting account provisioned',
+                description: `Account ${input.hosting.provisioned.username} provisioned for ${input.domain}`,
+                severity: 'Info',
+                source: 'System',
+                providerRef: input.hosting.provisioned.username,
+                metadata: {
+                  operationId: input.hosting.operationId ?? null,
+                  orderId: input.orderId,
+                } as any,
               });
             }
           }

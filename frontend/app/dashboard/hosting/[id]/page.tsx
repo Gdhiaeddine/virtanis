@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import {
@@ -14,6 +14,8 @@ import {
   Trash2,
 } from "lucide-react";
 import { usePortal } from "../../_components/PortalContext";
+import { apiRequest } from "@/lib/api-client";
+import type { HostingPhase4Overview } from "@/lib/portal-types";
 import {
   ConfirmDialog,
   DashboardLoadingState,
@@ -55,6 +57,34 @@ export default function HostingDetailsPage() {
     string | null
   >(null);
   const [confirmResetFtp, setConfirmResetFtp] = useState(false);
+  const [phase4, setPhase4] = useState<HostingPhase4Overview | null>(null);
+  const [phase4Error, setPhase4Error] = useState<string | null>(null);
+  const [phase4Busy, setPhase4Busy] = useState(false);
+
+  const hostingExists = Boolean(data?.hosting?.some((h) => h.id === params.id));
+
+  useEffect(() => {
+    if (loading || !hostingExists) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        setPhase4Error(null);
+        const res = await apiRequest<HostingPhase4Overview>(
+          `/api/portal/hosting/${encodeURIComponent(params.id)}/phase4`,
+        );
+        if (!cancelled) setPhase4(res);
+      } catch (err) {
+        if (!cancelled) {
+          setPhase4Error(
+            err instanceof Error ? err.message : "Unable to load provider data",
+          );
+        }
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [loading, hostingExists, params.id]);
 
   if (loading) return <DashboardLoadingState />;
   const hosting = data?.hosting.find((h) => h.id === params.id);
@@ -78,6 +108,53 @@ export default function HostingDetailsPage() {
     (s) => s.hostingId === hosting.id || s.domain === hosting.primaryDomain
   );
   const backups = data.backups.filter((b) => b.serviceId === hosting.id);
+
+  const refreshPhase4 = async () => {
+    try {
+      setPhase4Error(null);
+      setPhase4Busy(true);
+      const res = await apiRequest<HostingPhase4Overview>(
+        `/api/portal/hosting/${encodeURIComponent(hosting.id)}/phase4`,
+      );
+      setPhase4(res);
+    } catch (err) {
+      setPhase4Error(
+        err instanceof Error ? err.message : "Unable to load provider data",
+      );
+    } finally {
+      setPhase4Busy(false);
+    }
+  };
+
+  const openSso = async (target: "panel" | "webmail" | "phpmyadmin") => {
+    try {
+      const res = await apiRequest<{ data?: { redirectPath?: string } }>(
+        "/api/portal/action",
+        {
+          method: "POST",
+          body: { action: "hosting.sso", hostingId: hosting.id, target },
+        },
+      );
+      const redirectPath = res.data?.redirectPath;
+      if (!redirectPath) {
+        showToast("Unable to create a one-time session link.", "error");
+        return;
+      }
+      const apiBase =
+        process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001";
+      window.location.assign(new URL(redirectPath, apiBase).toString());
+    } catch (err) {
+      showToast(
+        err instanceof Error ? err.message : "Unable to open control panel.",
+        "error",
+      );
+    }
+  };
+
+  const providerAction = async (payload: Record<string, unknown>) => {
+    const ok = await runAction(payload);
+    if (ok) await refreshPhase4();
+  };
 
   const tabs: { key: HostingTab; label: string }[] = [
     { key: "overview", label: "Overview" },
@@ -247,6 +324,64 @@ export default function HostingDetailsPage() {
                 Request Migration
               </Link>
             </div>
+          </div>
+
+          <div className="lg:col-span-3 rounded-lg border border-[#EAEAEA] bg-white p-5 space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-sm font-semibold text-[#111111]">
+                Live Provider Usage
+              </h2>
+              <button
+                type="button"
+                disabled={phase4Busy}
+                onClick={() => void refreshPhase4()}
+                className="h-8 px-3 rounded-md border border-[#EAEAEA] text-xs font-medium hover:bg-[#FAFAFA] cursor-pointer disabled:opacity-50"
+              >
+                {phase4Busy ? "Refreshing?" : "Refresh Usage"}
+              </button>
+            </div>
+            {phase4Error && (
+              <p className="text-xs text-[#dc2626]">{phase4Error}</p>
+            )}
+            {phase4?.usage.error && (
+              <p className="text-xs text-[#dc2626]">{phase4.usage.error}</p>
+            )}
+            {phase4?.usage.current ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                {phase4.usage.current.metrics.map((m) => (
+                  <div key={m.metric} className="rounded-md border border-[#EAEAEA] p-3">
+                    <p className="text-[11px] uppercase text-[#666666]">{m.label}</p>
+                    <p className="text-sm font-semibold mt-1">
+                      {m.available && m.value !== null
+                        ? `${Math.round(m.value * 100) / 100} ${m.unit}`
+                        : "Unavailable"}
+                    </p>
+                    {!m.available && (
+                      <p className="text-[11px] text-[#777777] mt-1">
+                        {m.reason ?? "Provider did not report this metric."}
+                      </p>
+                    )}
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="text-xs text-[#666666]">
+                Usage metrics have not been synchronized with the hosting provider yet.
+              </p>
+            )}
+            {phase4 && phase4.history.events.length > 0 && (
+              <div className="pt-3 border-t border-[#EAEAEA] space-y-2">
+                <h3 className="text-xs font-semibold text-[#111111]">Recent Account History</h3>
+                <ul className="space-y-1.5">
+                  {phase4.history.events.slice(0, 8).map((ev) => (
+                    <li key={ev.id} className="text-xs text-[#666666] flex justify-between gap-2">
+                      <span>{ev.title}</span>
+                      <span className="font-mono shrink-0">{ev.createdAt.slice(0, 19).replace("T", " ")}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </div>
         </div>
       )}
@@ -534,6 +669,36 @@ export default function HostingDetailsPage() {
 
       {/* Tab 5 — SSL Certificates */}
       {tab === "ssl" && (
+        <div className="space-y-4">
+        <div className="rounded-lg border border-[#EAEAEA] bg-white p-5 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-sm font-semibold text-[#111111]">Provider SSL Status</h2>
+            <button
+              type="button"
+              onClick={() =>
+                void providerAction({
+                  action: "hosting.sslEnable",
+                  hostingId: hosting.id,
+                })
+              }
+              className="h-8 px-3 rounded-md bg-[#111111] text-white text-xs font-medium cursor-pointer"
+            >
+              Run AutoSSL
+            </button>
+          </div>
+          {phase4Error && <p className="text-xs text-[#dc2626]">{phase4Error}</p>}
+          {phase4?.ssl.error && <p className="text-xs text-[#dc2626]">{phase4.ssl.error}</p>}
+          {phase4?.ssl.info ? (
+            <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div><dt className="text-[#666666]">Domain</dt><dd className="font-mono mt-0.5">{phase4.ssl.info.domain}</dd></div>
+              <div><dt className="text-[#666666]">Status</dt><dd className="mt-0.5"><StatusBadge status={phase4.ssl.info.status} /></dd></div>
+              <div><dt className="text-[#666666]">Issuer</dt><dd className="mt-0.5">{phase4.ssl.info.issuer ?? "?"}</dd></div>
+              <div><dt className="text-[#666666]">Expires</dt><dd className="mt-0.5">{phase4.ssl.info.expiresAt ? phase4.ssl.info.expiresAt.slice(0, 10) : "?"}</dd></div>
+            </dl>
+          ) : (
+            <p className="text-xs text-[#666666]">SSL status is not available from the provider.</p>
+          )}
+        </div>
         <div className="rounded-lg border border-[#EAEAEA] bg-white overflow-x-auto">
           <table className="w-full text-left border-collapse text-sm">
             <thead>
@@ -578,11 +743,111 @@ export default function HostingDetailsPage() {
             </tbody>
           </table>
         </div>
+        </div>
       )}
 
       {/* Tab 6 — Backups */}
       {tab === "backups" && (
         <div className="space-y-3">
+          <div className="rounded-lg border border-[#EAEAEA] bg-white p-5 space-y-3">
+            <h2 className="text-sm font-semibold text-[#111111]">Provider Backups</h2>
+            {phase4Error && <p className="text-xs text-[#dc2626]">{phase4Error}</p>}
+            {phase4?.backups.error && <p className="text-xs text-[#dc2626]">{phase4.backups.error}</p>}
+            {!phase4 ? (
+              <p className="text-xs text-[#666666]">Loading provider backup status?</p>
+            ) : !phase4.backups.enabled ? (
+              <p className="text-xs text-[#666666]">
+                Provider backups are not enabled for this account. Restore is only
+                advertised after JetBackup reseller permissions are verified.
+              </p>
+            ) : phase4.backups.items.length === 0 ? (
+              <p className="text-xs text-[#666666]">No provider backups found.</p>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse text-sm">
+                  <thead>
+                    <tr className="bg-[#FAFAFA] border-b border-[#EAEAEA] text-[11px] uppercase text-[#666666]">
+                      <th className="px-3 py-2">Date</th>
+                      <th className="px-3 py-2">Type</th>
+                      <th className="px-3 py-2">Size</th>
+                      <th className="px-3 py-2">Status</th>
+                      <th className="px-3 py-2 text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#EAEAEA]">
+                    {phase4.backups.items.map((b) => (
+                      <tr key={b.id}>
+                        <td className="px-3 py-2 text-xs">{b.createdAt.slice(0, 19).replace("T", " ")}</td>
+                        <td className="px-3 py-2 text-xs">{b.backupType}</td>
+                        <td className="px-3 py-2 text-xs">{b.sizeGb} GB</td>
+                        <td className="px-3 py-2"><StatusBadge status={b.status} /></td>
+                        <td className="px-3 py-2 text-right space-x-2">
+                          {phase4.backups.restoreAvailable && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                void providerAction({
+                                  action: "hosting.backupRestore",
+                                  hostingId: hosting.id,
+                                  backupId: b.id,
+                                  scope: "full",
+                                })
+                              }
+                              className="text-xs font-medium hover:underline cursor-pointer"
+                            >
+                              Restore
+                            </button>
+                          )}
+                          {phase4.backups.downloadAvailable && (
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                try {
+                                  const res = await apiRequest<{ data?: { url?: string } }>(
+                                    "/api/portal/action",
+                                    {
+                                      method: "POST",
+                                      body: {
+                                        action: "hosting.backupDownload",
+                                        hostingId: hosting.id,
+                                        backupId: b.id,
+                                      },
+                                    },
+                                  );
+                                  if (res.data?.url) {
+                                    window.location.assign(res.data.url);
+                                  }
+                                } catch (err) {
+                                  showToast(
+                                    err instanceof Error ? err.message : "Download unavailable",
+                                    "error",
+                                  );
+                                }
+                              }}
+                              className="text-xs font-medium hover:underline cursor-pointer"
+                            >
+                              Download
+                            </button>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+            {phase4 && phase4.history.restores.length > 0 ? (
+              <div className="pt-2 border-t border-[#EAEAEA] space-y-1">
+                <p className="text-xs font-semibold">Restore History</p>
+                {phase4.history.restores.slice(0, 5).map((r) => (
+                  <p key={r.id} className="text-xs text-[#666666]">
+                    {r.backupRef} ({r.scope}) ? {r.status}
+                    {r.errorMessage ? `: ${r.errorMessage}` : ""}
+                  </p>
+                ))}
+              </div>
+            ) : null}
+          </div>
           <div className="rounded-lg border border-[#EAEAEA] bg-white overflow-x-auto">
             <table className="w-full text-left border-collapse text-sm">
               <thead>
@@ -657,6 +922,30 @@ export default function HostingDetailsPage() {
               </dd>
             </div>
           </dl>
+
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => void openSso("panel")}
+              className="inline-flex items-center gap-2 h-9 px-4 rounded-lg bg-[#111111] text-white text-xs font-medium hover:bg-zinc-800 cursor-pointer"
+            >
+              <ExternalLink className="w-3.5 h-3.5" /> One-time cPanel Login
+            </button>
+            <button
+              type="button"
+              onClick={() => void openSso("webmail")}
+              className="inline-flex items-center gap-2 h-9 px-4 rounded-lg border border-[#EAEAEA] text-xs font-medium hover:bg-[#FAFAFA] cursor-pointer"
+            >
+              <Mail className="w-3.5 h-3.5" /> One-time Webmail Login
+            </button>
+            <button
+              type="button"
+              onClick={() => void openSso("phpmyadmin")}
+              className="inline-flex items-center gap-2 h-9 px-4 rounded-lg border border-[#EAEAEA] text-xs font-medium hover:bg-[#FAFAFA] cursor-pointer"
+            >
+              <Network className="w-3.5 h-3.5" /> One-time phpMyAdmin Login
+            </button>
+          </div>
 
           <button
             type="button"

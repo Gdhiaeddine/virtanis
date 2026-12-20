@@ -81,7 +81,156 @@ type AdminActionPayload =
       discountValue: number;
       maxUses: number;
     }
+  | {
+      action: 'provider.configure';
+      providerId: string;
+      name?: string;
+      hostname?: string;
+      endpoint?: string;
+      location?: string;
+      website?: string;
+      apiUsername?: string;
+      apiToken?: string;
+      defaultServer?: string | null;
+      defaultPackage?: string | null;
+      maintenanceMode?: boolean;
+      connectionStatus?: string;
+      apiStatus?: string;
+      capabilities?: Record<string, boolean>;
+      providerKind?: string;
+    }
   | { action: 'provider.test'; providerId: string }
+  | { action: 'provider.discover'; providerId: string }
+  | {
+      action: 'provider.verifyJetBackup';
+      providerId: string;
+      accountRef: string;
+      enableRestore?: boolean;
+      enableDownload?: boolean;
+    }
+  | {
+      action: 'provider.package.create';
+      providerId: string;
+      name: string;
+      diskMb?: number;
+      bandwidthMb?: number;
+      maxEmail?: number;
+      maxDatabases?: number;
+      maxFtp?: number;
+    }
+  | {
+      action: 'provider.package.update';
+      providerId: string;
+      name: string;
+      diskMb?: number;
+      bandwidthMb?: number;
+      maxEmail?: number;
+      maxDatabases?: number;
+      maxFtp?: number;
+    }
+  | {
+      action: 'hosting.provision';
+      providerId?: string;
+      subscriptionId?: string;
+      domain: string;
+      email: string;
+      planId?: string;
+      packageName?: string;
+      username?: string;
+      userId?: string;
+      fullName?: string;
+      password?: string;
+    }
+  | { action: 'hosting.inspect'; serviceId: string }
+  | { action: 'hosting.suspend'; serviceId: string; reason?: string }
+  | { action: 'hosting.unsuspend'; serviceId: string }
+  | { action: 'hosting.terminate'; serviceId: string; confirm: string }
+  | { action: 'hosting.changePackage'; serviceId: string; packageName: string }
+  | { action: 'hosting.changePassword'; serviceId: string; password: string }
+  | { action: 'hosting.syncUsage'; serviceId: string }
+  | { action: 'hosting.sslInspect'; serviceId: string; domain?: string }
+  | { action: 'hosting.sslEnable'; serviceId: string; domain?: string }
+  | {
+      action: 'hosting.dnsList';
+      serviceId?: string;
+      providerId?: string;
+      zone?: string;
+    }
+  | {
+      action: 'hosting.dnsAdd';
+      serviceId?: string;
+      providerId?: string;
+      zone?: string;
+      name: string;
+      type: string;
+      value: string;
+      ttl: number;
+      priority?: number;
+    }
+  | {
+      action: 'hosting.dnsEdit';
+      serviceId?: string;
+      providerId?: string;
+      zone?: string;
+      line: number;
+      name: string;
+      type: string;
+      value: string;
+      ttl: number;
+      priority?: number;
+    }
+  | {
+      action: 'hosting.dnsRemove';
+      serviceId?: string;
+      providerId?: string;
+      zone?: string;
+      line: number;
+    }
+  | { action: 'hosting.emailList'; serviceId: string }
+  | {
+      action: 'hosting.emailCreate';
+      serviceId: string;
+      localPart: string;
+      quotaMb?: number;
+      password?: string;
+    }
+  | { action: 'hosting.emailDelete'; serviceId: string; email: string }
+  | { action: 'hosting.databaseList'; serviceId: string }
+  | {
+      action: 'hosting.databaseCreate';
+      serviceId: string;
+      name: string;
+      dbUser?: string;
+      password?: string;
+    }
+  | { action: 'hosting.databaseDelete'; serviceId: string; dbName: string; dbUser?: string }
+  | {
+      action: 'hosting.databasePrivileges';
+      serviceId: string;
+      dbUser: string;
+      dbName: string;
+      privileges: string;
+    }
+  | { action: 'hosting.ftpList'; serviceId: string }
+  | {
+      action: 'hosting.ftpCreate';
+      serviceId: string;
+      ftpUser: string;
+      password?: string;
+      homedir?: string;
+      quotaMb?: number;
+    }
+  | { action: 'hosting.ftpDelete'; serviceId: string; ftpUser: string }
+  | { action: 'hosting.ftpPassword'; serviceId: string; ftpUser: string; password: string }
+  | { action: 'hosting.backupsList'; serviceId: string }
+  | {
+      action: 'hosting.backupRestore';
+      serviceId: string;
+      backupId: string;
+      scope?: 'full' | 'files' | 'database';
+      databaseName?: string;
+    }
+  | { action: 'hosting.backupDownload'; serviceId: string; backupId: string }
   | { action: 'server.toggleMaintenance'; serverId: string }
   | { action: 'job.retry'; jobId: string }
   | {

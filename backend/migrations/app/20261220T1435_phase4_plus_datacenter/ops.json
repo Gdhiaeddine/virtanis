@@ -1,0 +1,1325 @@
+[
+  {
+    "id": "table.BackupRestoreRequest",
+    "label": "Create table BackupRestoreRequest",
+    "summary": "Creates table BackupRestoreRequest with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "BackupRestoreRequest"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"BackupRestoreRequest\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "BackupRestoreRequest"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"BackupRestoreRequest\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"BackupRestoreRequest\"",
+        "sql": "CREATE TABLE \"BackupRestoreRequest\" (\n  \"actorId\" TEXT,\n  \"actorType\" TEXT NOT NULL,\n  \"backupRef\" TEXT NOT NULL,\n  \"completedAt\" TEXT,\n  \"createdAt\" TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),\n  \"databaseName\" TEXT,\n  \"errorCode\" TEXT,\n  \"errorMessage\" TEXT,\n  \"id\" TEXT NOT NULL,\n  \"internalServiceId\" TEXT,\n  \"providerAccountRef\" TEXT NOT NULL,\n  \"providerId\" INTEGER,\n  \"providerResponse\" TEXT,\n  \"scope\" TEXT NOT NULL DEFAULT 'full',\n  \"status\" TEXT NOT NULL DEFAULT 'pending',\n  \"updatedAt\" TEXT NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"BackupRestoreRequest\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "BackupRestoreRequest"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"BackupRestoreRequest\""
+        }
+      },
+      {
+        "description": "verify table \"BackupRestoreRequest\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('BackupRestoreRequest')) = 16 AND (SELECT COUNT(*) FROM pragma_table_info('BackupRestoreRequest') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('actorId', 'text', 0, 0), ('actorType', 'text', 1, 0), ('backupRef', 'text', 1, 0), ('completedAt', 'text', 0, 0), ('createdAt', 'text', 1, 0), ('databaseName', 'text', 0, 0), ('errorCode', 'text', 0, 0), ('errorMessage', 'text', 0, 0), ('id', 'text', 1, 1), ('internalServiceId', 'text', 0, 0), ('providerAccountRef', 'text', 1, 0), ('providerId', 'integer', 0, 0), ('providerResponse', 'text', 0, 0), ('scope', 'text', 1, 0), ('status', 'text', 1, 0), ('updatedAt', 'text', 1, 0))) = 16"
+      }
+    ]
+  },
+  {
+    "id": "table.ProviderOperation",
+    "label": "Create table ProviderOperation",
+    "summary": "Creates table ProviderOperation with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "ProviderOperation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"ProviderOperation\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "ProviderOperation"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"ProviderOperation\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"ProviderOperation\"",
+        "sql": "CREATE TABLE \"ProviderOperation\" (\n  \"actorId\" TEXT,\n  \"actorType\" TEXT,\n  \"attempts\" INTEGER NOT NULL DEFAULT 0,\n  \"completedAt\" TEXT,\n  \"createdAt\" TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),\n  \"durationMs\" INTEGER,\n  \"errorCode\" TEXT,\n  \"errorMessage\" TEXT,\n  \"id\" TEXT NOT NULL,\n  \"idempotencyKey\" TEXT,\n  \"internalServiceId\" TEXT,\n  \"operation\" TEXT NOT NULL,\n  \"providerAccountRef\" TEXT,\n  \"providerId\" INTEGER,\n  \"providerKind\" TEXT NOT NULL,\n  \"requestSummary\" TEXT,\n  \"responseSummary\" TEXT,\n  \"startedAt\" TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),\n  \"status\" TEXT NOT NULL DEFAULT 'pending',\n  \"updatedAt\" TEXT NOT NULL,\n  PRIMARY KEY (\"id\"),\n  UNIQUE (\"idempotencyKey\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"ProviderOperation\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "ProviderOperation"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"ProviderOperation\""
+        }
+      },
+      {
+        "description": "verify table \"ProviderOperation\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('ProviderOperation')) = 20 AND (SELECT COUNT(*) FROM pragma_table_info('ProviderOperation') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('actorId', 'text', 0, 0), ('actorType', 'text', 0, 0), ('attempts', 'integer', 1, 0), ('completedAt', 'text', 0, 0), ('createdAt', 'text', 1, 0), ('durationMs', 'integer', 0, 0), ('errorCode', 'text', 0, 0), ('errorMessage', 'text', 0, 0), ('id', 'text', 1, 1), ('idempotencyKey', 'text', 0, 0), ('internalServiceId', 'text', 0, 0), ('operation', 'text', 1, 0), ('providerAccountRef', 'text', 0, 0), ('providerId', 'integer', 0, 0), ('providerKind', 'text', 1, 0), ('requestSummary', 'text', 0, 0), ('responseSummary', 'text', 0, 0), ('startedAt', 'text', 1, 0), ('status', 'text', 1, 0), ('updatedAt', 'text', 1, 0))) = 20"
+      }
+    ]
+  },
+  {
+    "id": "table.ProviderSsoTicket",
+    "label": "Create table ProviderSsoTicket",
+    "summary": "Creates table ProviderSsoTicket with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "ProviderSsoTicket"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"ProviderSsoTicket\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "ProviderSsoTicket"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"ProviderSsoTicket\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"ProviderSsoTicket\"",
+        "sql": "CREATE TABLE \"ProviderSsoTicket\" (\n  \"accountRef\" TEXT NOT NULL,\n  \"createdAt\" TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),\n  \"expiresAt\" TEXT NOT NULL,\n  \"hostingServiceId\" TEXT NOT NULL,\n  \"id\" TEXT NOT NULL,\n  \"providerId\" INTEGER NOT NULL,\n  \"target\" TEXT NOT NULL,\n  \"tokenHash\" TEXT NOT NULL,\n  \"usedAt\" TEXT,\n  \"userId\" INTEGER NOT NULL,\n  PRIMARY KEY (\"id\"),\n  UNIQUE (\"tokenHash\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"ProviderSsoTicket\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "ProviderSsoTicket"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"ProviderSsoTicket\""
+        }
+      },
+      {
+        "description": "verify table \"ProviderSsoTicket\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('ProviderSsoTicket')) = 10 AND (SELECT COUNT(*) FROM pragma_table_info('ProviderSsoTicket') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('accountRef', 'text', 1, 0), ('createdAt', 'text', 1, 0), ('expiresAt', 'text', 1, 0), ('hostingServiceId', 'text', 1, 0), ('id', 'text', 1, 1), ('providerId', 'integer', 1, 0), ('target', 'text', 1, 0), ('tokenHash', 'text', 1, 0), ('usedAt', 'text', 0, 0), ('userId', 'integer', 1, 0))) = 10"
+      }
+    ]
+  },
+  {
+    "id": "column.HostingProvider.capabilities",
+    "label": "Add column capabilities on HostingProvider",
+    "summary": "Adds column capabilities on HostingProvider",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "capabilities",
+        "table": "HostingProvider"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"capabilities\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "HostingProvider",
+          "capabilities"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"capabilities\" on \"HostingProvider\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"capabilities\"",
+        "sql": "ALTER TABLE \"HostingProvider\" ADD COLUMN \"capabilities\" TEXT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"capabilities\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "HostingProvider",
+          "capabilities"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"capabilities\" on \"HostingProvider\""
+        }
+      },
+      {
+        "description": "verify column \"capabilities\" on \"HostingProvider\" has type TEXT and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('HostingProvider') WHERE name = 'capabilities' AND LOWER(type) = 'text' AND \"notnull\" = 0"
+      }
+    ]
+  },
+  {
+    "id": "column.HostingProvider.defaultPackage",
+    "label": "Add column defaultPackage on HostingProvider",
+    "summary": "Adds column defaultPackage on HostingProvider",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "defaultPackage",
+        "table": "HostingProvider"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"defaultPackage\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "HostingProvider",
+          "defaultPackage"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"defaultPackage\" on \"HostingProvider\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"defaultPackage\"",
+        "sql": "ALTER TABLE \"HostingProvider\" ADD COLUMN \"defaultPackage\" TEXT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"defaultPackage\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "HostingProvider",
+          "defaultPackage"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"defaultPackage\" on \"HostingProvider\""
+        }
+      },
+      {
+        "description": "verify column \"defaultPackage\" on \"HostingProvider\" has type TEXT and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('HostingProvider') WHERE name = 'defaultPackage' AND LOWER(type) = 'text' AND \"notnull\" = 0"
+      }
+    ]
+  },
+  {
+    "id": "column.HostingProvider.defaultServer",
+    "label": "Add column defaultServer on HostingProvider",
+    "summary": "Adds column defaultServer on HostingProvider",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "defaultServer",
+        "table": "HostingProvider"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"defaultServer\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "HostingProvider",
+          "defaultServer"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"defaultServer\" on \"HostingProvider\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"defaultServer\"",
+        "sql": "ALTER TABLE \"HostingProvider\" ADD COLUMN \"defaultServer\" TEXT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"defaultServer\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "HostingProvider",
+          "defaultServer"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"defaultServer\" on \"HostingProvider\""
+        }
+      },
+      {
+        "description": "verify column \"defaultServer\" on \"HostingProvider\" has type TEXT and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('HostingProvider') WHERE name = 'defaultServer' AND LOWER(type) = 'text' AND \"notnull\" = 0"
+      }
+    ]
+  },
+  {
+    "id": "column.HostingProvider.maintenanceMode",
+    "label": "Add column maintenanceMode on HostingProvider",
+    "summary": "Adds column maintenanceMode on HostingProvider",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "maintenanceMode",
+        "table": "HostingProvider"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"maintenanceMode\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "HostingProvider",
+          "maintenanceMode"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"maintenanceMode\" on \"HostingProvider\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"maintenanceMode\"",
+        "sql": "ALTER TABLE \"HostingProvider\" ADD COLUMN \"maintenanceMode\" INTEGER DEFAULT 0 NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"maintenanceMode\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "HostingProvider",
+          "maintenanceMode"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"maintenanceMode\" on \"HostingProvider\""
+        }
+      },
+      {
+        "description": "verify column \"maintenanceMode\" on \"HostingProvider\" has type INTEGER and is required",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('HostingProvider') WHERE name = 'maintenanceMode' AND LOWER(type) = 'integer' AND \"notnull\" = 1"
+      }
+    ]
+  },
+  {
+    "id": "column.HostingProvider.providerKind",
+    "label": "Add column providerKind on HostingProvider",
+    "summary": "Adds column providerKind on HostingProvider",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "providerKind",
+        "table": "HostingProvider"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"providerKind\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "HostingProvider",
+          "providerKind"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"providerKind\" on \"HostingProvider\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"providerKind\"",
+        "sql": "ALTER TABLE \"HostingProvider\" ADD COLUMN \"providerKind\" TEXT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"providerKind\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "HostingProvider",
+          "providerKind"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"providerKind\" on \"HostingProvider\""
+        }
+      },
+      {
+        "description": "verify column \"providerKind\" on \"HostingProvider\" has type TEXT and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('HostingProvider') WHERE name = 'providerKind' AND LOWER(type) = 'text' AND \"notnull\" = 0"
+      }
+    ]
+  },
+  {
+    "id": "column.ServiceUsage.available",
+    "label": "Add column available on ServiceUsage",
+    "summary": "Adds column available on ServiceUsage",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "available",
+        "table": "ServiceUsage"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"available\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "ServiceUsage",
+          "available"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"available\" on \"ServiceUsage\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"available\"",
+        "sql": "ALTER TABLE \"ServiceUsage\" ADD COLUMN \"available\" INTEGER DEFAULT 1 NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"available\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "ServiceUsage",
+          "available"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"available\" on \"ServiceUsage\""
+        }
+      },
+      {
+        "description": "verify column \"available\" on \"ServiceUsage\" has type INTEGER and is required",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('ServiceUsage') WHERE name = 'available' AND LOWER(type) = 'integer' AND \"notnull\" = 1"
+      }
+    ]
+  },
+  {
+    "id": "column.ServiceUsage.source",
+    "label": "Add column source on ServiceUsage",
+    "summary": "Adds column source on ServiceUsage",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "source",
+        "table": "ServiceUsage"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"source\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "ServiceUsage",
+          "source"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"source\" on \"ServiceUsage\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"source\"",
+        "sql": "ALTER TABLE \"ServiceUsage\" ADD COLUMN \"source\" TEXT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"source\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "ServiceUsage",
+          "source"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"source\" on \"ServiceUsage\""
+        }
+      },
+      {
+        "description": "verify column \"source\" on \"ServiceUsage\" has type TEXT and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('ServiceUsage') WHERE name = 'source' AND LOWER(type) = 'text' AND \"notnull\" = 0"
+      }
+    ]
+  },
+  {
+    "id": "column.ServiceUsage.unavailableReason",
+    "label": "Add column unavailableReason on ServiceUsage",
+    "summary": "Adds column unavailableReason on ServiceUsage",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "unavailableReason",
+        "table": "ServiceUsage"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"unavailableReason\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "ServiceUsage",
+          "unavailableReason"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"unavailableReason\" on \"ServiceUsage\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"unavailableReason\"",
+        "sql": "ALTER TABLE \"ServiceUsage\" ADD COLUMN \"unavailableReason\" TEXT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"unavailableReason\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "ServiceUsage",
+          "unavailableReason"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"unavailableReason\" on \"ServiceUsage\""
+        }
+      },
+      {
+        "description": "verify column \"unavailableReason\" on \"ServiceUsage\" has type TEXT and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('ServiceUsage') WHERE name = 'unavailableReason' AND LOWER(type) = 'text' AND \"notnull\" = 0"
+      }
+    ]
+  },
+  {
+    "id": "index.BackupRestoreRequest.BackupRestoreRequest_internalServiceId_idx_f8e35249",
+    "label": "Create index BackupRestoreRequest_internalServiceId_idx_f8e35249 on BackupRestoreRequest",
+    "summary": "Creates index BackupRestoreRequest_internalServiceId_idx_f8e35249 on BackupRestoreRequest",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "BackupRestoreRequest_internalServiceId_idx_f8e35249",
+        "table": "BackupRestoreRequest"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"BackupRestoreRequest_internalServiceId_idx_f8e35249\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "BackupRestoreRequest_internalServiceId_idx_f8e35249"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"BackupRestoreRequest_internalServiceId_idx_f8e35249\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"BackupRestoreRequest_internalServiceId_idx_f8e35249\"",
+        "sql": "CREATE INDEX \"BackupRestoreRequest_internalServiceId_idx_f8e35249\" ON \"BackupRestoreRequest\" (\"internalServiceId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"BackupRestoreRequest_internalServiceId_idx_f8e35249\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "BackupRestoreRequest_internalServiceId_idx_f8e35249"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"BackupRestoreRequest_internalServiceId_idx_f8e35249\""
+        }
+      },
+      {
+        "description": "verify index \"BackupRestoreRequest_internalServiceId_idx_f8e35249\" on \"BackupRestoreRequest\" covers (internalServiceId)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('BackupRestoreRequest') WHERE name = 'BackupRestoreRequest_internalServiceId_idx_f8e35249' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('BackupRestoreRequest_internalServiceId_idx_f8e35249')) = 1 AND (SELECT COUNT(*) FROM pragma_index_info('BackupRestoreRequest_internalServiceId_idx_f8e35249') WHERE (seqno, name) IN (VALUES (0, 'internalServiceId'))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.BackupRestoreRequest.BackupRestoreRequest_providerAccountRef_idx_91cca2d7",
+    "label": "Create index BackupRestoreRequest_providerAccountRef_idx_91cca2d7 on BackupRestoreRequest",
+    "summary": "Creates index BackupRestoreRequest_providerAccountRef_idx_91cca2d7 on BackupRestoreRequest",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "BackupRestoreRequest_providerAccountRef_idx_91cca2d7",
+        "table": "BackupRestoreRequest"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"BackupRestoreRequest_providerAccountRef_idx_91cca2d7\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "BackupRestoreRequest_providerAccountRef_idx_91cca2d7"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"BackupRestoreRequest_providerAccountRef_idx_91cca2d7\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"BackupRestoreRequest_providerAccountRef_idx_91cca2d7\"",
+        "sql": "CREATE INDEX \"BackupRestoreRequest_providerAccountRef_idx_91cca2d7\" ON \"BackupRestoreRequest\" (\"providerAccountRef\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"BackupRestoreRequest_providerAccountRef_idx_91cca2d7\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "BackupRestoreRequest_providerAccountRef_idx_91cca2d7"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"BackupRestoreRequest_providerAccountRef_idx_91cca2d7\""
+        }
+      },
+      {
+        "description": "verify index \"BackupRestoreRequest_providerAccountRef_idx_91cca2d7\" on \"BackupRestoreRequest\" covers (providerAccountRef)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('BackupRestoreRequest') WHERE name = 'BackupRestoreRequest_providerAccountRef_idx_91cca2d7' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('BackupRestoreRequest_providerAccountRef_idx_91cca2d7')) = 1 AND (SELECT COUNT(*) FROM pragma_index_info('BackupRestoreRequest_providerAccountRef_idx_91cca2d7') WHERE (seqno, name) IN (VALUES (0, 'providerAccountRef'))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.BackupRestoreRequest.BackupRestoreRequest_providerId_idx_d1904c54",
+    "label": "Create index BackupRestoreRequest_providerId_idx_d1904c54 on BackupRestoreRequest",
+    "summary": "Creates index BackupRestoreRequest_providerId_idx_d1904c54 on BackupRestoreRequest",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "BackupRestoreRequest_providerId_idx_d1904c54",
+        "table": "BackupRestoreRequest"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"BackupRestoreRequest_providerId_idx_d1904c54\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "BackupRestoreRequest_providerId_idx_d1904c54"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"BackupRestoreRequest_providerId_idx_d1904c54\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"BackupRestoreRequest_providerId_idx_d1904c54\"",
+        "sql": "CREATE INDEX \"BackupRestoreRequest_providerId_idx_d1904c54\" ON \"BackupRestoreRequest\" (\"providerId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"BackupRestoreRequest_providerId_idx_d1904c54\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "BackupRestoreRequest_providerId_idx_d1904c54"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"BackupRestoreRequest_providerId_idx_d1904c54\""
+        }
+      },
+      {
+        "description": "verify index \"BackupRestoreRequest_providerId_idx_d1904c54\" on \"BackupRestoreRequest\" covers (providerId)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('BackupRestoreRequest') WHERE name = 'BackupRestoreRequest_providerId_idx_d1904c54' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('BackupRestoreRequest_providerId_idx_d1904c54')) = 1 AND (SELECT COUNT(*) FROM pragma_index_info('BackupRestoreRequest_providerId_idx_d1904c54') WHERE (seqno, name) IN (VALUES (0, 'providerId'))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.BackupRestoreRequest.BackupRestoreRequest_status_idx_e98638ab",
+    "label": "Create index BackupRestoreRequest_status_idx_e98638ab on BackupRestoreRequest",
+    "summary": "Creates index BackupRestoreRequest_status_idx_e98638ab on BackupRestoreRequest",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "BackupRestoreRequest_status_idx_e98638ab",
+        "table": "BackupRestoreRequest"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"BackupRestoreRequest_status_idx_e98638ab\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "BackupRestoreRequest_status_idx_e98638ab"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"BackupRestoreRequest_status_idx_e98638ab\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"BackupRestoreRequest_status_idx_e98638ab\"",
+        "sql": "CREATE INDEX \"BackupRestoreRequest_status_idx_e98638ab\" ON \"BackupRestoreRequest\" (\"status\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"BackupRestoreRequest_status_idx_e98638ab\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "BackupRestoreRequest_status_idx_e98638ab"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"BackupRestoreRequest_status_idx_e98638ab\""
+        }
+      },
+      {
+        "description": "verify index \"BackupRestoreRequest_status_idx_e98638ab\" on \"BackupRestoreRequest\" covers (status)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('BackupRestoreRequest') WHERE name = 'BackupRestoreRequest_status_idx_e98638ab' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('BackupRestoreRequest_status_idx_e98638ab')) = 1 AND (SELECT COUNT(*) FROM pragma_index_info('BackupRestoreRequest_status_idx_e98638ab') WHERE (seqno, name) IN (VALUES (0, 'status'))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.ProviderOperation.ProviderOperation_createdAt_idx_9575dbd7",
+    "label": "Create index ProviderOperation_createdAt_idx_9575dbd7 on ProviderOperation",
+    "summary": "Creates index ProviderOperation_createdAt_idx_9575dbd7 on ProviderOperation",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "ProviderOperation_createdAt_idx_9575dbd7",
+        "table": "ProviderOperation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ProviderOperation_createdAt_idx_9575dbd7\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "ProviderOperation_createdAt_idx_9575dbd7"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ProviderOperation_createdAt_idx_9575dbd7\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ProviderOperation_createdAt_idx_9575dbd7\"",
+        "sql": "CREATE INDEX \"ProviderOperation_createdAt_idx_9575dbd7\" ON \"ProviderOperation\" (\"createdAt\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ProviderOperation_createdAt_idx_9575dbd7\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "ProviderOperation_createdAt_idx_9575dbd7"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"ProviderOperation_createdAt_idx_9575dbd7\""
+        }
+      },
+      {
+        "description": "verify index \"ProviderOperation_createdAt_idx_9575dbd7\" on \"ProviderOperation\" covers (createdAt)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('ProviderOperation') WHERE name = 'ProviderOperation_createdAt_idx_9575dbd7' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('ProviderOperation_createdAt_idx_9575dbd7')) = 1 AND (SELECT COUNT(*) FROM pragma_index_info('ProviderOperation_createdAt_idx_9575dbd7') WHERE (seqno, name) IN (VALUES (0, 'createdAt'))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.ProviderOperation.ProviderOperation_internalServiceId_idx_f8e35249",
+    "label": "Create index ProviderOperation_internalServiceId_idx_f8e35249 on ProviderOperation",
+    "summary": "Creates index ProviderOperation_internalServiceId_idx_f8e35249 on ProviderOperation",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "ProviderOperation_internalServiceId_idx_f8e35249",
+        "table": "ProviderOperation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ProviderOperation_internalServiceId_idx_f8e35249\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "ProviderOperation_internalServiceId_idx_f8e35249"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ProviderOperation_internalServiceId_idx_f8e35249\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ProviderOperation_internalServiceId_idx_f8e35249\"",
+        "sql": "CREATE INDEX \"ProviderOperation_internalServiceId_idx_f8e35249\" ON \"ProviderOperation\" (\"internalServiceId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ProviderOperation_internalServiceId_idx_f8e35249\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "ProviderOperation_internalServiceId_idx_f8e35249"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"ProviderOperation_internalServiceId_idx_f8e35249\""
+        }
+      },
+      {
+        "description": "verify index \"ProviderOperation_internalServiceId_idx_f8e35249\" on \"ProviderOperation\" covers (internalServiceId)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('ProviderOperation') WHERE name = 'ProviderOperation_internalServiceId_idx_f8e35249' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('ProviderOperation_internalServiceId_idx_f8e35249')) = 1 AND (SELECT COUNT(*) FROM pragma_index_info('ProviderOperation_internalServiceId_idx_f8e35249') WHERE (seqno, name) IN (VALUES (0, 'internalServiceId'))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.ProviderOperation.ProviderOperation_operation_idx_26a9bad4",
+    "label": "Create index ProviderOperation_operation_idx_26a9bad4 on ProviderOperation",
+    "summary": "Creates index ProviderOperation_operation_idx_26a9bad4 on ProviderOperation",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "ProviderOperation_operation_idx_26a9bad4",
+        "table": "ProviderOperation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ProviderOperation_operation_idx_26a9bad4\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "ProviderOperation_operation_idx_26a9bad4"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ProviderOperation_operation_idx_26a9bad4\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ProviderOperation_operation_idx_26a9bad4\"",
+        "sql": "CREATE INDEX \"ProviderOperation_operation_idx_26a9bad4\" ON \"ProviderOperation\" (\"operation\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ProviderOperation_operation_idx_26a9bad4\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "ProviderOperation_operation_idx_26a9bad4"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"ProviderOperation_operation_idx_26a9bad4\""
+        }
+      },
+      {
+        "description": "verify index \"ProviderOperation_operation_idx_26a9bad4\" on \"ProviderOperation\" covers (operation)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('ProviderOperation') WHERE name = 'ProviderOperation_operation_idx_26a9bad4' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('ProviderOperation_operation_idx_26a9bad4')) = 1 AND (SELECT COUNT(*) FROM pragma_index_info('ProviderOperation_operation_idx_26a9bad4') WHERE (seqno, name) IN (VALUES (0, 'operation'))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.ProviderOperation.ProviderOperation_providerId_idx_d1904c54",
+    "label": "Create index ProviderOperation_providerId_idx_d1904c54 on ProviderOperation",
+    "summary": "Creates index ProviderOperation_providerId_idx_d1904c54 on ProviderOperation",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "ProviderOperation_providerId_idx_d1904c54",
+        "table": "ProviderOperation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ProviderOperation_providerId_idx_d1904c54\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "ProviderOperation_providerId_idx_d1904c54"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ProviderOperation_providerId_idx_d1904c54\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ProviderOperation_providerId_idx_d1904c54\"",
+        "sql": "CREATE INDEX \"ProviderOperation_providerId_idx_d1904c54\" ON \"ProviderOperation\" (\"providerId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ProviderOperation_providerId_idx_d1904c54\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "ProviderOperation_providerId_idx_d1904c54"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"ProviderOperation_providerId_idx_d1904c54\""
+        }
+      },
+      {
+        "description": "verify index \"ProviderOperation_providerId_idx_d1904c54\" on \"ProviderOperation\" covers (providerId)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('ProviderOperation') WHERE name = 'ProviderOperation_providerId_idx_d1904c54' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('ProviderOperation_providerId_idx_d1904c54')) = 1 AND (SELECT COUNT(*) FROM pragma_index_info('ProviderOperation_providerId_idx_d1904c54') WHERE (seqno, name) IN (VALUES (0, 'providerId'))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.ProviderOperation.ProviderOperation_status_idx_e98638ab",
+    "label": "Create index ProviderOperation_status_idx_e98638ab on ProviderOperation",
+    "summary": "Creates index ProviderOperation_status_idx_e98638ab on ProviderOperation",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "ProviderOperation_status_idx_e98638ab",
+        "table": "ProviderOperation"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ProviderOperation_status_idx_e98638ab\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "ProviderOperation_status_idx_e98638ab"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ProviderOperation_status_idx_e98638ab\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ProviderOperation_status_idx_e98638ab\"",
+        "sql": "CREATE INDEX \"ProviderOperation_status_idx_e98638ab\" ON \"ProviderOperation\" (\"status\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ProviderOperation_status_idx_e98638ab\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "ProviderOperation_status_idx_e98638ab"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"ProviderOperation_status_idx_e98638ab\""
+        }
+      },
+      {
+        "description": "verify index \"ProviderOperation_status_idx_e98638ab\" on \"ProviderOperation\" covers (status)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('ProviderOperation') WHERE name = 'ProviderOperation_status_idx_e98638ab' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('ProviderOperation_status_idx_e98638ab')) = 1 AND (SELECT COUNT(*) FROM pragma_index_info('ProviderOperation_status_idx_e98638ab') WHERE (seqno, name) IN (VALUES (0, 'status'))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.ProviderSsoTicket.ProviderSsoTicket_expiresAt_idx_6b6b8c10",
+    "label": "Create index ProviderSsoTicket_expiresAt_idx_6b6b8c10 on ProviderSsoTicket",
+    "summary": "Creates index ProviderSsoTicket_expiresAt_idx_6b6b8c10 on ProviderSsoTicket",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "ProviderSsoTicket_expiresAt_idx_6b6b8c10",
+        "table": "ProviderSsoTicket"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ProviderSsoTicket_expiresAt_idx_6b6b8c10\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "ProviderSsoTicket_expiresAt_idx_6b6b8c10"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ProviderSsoTicket_expiresAt_idx_6b6b8c10\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ProviderSsoTicket_expiresAt_idx_6b6b8c10\"",
+        "sql": "CREATE INDEX \"ProviderSsoTicket_expiresAt_idx_6b6b8c10\" ON \"ProviderSsoTicket\" (\"expiresAt\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ProviderSsoTicket_expiresAt_idx_6b6b8c10\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "ProviderSsoTicket_expiresAt_idx_6b6b8c10"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"ProviderSsoTicket_expiresAt_idx_6b6b8c10\""
+        }
+      },
+      {
+        "description": "verify index \"ProviderSsoTicket_expiresAt_idx_6b6b8c10\" on \"ProviderSsoTicket\" covers (expiresAt)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('ProviderSsoTicket') WHERE name = 'ProviderSsoTicket_expiresAt_idx_6b6b8c10' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('ProviderSsoTicket_expiresAt_idx_6b6b8c10')) = 1 AND (SELECT COUNT(*) FROM pragma_index_info('ProviderSsoTicket_expiresAt_idx_6b6b8c10') WHERE (seqno, name) IN (VALUES (0, 'expiresAt'))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.ProviderSsoTicket.ProviderSsoTicket_hostingServiceId_idx_0b39e10c",
+    "label": "Create index ProviderSsoTicket_hostingServiceId_idx_0b39e10c on ProviderSsoTicket",
+    "summary": "Creates index ProviderSsoTicket_hostingServiceId_idx_0b39e10c on ProviderSsoTicket",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "ProviderSsoTicket_hostingServiceId_idx_0b39e10c",
+        "table": "ProviderSsoTicket"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ProviderSsoTicket_hostingServiceId_idx_0b39e10c\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "ProviderSsoTicket_hostingServiceId_idx_0b39e10c"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ProviderSsoTicket_hostingServiceId_idx_0b39e10c\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ProviderSsoTicket_hostingServiceId_idx_0b39e10c\"",
+        "sql": "CREATE INDEX \"ProviderSsoTicket_hostingServiceId_idx_0b39e10c\" ON \"ProviderSsoTicket\" (\"hostingServiceId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ProviderSsoTicket_hostingServiceId_idx_0b39e10c\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "ProviderSsoTicket_hostingServiceId_idx_0b39e10c"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"ProviderSsoTicket_hostingServiceId_idx_0b39e10c\""
+        }
+      },
+      {
+        "description": "verify index \"ProviderSsoTicket_hostingServiceId_idx_0b39e10c\" on \"ProviderSsoTicket\" covers (hostingServiceId)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('ProviderSsoTicket') WHERE name = 'ProviderSsoTicket_hostingServiceId_idx_0b39e10c' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('ProviderSsoTicket_hostingServiceId_idx_0b39e10c')) = 1 AND (SELECT COUNT(*) FROM pragma_index_info('ProviderSsoTicket_hostingServiceId_idx_0b39e10c') WHERE (seqno, name) IN (VALUES (0, 'hostingServiceId'))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.ProviderSsoTicket.ProviderSsoTicket_userId_idx_a489d58a",
+    "label": "Create index ProviderSsoTicket_userId_idx_a489d58a on ProviderSsoTicket",
+    "summary": "Creates index ProviderSsoTicket_userId_idx_a489d58a on ProviderSsoTicket",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "ProviderSsoTicket_userId_idx_a489d58a",
+        "table": "ProviderSsoTicket"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ProviderSsoTicket_userId_idx_a489d58a\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "ProviderSsoTicket_userId_idx_a489d58a"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ProviderSsoTicket_userId_idx_a489d58a\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ProviderSsoTicket_userId_idx_a489d58a\"",
+        "sql": "CREATE INDEX \"ProviderSsoTicket_userId_idx_a489d58a\" ON \"ProviderSsoTicket\" (\"userId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ProviderSsoTicket_userId_idx_a489d58a\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "ProviderSsoTicket_userId_idx_a489d58a"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"ProviderSsoTicket_userId_idx_a489d58a\""
+        }
+      },
+      {
+        "description": "verify index \"ProviderSsoTicket_userId_idx_a489d58a\" on \"ProviderSsoTicket\" covers (userId)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('ProviderSsoTicket') WHERE name = 'ProviderSsoTicket_userId_idx_a489d58a' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('ProviderSsoTicket_userId_idx_a489d58a')) = 1 AND (SELECT COUNT(*) FROM pragma_index_info('ProviderSsoTicket_userId_idx_a489d58a') WHERE (seqno, name) IN (VALUES (0, 'userId'))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "recreateTable.HostingService",
+    "label": "Recreate table HostingService",
+    "summary": "Recreates table HostingService to apply schema changes: database/HostingService/unique:internalServiceId; database/HostingService/column:internalServiceId",
+    "operationClass": "widening",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "HostingService"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"HostingService\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "HostingService"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"HostingService\""
+        }
+      },
+      {
+        "description": "ensure temp table \"_prisma_new_HostingService\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "_prisma_new_HostingService"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "temp table \"_prisma_new_HostingService\""
+        }
+      },
+      {
+        "description": "ensure table \"HostingService\" has exactly the columns the rebuild copies or leaves out (config, createdAt, deletedAt, deletedBy, id, metadata, name, providerId, providerRef, serviceType, status, subscriptionId, updatedAt)",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('HostingService')) = 13 AND (SELECT COUNT(*) FROM pragma_table_info('HostingService') WHERE name IN ('config', 'createdAt', 'deletedAt', 'deletedBy', 'id', 'metadata', 'name', 'providerId', 'providerRef', 'serviceType', 'status', 'subscriptionId', 'updatedAt')) = 13"
+      }
+    ],
+    "execute": [
+      {
+        "description": "create new table \"_prisma_new_HostingService\" with desired schema",
+        "sql": "CREATE TABLE \"_prisma_new_HostingService\" (\n  \"config\" TEXT NOT NULL,\n  \"createdAt\" TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL,\n  \"deletedAt\" TEXT,\n  \"deletedBy\" INTEGER,\n  \"id\" TEXT NOT NULL,\n  \"internalServiceId\" TEXT,\n  \"metadata\" TEXT,\n  \"name\" TEXT NOT NULL,\n  \"providerId\" INTEGER,\n  \"providerRef\" TEXT,\n  \"serviceType\" TEXT NOT NULL,\n  \"status\" TEXT DEFAULT 'Active' NOT NULL,\n  \"subscriptionId\" INTEGER NOT NULL,\n  \"updatedAt\" TEXT NOT NULL,\n  PRIMARY KEY (\"id\"),\n  UNIQUE (\"internalServiceId\"),\n  UNIQUE (\"providerId\", \"providerRef\"),\n  FOREIGN KEY (\"providerId\") REFERENCES \"HostingProvider\" (\"id\") ON DELETE SET NULL,\n  FOREIGN KEY (\"subscriptionId\") REFERENCES \"Subscription\" (\"id\") ON DELETE CASCADE\n)"
+      },
+      {
+        "description": "copy data from \"HostingService\" to \"_prisma_new_HostingService\"",
+        "sql": "INSERT INTO \"_prisma_new_HostingService\" (\"config\", \"createdAt\", \"deletedAt\", \"deletedBy\", \"id\", \"metadata\", \"name\", \"providerId\", \"providerRef\", \"serviceType\", \"status\", \"subscriptionId\", \"updatedAt\") SELECT \"config\", \"createdAt\", \"deletedAt\", \"deletedBy\", \"id\", \"metadata\", \"name\", \"providerId\", \"providerRef\", \"serviceType\", \"status\", \"subscriptionId\", \"updatedAt\" FROM \"HostingService\""
+      },
+      {
+        "description": "drop old table \"HostingService\"",
+        "sql": "DROP TABLE \"HostingService\""
+      },
+      {
+        "description": "rename \"_prisma_new_HostingService\" to \"HostingService\"",
+        "sql": "ALTER TABLE \"_prisma_new_HostingService\" RENAME TO \"HostingService\""
+      },
+      {
+        "description": "recreate index \"HostingService_providerId_idx_d1904c54\" on \"HostingService\"",
+        "sql": "CREATE INDEX \"HostingService_providerId_idx_d1904c54\" ON \"HostingService\" (\"providerId\")"
+      },
+      {
+        "description": "recreate index \"HostingService_providerRef_idx_592d5969\" on \"HostingService\"",
+        "sql": "CREATE INDEX \"HostingService_providerRef_idx_592d5969\" ON \"HostingService\" (\"providerRef\")"
+      },
+      {
+        "description": "recreate index \"HostingService_serviceType_idx_fedda292\" on \"HostingService\"",
+        "sql": "CREATE INDEX \"HostingService_serviceType_idx_fedda292\" ON \"HostingService\" (\"serviceType\")"
+      },
+      {
+        "description": "recreate index \"HostingService_status_idx_e98638ab\" on \"HostingService\"",
+        "sql": "CREATE INDEX \"HostingService_status_idx_e98638ab\" ON \"HostingService\" (\"status\")"
+      },
+      {
+        "description": "recreate index \"HostingService_subscriptionId_idx_edbe96bf\" on \"HostingService\"",
+        "sql": "CREATE INDEX \"HostingService_subscriptionId_idx_edbe96bf\" ON \"HostingService\" (\"subscriptionId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"HostingService\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "HostingService"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"HostingService\""
+        }
+      },
+      {
+        "description": "verify temp table \"_prisma_new_HostingService\" is gone",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "_prisma_new_HostingService"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "temp table \"_prisma_new_HostingService\""
+        }
+      },
+      {
+        "description": "verify \"HostingService\" is stored as the rebuilt table",
+        "sql": "SELECT (SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'HostingService') = 'CREATE TABLE \"HostingService\" (\n  \"config\" TEXT NOT NULL,\n  \"createdAt\" TEXT DEFAULT (strftime(''%Y-%m-%dT%H:%M:%fZ'',''now'')) NOT NULL,\n  \"deletedAt\" TEXT,\n  \"deletedBy\" INTEGER,\n  \"id\" TEXT NOT NULL,\n  \"internalServiceId\" TEXT,\n  \"metadata\" TEXT,\n  \"name\" TEXT NOT NULL,\n  \"providerId\" INTEGER,\n  \"providerRef\" TEXT,\n  \"serviceType\" TEXT NOT NULL,\n  \"status\" TEXT DEFAULT ''Active'' NOT NULL,\n  \"subscriptionId\" INTEGER NOT NULL,\n  \"updatedAt\" TEXT NOT NULL,\n  PRIMARY KEY (\"id\"),\n  UNIQUE (\"internalServiceId\"),\n  UNIQUE (\"providerId\", \"providerRef\"),\n  FOREIGN KEY (\"providerId\") REFERENCES \"HostingProvider\" (\"id\") ON DELETE SET NULL,\n  FOREIGN KEY (\"subscriptionId\") REFERENCES \"Subscription\" (\"id\") ON DELETE CASCADE\n)'"
+      },
+      {
+        "description": "verify \"internalServiceId\" nullability on \"HostingService\"",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('HostingService') WHERE name = 'internalServiceId' AND \"notnull\" = 0"
+      },
+      {
+        "description": "verify unique constraint (internalServiceId) on \"HostingService\"",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('HostingService') l WHERE l.\"unique\" = 1 AND (SELECT COUNT(*) FROM pragma_index_info(l.name)) = 1 AND (SELECT COUNT(*) FROM pragma_index_info(l.name) WHERE name IN ('internalServiceId')) = 1)"
+      },
+      {
+        "description": "verify unique constraint (providerId, providerRef) on \"HostingService\"",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('HostingService') l WHERE l.\"unique\" = 1 AND (SELECT COUNT(*) FROM pragma_index_info(l.name)) = 2 AND (SELECT COUNT(*) FROM pragma_index_info(l.name) WHERE name IN ('providerId', 'providerRef')) = 2)"
+      },
+      {
+        "description": "verify \"HostingService\" has no unique constraint besides the expected ones",
+        "sql": "SELECT NOT EXISTS (SELECT 1 FROM pragma_index_list('HostingService') l WHERE l.origin = 'u' AND NOT (((SELECT COUNT(*) FROM pragma_index_info(l.name)) = 1 AND (SELECT COUNT(*) FROM pragma_index_info(l.name) WHERE name IN ('internalServiceId')) = 1) OR ((SELECT COUNT(*) FROM pragma_index_info(l.name)) = 2 AND (SELECT COUNT(*) FROM pragma_index_info(l.name) WHERE name IN ('providerId', 'providerRef')) = 2)))"
+      }
+    ]
+  }
+]

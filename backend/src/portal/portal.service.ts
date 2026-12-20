@@ -1,5 +1,6 @@
 ﻿import crypto from 'node:crypto';
 import { HttpException, Inject, Injectable } from '@nestjs/common';
+import { Temporal } from 'temporal-polyfill';
 import type { SessionPayload } from '../auth/session.js';
 import {
   sendPaymentReceiptEmail,
@@ -14,6 +15,10 @@ import {
   VPS_HYPERVISOR,
 } from '../lib/providers/providers.module.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { ProviderRuntimeService } from '../lib/providers/provider-runtime.service.js';
+import { ProviderOperationService } from '../lib/providers/provider-operation.service.js';
+import { providerError, normalizeProviderError } from '../lib/providers/provider-errors.js';
+import type { SsoTarget, UsageMetric } from '../lib/providers/plus-provider.types.js';
 import type { ActionPayload } from './portal.dto.js';
 import {
   addActivity,
@@ -30,7 +35,544 @@ export class PortalService {
     @Inject(HOSTING_PANEL) private readonly hostingPanel: IHostingPanel,
     @Inject(VPS_HYPERVISOR) private readonly vpsHypervisor: IVpsHypervisor,
     private readonly prisma: PrismaService,
+    private readonly providerRuntime: ProviderRuntimeService,
+    private readonly providerOperations: ProviderOperationService,
   ) {}
+
+  private async resolveNumericUser(session: SessionPayload): Promise<number> {
+    const parsed = Number(session.userId);
+    if (Number.isInteger(parsed) && parsed > 0) return parsed;
+    const user = await this.prisma.orm.User.where({ uuid: session.userId }).first();
+    if (!user) throw providerError('NOT_FOUND', 'User account not found.');
+    return user.id;
+  }
+
+  /**
+   * Resolves a hosting subscription strictly owned by the authenticated
+   * customer and linked to a provider account. All Phase 4 portal actions use
+   * this ownership boundary before touching the provider.
+   */
+  private async resolveOwnedHosting(session: SessionPayload, hostingId: string) {
+    const numericUserId = await this.resolveNumericUser(session);
+    if (!hostingId || !hostingId.trim()) {
+      throw providerError('VALIDATION', 'hostingId is required.');
+    }
+    const id = hostingId.trim();
+    let subscription: any = await this.prisma.orm.Subscription.where({
+      uuid: id,
+      userId: numericUserId,
+    }).first();
+    let service: any = null;
+    if (subscription) {
+      const rows = await this.prisma.orm.HostingService.where({
+        subscriptionId: subscription.id,
+      }).all();
+      service =
+        rows.find(
+          (row: any) =>
+            row.serviceType === 'WEBSITE' && row.providerId && row.providerRef,
+        ) ??
+        rows.find((row: any) => row.providerId && row.providerRef) ??
+        rows[0] ??
+        null;
+    }
+    if (!service) {
+      const row = await this.prisma.orm.HostingService.where({ id }).first();
+      if (row) {
+        const sub = await this.prisma.orm.Subscription.where({
+          id: row.subscriptionId,
+        }).first();
+        if (sub && sub.userId === numericUserId) {
+          service = row;
+          subscription = sub;
+        }
+      }
+    }
+    if (!service || !subscription || subscription.userId !== numericUserId) {
+      throw providerError('NOT_FOUND', 'Hosting service not found.');
+    }
+    if (!service.providerId || !service.providerRef) {
+      throw providerError(
+        'UNSUPPORTED',
+        'This hosting service is not linked to a provider account.',
+      );
+    }
+    const provider = await this.providerRuntime.getProviderRow(service.providerId);
+    return {
+      numericUserId,
+      service,
+      subscription,
+      providerId: service.providerId as number,
+      providerKind: (provider?.providerKind ?? 'plus_datacenter') as string,
+      accountRef: service.providerRef as string,
+      domain: service.name as string,
+      internalServiceId:
+        (service.internalServiceId as string | null) ?? subscription.uuid,
+    };
+  }
+
+  private async persistUsageSnapshot(
+    serviceId: string,
+    metrics: UsageMetric[],
+    source: string,
+  ): Promise<void> {
+    const recordedAt = Temporal.Now.instant();
+    for (const metric of metrics) {
+      const existing = await this.prisma.orm.ServiceUsage.where({
+        serviceId,
+        metric: metric.metric,
+        recordedAt,
+      }).first();
+      if (existing) continue;
+      await this.prisma.orm.ServiceUsage.create({
+        serviceId,
+        metric: metric.metric,
+        value: metric.available && metric.value !== null ? metric.value : 0,
+        unit: metric.unit,
+        available: metric.available,
+        unavailableReason: metric.available
+          ? null
+          : metric.reason ?? 'Unavailable from provider',
+        source: metric.source ?? source,
+        recordedAt,
+      });
+    }
+  }
+
+  private async getUsageHistory(serviceId: string) {
+    const rows = await this.prisma.orm.ServiceUsage.where({ serviceId }).all();
+    return [...rows]
+      .sort((a: any, b: any) =>
+        String(b.recordedAt).localeCompare(String(a.recordedAt)),
+      )
+      .map((row: any) => ({
+        id: row.id,
+        metric: row.metric,
+        value: row.value,
+        unit: row.unit,
+        available: row.available,
+        unavailableReason: row.unavailableReason ?? null,
+        source: row.source ?? null,
+        recordedAt: String(row.recordedAt),
+      }));
+  }
+
+  private async getHostingHistory(
+    ctx: Awaited<ReturnType<PortalService['resolveOwnedHosting']>>,
+  ) {
+    const events = await this.prisma.orm.ServiceEvent.where({
+      serviceId: ctx.service.id,
+    }).all();
+    const operations = await this.prisma.orm.ProviderOperation.where({
+      internalServiceId: ctx.internalServiceId,
+    }).all();
+    const restores = await this.prisma.orm.BackupRestoreRequest.where({
+      internalServiceId: ctx.internalServiceId,
+    }).all();
+    return {
+      events: [...events]
+        .sort((a: any, b: any) => String(b.createdAt).localeCompare(String(a.createdAt)))
+        .map((event: any) => ({
+          id: event.id,
+          eventType: event.eventType,
+          title: event.title,
+          description: event.description ?? null,
+          severity: event.severity,
+          source: event.source,
+          createdAt: String(event.createdAt),
+        })),
+      operations: [...operations]
+        .sort((a: any, b: any) => String(b.startedAt).localeCompare(String(a.startedAt)))
+        .slice(0, 100)
+        .map((op: any) => ({
+          id: op.id,
+          operation: op.operation,
+          status: op.status,
+          attempts: op.attempts,
+          errorCode: op.errorCode ?? null,
+          errorMessage: op.errorMessage ?? null,
+          startedAt: String(op.startedAt),
+          completedAt: op.completedAt ? String(op.completedAt) : null,
+          durationMs: op.durationMs ?? null,
+        })),
+      restores: [...restores]
+        .sort((a: any, b: any) => String(b.createdAt).localeCompare(String(a.createdAt)))
+        .map((req: any) => ({
+          id: req.id,
+          backupRef: req.backupRef,
+          scope: req.scope,
+          databaseName: req.databaseName ?? null,
+          status: req.status,
+          errorCode: req.errorCode ?? null,
+          errorMessage: req.errorMessage ?? null,
+          createdAt: String(req.createdAt),
+          completedAt: req.completedAt ? String(req.completedAt) : null,
+        })),
+    };
+  }
+
+  private async executePhase4Action(
+    session: SessionPayload,
+    body: ActionPayload,
+  ): Promise<{ message: string; data?: unknown }> {
+    const actorContext = {
+      actorType: 'customer',
+      actorId: session.userId,
+    };
+    switch (body.action) {
+      case 'hosting.usage': {
+        const ctx = await this.resolveOwnedHosting(session, body.hostingId);
+        const result = await this.providerOperations.run(
+          {
+            providerId: ctx.providerId,
+            providerKind: ctx.providerKind,
+            operation: 'uapi.usage',
+            internalServiceId: ctx.internalServiceId,
+            providerAccountRef: ctx.accountRef,
+            requestSummary: { username: ctx.accountRef, domain: ctx.domain },
+            ...actorContext,
+          },
+          () => this.providerRuntime.getUsage(ctx.providerId, ctx.accountRef, ctx.domain),
+        );
+        await this.persistUsageSnapshot(
+          ctx.service.id,
+          result.value.metrics,
+          result.value.source,
+        );
+        const history = await this.getUsageHistory(ctx.service.id);
+        return {
+          message: `Usage refreshed for ${ctx.domain}.`,
+          data: { current: result.value, history },
+        };
+      }
+
+      case 'hosting.sslStatus': {
+        const ctx = await this.resolveOwnedHosting(session, body.hostingId);
+        const domain = body.domain?.trim() || ctx.domain;
+        const result = await this.providerOperations.run(
+          {
+            providerId: ctx.providerId,
+            providerKind: ctx.providerKind,
+            operation: 'uapi.ssl.status',
+            internalServiceId: ctx.internalServiceId,
+            providerAccountRef: ctx.accountRef,
+            requestSummary: { username: ctx.accountRef, domain },
+            ...actorContext,
+          },
+          () => this.providerRuntime.getSslInfo(ctx.providerId, ctx.accountRef, domain),
+        );
+        return { message: `SSL status loaded for ${domain}.`, data: { ssl: result.value } };
+      }
+
+      case 'hosting.sslEnable': {
+        const ctx = await this.resolveOwnedHosting(session, body.hostingId);
+        const domain = body.domain?.trim() || ctx.domain;
+        await this.providerOperations.run(
+          {
+            providerId: ctx.providerId,
+            providerKind: ctx.providerKind,
+            operation: 'whm.start_autossl_check',
+            internalServiceId: ctx.internalServiceId,
+            providerAccountRef: ctx.accountRef,
+            requestSummary: { username: ctx.accountRef, domain },
+            serviceEvent: {
+              eventType: 'SSL_ISSUED',
+              title: 'AutoSSL check requested',
+              description: `AutoSSL requested for ${domain}`,
+              severity: 'Info',
+              source: 'User',
+              userId: ctx.numericUserId,
+            },
+            ...actorContext,
+          },
+          () => this.providerRuntime.enableAutoSsl(ctx.providerId, ctx.accountRef),
+        );
+        return { message: `AutoSSL requested for ${domain}.`, data: { domain } };
+      }
+
+      case 'hosting.sslInstall': {
+        const ctx = await this.resolveOwnedHosting(session, body.hostingId);
+        const domain = body.domain.trim().toLowerCase();
+        if (!domain) throw providerError('VALIDATION', 'Domain is required.');
+        if (!body.cert.trim() || !body.key.trim()) {
+          throw providerError('VALIDATION', 'Certificate and private key are required.');
+        }
+        await this.providerOperations.run(
+          {
+            providerId: ctx.providerId,
+            providerKind: ctx.providerKind,
+            operation: 'uapi.ssl.install_ssl',
+            internalServiceId: ctx.internalServiceId,
+            providerAccountRef: ctx.accountRef,
+            requestSummary: { username: ctx.accountRef, domain },
+            ...actorContext,
+          },
+          () =>
+            this.providerRuntime.installSsl(ctx.providerId, {
+              username: ctx.accountRef,
+              domain,
+              cert: body.cert,
+              key: body.key,
+              cabundle: body.cabundle,
+            }),
+        );
+        return { message: `SSL certificate installed for ${domain}.`, data: { domain } };
+      }
+
+      case 'hosting.backupsList': {
+        const ctx = await this.resolveOwnedHosting(session, body.hostingId);
+        const caps = await this.providerRuntime.getCapabilities(ctx.providerId);
+        if (!caps.jetbackup || !caps.jetbackupResellerVerified) {
+          throw providerError(
+            'UNSUPPORTED',
+            'Backups are not enabled for this hosting account.',
+          );
+        }
+        const result = await this.providerOperations.run(
+          {
+            providerId: ctx.providerId,
+            providerKind: ctx.providerKind,
+            operation: 'jetbackup.listBackupJobs',
+            internalServiceId: ctx.internalServiceId,
+            providerAccountRef: ctx.accountRef,
+            requestSummary: { account: ctx.accountRef },
+            ...actorContext,
+          },
+          () => this.providerRuntime.listBackups(ctx.providerId, ctx.accountRef),
+        );
+        return {
+          message: `Backups loaded for ${ctx.accountRef}.`,
+          data: {
+            backups: result.value,
+            restoreAvailable: caps.backupRestore,
+            downloadAvailable: caps.backupDownload,
+          },
+        };
+      }
+
+      case 'hosting.backupRestore': {
+        const ctx = await this.resolveOwnedHosting(session, body.hostingId);
+        const backupRef = body.backupId.trim();
+        if (!backupRef) throw providerError('VALIDATION', 'backupId is required.');
+        const scope =
+          body.scope === 'files' || body.scope === 'database' ? body.scope : 'full';
+        const request = await this.prisma.orm.BackupRestoreRequest.create({
+          providerId: ctx.providerId,
+          internalServiceId: ctx.internalServiceId,
+          providerAccountRef: ctx.accountRef,
+          backupRef,
+          scope,
+          databaseName: body.databaseName?.trim() || null,
+          status: 'pending',
+          actorType: 'customer',
+          actorId: session.userId,
+        });
+        try {
+          const result = await this.providerOperations.run(
+            {
+              providerId: ctx.providerId,
+              providerKind: ctx.providerKind,
+              operation: 'jetbackup.restoreBackup',
+              internalServiceId: ctx.internalServiceId,
+              providerAccountRef: ctx.accountRef,
+              requestSummary: { backupRef, scope },
+              ...actorContext,
+            },
+            () =>
+              this.providerRuntime.restoreBackup(ctx.providerId, {
+                accountRef: ctx.accountRef,
+                backupRef,
+                scope,
+                databaseName: body.databaseName?.trim() || undefined,
+              }),
+          );
+          await this.prisma.orm.BackupRestoreRequest.where({ id: request.id }).update({
+            status: 'submitted',
+            providerResponse: result.value as any,
+            completedAt: Temporal.Now.instant(),
+          });
+          return {
+            message: `Restore submitted for backup ${backupRef}.`,
+            data: { requestId: request.id, result: result.value },
+          };
+        } catch (error) {
+          const normalized = normalizeProviderError(error);
+          await this.prisma.orm.BackupRestoreRequest.where({ id: request.id }).update({
+            status: 'failed',
+            errorCode: normalized.code,
+            errorMessage: normalized.message,
+            completedAt: Temporal.Now.instant(),
+          });
+          throw error;
+        }
+      }
+
+      case 'hosting.backupDownload': {
+        const ctx = await this.resolveOwnedHosting(session, body.hostingId);
+        const backupRef = body.backupId.trim();
+        if (!backupRef) throw providerError('VALIDATION', 'backupId is required.');
+        const result = await this.providerOperations.run(
+          {
+            providerId: ctx.providerId,
+            providerKind: ctx.providerKind,
+            operation: 'jetbackup.downloadBackup',
+            internalServiceId: ctx.internalServiceId,
+            providerAccountRef: ctx.accountRef,
+            requestSummary: { backupRef },
+            ...actorContext,
+          },
+          () =>
+            this.providerRuntime.downloadBackup(ctx.providerId, {
+              accountRef: ctx.accountRef,
+              backupRef,
+            }),
+        );
+        return {
+          message: 'Backup download URL generated.',
+          data: { url: result.value.url },
+        };
+      }
+
+      case 'hosting.sso': {
+        const ctx = await this.resolveOwnedHosting(session, body.hostingId);
+        const targets: SsoTarget[] = ['panel', 'webmail', 'phpmyadmin'];
+        const target = targets.includes(body.target as SsoTarget)
+          ? (body.target as SsoTarget)
+          : null;
+        if (!target) throw providerError('VALIDATION', 'Invalid SSO target.');
+        const rawToken = crypto.randomBytes(32).toString('base64url');
+        const tokenHash = crypto.createHash('sha256').update(rawToken).digest('hex');
+        const expiresAt = Temporal.Now.instant().add({ seconds: 90 });
+        await this.prisma.orm.ProviderSsoTicket.create({
+          tokenHash,
+          userId: ctx.numericUserId,
+          hostingServiceId: ctx.service.id,
+          providerId: ctx.providerId,
+          accountRef: ctx.accountRef,
+          target,
+          expiresAt,
+        });
+        return {
+          message: `One-time ${target} session link created.`,
+          data: {
+            redirectPath: `/api/portal/sso/${rawToken}`,
+            expiresAt: expiresAt.toString(),
+            expiresInSeconds: 90,
+          },
+        };
+      }
+
+      case 'hosting.history': {
+        const ctx = await this.resolveOwnedHosting(session, body.hostingId);
+        const history = await this.getHostingHistory(ctx);
+        return {
+          message: 'Hosting history loaded.',
+          data: history,
+        };
+      }
+
+      default:
+        throw providerError('UNSUPPORTED', 'Unsupported action');
+    }
+  }
+
+  async getHostingPhase4(session: SessionPayload, hostingId: string) {
+    const ctx = await this.resolveOwnedHosting(session, hostingId);
+    const capabilities = await this.providerRuntime.getCapabilities(ctx.providerId);
+    const history = await this.getHostingHistory(ctx);
+    let usageHistory = await this.getUsageHistory(ctx.service.id);
+    let usage: unknown = null;
+    let usageError: string | null = null;
+    if (capabilities.usage) {
+      try {
+        const result = await this.providerOperations.run(
+          {
+            providerId: ctx.providerId,
+            providerKind: ctx.providerKind,
+            operation: 'uapi.usage',
+            internalServiceId: ctx.internalServiceId,
+            providerAccountRef: ctx.accountRef,
+            requestSummary: { username: ctx.accountRef, domain: ctx.domain },
+            actorType: 'customer',
+            actorId: session.userId,
+          },
+          () => this.providerRuntime.getUsage(ctx.providerId, ctx.accountRef, ctx.domain),
+        );
+        await this.persistUsageSnapshot(ctx.service.id, result.value.metrics, result.value.source);
+        usage = result.value;
+        usageHistory = await this.getUsageHistory(ctx.service.id);
+      } catch (error) {
+        usageError = normalizeProviderError(error).message;
+      }
+    }
+    let ssl: unknown = null;
+    let sslError: string | null = null;
+    if (capabilities.ssl) {
+      try {
+        ssl = await this.providerRuntime.getSslInfo(
+          ctx.providerId,
+          ctx.accountRef,
+          ctx.domain,
+        );
+      } catch (error) {
+        sslError = normalizeProviderError(error).message;
+      }
+    }
+    let backups: unknown[] = [];
+    let backupError: string | null = null;
+    const backupsEnabled = capabilities.jetbackup && capabilities.jetbackupResellerVerified;
+    if (backupsEnabled) {
+      try {
+        backups = await this.providerRuntime.listBackups(ctx.providerId, ctx.accountRef);
+      } catch (error) {
+        backupError = normalizeProviderError(error).message;
+      }
+    }
+    return {
+      hostingId: ctx.service.id,
+      subscriptionId: ctx.subscription.uuid,
+      internalServiceId: ctx.internalServiceId,
+      provider: { id: ctx.providerId, kind: ctx.providerKind },
+      capabilities,
+      usage: { current: usage, history: usageHistory, error: usageError },
+      ssl: { info: ssl, error: sslError },
+      backups: {
+        enabled: backupsEnabled,
+        items: backups,
+        restoreAvailable: capabilities.backupRestore,
+        downloadAvailable: capabilities.backupDownload,
+        error: backupError,
+      },
+      history,
+    };
+  }
+
+  async consumeSsoTicket(session: SessionPayload, ticketToken: string): Promise<string> {
+    if (!ticketToken || ticketToken.length < 20) {
+      throw providerError('NOT_FOUND', 'SSO link is invalid or expired.');
+    }
+    const tokenHash = crypto.createHash('sha256').update(ticketToken).digest('hex');
+    const numericUserId = await this.resolveNumericUser(session);
+    const ticket = await this.prisma.orm.ProviderSsoTicket.where({ tokenHash }).first();
+    if (!ticket || ticket.usedAt) {
+      throw providerError('NOT_FOUND', 'SSO link is invalid or already used.');
+    }
+    if (ticket.userId !== numericUserId) {
+      throw providerError('PERMISSION_DENIED', 'SSO link does not belong to this account.');
+    }
+    if (Number(ticket.expiresAt.epochMilliseconds) <= Date.now()) {
+      throw providerError('NOT_FOUND', 'SSO link has expired.');
+    }
+    await this.prisma.orm.ProviderSsoTicket.where({ id: ticket.id }).update({
+      usedAt: Temporal.Now.instant(),
+    });
+    const target = ticket.target as SsoTarget;
+    return this.providerRuntime.createSessionUrl(
+      ticket.providerId,
+      ticket.accountRef,
+      target,
+    );
+  }
 
   private async getHostingProviderId(): Promise<number> {
     const providers = await this.prisma.orm.HostingProvider.where({
@@ -88,6 +630,32 @@ export class PortalService {
           ok: true,
           message: 'Scan or enter the secret key in your authenticator app.',
           twoFactorSetup,
+          snapshot,
+        };
+      }
+
+      const phase4Actions = new Set([
+        'hosting.usage',
+        'hosting.sslStatus',
+        'hosting.sslEnable',
+        'hosting.sslInstall',
+        'hosting.backupsList',
+        'hosting.backupRestore',
+        'hosting.backupDownload',
+        'hosting.sso',
+        'hosting.history',
+      ]);
+      if (phase4Actions.has(body.action)) {
+        const outcome = await this.executePhase4Action(session, body);
+        const snapshot = await this.portalRepository.getSnapshot(
+          session.userId,
+          session.email,
+          session.sessionId,
+        );
+        return {
+          ok: true,
+          message: outcome.message,
+          data: outcome.data ?? null,
           snapshot,
         };
       }

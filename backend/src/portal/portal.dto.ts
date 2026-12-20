@@ -71,6 +71,32 @@ export type ActionPayload =
   | { action: 'ssl.enable'; domain: string; hostingId?: string }
   | { action: 'ssl.renew'; sslId: string }
   | { action: 'backup.restore'; backupId: string }
+  | { action: 'hosting.usage'; hostingId: string }
+  | { action: 'hosting.sslStatus'; hostingId: string; domain?: string }
+  | { action: 'hosting.sslEnable'; hostingId: string; domain?: string }
+  | {
+      action: 'hosting.sslInstall';
+      hostingId: string;
+      domain: string;
+      cert: string;
+      key: string;
+      cabundle?: string;
+    }
+  | { action: 'hosting.backupsList'; hostingId: string }
+  | {
+      action: 'hosting.backupRestore';
+      hostingId: string;
+      backupId: string;
+      scope?: 'full' | 'files' | 'database';
+      databaseName?: string;
+    }
+  | { action: 'hosting.backupDownload'; hostingId: string; backupId: string }
+  | {
+      action: 'hosting.sso';
+      hostingId: string;
+      target: 'panel' | 'webmail' | 'phpmyadmin';
+    }
+  | { action: 'hosting.history'; hostingId: string }
   | {
       action: 'vps.power';
       vpsId: string;

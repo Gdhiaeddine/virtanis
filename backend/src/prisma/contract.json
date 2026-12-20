@@ -84,6 +84,10 @@
       "model": "BackupRecord",
       "namespace": "__unbound__"
     },
+    "BackupRestoreRequest": {
+      "model": "BackupRestoreRequest",
+      "namespace": "__unbound__"
+    },
     "Coupon": {
       "model": "Coupon",
       "namespace": "__unbound__"
@@ -248,8 +252,16 @@
       "model": "ProviderCredential",
       "namespace": "__unbound__"
     },
+    "ProviderOperation": {
+      "model": "ProviderOperation",
+      "namespace": "__unbound__"
+    },
     "ProviderServer": {
       "model": "ProviderServer",
+      "namespace": "__unbound__"
+    },
+    "ProviderSsoTicket": {
+      "model": "ProviderSsoTicket",
       "namespace": "__unbound__"
     },
     "ProvisioningAttempt": {
@@ -4882,6 +4894,177 @@
               "table": "BackupRecord"
             }
           },
+          "BackupRestoreRequest": {
+            "fields": {
+              "actorId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "actorType": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "backupRef": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "completedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/datetime-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/datetime-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "databaseName": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "errorCode": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "errorMessage": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "internalServiceId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "providerAccountRef": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "providerId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/integer@1",
+                  "kind": "scalar"
+                }
+              },
+              "providerResponse": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/json@1",
+                  "kind": "scalar"
+                }
+              },
+              "scope": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "status": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/datetime@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "fields": {
+                "actorId": {
+                  "column": "actorId"
+                },
+                "actorType": {
+                  "column": "actorType"
+                },
+                "backupRef": {
+                  "column": "backupRef"
+                },
+                "completedAt": {
+                  "column": "completedAt"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "databaseName": {
+                  "column": "databaseName"
+                },
+                "errorCode": {
+                  "column": "errorCode"
+                },
+                "errorMessage": {
+                  "column": "errorMessage"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "internalServiceId": {
+                  "column": "internalServiceId"
+                },
+                "providerAccountRef": {
+                  "column": "providerAccountRef"
+                },
+                "providerId": {
+                  "column": "providerId"
+                },
+                "providerResponse": {
+                  "column": "providerResponse"
+                },
+                "scope": {
+                  "column": "scope"
+                },
+                "status": {
+                  "column": "status"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                }
+              },
+              "namespaceId": "__unbound__",
+              "table": "BackupRestoreRequest"
+            }
+          },
           "Coupon": {
             "fields": {
               "applicableCategories": {
@@ -7532,6 +7715,13 @@
                   "kind": "scalar"
                 }
               },
+              "capabilities": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/json@1",
+                  "kind": "scalar"
+                }
+              },
               "connectionStatus": {
                 "nullable": false,
                 "type": {
@@ -7543,6 +7733,20 @@
                 "nullable": false,
                 "type": {
                   "codecId": "sqlite/datetime-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "defaultPackage": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "defaultServer": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/text@1",
                   "kind": "scalar"
                 }
               },
@@ -7581,6 +7785,13 @@
                   "kind": "scalar"
                 }
               },
+              "maintenanceMode": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/boolean@1",
+                  "kind": "scalar"
+                }
+              },
               "maskedSecret": {
                 "nullable": false,
                 "type": {
@@ -7590,6 +7801,13 @@
               },
               "name": {
                 "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "providerKind": {
+                "nullable": true,
                 "type": {
                   "codecId": "sqlite/text@1",
                   "kind": "scalar"
@@ -7629,11 +7847,20 @@
                 "authMethod": {
                   "column": "authMethod"
                 },
+                "capabilities": {
+                  "column": "capabilities"
+                },
                 "connectionStatus": {
                   "column": "connectionStatus"
                 },
                 "createdAt": {
                   "column": "createdAt"
+                },
+                "defaultPackage": {
+                  "column": "defaultPackage"
+                },
+                "defaultServer": {
+                  "column": "defaultServer"
                 },
                 "endpoint": {
                   "column": "endpoint"
@@ -7650,11 +7877,17 @@
                 "location": {
                   "column": "location"
                 },
+                "maintenanceMode": {
+                  "column": "maintenanceMode"
+                },
                 "maskedSecret": {
                   "column": "maskedSecret"
                 },
                 "name": {
                   "column": "name"
+                },
+                "providerKind": {
+                  "column": "providerKind"
                 },
                 "type": {
                   "column": "type"
@@ -7702,6 +7935,13 @@
               },
               "id": {
                 "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "internalServiceId": {
+                "nullable": true,
                 "type": {
                   "codecId": "sqlite/text@1",
                   "kind": "scalar"
@@ -7856,6 +8096,9 @@
                 },
                 "id": {
                   "column": "id"
+                },
+                "internalServiceId": {
+                  "column": "internalServiceId"
                 },
                 "metadata": {
                   "column": "metadata"
@@ -11614,6 +11857,217 @@
               "table": "ProviderCredential"
             }
           },
+          "ProviderOperation": {
+            "fields": {
+              "actorId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "actorType": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "attempts": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/integer@1",
+                  "kind": "scalar"
+                }
+              },
+              "completedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/datetime-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/datetime-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "durationMs": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/integer@1",
+                  "kind": "scalar"
+                }
+              },
+              "errorCode": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "errorMessage": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "idempotencyKey": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "internalServiceId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "operation": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "providerAccountRef": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "providerId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/integer@1",
+                  "kind": "scalar"
+                }
+              },
+              "providerKind": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "requestSummary": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/json@1",
+                  "kind": "scalar"
+                }
+              },
+              "responseSummary": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/json@1",
+                  "kind": "scalar"
+                }
+              },
+              "startedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/datetime-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "status": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/datetime@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "fields": {
+                "actorId": {
+                  "column": "actorId"
+                },
+                "actorType": {
+                  "column": "actorType"
+                },
+                "attempts": {
+                  "column": "attempts"
+                },
+                "completedAt": {
+                  "column": "completedAt"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "durationMs": {
+                  "column": "durationMs"
+                },
+                "errorCode": {
+                  "column": "errorCode"
+                },
+                "errorMessage": {
+                  "column": "errorMessage"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "idempotencyKey": {
+                  "column": "idempotencyKey"
+                },
+                "internalServiceId": {
+                  "column": "internalServiceId"
+                },
+                "operation": {
+                  "column": "operation"
+                },
+                "providerAccountRef": {
+                  "column": "providerAccountRef"
+                },
+                "providerId": {
+                  "column": "providerId"
+                },
+                "providerKind": {
+                  "column": "providerKind"
+                },
+                "requestSummary": {
+                  "column": "requestSummary"
+                },
+                "responseSummary": {
+                  "column": "responseSummary"
+                },
+                "startedAt": {
+                  "column": "startedAt"
+                },
+                "status": {
+                  "column": "status"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                }
+              },
+              "namespaceId": "__unbound__",
+              "table": "ProviderOperation"
+            }
+          },
           "ProviderServer": {
             "fields": {
               "acceptingOrders": {
@@ -11800,6 +12254,117 @@
               },
               "namespaceId": "__unbound__",
               "table": "ProviderServer"
+            }
+          },
+          "ProviderSsoTicket": {
+            "fields": {
+              "accountRef": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/datetime-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "expiresAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/datetime-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "hostingServiceId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "providerId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/integer@1",
+                  "kind": "scalar"
+                }
+              },
+              "target": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "tokenHash": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "usedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/datetime-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "userId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/integer@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "fields": {
+                "accountRef": {
+                  "column": "accountRef"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "expiresAt": {
+                  "column": "expiresAt"
+                },
+                "hostingServiceId": {
+                  "column": "hostingServiceId"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "providerId": {
+                  "column": "providerId"
+                },
+                "target": {
+                  "column": "target"
+                },
+                "tokenHash": {
+                  "column": "tokenHash"
+                },
+                "usedAt": {
+                  "column": "usedAt"
+                },
+                "userId": {
+                  "column": "userId"
+                }
+              },
+              "namespaceId": "__unbound__",
+              "table": "ProviderSsoTicket"
             }
           },
           "ProvisioningAttempt": {
@@ -13214,6 +13779,13 @@
           },
           "ServiceUsage": {
             "fields": {
+              "available": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/boolean@1",
+                  "kind": "scalar"
+                }
+              },
               "id": {
                 "nullable": false,
                 "type": {
@@ -13237,6 +13809,20 @@
               },
               "serviceId": {
                 "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "source": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "unavailableReason": {
+                "nullable": true,
                 "type": {
                   "codecId": "sqlite/text@1",
                   "kind": "scalar"
@@ -13277,6 +13863,9 @@
             },
             "storage": {
               "fields": {
+                "available": {
+                  "column": "available"
+                },
                 "id": {
                   "column": "id"
                 },
@@ -13288,6 +13877,12 @@
                 },
                 "serviceId": {
                   "column": "serviceId"
+                },
+                "source": {
+                  "column": "source"
+                },
+                "unavailableReason": {
+                  "column": "unavailableReason"
                 },
                 "unit": {
                   "column": "unit"
@@ -19116,6 +19711,143 @@
                 }
               ]
             },
+            "BackupRestoreRequest": {
+              "columns": {
+                "actorId": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true
+                },
+                "actorType": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "backupRef": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "completedAt": {
+                  "codecId": "sqlite/datetime-temporal@1",
+                  "dataType": "sqlite/datetime",
+                  "nullable": true
+                },
+                "createdAt": {
+                  "codecId": "sqlite/datetime-temporal@1",
+                  "dataType": "sqlite/datetime",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "databaseName": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true
+                },
+                "errorCode": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true
+                },
+                "errorMessage": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true
+                },
+                "id": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "internalServiceId": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true
+                },
+                "providerAccountRef": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "providerId": {
+                  "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
+                  "nullable": true
+                },
+                "providerResponse": {
+                  "codecId": "sqlite/json@1",
+                  "dataType": "sqlite/json",
+                  "nullable": true
+                },
+                "scope": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "full"
+                  },
+                  "nullable": false
+                },
+                "status": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "pending"
+                  },
+                  "nullable": false
+                },
+                "updatedAt": {
+                  "codecId": "sqlite/datetime@1",
+                  "dataType": "sqlite/datetime",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [
+                {
+                  "columns": [
+                    "internalServiceId"
+                  ],
+                  "name": "BackupRestoreRequest_internalServiceId_idx_f8e35249",
+                  "prefix": "BackupRestoreRequest_internalServiceId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "providerAccountRef"
+                  ],
+                  "name": "BackupRestoreRequest_providerAccountRef_idx_91cca2d7",
+                  "prefix": "BackupRestoreRequest_providerAccountRef_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "providerId"
+                  ],
+                  "name": "BackupRestoreRequest_providerId_idx_d1904c54",
+                  "prefix": "BackupRestoreRequest_providerId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "status"
+                  ],
+                  "name": "BackupRestoreRequest_status_idx_e98638ab",
+                  "prefix": "BackupRestoreRequest_status_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
             "Coupon": {
               "columns": {
                 "applicableCategories": {
@@ -21343,6 +22075,11 @@
                   "dataType": "sqlite/text",
                   "nullable": false
                 },
+                "capabilities": {
+                  "codecId": "sqlite/json@1",
+                  "dataType": "sqlite/json",
+                  "nullable": true
+                },
                 "connectionStatus": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
@@ -21356,6 +22093,16 @@
                     "kind": "function"
                   },
                   "nullable": false
+                },
+                "defaultPackage": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true
+                },
+                "defaultServer": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true
                 },
                 "endpoint": {
                   "codecId": "sqlite/text@1",
@@ -21386,6 +22133,15 @@
                   "dataType": "sqlite/text",
                   "nullable": false
                 },
+                "maintenanceMode": {
+                  "codecId": "sqlite/boolean@1",
+                  "dataType": "sqlite/boolean",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nullable": false
+                },
                 "maskedSecret": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
@@ -21395,6 +22151,11 @@
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
                   "nullable": false
+                },
+                "providerKind": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true
                 },
                 "type": {
                   "codecId": "sqlite/text@1",
@@ -21474,6 +22235,11 @@
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
                   "nullable": false
+                },
+                "internalServiceId": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true
                 },
                 "metadata": {
                   "codecId": "sqlite/json@1",
@@ -21622,6 +22388,11 @@
                 ]
               },
               "uniques": [
+                {
+                  "columns": [
+                    "internalServiceId"
+                  ]
+                },
                 {
                   "columns": [
                     "providerId",
@@ -24601,6 +25372,181 @@
                 }
               ]
             },
+            "ProviderOperation": {
+              "columns": {
+                "actorId": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true
+                },
+                "actorType": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true
+                },
+                "attempts": {
+                  "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
+                  "default": {
+                    "kind": "literal",
+                    "value": "0"
+                  },
+                  "nullable": false
+                },
+                "completedAt": {
+                  "codecId": "sqlite/datetime-temporal@1",
+                  "dataType": "sqlite/datetime",
+                  "nullable": true
+                },
+                "createdAt": {
+                  "codecId": "sqlite/datetime-temporal@1",
+                  "dataType": "sqlite/datetime",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "durationMs": {
+                  "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
+                  "nullable": true
+                },
+                "errorCode": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true
+                },
+                "errorMessage": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true
+                },
+                "id": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "idempotencyKey": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true
+                },
+                "internalServiceId": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true
+                },
+                "operation": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "providerAccountRef": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true
+                },
+                "providerId": {
+                  "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
+                  "nullable": true
+                },
+                "providerKind": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "requestSummary": {
+                  "codecId": "sqlite/json@1",
+                  "dataType": "sqlite/json",
+                  "nullable": true
+                },
+                "responseSummary": {
+                  "codecId": "sqlite/json@1",
+                  "dataType": "sqlite/json",
+                  "nullable": true
+                },
+                "startedAt": {
+                  "codecId": "sqlite/datetime-temporal@1",
+                  "dataType": "sqlite/datetime",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "status": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "pending"
+                  },
+                  "nullable": false
+                },
+                "updatedAt": {
+                  "codecId": "sqlite/datetime@1",
+                  "dataType": "sqlite/datetime",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [
+                {
+                  "columns": [
+                    "createdAt"
+                  ],
+                  "name": "ProviderOperation_createdAt_idx_9575dbd7",
+                  "prefix": "ProviderOperation_createdAt_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "internalServiceId"
+                  ],
+                  "name": "ProviderOperation_internalServiceId_idx_f8e35249",
+                  "prefix": "ProviderOperation_internalServiceId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "operation"
+                  ],
+                  "name": "ProviderOperation_operation_idx_26a9bad4",
+                  "prefix": "ProviderOperation_operation_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "providerId"
+                  ],
+                  "name": "ProviderOperation_providerId_idx_d1904c54",
+                  "prefix": "ProviderOperation_providerId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "status"
+                  ],
+                  "name": "ProviderOperation_status_idx_e98638ab",
+                  "prefix": "ProviderOperation_status_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "idempotencyKey"
+                  ]
+                }
+              ]
+            },
             "ProviderServer": {
               "columns": {
                 "acceptingOrders": {
@@ -24749,6 +25695,103 @@
                 {
                   "columns": [
                     "externalId"
+                  ]
+                }
+              ]
+            },
+            "ProviderSsoTicket": {
+              "columns": {
+                "accountRef": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "createdAt": {
+                  "codecId": "sqlite/datetime-temporal@1",
+                  "dataType": "sqlite/datetime",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "expiresAt": {
+                  "codecId": "sqlite/datetime-temporal@1",
+                  "dataType": "sqlite/datetime",
+                  "nullable": false
+                },
+                "hostingServiceId": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "providerId": {
+                  "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
+                  "nullable": false
+                },
+                "target": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "tokenHash": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "usedAt": {
+                  "codecId": "sqlite/datetime-temporal@1",
+                  "dataType": "sqlite/datetime",
+                  "nullable": true
+                },
+                "userId": {
+                  "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [
+                {
+                  "columns": [
+                    "expiresAt"
+                  ],
+                  "name": "ProviderSsoTicket_expiresAt_idx_6b6b8c10",
+                  "prefix": "ProviderSsoTicket_expiresAt_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "hostingServiceId"
+                  ],
+                  "name": "ProviderSsoTicket_hostingServiceId_idx_0b39e10c",
+                  "prefix": "ProviderSsoTicket_hostingServiceId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "userId"
+                  ],
+                  "name": "ProviderSsoTicket_userId_idx_a489d58a",
+                  "prefix": "ProviderSsoTicket_userId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "tokenHash"
                   ]
                 }
               ]
@@ -26041,6 +27084,15 @@
             },
             "ServiceUsage": {
               "columns": {
+                "available": {
+                  "codecId": "sqlite/boolean@1",
+                  "dataType": "sqlite/boolean",
+                  "default": {
+                    "kind": "literal",
+                    "value": true
+                  },
+                  "nullable": false
+                },
                 "id": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
@@ -26064,6 +27116,16 @@
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
                   "nullable": false
+                },
+                "source": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true
+                },
+                "unavailableReason": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true
                 },
                 "unit": {
                   "codecId": "sqlite/text@1",
@@ -29136,10 +30198,10 @@
         "id": "__unbound__"
       }
     },
-    "storageHash": "c8cce042f23ebfbdda293da2df6f33fea160ba5d9961f89abc2ce312d3a916c3"
+    "storageHash": "b2f522962b7e855f0539067535b1f864ea8a7f78190af617626abfb484e38a9e"
   },
   "execution": {
-    "executionHash": "b76198ebbfb6d32f89af640170021191f884f712b893a90e235b58a2ebd040fc",
+    "executionHash": "d5354472a844cfb68e46a14a158d6531160b950d57d9d3a2f2ac5ddf65d0f432",
     "mutations": {
       "defaults": [
         {
@@ -29438,6 +30500,32 @@
           "ref": {
             "entry": "BackupRecord",
             "field": "uuid",
+            "namespace": "__unbound__"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "BackupRestoreRequest",
+            "field": "id",
+            "namespace": "__unbound__"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "BackupRestoreRequest",
+            "field": "updatedAt",
             "namespace": "__unbound__"
           }
         },
@@ -30205,6 +31293,32 @@
         },
         {
           "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "ProviderOperation",
+            "field": "id",
+            "namespace": "__unbound__"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "ProviderOperation",
+            "field": "updatedAt",
+            "namespace": "__unbound__"
+          }
+        },
+        {
+          "onCreate": {
             "id": "timestampNow",
             "kind": "generator"
           },
@@ -30215,6 +31329,17 @@
           "ref": {
             "entry": "ProviderServer",
             "field": "updatedAt",
+            "namespace": "__unbound__"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "ProviderSsoTicket",
+            "field": "id",
             "namespace": "__unbound__"
           }
         },

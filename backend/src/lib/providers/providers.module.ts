@@ -1,5 +1,7 @@
 import { Module, Provider } from '@nestjs/common';
 import { ProviderCredentialService } from './provider-credential.service.js';
+import { ProviderRuntimeService } from './provider-runtime.service.js';
+import { ProviderOperationService } from './provider-operation.service.js';
 
 import { IDnsProvider } from './dns-provider.interface.js';
 
@@ -109,12 +111,20 @@ export const VpsHypervisorFactory: Provider = {
 @Module({
   providers: [
     ProviderCredentialService,
+    ProviderRuntimeService,
+    ProviderOperationService,
     DnsProviderFactory,
     HostingPanelFactory,
     VpsHypervisorFactory,
   ],
   // ProviderCredentialService stays private to this module: consumers use the
   // adapter tokens below and never touch decrypted provider secrets directly.
-  exports: [DNS_PROVIDER, HOSTING_PANEL, VPS_HYPERVISOR],
+  exports: [
+    DNS_PROVIDER,
+    HOSTING_PANEL,
+    VPS_HYPERVISOR,
+    ProviderRuntimeService,
+    ProviderOperationService,
+  ],
 })
 export class ProvidersModule {}

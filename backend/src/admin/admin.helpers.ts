@@ -32,10 +32,34 @@ export const SENSITIVE_ADMIN_ACTIONS: ReadonlySet<string> = new Set([
   'task.runNow',
   'staff.create',
   'settings.save',
+  // Phase 4 provider / hosting mutations
+  'provider.configure',
+  'provider.package.create',
+  'provider.package.update',
+  'ssl.renew',
+]);
+
+/**
+ * Mutating hosting actions require a fresh step-up proof. Read-only
+ * inspection actions (lists, status, usage sync) stay available without an
+ * extra TOTP prompt, while provider.test remains non-sensitive by contract.
+ */
+const SENSITIVE_ADMIN_PREFIXES = ['hosting.'] as const;
+const NON_SENSITIVE_HOSTING_READS: ReadonlySet<string> = new Set([
+  'hosting.inspect',
+  'hosting.syncUsage',
+  'hosting.sslInspect',
+  'hosting.dnsList',
+  'hosting.emailList',
+  'hosting.databaseList',
+  'hosting.ftpList',
+  'hosting.backupsList',
 ]);
 
 export function requiresMfaForAction(action: string): boolean {
-  return SENSITIVE_ADMIN_ACTIONS.has(action);
+  if (SENSITIVE_ADMIN_ACTIONS.has(action)) return true;
+  if (NON_SENSITIVE_HOSTING_READS.has(action)) return false;
+  return SENSITIVE_ADMIN_PREFIXES.some((prefix) => action.startsWith(prefix));
 }
 
 /**
