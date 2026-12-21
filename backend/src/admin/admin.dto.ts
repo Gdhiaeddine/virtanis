@@ -231,6 +231,7 @@ type AdminActionPayload =
       databaseName?: string;
     }
   | { action: 'hosting.backupDownload'; serviceId: string; backupId: string }
+  | { action: 'hosting.reconcile' }
   | { action: 'server.toggleMaintenance'; serverId: string }
   | { action: 'job.retry'; jobId: string }
   | {

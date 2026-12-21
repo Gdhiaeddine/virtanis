@@ -188,7 +188,7 @@ export class ProviderRuntimeService {
       maintenanceMode:
         input.maintenanceMode !== undefined ? input.maintenanceMode : row.maintenanceMode,
       connectionStatus: input.connectionStatus ?? row.connectionStatus,
-      apiStatus: input.apiStatus ?? row.apiStatus,
+      apiStatus: input.apiStatus,
       capabilities: capabilities as any,
       updatedAt: new Date(),
     });

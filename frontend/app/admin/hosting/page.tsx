@@ -122,7 +122,17 @@ export default function AdminHostingPage() {
       </div>
 
       <div className="rounded-lg border border-[#EAEAEA] bg-white overflow-x-auto">
-        <div className="px-4 py-3 border-b border-[#EAEAEA] text-sm font-semibold">Provider-Managed Hosting Accounts</div>
+        <div className="px-4 py-3 border-b border-[#EAEAEA] text-sm font-semibold flex items-center justify-between">
+          <span>Provider-Managed Hosting Accounts</span>
+          <button
+            type="button"
+            onClick={() => runAction({ action: "hosting.reconcile" })}
+            className="text-xs font-medium hover:underline cursor-pointer"
+            title="Recover interrupted provider operations and relink provider accounts missing a local service record"
+          >
+            Reconcile Provider Operations
+          </button>
+        </div>
         <table className="w-full text-left border-collapse text-sm">
           <thead>
             <tr className="bg-[#FAFAFA] border-b border-[#EAEAEA] text-[11px] uppercase text-[#666666]">

@@ -125,7 +125,7 @@ export class ProvisionService {
         hostname: cleanDomain,
       });
 
-      const renew = now.add({ months: 1 });
+      const renew = Temporal.Now.zonedDateTimeISO().add({ months: 1 }).toInstant();
       const serviceId = `vps_${crypto.randomBytes(4).toString('hex')}`;
 
       await this.recordProvisionedService({
@@ -280,7 +280,7 @@ export class ProvisionService {
       await this.hostingPanel.issueSsl(hostingProviderId, provisioned.username, cleanDomain);
     }
 
-    const renew = now.add({ years: 1 });
+    const renew = Temporal.Now.zonedDateTimeISO().add({ years: 1 }).toInstant();
     const serviceId = `hst_${crypto.randomBytes(4).toString('hex')}`;
 
     await this.recordProvisionedService({

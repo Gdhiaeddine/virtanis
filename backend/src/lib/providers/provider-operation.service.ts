@@ -31,11 +31,23 @@ export interface ProviderOperationResult<T> {
   value: T;
 }
 
+function instantMillis(value: unknown): number {
+  if (value && typeof value === 'object' && 'epochMilliseconds' in value) {
+    const millis = Number((value as { epochMilliseconds: unknown }).epochMilliseconds);
+    if (Number.isFinite(millis)) return millis;
+  }
+  if (value instanceof Date) return value.getTime();
+  if (typeof value === 'string' || typeof value === 'number') {
+    return new Date(value).getTime();
+  }
+  return Number.NaN;
+}
+
 function sanitizeSummary(value: unknown): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
   const output: Record<string, unknown> = {};
   for (const [key, entry] of Object.entries(value as Record<string, unknown>)) {
-    if (/token|secret|password|passwd|authorization|cookie|valueEncrypted/i.test(key)) continue;
+    if (/token|secret|password|passwd|authorization|cookie|valueEncrypted|session|url|uri|href/i.test(key)) continue;
     if (typeof entry === 'string') {
       output[key] = redactSecrets(entry).slice(0, 500);
     } else if (typeof entry === 'number' || typeof entry === 'boolean' || entry === null) {
@@ -87,9 +99,12 @@ export class ProviderOperationService {
         const value = await fn();
         const completedAt = Temporal.Now.instant();
         const responseSummary =
-          value && typeof value === 'object' && !Array.isArray(value)
-            ? sanitizeSummary(value)
-            : { result: typeof value === 'object' ? 'object' : String(value).slice(0, 200) };
+          context.operation === 'whm.create_user_session' ||
+          context.operation === 'jetbackup.downloadBackup'
+            ? { issued: true }
+            : value && typeof value === 'object' && !Array.isArray(value)
+              ? sanitizeSummary(value)
+              : { result: typeof value === 'object' ? 'object' : String(value).slice(0, 200) };
         await this.prisma.orm.ProviderOperation.where({ id: operation.id }).update({
           status: 'succeeded',
           attempts: attempt,
@@ -97,7 +112,7 @@ export class ProviderOperationService {
           completedAt,
           durationMs: Number(completedAt.epochMilliseconds - startedAt.epochMilliseconds),
         });
-        await this.writeServiceEvent(context, 'Success');
+        await this.writeServiceEvent(context, 'Success', undefined, operation.id);
         return { operationId: operation.id, value };
       } catch (error) {
         lastError = error;
@@ -122,7 +137,7 @@ export class ProviderOperationService {
           completedAt,
           durationMs: Number(completedAt.epochMilliseconds - startedAt.epochMilliseconds),
         });
-        await this.writeServiceEvent(context, 'Failure', normalized.code);
+        await this.writeServiceEvent(context, 'Failure', normalized.code, operation.id);
         throw error;
       }
     }
@@ -130,23 +145,59 @@ export class ProviderOperationService {
     throw lastError instanceof Error ? lastError : new Error('Provider operation failed');
   }
 
-  private async writeServiceEvent(
+  /**
+   * Marks provider operations that were left `running` by a crashed or
+   * restarted process as failed/interrupted. The original operation row is
+   * preserved (attempts, summaries, linkage) so an administrator can inspect
+   * it and reconcile the provider-side outcome from the Virtanis interface.
+   */
+  async recoverStaleOperations(
+    maxAgeMs = 10 * 60 * 1000,
+  ): Promise<{ recovered: number; operationIds: string[] }> {
+    const now = Temporal.Now.instant();
+    const cutoff = Number(now.epochMilliseconds) - maxAgeMs;
+    const running = await this.prisma.orm.ProviderOperation.where({
+      status: 'running',
+    }).all();
+    const stale = running.filter((op: any) => {
+      const millis = instantMillis(op.startedAt);
+      return Number.isFinite(millis) && millis <= cutoff;
+    });
+    const operationIds: string[] = [];
+    for (const op of stale) {
+      const startedMs = instantMillis(op.startedAt);
+      await this.prisma.orm.ProviderOperation.where({ id: op.id }).update({
+        status: 'failed',
+        errorCode: 'INTERRUPTED',
+        errorMessage:
+          'Provider operation was interrupted before completion; reconcile the provider account state before retrying.',
+        completedAt: now,
+        durationMs: Number.isFinite(startedMs)
+          ? Number(now.epochMilliseconds) - startedMs
+          : null,
+      });
+      operationIds.push(op.id);
+    }
+    return { recovered: operationIds.length, operationIds };
+  }
+
+  /**
+   * Writes a ServiceEvent linked to a HostingService. Used both by `run` and
+   * by callers (such as provisioning or reconciliation) that only obtain the
+   * HostingService row after the provider call has completed.
+   */
+  async recordServiceEvent(
+    serviceId: string,
     context: ProviderOperationContext,
-    outcome: 'Success' | 'Failure',
+    outcome: 'Success' | 'Failure' = 'Success',
     errorCode?: string,
+    operationId?: string,
   ): Promise<void> {
     const event = context.serviceEvent;
-    if (!event || !context.internalServiceId) return;
+    if (!event || !serviceId) return;
     try {
-      const service = await this.prisma.orm.HostingService.where({
-        internalServiceId: context.internalServiceId,
-      }).first();
-      const resolved =
-        service ??
-        (await this.prisma.orm.HostingService.where({ id: context.internalServiceId }).first());
-      if (!resolved) return;
       await this.prisma.orm.ServiceEvent.create({
-        serviceId: resolved.id,
+        serviceId,
         userId: event.userId ?? null,
         eventType: event.eventType as any,
         title: outcome === 'Success' ? event.title : `${event.title} failed`,
@@ -159,9 +210,38 @@ export class ProviderOperationService {
         providerRef: context.providerAccountRef ?? null,
         metadata: {
           operation: context.operation,
+          operationId: operationId ?? null,
+          internalServiceId: context.internalServiceId ?? null,
           errorCode: errorCode ?? null,
         } as any,
       });
+    } catch {
+      // Service event mirroring must never mask the provider result.
+    }
+  }
+
+  private async writeServiceEvent(
+    context: ProviderOperationContext,
+    outcome: 'Success' | 'Failure',
+    errorCode?: string,
+    operationId?: string,
+  ): Promise<void> {
+    if (!context.serviceEvent || !context.internalServiceId) return;
+    try {
+      const service = await this.prisma.orm.HostingService.where({
+        internalServiceId: context.internalServiceId,
+      }).first();
+      const resolved =
+        service ??
+        (await this.prisma.orm.HostingService.where({ id: context.internalServiceId }).first());
+      if (!resolved) return;
+      await this.recordServiceEvent(
+        resolved.id,
+        context,
+        outcome,
+        errorCode,
+        operationId,
+      );
     } catch {
       // Service event mirroring must never mask the provider result.
     }

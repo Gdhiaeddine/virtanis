@@ -86,7 +86,14 @@ function makePrisma(overrides: Record<string, unknown> = {}) {
     },
     ...overrides,
   };
-  return base as unknown as PrismaService;
+  return {
+    prisma: base as unknown as PrismaService,
+    hsUpdate,
+    hsWhereResult,
+    subWhereResult,
+    providerWhereResult,
+    userWhereResult,
+  };
 }
 
 function makeRuntime(overrides: Record<string, unknown> = {}) {
@@ -156,6 +163,8 @@ function makeOperations(overrides: Record<string, unknown> = {}) {
       const value = await fn();
       return { operationId: 'op_1', value };
     }),
+    recordServiceEvent: vi.fn(async () => {}),
+    recoverStaleOperations: vi.fn(async () => ({ recovered: 0, operationIds: [] })),
     ...overrides,
   } as unknown as ProviderOperationService;
 }
@@ -165,6 +174,7 @@ describe('HostingAdminService', () => {
   let hsUpdate: ReturnType<typeof makePrisma>['hsUpdate'];
   let hsWhereResult: ReturnType<typeof makePrisma>['hsWhereResult'];
   let subWhereResult: ReturnType<typeof makePrisma>['subWhereResult'];
+  let providerWhereResult: ReturnType<typeof makePrisma>['providerWhereResult'];
   let userWhereResult: ReturnType<typeof makePrisma>['userWhereResult'];
   let runtime: ReturnType<typeof makeRuntime>;
   let operations: ReturnType<typeof makeOperations>;
@@ -177,6 +187,7 @@ describe('HostingAdminService', () => {
     hsUpdate = m.hsUpdate;
     hsWhereResult = m.hsWhereResult;
     subWhereResult = m.subWhereResult;
+    providerWhereResult = m.providerWhereResult;
     userWhereResult = m.userWhereResult;
     runtime = makeRuntime();
     operations = makeOperations();
@@ -207,6 +218,17 @@ describe('HostingAdminService', () => {
 
     expect(result.message).toContain('provisioned');
     expect(operations.run).toHaveBeenCalled();
+    expect(operations.recordServiceEvent).toHaveBeenCalledWith(
+      'svc_1',
+      expect.objectContaining({
+        operation: 'whm.createacct',
+        internalServiceId: 'sub_uuid',
+        providerAccountRef: 'testuser',
+      }),
+      'Success',
+      undefined,
+      'op_1',
+    );
     expect(prisma.orm.HostingService.create).toHaveBeenCalledWith(
       expect.objectContaining({
         providerId: 1,

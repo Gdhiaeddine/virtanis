@@ -509,11 +509,25 @@ export class PortalService {
     let sslError: string | null = null;
     if (capabilities.ssl) {
       try {
-        ssl = await this.providerRuntime.getSslInfo(
-          ctx.providerId,
-          ctx.accountRef,
-          ctx.domain,
+        const sslResult = await this.providerOperations.run(
+          {
+            providerId: ctx.providerId,
+            providerKind: ctx.providerKind,
+            operation: 'uapi.ssl.status',
+            internalServiceId: ctx.internalServiceId,
+            providerAccountRef: ctx.accountRef,
+            requestSummary: { username: ctx.accountRef, domain: ctx.domain },
+            actorType: 'customer',
+            actorId: session.userId,
+          },
+          () =>
+            this.providerRuntime.getSslInfo(
+              ctx.providerId,
+              ctx.accountRef,
+              ctx.domain,
+            ),
         );
+        ssl = sslResult.value;
       } catch (error) {
         sslError = normalizeProviderError(error).message;
       }
@@ -523,7 +537,20 @@ export class PortalService {
     const backupsEnabled = capabilities.jetbackup && capabilities.jetbackupResellerVerified;
     if (backupsEnabled) {
       try {
-        backups = await this.providerRuntime.listBackups(ctx.providerId, ctx.accountRef);
+        const backupResult = await this.providerOperations.run(
+          {
+            providerId: ctx.providerId,
+            providerKind: ctx.providerKind,
+            operation: 'jetbackup.listBackupJobs',
+            internalServiceId: ctx.internalServiceId,
+            providerAccountRef: ctx.accountRef,
+            requestSummary: { account: ctx.accountRef },
+            actorType: 'customer',
+            actorId: session.userId,
+          },
+          () => this.providerRuntime.listBackups(ctx.providerId, ctx.accountRef),
+        );
+        backups = backupResult.value;
       } catch (error) {
         backupError = normalizeProviderError(error).message;
       }
@@ -567,11 +594,36 @@ export class PortalService {
       usedAt: Temporal.Now.instant(),
     });
     const target = ticket.target as SsoTarget;
-    return this.providerRuntime.createSessionUrl(
-      ticket.providerId,
-      ticket.accountRef,
-      target,
+    const hostingService = await this.prisma.orm.HostingService.where({
+      id: ticket.hostingServiceId,
+    }).first();
+    let providerKind = 'plus_datacenter';
+    try {
+      const provider = await this.providerRuntime.getProviderRow(ticket.providerId);
+      providerKind = provider?.providerKind ?? providerKind;
+    } catch {
+      // keep default provider kind for operation logging
+    }
+    const result = await this.providerOperations.run(
+      {
+        providerId: ticket.providerId,
+        providerKind,
+        operation: 'whm.create_user_session',
+        internalServiceId:
+          hostingService?.internalServiceId ?? ticket.hostingServiceId,
+        providerAccountRef: ticket.accountRef,
+        requestSummary: { username: ticket.accountRef, target },
+        actorType: 'customer',
+        actorId: session.userId,
+      },
+      () =>
+        this.providerRuntime.createSessionUrl(
+          ticket.providerId,
+          ticket.accountRef,
+          target,
+        ),
     );
+    return result.value;
   }
 
   private async getHostingProviderId(): Promise<number> {

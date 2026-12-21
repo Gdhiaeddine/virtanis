@@ -424,7 +424,7 @@ export class HostingAdminService {
           status: 'Pending',
           priceDzd: '0',
           billingPeriod: 'month',
-          renewsAt: now.add({ months: 1 }),
+          renewsAt: Temporal.Now.zonedDateTimeISO().add({ months: 1 }).toInstant(),
           nameservers: [],
         });
         subscription = await this.prisma.orm.Subscription.where({ id: subscription.id }).first();
@@ -455,13 +455,6 @@ export class HostingAdminService {
         internalServiceId,
         providerAccountRef: username,
         requestSummary: { domain, username, packageName },
-        serviceEvent: {
-          eventType: 'PROVISIONING_COMPLETED',
-          title: 'Hosting account provisioned',
-          description: `Account ${username} created for ${domain} (${packageName})`,
-          source: 'Admin',
-          userId: subscription.userId,
-        },
         ...this.ctx(context),
       },
       () =>
@@ -475,56 +468,94 @@ export class HostingAdminService {
     );
 
     const result = created.value;
+    const accountUsername = result.username || username;
     const config = {
       provider: 'plus_datacenter',
-      username,
-      packageName,
+      username: accountUsername,
+      packageName: result.packageName || packageName,
       serverName: result.serverName || row.defaultServer || '',
       ipAddress: result.ipAddress,
       controlPanelUrl: `${new URL(row.endpoint).hostname}:2083`,
       planId,
     };
-    const service = await this.prisma.orm.HostingService.create({
-      subscriptionId: subscription.id,
-      serviceType: 'WEBSITE',
-      name: domain,
-      status: 'Active',
-      providerId,
-      providerRef: username,
-      internalServiceId,
-      config: config as any,
-      metadata: {
-        source: 'admin',
-        actor: context.actor,
-      } as any,
-    });
-    await this.prisma.orm.Subscription.where({ id: subscription.id }).update({
-      status: 'Active',
-      username,
-      controlPanelUrl: `https://${new URL(row.endpoint).hostname}:2083`,
-      websites: [
+    let service: any;
+    try {
+      service = await this.prisma.orm.HostingService.create({
+        subscriptionId: subscription.id,
+        serviceType: 'WEBSITE',
+        name: domain,
+        status: 'Active',
+        providerId,
+        providerRef: accountUsername,
+        internalServiceId,
+        config: config as any,
+        metadata: {
+          source: 'admin',
+          actor: context.actor,
+          operationId: created.operationId,
+        } as any,
+      });
+      await this.prisma.orm.Subscription.where({ id: subscription.id }).update({
+        status: 'Active',
+        username: accountUsername,
+        controlPanelUrl: `https://${new URL(row.endpoint).hostname}:2083`,
+        websites: [
+          {
+            id: `web_${crypto.randomBytes(4).toString('hex')}`,
+            domain,
+            kind: 'Primary',
+            documentRoot: '/public_html',
+            phpVersion: 'PHP 8.3',
+            status: 'Active',
+          },
+        ] as any,
+        updatedAt: new Date(),
+      });
+    } catch (error) {
+      throw providerError(
+        'PARTIAL_FAILURE',
+        `Provider account ${accountUsername} was created but could not be linked locally. Run hosting.reconcile to recover (operation ${created.operationId}).`,
         {
-          id: `web_${crypto.randomBytes(4).toString('hex')}`,
-          domain,
-          kind: 'Primary',
-          documentRoot: '/public_html',
-          phpVersion: 'PHP 8.3',
-          status: 'Active',
+          details: {
+            operationId: created.operationId,
+            providerAccountRef: accountUsername,
+            internalServiceId,
+          },
+          cause: error,
         },
-      ] as any,
-      updatedAt: new Date(),
-    });
+      );
+    }
+    await this.operations.recordServiceEvent(
+      service.id,
+      {
+        providerId,
+        providerKind: row.providerKind ?? 'plus_datacenter',
+        operation: 'whm.createacct',
+        internalServiceId,
+        providerAccountRef: accountUsername,
+        serviceEvent: {
+          eventType: 'PROVISIONING_COMPLETED',
+          title: 'Hosting account provisioned',
+          description: `Account ${accountUsername} created for ${domain} (${packageName})`,
+          source: 'Admin',
+          userId: subscription.userId,
+        },
+      },
+      'Success',
+      undefined,
+      created.operationId,
+    );
 
     return {
-      message: `Hosting account ${username} (${domain}) provisioned on ${row.name}.`,
+      message: `Hosting account ${accountUsername} (${domain}) provisioned on ${row.name}.`,
       data: {
         internalServiceId,
         hostingServiceId: service.id,
         subscriptionUuid: subscription.uuid,
         providerId,
-        username,
+        username: accountUsername,
         domain,
-        packageName,
+        packageName: result.packageName || packageName,
         ipAddress: result.ipAddress,
         serverName: result.serverName,
         operationId: created.operationId,
@@ -1026,13 +1057,36 @@ export class HostingAdminService {
   async emailList(body: Record<string, unknown>, context: AdminHostingActionContext) {
     const resolved = await this.resolveService(String(body.serviceId ?? ''));
     const row = await this.runtime.getProviderRow(resolved.providerId);
-    const [mailboxes, forwarders] = await Promise.all([
-      this.runtime.listMailboxes(resolved.providerId, resolved.accountRef),
-      this.runtime.listForwarders(resolved.providerId, resolved.accountRef).catch(() => []),
-    ]);
+    const internalServiceId = resolved.service.internalServiceId ?? resolved.service.id;
+    const result = await this.operations.run(
+      {
+        providerId: resolved.providerId,
+        providerKind: row.providerKind ?? 'plus_datacenter',
+        operation: 'uapi.email.list_pops',
+        internalServiceId,
+        providerAccountRef: resolved.accountRef,
+        requestSummary: { username: resolved.accountRef },
+        ...this.ctx(context),
+      },
+      async () => {
+        const mailboxes = await this.runtime.listMailboxes(
+          resolved.providerId,
+          resolved.accountRef,
+        );
+        const forwarders = await this.runtime
+          .listForwarders(resolved.providerId, resolved.accountRef)
+          .catch(() => []);
+        return { mailboxes, forwarders };
+      },
+    );
     return {
       message: `Email resources loaded for ${resolved.accountRef}.`,
-      data: { mailboxes, forwarders, providerKind: row.providerKind },
+      data: {
+        mailboxes: result.value.mailboxes,
+        forwarders: result.value.forwarders,
+        providerKind: row.providerKind,
+        operationId: result.operationId,
+      },
     };
   }
 
@@ -1096,11 +1150,25 @@ export class HostingAdminService {
   async databaseList(body: Record<string, unknown>, context: AdminHostingActionContext) {
     const resolved = await this.resolveService(String(body.serviceId ?? ''));
     const row = await this.runtime.getProviderRow(resolved.providerId);
-    const adapter = await this.runtime.getAdapter(resolved.providerId);
-    const data = await adapter.listDatabasesAndUsers(resolved.accountRef);
+    const internalServiceId = resolved.service.internalServiceId ?? resolved.service.id;
+    const result = await this.operations.run(
+      {
+        providerId: resolved.providerId,
+        providerKind: row.providerKind ?? 'plus_datacenter',
+        operation: 'uapi.mysql.list_databases',
+        internalServiceId,
+        providerAccountRef: resolved.accountRef,
+        requestSummary: { username: resolved.accountRef },
+        ...this.ctx(context),
+      },
+      async () => {
+        const adapter = await this.runtime.getAdapter(resolved.providerId);
+        return adapter.listDatabasesAndUsers(resolved.accountRef);
+      },
+    );
     return {
       message: `Databases loaded for ${resolved.accountRef}.`,
-      data: { ...data, providerKind: row.providerKind },
+      data: { ...result.value, providerKind: row.providerKind, operationId: result.operationId },
     };
   }
 
@@ -1199,10 +1267,23 @@ export class HostingAdminService {
 
   async ftpList(body: Record<string, unknown>, context: AdminHostingActionContext) {
     const resolved = await this.resolveService(String(body.serviceId ?? ''));
-    const accounts = await this.runtime.listFtpAccounts(resolved.providerId, resolved.accountRef);
+    const row = await this.runtime.getProviderRow(resolved.providerId);
+    const internalServiceId = resolved.service.internalServiceId ?? resolved.service.id;
+    const result = await this.operations.run(
+      {
+        providerId: resolved.providerId,
+        providerKind: row.providerKind ?? 'plus_datacenter',
+        operation: 'uapi.ftp.list_ftp',
+        internalServiceId,
+        providerAccountRef: resolved.accountRef,
+        requestSummary: { username: resolved.accountRef },
+        ...this.ctx(context),
+      },
+      () => this.runtime.listFtpAccounts(resolved.providerId, resolved.accountRef),
+    );
     return {
       message: `FTP accounts loaded for ${resolved.accountRef}.`,
-      data: { accounts },
+      data: { accounts: result.value, operationId: result.operationId },
     };
   }
 
@@ -1396,6 +1477,149 @@ export class HostingAdminService {
     return {
       message: 'Backup download URL generated.',
       data: { url: result.value.url, operationId: result.operationId },
+    };
+  }
+
+  // ------------------------------------------------------- recovery ----
+
+  /**
+   * Reconciles provider operations with local Virtanis state:
+   *  - marks stale `running` operations as interrupted/failed;
+   *  - relinks successful `whm.createacct` operations whose local
+   *    HostingService row was never persisted (for example after a crash
+   *    between the provider call and local persistence).
+   */
+  async reconcileOperations(
+    body: Record<string, unknown>,
+    context: AdminHostingActionContext,
+  ) {
+    const interrupted =
+      typeof (this.operations as any).recoverStaleOperations === 'function'
+        ? await this.operations.recoverStaleOperations()
+        : { recovered: 0, operationIds: [] as string[] };
+
+    const operations = await this.prisma.orm.ProviderOperation.where({
+      operation: 'whm.createacct',
+      status: 'succeeded',
+    }).all();
+    const recovered: Array<Record<string, unknown>> = [];
+    for (const op of operations) {
+      if (!op.internalServiceId) continue;
+      const subscription = await this.prisma.orm.Subscription.where({
+        uuid: op.internalServiceId,
+      }).first();
+      if (!subscription) continue;
+      const existingServices = await this.prisma.orm.HostingService.where({
+        subscriptionId: subscription.id,
+      }).all();
+      const username = String(op.providerAccountRef ?? '').trim();
+      const existingService = existingServices.find(
+        (svc: any) =>
+          (svc.internalServiceId && svc.internalServiceId === op.internalServiceId) ||
+          (username && svc.providerRef === username),
+      );
+      if (existingService) {
+        if (subscription.status !== 'Active' || (username && subscription.username !== username)) {
+          await this.prisma.orm.Subscription.where({ id: subscription.id }).update({
+            status: 'Active',
+            ...(username ? { username } : {}),
+            updatedAt: new Date(),
+          });
+        }
+        continue;
+      }
+      const request =
+        op.requestSummary && typeof op.requestSummary === 'object'
+          ? (op.requestSummary as Record<string, unknown>)
+          : {};
+      const response =
+        op.responseSummary && typeof op.responseSummary === 'object'
+          ? (op.responseSummary as Record<string, unknown>)
+          : {};
+      const accountUsername = String(username || request.username || '').trim();
+      const domain = String(request.domain || subscription.domain || '').trim();
+      if (!accountUsername || !domain) continue;
+      let provider: any = null;
+      if (op.providerId) {
+        try {
+          provider = await this.runtime.getProviderRow(op.providerId);
+        } catch {
+          provider = null;
+        }
+      }
+      const providerId = op.providerId ?? provider?.id ?? null;
+      let panelHost = '';
+      try {
+        panelHost = provider?.endpoint ? new URL(provider.endpoint).hostname : '';
+      } catch {
+        panelHost = '';
+      }
+      const packageName = String(
+        request.packageName || response.packageName || '',
+      );
+      const service = await this.prisma.orm.HostingService.create({
+        subscriptionId: subscription.id,
+        serviceType: 'WEBSITE',
+        name: domain,
+        status: 'Active',
+        providerId,
+        providerRef: accountUsername,
+        internalServiceId: op.internalServiceId,
+        config: {
+          provider: provider?.providerKind ?? op.providerKind ?? 'plus_datacenter',
+          username: accountUsername,
+          packageName,
+          serverName:
+            String(response.serverName || '') ||
+            provider?.defaultServer ||
+            panelHost,
+          ipAddress: response.ipAddress ?? null,
+          controlPanelUrl: panelHost ? `${panelHost}:2083` : null,
+          planId: subscription.planId ?? null,
+        } as any,
+        metadata: {
+          source: 'reconcile',
+          actor: context.actor,
+          recoveredFromOperationId: op.id,
+        } as any,
+      });
+      await this.prisma.orm.Subscription.where({ id: subscription.id }).update({
+        status: 'Active',
+        username: accountUsername,
+        updatedAt: new Date(),
+      });
+      await this.operations.recordServiceEvent(
+        service.id,
+        {
+          providerId,
+          providerKind: provider?.providerKind ?? op.providerKind ?? 'plus_datacenter',
+          operation: 'whm.createacct',
+          internalServiceId: op.internalServiceId,
+          providerAccountRef: accountUsername,
+          serviceEvent: {
+            eventType: 'PROVISIONING_COMPLETED',
+            title: 'Hosting account recovered',
+            description: `Recovered ${accountUsername} for ${domain} from provider operation ${op.id}`,
+            source: 'Admin',
+            userId: subscription.userId ?? null,
+          },
+        },
+        'Success',
+        undefined,
+        op.id,
+      );
+      recovered.push({
+        operationId: op.id,
+        hostingServiceId: service.id,
+        internalServiceId: op.internalServiceId,
+        username: accountUsername,
+        domain,
+      });
+    }
+
+    return {
+      message: `Recovery complete: ${interrupted.recovered} interrupted operation(s) marked failed, ${recovered.length} provider account(s) relinked.`,
+      data: { interrupted, recovered },
     };
   }
 }

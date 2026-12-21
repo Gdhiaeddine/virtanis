@@ -4,7 +4,7 @@ import { ProviderOperationService } from './provider-operation.service.js';
 
 function makePrisma(operationId: string) {
   const updateMock = vi.fn(() => Promise.resolve());
-  const whereResult = { first: vi.fn(), update: updateMock };
+  const whereResult = { first: vi.fn(), all: vi.fn(), update: updateMock };
   const base = {
     orm: {
       ProviderOperation: {
@@ -115,5 +115,91 @@ describe('ProviderOperationService.run', () => {
     expect(JSON.stringify(failedUpdate[0].errorMessage)).not.toContain(
       'SECRET_TOKEN',
     );
+  });
+
+  it('marks stale running operations as failed/interrupted while preserving the row', async () => {
+    const { prisma, updateMock } = makePrisma('op_stale');
+    const svc = new ProviderOperationService(prisma);
+    const old = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+    (prisma.orm.ProviderOperation.where() as any).all.mockResolvedValue([
+      { id: 'op_stale', status: 'running', startedAt: old },
+      {
+        id: 'op_fresh',
+        status: 'running',
+        startedAt: new Date().toISOString(),
+      },
+    ]);
+
+    const result = await svc.recoverStaleOperations(10 * 60 * 1000);
+
+    expect(result).toEqual({ recovered: 1, operationIds: ['op_stale'] });
+    const update = updateMock.mock.calls.find((c: any) => c[0]?.status === 'failed');
+    expect(update).toBeDefined();
+    expect(update[0].errorCode).toBe('INTERRUPTED');
+    expect(update[0].errorMessage).toMatch(/reconcile/i);
+  });
+
+  it('records a service event for a service created after the provider call', async () => {
+    const { prisma } = makePrisma('op_late');
+    const svc = new ProviderOperationService(prisma);
+    (prisma.orm.ServiceEvent.create as any).mockResolvedValue({});
+
+    await svc.recordServiceEvent(
+      'svc_9',
+      {
+        providerId: 1,
+        providerKind: 'plus_datacenter',
+        operation: 'whm.createacct',
+        internalServiceId: 'sub_9',
+        providerAccountRef: 'acct9',
+        serviceEvent: {
+          eventType: 'PROVISIONING_COMPLETED',
+          title: 'Hosting account provisioned',
+          source: 'Admin',
+          userId: 42,
+        },
+      },
+      'Success',
+      undefined,
+      'op_late',
+    );
+
+    expect(prisma.orm.ServiceEvent.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        serviceId: 'svc_9',
+        eventType: 'PROVISIONING_COMPLETED',
+        providerRef: 'acct9',
+        metadata: expect.objectContaining({
+          operation: 'whm.createacct',
+          operationId: 'op_late',
+          internalServiceId: 'sub_9',
+        }),
+      }),
+    );
+  });
+
+  it('never persists provider session URLs in operation summaries', async () => {
+    const { prisma, updateMock } = makePrisma('op_sso');
+    const svc = new ProviderOperationService(prisma);
+
+    const result = await svc.run(
+      {
+        providerId: 1,
+        providerKind: 'plus_datacenter',
+        operation: 'whm.create_user_session',
+        internalServiceId: 'sub_1',
+        providerAccountRef: 'user',
+        requestSummary: { username: 'user', target: 'panel' },
+      },
+      async () => 'https://whm.example.com:2083/login?session=SUPER_SECRET_SESSION',
+    );
+
+    expect(result.value).toContain('SUPER_SECRET_SESSION');
+    const succeeded = updateMock.mock.calls.find(
+      (c: any) => c[0]?.status === 'succeeded',
+    );
+    expect(succeeded).toBeDefined();
+    expect(succeeded[0].responseSummary).toEqual({ issued: true });
+    expect(JSON.stringify(succeeded[0])).not.toContain('SUPER_SECRET_SESSION');
   });
 });

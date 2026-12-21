@@ -81,8 +81,6 @@ describe('ProviderRuntimeService', () => {
     whereResult.first.mockResolvedValue(row);
     const updated = { ...row, externalId: 'PRV-PLUS' };
     whereResult.update.mockResolvedValue(updated);
-    const updated = { ...row, externalId: 'PRV-PLUS' };
-    (prisma.orm.HostingProvider.update as any).mockResolvedValue(updated);
 
     const result = await runtime.saveConfiguration({
       providerId: 1,
@@ -103,7 +101,7 @@ describe('ProviderRuntimeService', () => {
       maskedSecret: 'whm_********',
     });
     expect(result.id).toBe('PRV-PLUS');
-    const updateInput = (prisma.orm.HostingProvider.update as any).mock.calls[0][0];
+    const updateInput = whereResult.update.mock.calls[0][0];
     expect(updateInput.defaultServer).toBe('whm.example.com');
     expect(updateInput.defaultPackage).toBe('virtanis_v_start');
     expect(updateInput.apiStatus).toBeUndefined();

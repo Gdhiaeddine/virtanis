@@ -68,6 +68,7 @@ const PHASE4_ADMIN_ACTIONS: ReadonlySet<string> = new Set([
   'hosting.backupsList',
   'hosting.backupRestore',
   'hosting.backupDownload',
+  'hosting.reconcile',
 ]);
 
 @Injectable()
@@ -179,6 +180,8 @@ export class AdminService {
         return svc.restoreBackup(raw, context);
       case 'hosting.backupDownload':
         return svc.downloadBackup(raw, context);
+      case 'hosting.reconcile':
+        return svc.reconcileOperations(raw, context);
       default:
         throw new Error('Unsupported provider action.');
     }
