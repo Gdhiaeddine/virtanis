@@ -40,6 +40,8 @@ const PHASE4_ADMIN_ACTIONS: ReadonlySet<string> = new Set([
   'provider.verifyJetBackup',
   'provider.package.create',
   'provider.package.update',
+  'provider.package.list',
+  'provider.package.sync',
   'hosting.provision',
   'hosting.inspect',
   'hosting.suspend',
@@ -65,6 +67,20 @@ const PHASE4_ADMIN_ACTIONS: ReadonlySet<string> = new Set([
   'hosting.ftpCreate',
   'hosting.ftpDelete',
   'hosting.ftpPassword',
+  'hosting.ftpHomedir',
+  'hosting.ftpQuota',
+  'hosting.domainList',
+  'hosting.domainAdd',
+  'hosting.domainRemove',
+  'hosting.domainDocumentRoot',
+  'hosting.emailPassword',
+  'hosting.emailQuota',
+  'hosting.databaseUserCreate',
+  'hosting.databaseUserDelete',
+  'hosting.databaseInfo',
+  'hosting.sslVerify',
+  'hosting.restoreStatus',
+  'hosting.restoreHistory',
   'hosting.backupsList',
   'hosting.backupRestore',
   'hosting.backupDownload',
@@ -124,6 +140,10 @@ export class AdminService {
         return svc.createPackage(raw, context);
       case 'provider.package.update':
         return svc.updatePackage(raw, context);
+      case 'provider.package.list':
+        return svc.listPackages(raw, context);
+      case 'provider.package.sync':
+        return svc.syncPackages(raw, context);
       case 'hosting.provision':
         return svc.provisionAccount(raw, context);
       case 'hosting.inspect':
@@ -174,6 +194,34 @@ export class AdminService {
         return svc.ftpDelete(raw, context);
       case 'hosting.ftpPassword':
         return svc.ftpPassword(raw, context);
+      case 'hosting.ftpHomedir':
+        return svc.ftpHomedir(raw, context);
+      case 'hosting.ftpQuota':
+        return svc.ftpQuota(raw, context);
+      case 'hosting.domainList':
+        return svc.domainList(raw, context);
+      case 'hosting.domainAdd':
+        return svc.domainAdd(raw, context);
+      case 'hosting.domainRemove':
+        return svc.domainRemove(raw, context);
+      case 'hosting.domainDocumentRoot':
+        return svc.domainDocumentRoot(raw, context);
+      case 'hosting.emailPassword':
+        return svc.emailPassword(raw, context);
+      case 'hosting.emailQuota':
+        return svc.emailQuota(raw, context);
+      case 'hosting.databaseUserCreate':
+        return svc.databaseUserCreate(raw, context);
+      case 'hosting.databaseUserDelete':
+        return svc.databaseUserDelete(raw, context);
+      case 'hosting.databaseInfo':
+        return svc.databaseInfo(raw, context);
+      case 'hosting.sslVerify':
+        return svc.sslVerify(raw, context);
+      case 'hosting.restoreStatus':
+        return svc.restoreStatus(raw, context);
+      case 'hosting.restoreHistory':
+        return svc.restoreHistory(raw, context);
       case 'hosting.backupsList':
         return svc.listBackups(raw, context);
       case 'hosting.backupRestore':

@@ -1,3 +1,5 @@
+import { providerError } from './provider-errors.js';
+
 export type SsoTarget = 'panel' | 'webmail' | 'phpmyadmin';
 
 export interface ProviderCapabilities {
@@ -101,6 +103,109 @@ export interface JetBackupRecord {
   status: string;
   downloadSupported: boolean;
   contents: string[];
+}
+
+export interface HostingDomainInfo {
+  domain: string;
+  type: 'Primary' | 'Addon' | 'Subdomain' | 'Parked';
+  documentRoot: string | null;
+  subdomain?: string | null;
+  rootDomain?: string | null;
+  domainKey?: string | null;
+  raw?: Record<string, unknown>;
+}
+
+export interface MailboxDiskInfo {
+  email: string;
+  localPart: string;
+  domain: string;
+  quotaMb: number | null;
+  usedMb: number | null;
+  suspended: boolean;
+  raw?: Record<string, unknown>;
+}
+
+export interface FtpAccountInfo {
+  user: string;
+  homedir: string | null;
+  quotaMb: number | null;
+  usedMb: number | null;
+  suspended: boolean;
+  raw?: Record<string, unknown>;
+}
+
+export interface DatabaseInfo {
+  found: boolean;
+  database: Record<string, unknown> | null;
+  users: Record<string, unknown>[];
+}
+
+export interface RestoreStatusInfo {
+  jobId: string;
+  status: 'pending' | 'processing' | 'completed' | 'partially_completed' | 'failed' | 'aborted' | 'unknown';
+  progress: number | null;
+  raw?: Record<string, unknown>;
+}
+
+export interface ProviderPackage {
+  name: string;
+  diskMb: number | null;
+  bandwidthMb: number | null;
+  maxEmail: number | null;
+  maxDatabases: number | null;
+  maxFtp: number | null;
+}
+
+export interface PackageQuotaRequirement {
+  diskGb: number;
+  mailboxes: number;
+  databases: number;
+}
+
+export function verifyProviderPackageQuotas(
+  packages: ProviderPackage[],
+  packageName: string,
+  requirement: PackageQuotaRequirement,
+): ProviderPackage {
+  const wanted = packageName.trim();
+  const match = packages.find(
+    (pkg) => pkg.name.trim().toLowerCase() === wanted.toLowerCase(),
+  );
+  if (!match) {
+    throw providerError(
+      'VALIDATION',
+      `Provider package "${wanted}" was not found. Synchronize Virtanis packages with the provider before provisioning.`,
+      { details: { packageName: wanted, available: packages.map((pkg) => pkg.name) } },
+    );
+  }
+  const required = {
+    diskMb: Math.round(requirement.diskGb * 1024),
+    maxEmail: requirement.mailboxes,
+    maxDatabases: requirement.databases,
+  };
+  // WHM reports unlimited package limits as 0, null or "unlimited" (which the
+  // adapter normalizes to null). Only a finite, positive limit can be smaller
+  // than the Virtanis plan requirement.
+  const insufficient = (actual: number | null, expected: number) =>
+    actual !== null && actual > 0 && actual < expected;
+  const problems: string[] = [];
+  if (insufficient(match.diskMb, required.diskMb)) {
+    problems.push(`disk ${match.diskMb}MB < required ${required.diskMb}MB`);
+  }
+  if (insufficient(match.maxEmail, required.maxEmail)) {
+    problems.push(`mailboxes ${match.maxEmail} < required ${required.maxEmail}`);
+  }
+  if (insufficient(match.maxDatabases, required.maxDatabases)) {
+    problems.push(`databases ${match.maxDatabases} < required ${required.maxDatabases}`);
+  }
+  if (problems.length > 0) {
+    throw providerError(
+      'VALIDATION',
+      `Provider package "${match.name}" quotas are below the Virtanis plan: ${problems.join('; ')}.`,
+      { details: { packageName: match.name, required, actual: match } },
+    );
+  }
+  return match;
 }
 
 export interface NormalizedDnsRecordInput {

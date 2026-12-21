@@ -10,6 +10,7 @@ import { UsersRepository } from '../users/users.repository.js';
 import { DNS_PROVIDER, HOSTING_PANEL, VPS_HYPERVISOR } from '../lib/providers/providers.module.js';
 import { ProviderRuntimeService } from '../lib/providers/provider-runtime.service.js';
 import { ProviderOperationService } from '../lib/providers/provider-operation.service.js';
+import { verifyProviderPackageQuotas } from '../lib/providers/plus-provider.types.js';
 import type { IDnsProvider } from '../lib/providers/dns-provider.interface.js';
 import type { IHostingPanel, ProvisionedHostingResult } from '../lib/providers/hosting-panel.interface.js';
 import type { IVpsHypervisor, ProvisionedVpsResult } from '../lib/providers/vps-hypervisor.interface.js';
@@ -220,6 +221,28 @@ export class ProvisionService {
       const packageName =
         plusProvider.defaultPackage?.trim() || pkg.packageName;
       const providerKind = plusProvider.providerKind ?? 'plus_datacenter';
+      const packageList = await this.providerOperations.run(
+        {
+          providerId: plusProvider.id,
+          providerKind,
+          operation: 'whm.listpkgs',
+          internalServiceId,
+          providerAccountRef: username,
+          actorType: 'system',
+          actorId: 'provisioning',
+          requestSummary: { packageName, purpose: 'pre-provision-check' },
+        },
+        () => this.providerRuntime.listPackages(plusProvider.id),
+      );
+      const verifiedPackage = verifyProviderPackageQuotas(
+        packageList.value,
+        packageName,
+        {
+          diskGb: pkg.diskGb,
+          mailboxes: pkg.mailboxes,
+          databases: pkg.databases,
+        },
+      );
       const created = await this.providerOperations.run(
         {
           providerId: plusProvider.id,
@@ -229,14 +252,18 @@ export class ProvisionService {
           providerAccountRef: username,
           actorType: 'system',
           actorId: 'provisioning',
-          requestSummary: { domain: cleanDomain, username, packageName },
+          requestSummary: {
+            domain: cleanDomain,
+            username,
+            packageName: verifiedPackage.name,
+          },
         },
         () =>
           this.providerRuntime.createAccount(plusProvider.id, {
             username,
             domain: cleanDomain,
             email: input.email,
-            plan: packageName,
+            plan: verifiedPackage.name,
           }),
       );
       operationId = created.operationId;
@@ -250,7 +277,7 @@ export class ProvisionService {
         ipAddress: createdValue.ipAddress,
         controlPanelUrl: `https://${panelHost}:2083`,
         nameservers: ['ns1.virtanis.net', 'ns2.virtanis.net'],
-        packageName: createdValue.packageName || packageName,
+        packageName: createdValue.packageName || verifiedPackage.name,
       };
       try {
         await this.providerOperations.run(

@@ -102,6 +102,7 @@ describe('ProviderRuntimeService', () => {
     });
     expect(result.id).toBe('PRV-PLUS');
     const updateInput = whereResult.update.mock.calls[0][0];
+    expect(updateInput.endpoint).toBe('https://whm.example.com:2087');
     expect(updateInput.defaultServer).toBe('whm.example.com');
     expect(updateInput.defaultPackage).toBe('virtanis_v_start');
     expect(updateInput.apiStatus).toBeUndefined();
@@ -135,6 +136,31 @@ describe('ProviderRuntimeService', () => {
         hostname: 'https://user:pass@whm.example.com',
       }),
     ).rejects.toThrow(/embedded credentials/);
+  });
+
+  it('keeps an explicit WHM port and defaults a bare hostname to 2087', async () => {
+    const prisma = makePrisma();
+    const creds = makeCredentialService();
+    const runtime = new ProviderRuntimeService(prisma, creds);
+    const row = providerRow();
+    const whereResult = { first: vi.fn(), all: vi.fn(), update: vi.fn() };
+    (prisma.orm.HostingProvider.where as any).mockReturnValue(whereResult);
+    whereResult.first.mockResolvedValue(row);
+    whereResult.update.mockImplementation(async (input: any) => ({ ...row, ...input }));
+
+    await runtime.saveConfiguration({
+      providerId: 1,
+      hostname: 'whm.example.com:8443',
+      providerKind: 'plus_datacenter',
+    });
+    expect(whereResult.update.mock.calls[0][0].endpoint).toBe('https://whm.example.com:8443');
+
+    await runtime.saveConfiguration({
+      providerId: 1,
+      hostname: 'whm.example.com',
+      providerKind: 'plus_datacenter',
+    });
+    expect(whereResult.update.mock.calls[1][0].endpoint).toBe('https://whm.example.com:2087');
   });
 
   it('exposes provider credential fetches only through the credential service', async () => {

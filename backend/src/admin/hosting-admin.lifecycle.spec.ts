@@ -119,6 +119,14 @@ function makeRuntime() {
     changePassword: vi.fn(async () => {}),
     listMailboxes: vi.fn(async () => []),
     listForwarders: vi.fn(async () => []),
+    listPackages: vi.fn(async () => [
+      { name: 'virtanis_v_student', diskMb: 1024, bandwidthMb: null, maxEmail: 5, maxDatabases: 2, maxFtp: null },
+      { name: 'virtanis_v_start', diskMb: 5120, bandwidthMb: null, maxEmail: 10, maxDatabases: 5, maxFtp: null },
+      { name: 'virtanis_v_business', diskMb: 15360, bandwidthMb: null, maxEmail: 25, maxDatabases: 10, maxFtp: null },
+      { name: 'virtanis_v_pro', diskMb: 30720, bandwidthMb: null, maxEmail: 50, maxDatabases: 20, maxFtp: null },
+    ]),
+    createPackage: vi.fn(async () => {}),
+    updatePackage: vi.fn(async () => {}),
     getAdapter: vi.fn(async () => ({
       listDatabasesAndUsers: vi.fn(async () => ({ databases: [], users: [] })),
     })),

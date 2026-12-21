@@ -101,6 +101,8 @@ type AdminActionPayload =
     }
   | { action: 'provider.test'; providerId: string }
   | { action: 'provider.discover'; providerId: string }
+  | { action: 'provider.package.list'; providerId: string }
+  | { action: 'provider.package.sync'; providerId: string }
   | {
       action: 'provider.verifyJetBackup';
       providerId: string;
@@ -147,9 +149,37 @@ type AdminActionPayload =
   | { action: 'hosting.terminate'; serviceId: string; confirm: string }
   | { action: 'hosting.changePackage'; serviceId: string; packageName: string }
   | { action: 'hosting.changePassword'; serviceId: string; password: string }
+  | {
+      action: 'hosting.domainList';
+      serviceId: string;
+    }
+  | {
+      action: 'hosting.domainAdd';
+      serviceId: string;
+      domain: string;
+      documentRoot?: string;
+      kind: 'Addon' | 'Subdomain';
+    }
+  | {
+      action: 'hosting.domainRemove';
+      serviceId: string;
+      domain: string;
+      kind: 'Addon' | 'Subdomain';
+    }
+  | {
+      action: 'hosting.domainDocumentRoot';
+      serviceId: string;
+      domain: string;
+      documentRoot: string;
+    }
   | { action: 'hosting.syncUsage'; serviceId: string }
   | { action: 'hosting.sslInspect'; serviceId: string; domain?: string }
   | { action: 'hosting.sslEnable'; serviceId: string; domain?: string }
+  | {
+      action: 'hosting.sslVerify';
+      serviceId: string;
+      domain?: string;
+    }
   | {
       action: 'hosting.dnsList';
       serviceId?: string;
@@ -195,6 +225,18 @@ type AdminActionPayload =
       password?: string;
     }
   | { action: 'hosting.emailDelete'; serviceId: string; email: string }
+  | {
+      action: 'hosting.emailPassword';
+      serviceId: string;
+      email: string;
+      password: string;
+    }
+  | {
+      action: 'hosting.emailQuota';
+      serviceId: string;
+      email: string;
+      quotaMb: number;
+    }
   | { action: 'hosting.databaseList'; serviceId: string }
   | {
       action: 'hosting.databaseCreate';
@@ -211,6 +253,24 @@ type AdminActionPayload =
       dbName: string;
       privileges: string;
     }
+  | {
+      action: 'hosting.databaseUserCreate';
+      serviceId: string;
+      dbUser: string;
+      dbName: string;
+      password: string;
+    }
+  | {
+      action: 'hosting.databaseUserDelete';
+      serviceId: string;
+      dbUser: string;
+      dbName?: string;
+    }
+  | {
+      action: 'hosting.databaseInfo';
+      serviceId: string;
+      dbName: string;
+    }
   | { action: 'hosting.ftpList'; serviceId: string }
   | {
       action: 'hosting.ftpCreate';
@@ -222,6 +282,18 @@ type AdminActionPayload =
     }
   | { action: 'hosting.ftpDelete'; serviceId: string; ftpUser: string }
   | { action: 'hosting.ftpPassword'; serviceId: string; ftpUser: string; password: string }
+  | {
+      action: 'hosting.ftpHomedir';
+      serviceId: string;
+      ftpUser: string;
+      homedir: string;
+    }
+  | {
+      action: 'hosting.ftpQuota';
+      serviceId: string;
+      ftpUser: string;
+      quotaMb: number;
+    }
   | { action: 'hosting.backupsList'; serviceId: string }
   | {
       action: 'hosting.backupRestore';
@@ -231,6 +303,12 @@ type AdminActionPayload =
       databaseName?: string;
     }
   | { action: 'hosting.backupDownload'; serviceId: string; backupId: string }
+  | {
+      action: 'hosting.restoreStatus';
+      serviceId: string;
+      jobId: string;
+    }
+  | { action: 'hosting.restoreHistory'; serviceId: string }
   | { action: 'hosting.reconcile' }
   | { action: 'server.toggleMaintenance'; serverId: string }
   | { action: 'job.retry'; jobId: string }

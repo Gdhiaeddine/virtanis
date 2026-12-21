@@ -3,11 +3,14 @@ import { Injectable } from '@nestjs/common';
 import { Temporal } from 'temporal-polyfill';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { hashPassword } from '../auth/session.js';
-import { mapPlanToPanelPackage } from '../lib/hosting-plans.js';
+import { mapPlanToPanelPackage, HOSTING_PLANS } from '../lib/hosting-plans.js';
 import { ProviderRuntimeService } from '../lib/providers/provider-runtime.service.js';
 import { ProviderOperationService } from '../lib/providers/provider-operation.service.js';
-import { providerError, isProviderError } from '../lib/providers/provider-errors.js';
-import type { NormalizedDnsRecordInput } from '../lib/providers/plus-provider.types.js';
+import { providerError, isProviderError, normalizeProviderError } from '../lib/providers/provider-errors.js';
+import {
+  verifyProviderPackageQuotas,
+  type NormalizedDnsRecordInput,
+} from '../lib/providers/plus-provider.types.js';
 
 export interface AdminHostingActionContext {
   staffId: number;
@@ -290,6 +293,110 @@ export class HostingAdminService {
     };
   }
 
+  async listPackages(body: Record<string, unknown>, context: AdminHostingActionContext) {
+    const providerId = await this.resolveProviderId(body.providerId as string);
+    const row = await this.runtime.getProviderRow(providerId);
+    const result = await this.operations.run(
+      {
+        providerId,
+        providerKind: row.providerKind ?? 'plus_datacenter',
+        operation: 'whm.listpkgs',
+        requestSummary: {},
+        ...this.ctx(context),
+      },
+      () => this.runtime.listPackages(providerId),
+    );
+    return {
+      message: `Loaded ${result.value.length} provider package(s) from ${row.name}.`,
+      data: { packages: result.value, operationId: result.operationId },
+    };
+  }
+
+  /**
+   * Synchronizes Virtanis hosting plans to WHM packages: creates missing
+   * packages and edits packages whose quota limits differ from the plan.
+   */
+  async syncPackages(body: Record<string, unknown>, context: AdminHostingActionContext) {
+    const providerId = await this.resolveProviderId(body.providerId as string);
+    const row = await this.runtime.getProviderRow(providerId);
+    const providerKind = row.providerKind ?? 'plus_datacenter';
+    const listed = await this.operations.run(
+      {
+        providerId,
+        providerKind,
+        operation: 'whm.listpkgs',
+        requestSummary: { purpose: 'package-sync' },
+        ...this.ctx(context),
+      },
+      () => this.runtime.listPackages(providerId),
+    );
+    const existing = listed.value;
+    const desired = HOSTING_PLANS.map((plan) => {
+      const mapped = mapPlanToPanelPackage(plan.id);
+      return {
+        name: mapped.packageName,
+        diskMb: mapped.diskGb * 1024,
+        maxEmail: mapped.mailboxes,
+        maxDatabases: mapped.databases,
+      };
+    });
+    const created: string[] = [];
+    const updated: string[] = [];
+    const unchanged: string[] = [];
+    for (const pkg of desired) {
+      const current = existing.find(
+        (entry) => entry.name.trim().toLowerCase() === pkg.name.toLowerCase(),
+      );
+      if (!current) {
+        await this.operations.run(
+          {
+            providerId,
+            providerKind,
+            operation: 'whm.addpkg',
+            requestSummary: pkg,
+            ...this.ctx(context),
+          },
+          () => this.runtime.createPackage(providerId, pkg),
+        );
+        created.push(pkg.name);
+        continue;
+      }
+      const differs =
+        current.diskMb !== pkg.diskMb ||
+        current.maxEmail !== pkg.maxEmail ||
+        current.maxDatabases !== pkg.maxDatabases;
+      if (!differs) {
+        unchanged.push(pkg.name);
+        continue;
+      }
+      await this.operations.run(
+        {
+          providerId,
+          providerKind,
+          operation: 'whm.editpkg',
+          requestSummary: pkg,
+          ...this.ctx(context),
+        },
+        () => this.runtime.updatePackage(providerId, pkg),
+      );
+      updated.push(pkg.name);
+    }
+    await this.prisma.orm.HostingProvider.where({ id: providerId }).update({
+      lastSync: new Date().toISOString(),
+      updatedAt: new Date(),
+    });
+    return {
+      message: `Package sync complete: ${created.length} created, ${updated.length} updated, ${unchanged.length} unchanged.`,
+      data: {
+        created,
+        updated,
+        unchanged,
+        packages: desired,
+        operationId: listed.operationId,
+      },
+    };
+  }
+
   async createPackage(body: Record<string, unknown>, context: AdminHostingActionContext) {
     const providerId = await this.resolveProviderId(body.providerId as string);
     const name = String(body.name ?? '').trim();
@@ -354,9 +461,9 @@ export class HostingAdminService {
       throw providerError('VALIDATION', 'A valid contact email is required.');
     }
     const planId = String(body.planId ?? 'v-start');
+    const planMapping = mapPlanToPanelPackage(planId);
     const packageName =
-      String(body.packageName ?? '').trim() ||
-      mapPlanToPanelPackage(planId).packageName;
+      String(body.packageName ?? '').trim() || planMapping.packageName;
 
     let providerId: number;
     if (body.providerId !== undefined && body.providerId !== null && body.providerId !== '') {
@@ -447,6 +554,31 @@ export class HostingAdminService {
       throw providerError('VALIDATION', 'Hosting username is invalid.');
     }
     const internalServiceId = subscription.uuid;
+
+    // Verify that the target WHM package exists and its quotas cover the
+    // Virtanis plan before creating any provider account.
+    const packageList = await this.operations.run(
+      {
+        providerId,
+        providerKind: row.providerKind ?? 'plus_datacenter',
+        operation: 'whm.listpkgs',
+        internalServiceId,
+        providerAccountRef: username,
+        requestSummary: { packageName, purpose: 'pre-provision-check' },
+        ...this.ctx(context),
+      },
+      () => this.runtime.listPackages(providerId),
+    );
+    const verifiedPackage = verifyProviderPackageQuotas(
+      packageList.value,
+      packageName,
+      {
+        diskGb: planMapping.diskGb,
+        mailboxes: planMapping.mailboxes,
+        databases: planMapping.databases,
+      },
+    );
+
     const created = await this.operations.run(
       {
         providerId,
@@ -454,7 +586,7 @@ export class HostingAdminService {
         operation: 'whm.createacct',
         internalServiceId,
         providerAccountRef: username,
-        requestSummary: { domain, username, packageName },
+        requestSummary: { domain, username, packageName: verifiedPackage.name },
         ...this.ctx(context),
       },
       () =>
@@ -462,7 +594,7 @@ export class HostingAdminService {
           username,
           domain,
           email,
-          plan: packageName,
+          plan: verifiedPackage.name,
           password: typeof body.password === 'string' ? body.password : undefined,
         }),
     );
@@ -472,7 +604,7 @@ export class HostingAdminService {
     const config = {
       provider: 'plus_datacenter',
       username: accountUsername,
-      packageName: result.packageName || packageName,
+      packageName: result.packageName || verifiedPackage.name,
       serverName: result.serverName || row.defaultServer || '',
       ipAddress: result.ipAddress,
       controlPanelUrl: `${new URL(row.endpoint).hostname}:2083`,
@@ -536,7 +668,7 @@ export class HostingAdminService {
         serviceEvent: {
           eventType: 'PROVISIONING_COMPLETED',
           title: 'Hosting account provisioned',
-          description: `Account ${accountUsername} created for ${domain} (${packageName})`,
+          description: `Account ${accountUsername} created for ${domain} (${verifiedPackage.name})`,
           source: 'Admin',
           userId: subscription.userId,
         },
@@ -555,7 +687,7 @@ export class HostingAdminService {
         providerId,
         username: accountUsername,
         domain,
-        packageName: result.packageName || packageName,
+        packageName: result.packageName || verifiedPackage.name,
         ipAddress: result.ipAddress,
         serverName: result.serverName,
         operationId: created.operationId,
@@ -1369,6 +1501,520 @@ export class HostingAdminService {
       () => this.runtime.setFtpPassword(resolved.providerId, resolved.accountRef, ftpUser, password),
     );
     return { message: `Password updated for ${ftpUser}.`, data: { operationId: result.operationId } };
+  }
+
+  // ---------------------------------------------------------- domains ----
+
+  async domainList(body: Record<string, unknown>, context: AdminHostingActionContext) {
+    const resolved = await this.resolveService(String(body.serviceId ?? ''));
+    const row = await this.runtime.getProviderRow(resolved.providerId);
+    const internalServiceId = resolved.service.internalServiceId ?? resolved.service.id;
+    const result = await this.operations.run(
+      {
+        providerId: resolved.providerId,
+        providerKind: row.providerKind ?? 'plus_datacenter',
+        operation: 'uapi.domains.list_domains',
+        internalServiceId,
+        providerAccountRef: resolved.accountRef,
+        requestSummary: { username: resolved.accountRef },
+        ...this.ctx(context),
+      },
+      () => this.runtime.getDomains(resolved.providerId, resolved.accountRef),
+    );
+    return {
+      message: `Domains loaded for ${resolved.accountRef}.`,
+      data: {
+        internalServiceId,
+        domains: result.value,
+        providerKind: row.providerKind,
+        operationId: result.operationId,
+      },
+    };
+  }
+
+  async domainAdd(body: Record<string, unknown>, context: AdminHostingActionContext) {
+    const resolved = await this.resolveService(String(body.serviceId ?? ''));
+    const domain = String(body.domain ?? '').trim().toLowerCase();
+    if (!domain || !domain.includes('.')) {
+      throw providerError('VALIDATION', 'A valid domain is required.');
+    }
+    const kind = String(body.kind ?? 'Subdomain');
+    const documentRoot =
+      typeof body.documentRoot === 'string' ? body.documentRoot.trim() : undefined;
+    const row = await this.runtime.getProviderRow(resolved.providerId);
+    const internalServiceId = resolved.service.internalServiceId ?? resolved.service.id;
+    const isAddon = kind === 'Addon';
+    const result = await this.operations.run(
+      {
+        providerId: resolved.providerId,
+        providerKind: row.providerKind ?? 'plus_datacenter',
+        operation: isAddon ? 'uapi.addonDomain.addaddondomain' : 'uapi.subDomain.addsubdomain',
+        internalServiceId,
+        providerAccountRef: resolved.accountRef,
+        requestSummary: {
+          username: resolved.accountRef,
+          domain,
+          kind,
+          documentRoot,
+        },
+        serviceEvent: {
+          eventType: 'CONFIGURATION_CHANGED',
+          title: `${kind} domain added`,
+          description: `${kind} domain ${domain} added to ${resolved.accountRef}`,
+          source: 'Admin',
+          userId: resolved.subscription?.userId ?? null,
+        },
+        ...this.ctx(context),
+      },
+      async () => {
+        if (isAddon) {
+          await this.runtime.addAddonDomain(resolved.providerId, {
+            username: resolved.accountRef,
+            domain,
+            documentRoot,
+          });
+        } else {
+          await this.runtime.addSubdomain(resolved.providerId, {
+            username: resolved.accountRef,
+            domain,
+            documentRoot,
+          });
+        }
+      },
+    );
+    return {
+      message: `${kind} domain ${domain} added for ${resolved.accountRef}.`,
+      data: {
+        internalServiceId,
+        domain,
+        kind,
+        documentRoot,
+        operationId: result.operationId,
+      },
+    };
+  }
+
+  async domainRemove(body: Record<string, unknown>, context: AdminHostingActionContext) {
+    const resolved = await this.resolveService(String(body.serviceId ?? ''));
+    const domain = String(body.domain ?? '').trim().toLowerCase();
+    if (!domain) throw providerError('VALIDATION', 'Domain is required.');
+    const kind = String(body.kind ?? 'Subdomain');
+    const row = await this.runtime.getProviderRow(resolved.providerId);
+    const internalServiceId = resolved.service.internalServiceId ?? resolved.service.id;
+    const isAddon = kind === 'Addon';
+    const result = await this.operations.run(
+      {
+        providerId: resolved.providerId,
+        providerKind: row.providerKind ?? 'plus_datacenter',
+        operation: isAddon ? 'uapi.addonDomain.deladdondomain' : 'uapi.subDomain.delsubdomain',
+        internalServiceId,
+        providerAccountRef: resolved.accountRef,
+        requestSummary: { username: resolved.accountRef, domain, kind },
+        serviceEvent: {
+          eventType: 'CONFIGURATION_CHANGED',
+          title: `${kind} domain removed`,
+          description: `${kind} domain ${domain} removed from ${resolved.accountRef}`,
+          source: 'Admin',
+          userId: resolved.subscription?.userId ?? null,
+        },
+        ...this.ctx(context),
+      },
+      async () => {
+        if (isAddon) {
+          await this.runtime.removeAddonDomain(resolved.providerId, {
+            username: resolved.accountRef,
+            domain,
+          });
+        } else {
+          await this.runtime.removeSubdomain(resolved.providerId, {
+            username: resolved.accountRef,
+            domain,
+          });
+        }
+      },
+    );
+    return {
+      message: `${kind} domain ${domain} removed for ${resolved.accountRef}.`,
+      data: { internalServiceId, domain, kind, operationId: result.operationId },
+    };
+  }
+
+  async domainDocumentRoot(
+    body: Record<string, unknown>,
+    context: AdminHostingActionContext,
+  ) {
+    const resolved = await this.resolveService(String(body.serviceId ?? ''));
+    const domain = String(body.domain ?? '').trim().toLowerCase();
+    const documentRoot = String(body.documentRoot ?? '').trim();
+    if (!domain) throw providerError('VALIDATION', 'Domain is required.');
+    if (!documentRoot) throw providerError('VALIDATION', 'documentRoot is required.');
+    const row = await this.runtime.getProviderRow(resolved.providerId);
+    const internalServiceId = resolved.service.internalServiceId ?? resolved.service.id;
+    const result = await this.operations.run(
+      {
+        providerId: resolved.providerId,
+        providerKind: row.providerKind ?? 'plus_datacenter',
+        operation: 'uapi.subDomain.changedocroot',
+        internalServiceId,
+        providerAccountRef: resolved.accountRef,
+        requestSummary: { username: resolved.accountRef, domain, documentRoot },
+        serviceEvent: {
+          eventType: 'CONFIGURATION_CHANGED',
+          title: 'Subdomain document root changed',
+          description: `Document root for ${domain} changed to ${documentRoot}`,
+          source: 'Admin',
+          userId: resolved.subscription?.userId ?? null,
+        },
+        ...this.ctx(context),
+      },
+      () =>
+        this.runtime.changeSubdomainDocumentRoot(resolved.providerId, {
+          username: resolved.accountRef,
+          domain,
+          documentRoot,
+        }),
+    );
+    return {
+      message: `Document root for ${domain} updated.`,
+      data: { internalServiceId, domain, documentRoot, operationId: result.operationId },
+    };
+  }
+
+  // ----------------------------------------------------------- email ----
+
+  async emailPassword(body: Record<string, unknown>, context: AdminHostingActionContext) {
+    const resolved = await this.resolveService(String(body.serviceId ?? ''));
+    const email = String(body.email ?? '').trim().toLowerCase();
+    if (!email.includes('@')) throw providerError('VALIDATION', 'Mailbox address is required.');
+    const password = String(body.password ?? '');
+    if (password.length < 8) {
+      throw providerError('VALIDATION', 'Password must be at least 8 characters.');
+    }
+    const row = await this.runtime.getProviderRow(resolved.providerId);
+    const internalServiceId = resolved.service.internalServiceId ?? resolved.service.id;
+    const result = await this.operations.run(
+      {
+        providerId: resolved.providerId,
+        providerKind: row.providerKind ?? 'plus_datacenter',
+        operation: 'uapi.email.passwd_pop',
+        internalServiceId,
+        providerAccountRef: resolved.accountRef,
+        requestSummary: { username: resolved.accountRef, email },
+        ...this.ctx(context),
+      },
+      () =>
+        this.runtime.setMailboxPassword(resolved.providerId, resolved.accountRef, email, password),
+    );
+    return {
+      message: `Password updated for ${email}.`,
+      data: { internalServiceId, email, operationId: result.operationId },
+    };
+  }
+
+  async emailQuota(body: Record<string, unknown>, context: AdminHostingActionContext) {
+    const resolved = await this.resolveService(String(body.serviceId ?? ''));
+    const email = String(body.email ?? '').trim().toLowerCase();
+    if (!email.includes('@')) throw providerError('VALIDATION', 'Mailbox address is required.');
+    const quotaMb = parseOptionalNumber(body.quotaMb);
+    if (quotaMb === undefined) {
+      throw providerError('VALIDATION', 'quotaMb is required.');
+    }
+    const row = await this.runtime.getProviderRow(resolved.providerId);
+    const internalServiceId = resolved.service.internalServiceId ?? resolved.service.id;
+    const result = await this.operations.run(
+      {
+        providerId: resolved.providerId,
+        providerKind: row.providerKind ?? 'plus_datacenter',
+        operation: 'uapi.email.edit_pop_quota',
+        internalServiceId,
+        providerAccountRef: resolved.accountRef,
+        requestSummary: { username: resolved.accountRef, email, quotaMb },
+        ...this.ctx(context),
+      },
+      () =>
+        this.runtime.editMailboxQuota(resolved.providerId, {
+          username: resolved.accountRef,
+          email,
+          quotaMb,
+        }),
+    );
+    return {
+      message: `Quota updated for ${email}.`,
+      data: { internalServiceId, email, quotaMb, operationId: result.operationId },
+    };
+  }
+
+  // ---------------------------------------------------------- database ----
+
+  async databaseUserCreate(
+    body: Record<string, unknown>,
+    context: AdminHostingActionContext,
+  ) {
+    const resolved = await this.resolveService(String(body.serviceId ?? ''));
+    const dbUser = String(body.dbUser ?? '').trim().toLowerCase();
+    if (!dbUser) throw providerError('VALIDATION', 'dbUser is required.');
+    const password = String(body.password ?? '');
+    if (password.length < 8) {
+      throw providerError('VALIDATION', 'Password must be at least 8 characters.');
+    }
+    const dbName = typeof body.dbName === 'string' ? body.dbName.trim() : undefined;
+    const row = await this.runtime.getProviderRow(resolved.providerId);
+    const internalServiceId = resolved.service.internalServiceId ?? resolved.service.id;
+    const result = await this.operations.run(
+      {
+        providerId: resolved.providerId,
+        providerKind: row.providerKind ?? 'plus_datacenter',
+        operation: 'uapi.mysql.create_user',
+        internalServiceId,
+        providerAccountRef: resolved.accountRef,
+        requestSummary: { username: resolved.accountRef, dbUser, dbName },
+        ...this.ctx(context),
+      },
+      () =>
+        this.runtime.createDatabaseUser(resolved.providerId, {
+          username: resolved.accountRef,
+          dbUser,
+          password,
+        }),
+    );
+    return {
+      message: `Database user ${dbUser} created.`,
+      data: { internalServiceId, dbUser, dbName, operationId: result.operationId },
+    };
+  }
+
+  async databaseUserDelete(
+    body: Record<string, unknown>,
+    context: AdminHostingActionContext,
+  ) {
+    const resolved = await this.resolveService(String(body.serviceId ?? ''));
+    const dbUser = String(body.dbUser ?? '').trim().toLowerCase();
+    if (!dbUser) throw providerError('VALIDATION', 'dbUser is required.');
+    const row = await this.runtime.getProviderRow(resolved.providerId);
+    const internalServiceId = resolved.service.internalServiceId ?? resolved.service.id;
+    const result = await this.operations.run(
+      {
+        providerId: resolved.providerId,
+        providerKind: row.providerKind ?? 'plus_datacenter',
+        operation: 'uapi.mysql.delete_user',
+        internalServiceId,
+        providerAccountRef: resolved.accountRef,
+        requestSummary: { username: resolved.accountRef, dbUser },
+        ...this.ctx(context),
+      },
+      () =>
+        this.runtime.deleteDatabaseUser(resolved.providerId, {
+          username: resolved.accountRef,
+          dbUser,
+        }),
+    );
+    return {
+      message: `Database user ${dbUser} deleted.`,
+      data: { internalServiceId, dbUser, operationId: result.operationId },
+    };
+  }
+
+  async databaseInfo(body: Record<string, unknown>, context: AdminHostingActionContext) {
+    const resolved = await this.resolveService(String(body.serviceId ?? ''));
+    const dbName = String(body.dbName ?? '').trim();
+    if (!dbName) throw providerError('VALIDATION', 'dbName is required.');
+    const row = await this.runtime.getProviderRow(resolved.providerId);
+    const internalServiceId = resolved.service.internalServiceId ?? resolved.service.id;
+    const result = await this.operations.run(
+      {
+        providerId: resolved.providerId,
+        providerKind: row.providerKind ?? 'plus_datacenter',
+        operation: 'uapi.mysql.get_database_info',
+        internalServiceId,
+        providerAccountRef: resolved.accountRef,
+        requestSummary: { username: resolved.accountRef, dbName },
+        ...this.ctx(context),
+      },
+      () =>
+        this.runtime.getDatabaseInfo(resolved.providerId, {
+          username: resolved.accountRef,
+          dbName,
+        }),
+    );
+    return {
+      message: `Database info loaded for ${dbName}.`,
+      data: {
+        internalServiceId,
+        dbName,
+        found: result.value.found,
+        database: result.value.database,
+        users: result.value.users,
+        operationId: result.operationId,
+      },
+    };
+  }
+
+  // --------------------------------------------------------------- ftp ----
+
+  async ftpHomedir(body: Record<string, unknown>, context: AdminHostingActionContext) {
+    const resolved = await this.resolveService(String(body.serviceId ?? ''));
+    const ftpUser = String(body.ftpUser ?? '').trim().toLowerCase();
+    const homedir = String(body.homedir ?? '').trim();
+    if (!ftpUser) throw providerError('VALIDATION', 'ftpUser is required.');
+    if (!homedir) throw providerError('VALIDATION', 'homedir is required.');
+    const row = await this.runtime.getProviderRow(resolved.providerId);
+    const internalServiceId = resolved.service.internalServiceId ?? resolved.service.id;
+    const result = await this.operations.run(
+      {
+        providerId: resolved.providerId,
+        providerKind: row.providerKind ?? 'plus_datacenter',
+        operation: 'uapi.ftp.set_homedir',
+        internalServiceId,
+        providerAccountRef: resolved.accountRef,
+        requestSummary: { username: resolved.accountRef, ftpUser, homedir },
+        ...this.ctx(context),
+      },
+      () =>
+        this.runtime.setFtpHomedir(resolved.providerId, {
+          username: resolved.accountRef,
+          ftpUser,
+          homedir,
+        }),
+    );
+    return {
+      message: `Home directory updated for ${ftpUser}.`,
+      data: { internalServiceId, ftpUser, homedir, operationId: result.operationId },
+    };
+  }
+
+  async ftpQuota(body: Record<string, unknown>, context: AdminHostingActionContext) {
+    const resolved = await this.resolveService(String(body.serviceId ?? ''));
+    const ftpUser = String(body.ftpUser ?? '').trim().toLowerCase();
+    const quotaMb = parseOptionalNumber(body.quotaMb);
+    if (!ftpUser) throw providerError('VALIDATION', 'ftpUser is required.');
+    if (quotaMb === undefined) {
+      throw providerError('VALIDATION', 'quotaMb is required.');
+    }
+    const row = await this.runtime.getProviderRow(resolved.providerId);
+    const internalServiceId = resolved.service.internalServiceId ?? resolved.service.id;
+    const result = await this.operations.run(
+      {
+        providerId: resolved.providerId,
+        providerKind: row.providerKind ?? 'plus_datacenter',
+        operation: 'uapi.ftp.set_quota',
+        internalServiceId,
+        providerAccountRef: resolved.accountRef,
+        requestSummary: { username: resolved.accountRef, ftpUser, quotaMb },
+        ...this.ctx(context),
+      },
+      () =>
+        this.runtime.setFtpQuota(resolved.providerId, {
+          username: resolved.accountRef,
+          ftpUser,
+          quotaMb,
+        }),
+    );
+    return {
+      message: `Quota updated for ${ftpUser}.`,
+      data: { internalServiceId, ftpUser, quotaMb, operationId: result.operationId },
+    };
+  }
+
+  // ---------------------------------------------------------------- ssl ----
+
+  async sslVerify(body: Record<string, unknown>, context: AdminHostingActionContext) {
+    const resolved = await this.resolveService(String(body.serviceId ?? ''));
+    const row = await this.runtime.getProviderRow(resolved.providerId);
+    const internalServiceId = resolved.service.internalServiceId ?? resolved.service.id;
+    const domain = String(body.domain ?? resolved.domain);
+    const ssl = await this.operations.run(
+      {
+        providerId: resolved.providerId,
+        providerKind: row.providerKind ?? 'plus_datacenter',
+        operation: 'uapi.ssl.status',
+        internalServiceId,
+        providerAccountRef: resolved.accountRef,
+        requestSummary: { username: resolved.accountRef, domain },
+        ...this.ctx(context),
+      },
+      () => this.runtime.getSslInfo(resolved.providerId, resolved.accountRef, domain),
+    );
+    let autoSsl: boolean | null = null;
+    let autoSslError: string | null = null;
+    try {
+      autoSsl = await this.runtime.getAutoSslEnabled(resolved.providerId, {
+        username: resolved.accountRef,
+        domain,
+      });
+    } catch (error) {
+      autoSslError = normalizeProviderError(error).message;
+    }
+    return {
+      message: `SSL status retrieved for ${domain}: ${ssl.value.status}.`,
+      data: {
+        internalServiceId,
+        ssl: { ...ssl.value, autoSslEnabled: autoSsl ?? ssl.value.autoSslEnabled },
+        autoSslError,
+        operationId: ssl.operationId,
+      },
+    };
+  }
+
+  // ----------------------------------------------------------- JetBackup ----
+
+  async restoreStatus(body: Record<string, unknown>, context: AdminHostingActionContext) {
+    const resolved = await this.resolveService(String(body.serviceId ?? ''));
+    const jobId = String(body.jobId ?? '').trim();
+    if (!jobId) throw providerError('VALIDATION', 'jobId is required.');
+    const row = await this.runtime.getProviderRow(resolved.providerId);
+    const internalServiceId = resolved.service.internalServiceId ?? resolved.service.id;
+    const result = await this.operations.run(
+      {
+        providerId: resolved.providerId,
+        providerKind: row.providerKind ?? 'plus_datacenter',
+        operation: 'jetbackup.getQueueItem',
+        internalServiceId,
+        providerAccountRef: resolved.accountRef,
+        requestSummary: { account: resolved.accountRef, jobId },
+        ...this.ctx(context),
+      },
+      () =>
+        this.runtime.getRestoreStatus(resolved.providerId, {
+          accountRef: resolved.accountRef,
+          jobId,
+        }),
+    );
+    return {
+      message: `Restore job ${jobId} is ${result.value.status}.`,
+      data: {
+        internalServiceId,
+        jobId,
+        status: result.value.status,
+        progress: result.value.progress,
+        operationId: result.operationId,
+      },
+    };
+  }
+
+  async restoreHistory(body: Record<string, unknown>, context: AdminHostingActionContext) {
+    const resolved = await this.resolveService(String(body.serviceId ?? ''));
+    const row = await this.runtime.getProviderRow(resolved.providerId);
+    const internalServiceId = resolved.service.internalServiceId ?? resolved.service.id;
+    const result = await this.operations.run(
+      {
+        providerId: resolved.providerId,
+        providerKind: row.providerKind ?? 'plus_datacenter',
+        operation: 'jetbackup.listQueueItems',
+        internalServiceId,
+        providerAccountRef: resolved.accountRef,
+        requestSummary: { account: resolved.accountRef },
+        ...this.ctx(context),
+      },
+      () => this.runtime.listRestoreHistory(resolved.providerId, resolved.accountRef),
+    );
+    return {
+      message: `Restore history loaded for ${resolved.accountRef}.`,
+      data: {
+        internalServiceId,
+        history: result.value,
+        operationId: result.operationId,
+      },
+    };
   }
 
   async listBackups(body: Record<string, unknown>, context: AdminHostingActionContext) {

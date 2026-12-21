@@ -1,8 +1,14 @@
-import { providerError } from './provider-errors.js';
+import { classifyProviderReason, providerError } from './provider-errors.js';
 import { WhmHttpClient, type WhmCallResult } from './whm-client.js';
 import type {
+  DatabaseInfo,
+  FtpAccountInfo,
+  HostingDomainInfo,
   JetBackupRecord,
+  MailboxDiskInfo,
   NormalizedDnsRecordInput,
+  ProviderPackage,
+  RestoreStatusInfo,
   SslCertificateInfo,
   SsoTarget,
   UsageMetric,
@@ -63,9 +69,10 @@ function ensureNestedSuccess(data: unknown): void {
       obj.result === true ||
       String(obj.result).toLowerCase() === 'success';
     if (!ok) {
-      const reason =
-        obj.reason ?? obj.statusmsg ?? obj.message ?? 'Provider rejected the request.';
-      throw providerError('VALIDATION', String(reason));
+      const reason = String(
+        obj.reason ?? obj.statusmsg ?? obj.message ?? 'Provider rejected the request.',
+      );
+      throw providerError(classifyProviderReason(reason), reason);
     }
   }
 }
@@ -120,6 +127,29 @@ function unwrapUapi<T = unknown>(data: unknown): T {
   return current as T;
 }
 
+/**
+ * WHM API 1 reports account disk usage and limits in megabytes by default.
+ * Some deployments include an explicit unit suffix (for example "512M" or
+ * "2G"), so parse both forms and normalize to gigabytes.
+ */
+function diskToGb(value: unknown): number | null {
+  if (value === undefined || value === null) return null;
+  const text = String(value).trim().toLowerCase();
+  if (!text || text === 'unlimited' || text === 'none') return null;
+  const match = /^(-?\d+(?:\.\d+)?)\s*([kmgt]?)(i?b)?$/.exec(text);
+  if (!match) return null;
+  const amount = Number(match[1]);
+  if (!Number.isFinite(amount)) return null;
+  const unit = match[2] || 'm';
+  const multiplier: Record<string, number> = {
+    k: 1 / (1024 * 1024),
+    m: 1 / 1024,
+    g: 1,
+    t: 1024,
+  };
+  return (amount * (multiplier[unit] ?? 1 / 1024));
+}
+
 function normalizeAccount(raw: Record<string, unknown>): WhmAccount {
   const username = str(raw.user ?? raw.username ?? raw.account);
   const domain = str(raw.domain ?? raw.domain_name ?? raw.maindomain);
@@ -131,8 +161,6 @@ function normalizeAccount(raw: Record<string, unknown>): WhmAccount {
       : rawStatus.includes('pending')
         ? 'Pending'
         : 'Active';
-  const diskUsed = num(raw.diskused ?? raw.disk_used ?? raw.disk_usage);
-  const diskLimit = num(raw.disklimit ?? raw.disk_limit ?? raw.quota);
   return {
     username,
     domain,
@@ -143,8 +171,8 @@ function normalizeAccount(raw: Record<string, unknown>): WhmAccount {
     suspended,
     ipAddress: str(raw.ip ?? raw.sharedipv4 ?? raw.ipv4 ?? raw.ipv0),
     serverName: str(raw.server ?? raw.serverName ?? raw.host),
-    diskUsedGb: diskUsed === null ? null : diskUsed / (raw.diskused !== undefined ? 1024 * 1024 : 1),
-    diskLimitGb: diskLimit === null ? null : diskLimit / (raw.disklimit !== undefined ? 1024 * 1024 : 1),
+    diskUsedGb: diskToGb(raw.diskused ?? raw.disk_used ?? raw.disk_usage),
+    diskLimitGb: diskToGb(raw.disklimit ?? raw.disk_limit ?? raw.quota),
     raw,
   };
 }
@@ -268,8 +296,10 @@ export class PlusDatacenterAdapter {
     if (data.result !== undefined && String(data.result) !== '1' && data.result !== 1) {
       throw providerError('INCONSISTENT_RESPONSE', 'Provider did not confirm account creation.');
     }
+    const createdUsername =
+      str(data.user ?? data.username ?? data.account) || input.username;
     return {
-      username: input.username,
+      username: createdUsername,
       domain: input.domain,
       packageName: input.plan,
       ipAddress: str(data.ipv0 ?? data.ip ?? data.ipv4),
@@ -322,9 +352,7 @@ export class PlusDatacenterAdapter {
     ensureNestedSuccess(result.data);
   }
 
-  async listPackages(): Promise<
-    Array<{ name: string; diskMb: number | null; bandwidthMb: number | null; maxEmail: number | null }>
-  > {
+  async listPackages(): Promise<ProviderPackage[]> {
     const result = await this.client.call<any>('listpkgs', {});
     const data = result.data as Record<string, unknown> | undefined;
     const source = data?.pkg ?? result.data;
@@ -340,9 +368,11 @@ export class PlusDatacenterAdapter {
     }
     return entries.map((entry) => ({
       name: str(entry.name ?? entry.pkgname ?? entry.pkg),
-      diskMb: num(entry.QUOTA ?? entry.disk ?? entry.quota),
-      bandwidthMb: num(entry.BWLIMIT ?? entry.bandwidth ?? entry.bwlimit),
-      maxEmail: num(entry.MAXPOP ?? entry.max_email ?? entry.maxpop),
+      diskMb: num(entry.QUOTA ?? entry.quota ?? entry.disk),
+      bandwidthMb: num(entry.BWLIMIT ?? entry.bwlimit ?? entry.bandwidth),
+      maxEmail: num(entry.MAXPOP ?? entry.maxpop ?? entry.max_email),
+      maxDatabases: num(entry.MAXSQL ?? entry.maxsql ?? entry.max_databases),
+      maxFtp: num(entry.MAXFTP ?? entry.maxftp ?? entry.max_ftp),
     }));
   }
 
@@ -480,6 +510,83 @@ export class PlusDatacenterAdapter {
     return asArray<Record<string, unknown>>(data);
   }
 
+  async getDomains(username: string): Promise<HostingDomainInfo[]> {
+    const data = await this.callUapi<any>(username, 'Domains', 'list_domains');
+    const entries = asArray<Record<string, unknown>>(data);
+    return entries.map((entry) => {
+      const typeRaw = str(entry.type ?? entry.domain_type ?? 'primary').toLowerCase();
+      const type: HostingDomainInfo['type'] =
+        typeRaw === 'addon' || typeRaw === 'addondomain'
+          ? 'Addon'
+          : typeRaw === 'subdomain'
+            ? 'Subdomain'
+            : typeRaw === 'parked' || typeRaw === 'parkeddomain'
+              ? 'Parked'
+              : 'Primary';
+      const domain = str(entry.domain ?? entry.name);
+      const documentRoot =
+        str(entry.documentroot ?? entry.document_root ?? entry.docroot ?? null) || null;
+      return {
+        domain,
+        type,
+        documentRoot,
+        subdomain: str(entry.subdomain ?? null) || undefined,
+        rootDomain: str(entry.rootdomain ?? entry.root_domain ?? null) || undefined,
+        domainKey: str(entry.domainkey ?? null) || undefined,
+        raw: entry,
+      };
+    });
+  }
+
+  async addAddonDomain(
+    username: string,
+    domain: string,
+    documentRoot?: string,
+  ): Promise<void> {
+    const params: Record<string, string> = { domain };
+    if (documentRoot) params.subdomain = documentRoot;
+    await this.callUapi(username, 'AddonDomain', 'addaddondomain', params);
+  }
+
+  async removeAddonDomain(username: string, domain: string): Promise<void> {
+    await this.callUapi(username, 'AddonDomain', 'deladdondomain', { domain });
+  }
+
+  async listAddonDomains(username: string): Promise<Record<string, unknown>[]> {
+    const data = await this.callUapi<any>(username, 'AddonDomain', 'listaddondomains');
+    return asArray<Record<string, unknown>>(data);
+  }
+
+  async addSubdomain(
+    username: string,
+    domain: string,
+    documentRoot?: string,
+  ): Promise<void> {
+    const params: Record<string, string> = { domain };
+    if (documentRoot) params.docroot = documentRoot;
+    await this.callUapi(username, 'SubDomain', 'addsubdomain', params);
+  }
+
+  async removeSubdomain(username: string, domain: string): Promise<void> {
+    await this.callUapi(username, 'SubDomain', 'delsubdomain', { domain });
+  }
+
+  async listSubdomains(username: string): Promise<Record<string, unknown>[]> {
+    const data = await this.callUapi<any>(username, 'SubDomain', 'listsubdomains');
+    return asArray<Record<string, unknown>>(data);
+  }
+
+  async changeSubdomainDocumentRoot(
+    username: string,
+    domain: string,
+    documentRoot: string,
+  ): Promise<void> {
+    await this.callUapi(username, 'SubDomain', 'changedocroot', {
+      domain,
+      docroot: documentRoot,
+    });
+  }
+
   async listMailboxes(username: string): Promise<Record<string, unknown>[]> {
     const data = await this.callUapi<any>(username, 'Email', 'list_pops');
     return asArray<Record<string, unknown>>(data);
@@ -506,6 +613,31 @@ export class PlusDatacenterAdapter {
 
   async setMailboxPassword(username: string, email: string, password: string): Promise<void> {
     await this.callUapi(username, 'Email', 'passwd_pop', { email, password });
+  }
+
+  async editMailboxQuota(username: string, email: string, quotaMb: number): Promise<void> {
+    await this.callUapi(username, 'Email', 'edit_pop_quota', { email, quota: quotaMb });
+  }
+
+  async listMailboxesWithDisk(username: string): Promise<MailboxDiskInfo[]> {
+    const data = await this.callUapi<any>(username, 'Email', 'list_pops_with_disk');
+    return asArray<Record<string, unknown>>(data).map((entry) => {
+      const email = str(entry.email ?? entry.login ?? entry.user);
+      const [localPart, domain] = email.includes('@')
+        ? email.split('@')
+        : [email, ''];
+      const quotaRaw = num(entry.quota ?? entry.quota_mb ?? entry.maxquota);
+      const usedRaw = num(entry.used ?? entry.used_space ?? entry.diskused);
+      return {
+        email,
+        localPart: localPart ?? '',
+        domain: domain ?? '',
+        quotaMb: quotaRaw,
+        usedMb: usedRaw,
+        suspended: boolValue(entry.suspended ?? entry.suspend ?? false),
+        raw: entry,
+      };
+    });
   }
 
   async listForwarders(username: string): Promise<Record<string, unknown>[]> {
@@ -551,7 +683,7 @@ export class PlusDatacenterAdapter {
 
   async deleteDatabase(username: string, dbName: string, dbUser?: string): Promise<void> {
     if (dbUser) {
-      await this.callUapi(username, 'Mysql', 'delete_user', { name: dbUser }).catch(() => {});
+      await this.callUapi(username, 'Mysql', 'delete_user', { name: dbUser });
     }
     await this.callUapi(username, 'Mysql', 'delete_database', { name: dbName });
   }
@@ -567,6 +699,44 @@ export class PlusDatacenterAdapter {
         .catch(() => []),
     ]);
     return { databases, users };
+  }
+
+  async getDatabaseInfo(username: string, dbName: string): Promise<DatabaseInfo> {
+    const [databases, users] = await Promise.all([
+      this.listDatabases(username),
+      this.callUapi<any>(username, 'Mysql', 'list_users')
+        .then((data) => asArray<Record<string, unknown>>(data))
+        .catch(() => []),
+    ]);
+    const database = databases.find(
+      (entry) =>
+        str(entry.name ?? entry.db ?? entry.database).toLowerCase() ===
+        dbName.toLowerCase(),
+    );
+    const relatedUsers = users.filter((user) => {
+      const dbs = str(user.db ?? user.database ?? user.databases ?? '');
+      return dbs
+        .split(/[,;\s]+/)
+        .map((d) => d.trim().toLowerCase())
+        .includes(dbName.toLowerCase());
+    });
+    return {
+      found: Boolean(database),
+      database: database ?? null,
+      users: relatedUsers,
+    };
+  }
+
+  async createDatabaseUser(
+    username: string,
+    dbUser: string,
+    password: string,
+  ): Promise<void> {
+    await this.callUapi(username, 'Mysql', 'create_user', { name: dbUser, password });
+  }
+
+  async deleteDatabaseUser(username: string, dbUser: string): Promise<void> {
+    await this.callUapi(username, 'Mysql', 'delete_user', { name: dbUser });
   }
 
   async setDatabaseUserPrivileges(
@@ -613,6 +783,20 @@ export class PlusDatacenterAdapter {
     });
   }
 
+  async setFtpHomedir(username: string, ftpUser: string, homedir: string): Promise<void> {
+    await this.callUapi(username, 'Ftp', 'set_homedir', {
+      user: ftpUser,
+      homedir,
+    });
+  }
+
+  async setFtpQuota(username: string, ftpUser: string, quotaMb: number): Promise<void> {
+    await this.callUapi(username, 'Ftp', 'set_quota', {
+      user: ftpUser,
+      quota: quotaMb,
+    });
+  }
+
   // ---------------------------------------------------------------- SSL ----
 
   async getSslInfo(username: string, domain: string): Promise<SslCertificateInfo> {
@@ -638,7 +822,7 @@ export class PlusDatacenterAdapter {
             return names.map((n) => str(n).toLowerCase()).includes(domain.toLowerCase());
           }
           return str(names).toLowerCase().includes(domain.toLowerCase());
-        }) ?? list[0];
+        });
       if (!host) {
         return base;
       }
@@ -674,12 +858,37 @@ export class PlusDatacenterAdapter {
         expiresAt: normalizedExpiry,
         status,
         autoRenew: true,
-        autoSslEnabled: null,
+        autoSslEnabled: await this.getAutoSslEnabled(username, domain).catch(() => null),
         raw: host,
       };
     } catch (error) {
       if ((error as any)?.code === 'NOT_FOUND') return base;
       return { ...base, status: 'Error' };
+    }
+  }
+
+  /**
+   * Returns AutoSSL renewal status for a domain via `SSL::get_autossl_renewal_status`.
+   * Best effort: returns null when the provider does not expose AutoSSL state.
+   */
+  async getAutoSslEnabled(username: string, domain: string): Promise<boolean | null> {
+    try {
+      const data = await this.callUapi<any>(username, 'SSL', 'get_autossl_renewal_status', {
+        domain,
+      });
+    const result = data && typeof data === 'object' && !Array.isArray(data) ? (data as Record<string, unknown>) : {};
+    const inner =
+      result.result && typeof result.result === 'object' && !Array.isArray(result.result)
+        ? (result.result as Record<string, unknown>)
+        : result;
+    const isActive =
+      inner.is_autossl_enabled === true ||
+      inner.is_autossl_enabled === 1 ||
+      String(inner.is_autossl_enabled ?? '').toLowerCase() === 'true' ||
+      String(inner.has_problems ?? '').toLowerCase() === 'false';
+    return isActive;
+    } catch {
+      return null;
     }
   }
 
@@ -762,7 +971,11 @@ export class PlusDatacenterAdapter {
       const bwContainers = asArray<Record<string, unknown>>(data.bandwidth ?? data);
       let totalBytes: number | null = null;
       for (const container of bwContainers) {
-        const accts = asArray<Record<string, unknown>>(container.acct ?? container.accounts ?? container);
+        const nested = container.acct ?? container.accounts;
+        const accts =
+          nested !== undefined
+            ? asArray<Record<string, unknown>>(nested)
+            : [container];
         for (const acct of accts) {
           const user = str(acct.user ?? acct.username);
           if (user && user !== username) continue;
@@ -846,15 +1059,24 @@ export class PlusDatacenterAdapter {
 
   // ---------------------------------------------------------------- SSO ----
 
-  async createSessionUrl(username: string, target: SsoTarget): Promise<string> {
+  async createSessionUrl(
+    username: string,
+    target: SsoTarget,
+    app?: string,
+  ): Promise<string> {
     const serviceMap: Record<SsoTarget, string> = {
       panel: 'cpaneld',
       webmail: 'webmaild',
       phpmyadmin: 'cpaneld',
     };
+    const params: Record<string, string> = { user: username, service: serviceMap[target] };
+    if (target === 'phpmyadmin') {
+      // WHM API 1 create_user_session exposes phpMyAdmin via the `app` parameter.
+      params.app = app ?? 'phpMyAdmin';
+    }
     const result = await this.client.call<any>(
       'create_user_session',
-      { user: username, service: serviceMap[target] },
+      params,
       { retryable: false },
     );
     ensureNestedSuccess(result.data);
@@ -954,5 +1176,77 @@ export class PlusDatacenterAdapter {
     const data = (result.data ?? {}) as Record<string, unknown>;
     const url = this.client.assertAllowedUrl(str(data.url ?? data.downloadUrl));
     return { url };
+  }
+
+  // ----------------------------------------------------------- JetBackup queues/restore status ----
+
+  async getRestoreStatus(accountRef: string, jobId: string): Promise<RestoreStatusInfo> {
+    const result = await this.client.callJetBackup<any>(
+      'getQueueItem',
+      { id: jobId, account: accountRef },
+    );
+    const data = (result.data ?? {}) as Record<string, unknown>;
+    const statusRaw = str(data.status ?? data.state ?? data.queue_status).toLowerCase();
+    const status: RestoreStatusInfo['status'] =
+      statusRaw.includes('complete') || statusRaw === 'done' || statusRaw === 'success'
+        ? 'completed'
+        : statusRaw.includes('partial')
+          ? 'partially_completed'
+          : statusRaw.includes('fail') || statusRaw === 'error'
+            ? 'failed'
+            : statusRaw.includes('abort') || statusRaw === 'cancelled'
+              ? 'aborted'
+              : statusRaw.includes('process') || statusRaw === 'running' || statusRaw === 'queued'
+                ? 'processing'
+                : statusRaw === 'pending'
+                  ? 'pending'
+                  : 'unknown';
+    const progress = num(data.progress ?? data.percent ?? data.progress_percent);
+    return {
+      jobId: str(data.id ?? data.jobId ?? jobId),
+      status,
+      progress: progress !== null && progress > 100 ? progress / 100 : progress,
+      raw: data,
+    };
+  }
+
+  async listRestoreHistory(accountRef: string): Promise<RestoreStatusInfo[]> {
+    const result = await this.client.callJetBackup<any>(
+      'listQueueItems',
+      { account: accountRef },
+    );
+    const data = result.data as unknown;
+    const rawList =
+      Array.isArray(data)
+        ? data
+        : Array.isArray((data as any)?.items)
+          ? (data as any).items
+          : Array.isArray((data as any)?.queueItems)
+            ? (data as any).queueItems
+            : [];
+    return (rawList as Record<string, unknown>[]).map((item) => {
+      const statusRaw = str(item.status ?? item.state ?? item.queue_status).toLowerCase();
+      const status: RestoreStatusInfo['status'] =
+        statusRaw.includes('complete') || statusRaw === 'done' || statusRaw === 'success'
+          ? 'completed'
+          : statusRaw.includes('partial')
+            ? 'partially_completed'
+            : statusRaw.includes('fail') || statusRaw === 'error'
+              ? 'failed'
+              : statusRaw.includes('abort') || statusRaw === 'cancelled'
+                ? 'aborted'
+                : statusRaw.includes('process') || statusRaw === 'running' || statusRaw === 'queued'
+                  ? 'processing'
+                  : statusRaw === 'pending'
+                    ? 'pending'
+                    : 'unknown';
+      const progress = num(item.progress ?? item.percent ?? item.progress_percent);
+      return {
+        jobId: str(item.id ?? item.jobId ?? item.queue_id),
+        status,
+        progress: progress !== null && progress > 100 ? progress / 100 : progress,
+        raw: item,
+      };
+    });
   }
 }

@@ -433,6 +433,410 @@ export class PortalService {
         };
       }
 
+      case 'hosting.domainList': {
+        const ctx = await this.resolveOwnedHosting(session, body.hostingId);
+        const result = await this.providerOperations.run(
+          {
+            providerId: ctx.providerId,
+            providerKind: ctx.providerKind,
+            operation: 'uapi.domains.list_domains',
+            internalServiceId: ctx.internalServiceId,
+            providerAccountRef: ctx.accountRef,
+            requestSummary: { username: ctx.accountRef },
+            ...actorContext,
+          },
+          () => this.providerRuntime.getDomains(ctx.providerId, ctx.accountRef),
+        );
+        return {
+          message: `Domains loaded for ${ctx.accountRef}.`,
+          data: { domains: result.value },
+        };
+      }
+
+      case 'hosting.domainAdd': {
+        const ctx = await this.resolveOwnedHosting(session, body.hostingId);
+        const domain = String(body.domain ?? '').trim().toLowerCase();
+        if (!domain || !domain.includes('.')) {
+          throw providerError('VALIDATION', 'A valid domain is required.');
+        }
+        const kind = String(body.kind ?? 'Subdomain');
+        const documentRoot =
+          typeof body.documentRoot === 'string' ? body.documentRoot.trim() : undefined;
+        const isAddon = kind === 'Addon';
+        await this.providerOperations.run(
+          {
+            providerId: ctx.providerId,
+            providerKind: ctx.providerKind,
+            operation: isAddon
+              ? 'uapi.addonDomain.addaddondomain'
+              : 'uapi.subDomain.addsubdomain',
+            internalServiceId: ctx.internalServiceId,
+            providerAccountRef: ctx.accountRef,
+            requestSummary: { username: ctx.accountRef, domain, kind, documentRoot },
+            ...actorContext,
+          },
+          async () => {
+            if (isAddon) {
+              await this.providerRuntime.addAddonDomain(ctx.providerId, {
+                username: ctx.accountRef,
+                domain,
+                documentRoot,
+              });
+            } else {
+              await this.providerRuntime.addSubdomain(ctx.providerId, {
+                username: ctx.accountRef,
+                domain,
+                documentRoot,
+              });
+            }
+          },
+        );
+        return {
+          message: `${kind} domain ${domain} added.`,
+          data: { domain, kind, documentRoot },
+        };
+      }
+
+      case 'hosting.domainRemove': {
+        const ctx = await this.resolveOwnedHosting(session, body.hostingId);
+        const domain = String(body.domain ?? '').trim().toLowerCase();
+        if (!domain) throw providerError('VALIDATION', 'Domain is required.');
+        const kind = String(body.kind ?? 'Subdomain');
+        const isAddon = kind === 'Addon';
+        await this.providerOperations.run(
+          {
+            providerId: ctx.providerId,
+            providerKind: ctx.providerKind,
+            operation: isAddon
+              ? 'uapi.addonDomain.deladdondomain'
+              : 'uapi.subDomain.delsubdomain',
+            internalServiceId: ctx.internalServiceId,
+            providerAccountRef: ctx.accountRef,
+            requestSummary: { username: ctx.accountRef, domain, kind },
+            ...actorContext,
+          },
+          async () => {
+            if (isAddon) {
+              await this.providerRuntime.removeAddonDomain(ctx.providerId, {
+                username: ctx.accountRef,
+                domain,
+              });
+            } else {
+              await this.providerRuntime.removeSubdomain(ctx.providerId, {
+                username: ctx.accountRef,
+                domain,
+              });
+            }
+          },
+        );
+        return {
+          message: `${kind} domain ${domain} removed.`,
+          data: { domain, kind },
+        };
+      }
+
+      case 'hosting.domainDocumentRoot': {
+        const ctx = await this.resolveOwnedHosting(session, body.hostingId);
+        const domain = String(body.domain ?? '').trim().toLowerCase();
+        const documentRoot = String(body.documentRoot ?? '').trim();
+        if (!domain) throw providerError('VALIDATION', 'Domain is required.');
+        if (!documentRoot) throw providerError('VALIDATION', 'documentRoot is required.');
+        await this.providerOperations.run(
+          {
+            providerId: ctx.providerId,
+            providerKind: ctx.providerKind,
+            operation: 'uapi.subDomain.changedocroot',
+            internalServiceId: ctx.internalServiceId,
+            providerAccountRef: ctx.accountRef,
+            requestSummary: { username: ctx.accountRef, domain, documentRoot },
+            ...actorContext,
+          },
+          () =>
+            this.providerRuntime.changeSubdomainDocumentRoot(ctx.providerId, {
+              username: ctx.accountRef,
+              domain,
+              documentRoot,
+            }),
+        );
+        return {
+          message: `Document root for ${domain} updated.`,
+          data: { domain, documentRoot },
+        };
+      }
+
+      case 'hosting.emailPassword': {
+        const ctx = await this.resolveOwnedHosting(session, body.hostingId);
+        const email = String(body.email ?? '').trim().toLowerCase();
+        if (!email.includes('@')) {
+          throw providerError('VALIDATION', 'Mailbox address is required.');
+        }
+        const password = String(body.password ?? '');
+        if (password.length < 8) {
+          throw providerError('VALIDATION', 'Password must be at least 8 characters.');
+        }
+        await this.providerOperations.run(
+          {
+            providerId: ctx.providerId,
+            providerKind: ctx.providerKind,
+            operation: 'uapi.email.passwd_pop',
+            internalServiceId: ctx.internalServiceId,
+            providerAccountRef: ctx.accountRef,
+            requestSummary: { username: ctx.accountRef, email },
+            ...actorContext,
+          },
+          () =>
+            this.providerRuntime.setMailboxPassword(
+              ctx.providerId,
+              ctx.accountRef,
+              email,
+              password,
+            ),
+        );
+        return { message: `Password updated for ${email}.`, data: { email } };
+      }
+
+      case 'hosting.emailQuota': {
+        const ctx = await this.resolveOwnedHosting(session, body.hostingId);
+        const email = String(body.email ?? '').trim().toLowerCase();
+        if (!email.includes('@')) {
+          throw providerError('VALIDATION', 'Mailbox address is required.');
+        }
+        const quotaMb = Number(body.quotaMb);
+        if (!Number.isFinite(quotaMb) || quotaMb < 0) {
+          throw providerError('VALIDATION', 'quotaMb is required.');
+        }
+        await this.providerOperations.run(
+          {
+            providerId: ctx.providerId,
+            providerKind: ctx.providerKind,
+            operation: 'uapi.email.edit_pop_quota',
+            internalServiceId: ctx.internalServiceId,
+            providerAccountRef: ctx.accountRef,
+            requestSummary: { username: ctx.accountRef, email, quotaMb },
+            ...actorContext,
+          },
+          () =>
+            this.providerRuntime.editMailboxQuota(ctx.providerId, {
+              username: ctx.accountRef,
+              email,
+              quotaMb,
+            }),
+        );
+        return {
+          message: `Quota updated for ${email}.`,
+          data: { email, quotaMb },
+        };
+      }
+
+      case 'hosting.databaseInfo': {
+        const ctx = await this.resolveOwnedHosting(session, body.hostingId);
+        const dbName = String(body.dbName ?? '').trim();
+        if (!dbName) throw providerError('VALIDATION', 'dbName is required.');
+        const result = await this.providerOperations.run(
+          {
+            providerId: ctx.providerId,
+            providerKind: ctx.providerKind,
+            operation: 'uapi.mysql.get_database_info',
+            internalServiceId: ctx.internalServiceId,
+            providerAccountRef: ctx.accountRef,
+            requestSummary: { username: ctx.accountRef, dbName },
+            ...actorContext,
+          },
+          () =>
+            this.providerRuntime.getDatabaseInfo(ctx.providerId, {
+              username: ctx.accountRef,
+              dbName,
+            }),
+        );
+        return {
+          message: `Database info loaded for ${dbName}.`,
+          data: {
+            dbName,
+            found: result.value.found,
+            database: result.value.database,
+            users: result.value.users,
+          },
+        };
+      }
+
+      case 'hosting.databaseUserCreate': {
+        const ctx = await this.resolveOwnedHosting(session, body.hostingId);
+        const dbUser = String(body.dbUser ?? '').trim().toLowerCase();
+        if (!dbUser) throw providerError('VALIDATION', 'dbUser is required.');
+        const password = String(body.password ?? '');
+        if (password.length < 8) {
+          throw providerError('VALIDATION', 'Password must be at least 8 characters.');
+        }
+        await this.providerOperations.run(
+          {
+            providerId: ctx.providerId,
+            providerKind: ctx.providerKind,
+            operation: 'uapi.mysql.create_user',
+            internalServiceId: ctx.internalServiceId,
+            providerAccountRef: ctx.accountRef,
+            requestSummary: { username: ctx.accountRef, dbUser, dbName: body.dbName },
+            ...actorContext,
+          },
+          () =>
+            this.providerRuntime.createDatabaseUser(ctx.providerId, {
+              username: ctx.accountRef,
+              dbUser,
+              password,
+            }),
+        );
+        return {
+          message: `Database user ${dbUser} created.`,
+          data: { dbUser, dbName: body.dbName },
+        };
+      }
+
+      case 'hosting.databaseUserDelete': {
+        const ctx = await this.resolveOwnedHosting(session, body.hostingId);
+        const dbUser = String(body.dbUser ?? '').trim().toLowerCase();
+        if (!dbUser) throw providerError('VALIDATION', 'dbUser is required.');
+        await this.providerOperations.run(
+          {
+            providerId: ctx.providerId,
+            providerKind: ctx.providerKind,
+            operation: 'uapi.mysql.delete_user',
+            internalServiceId: ctx.internalServiceId,
+            providerAccountRef: ctx.accountRef,
+            requestSummary: { username: ctx.accountRef, dbUser },
+            ...actorContext,
+          },
+          () =>
+            this.providerRuntime.deleteDatabaseUser(ctx.providerId, {
+              username: ctx.accountRef,
+              dbUser,
+            }),
+        );
+        return {
+          message: `Database user ${dbUser} deleted.`,
+          data: { dbUser },
+        };
+      }
+
+      case 'hosting.ftpHomedir': {
+        const ctx = await this.resolveOwnedHosting(session, body.hostingId);
+        const ftpUser = String(body.ftpUser ?? '').trim().toLowerCase();
+        const homedir = String(body.homedir ?? '').trim();
+        if (!ftpUser) throw providerError('VALIDATION', 'ftpUser is required.');
+        if (!homedir) throw providerError('VALIDATION', 'homedir is required.');
+        await this.providerOperations.run(
+          {
+            providerId: ctx.providerId,
+            providerKind: ctx.providerKind,
+            operation: 'uapi.ftp.set_homedir',
+            internalServiceId: ctx.internalServiceId,
+            providerAccountRef: ctx.accountRef,
+            requestSummary: { username: ctx.accountRef, ftpUser, homedir },
+            ...actorContext,
+          },
+          () =>
+            this.providerRuntime.setFtpHomedir(ctx.providerId, {
+              username: ctx.accountRef,
+              ftpUser,
+              homedir,
+            }),
+        );
+        return {
+          message: `Home directory updated for ${ftpUser}.`,
+          data: { ftpUser, homedir },
+        };
+      }
+
+      case 'hosting.ftpQuota': {
+        const ctx = await this.resolveOwnedHosting(session, body.hostingId);
+        const ftpUser = String(body.ftpUser ?? '').trim().toLowerCase();
+        const quotaMb = Number(body.quotaMb);
+        if (!ftpUser) throw providerError('VALIDATION', 'ftpUser is required.');
+        if (!Number.isFinite(quotaMb) || quotaMb < 0) {
+          throw providerError('VALIDATION', 'quotaMb is required.');
+        }
+        await this.providerOperations.run(
+          {
+            providerId: ctx.providerId,
+            providerKind: ctx.providerKind,
+            operation: 'uapi.ftp.set_quota',
+            internalServiceId: ctx.internalServiceId,
+            providerAccountRef: ctx.accountRef,
+            requestSummary: { username: ctx.accountRef, ftpUser, quotaMb },
+            ...actorContext,
+          },
+          () =>
+            this.providerRuntime.setFtpQuota(ctx.providerId, {
+              username: ctx.accountRef,
+              ftpUser,
+              quotaMb,
+            }),
+        );
+        return {
+          message: `Quota updated for ${ftpUser}.`,
+          data: { ftpUser, quotaMb },
+        };
+      }
+
+      case 'hosting.sslVerify': {
+        const ctx = await this.resolveOwnedHosting(session, body.hostingId);
+        const domain = String(body.domain ?? ctx.domain);
+        const ssl = await this.providerOperations.run(
+          {
+            providerId: ctx.providerId,
+            providerKind: ctx.providerKind,
+            operation: 'uapi.ssl.status',
+            internalServiceId: ctx.internalServiceId,
+            providerAccountRef: ctx.accountRef,
+            requestSummary: { username: ctx.accountRef, domain },
+            ...actorContext,
+          },
+          () =>
+            this.providerRuntime.getSslInfo(ctx.providerId, ctx.accountRef, domain),
+        );
+        let autoSsl: boolean | null = null;
+        let autoSslError: string | null = null;
+        try {
+          autoSsl = await this.providerRuntime.getAutoSslEnabled(ctx.providerId, {
+            username: ctx.accountRef,
+            domain,
+          });
+        } catch (error) {
+          autoSslError = normalizeProviderError(error).message;
+        }
+        return {
+          message: `SSL status retrieved for ${domain}: ${ssl.value.status}.`,
+          data: {
+            ssl: { ...ssl.value, autoSslEnabled: autoSsl ?? ssl.value.autoSslEnabled },
+            autoSslError,
+          },
+        };
+      }
+
+      case 'hosting.restoreStatus': {
+        const ctx = await this.resolveOwnedHosting(session, body.hostingId);
+        const jobId = String(body.jobId ?? '').trim();
+        if (!jobId) throw providerError('VALIDATION', 'jobId is required.');
+        const result = await this.providerRuntime.getRestoreStatus(ctx.providerId, {
+          accountRef: ctx.accountRef,
+          jobId,
+        });
+        return {
+          message: `Restore job ${jobId} is ${result.status}.`,
+          data: { jobId, status: result.status, progress: result.progress },
+        };
+      }
+
+      case 'hosting.restoreHistory': {
+        const ctx = await this.resolveOwnedHosting(session, body.hostingId);
+        const result = await this.providerRuntime.listRestoreHistory(
+          ctx.providerId,
+          ctx.accountRef,
+        );
+        return {
+          message: `Restore history loaded for ${ctx.accountRef}.`,
+          data: { history: result },
+        };
+      }
+
       case 'hosting.sso': {
         const ctx = await this.resolveOwnedHosting(session, body.hostingId);
         const targets: SsoTarget[] = ['panel', 'webmail', 'phpmyadmin'];
@@ -479,6 +883,7 @@ export class PortalService {
   async getHostingPhase4(session: SessionPayload, hostingId: string) {
     const ctx = await this.resolveOwnedHosting(session, hostingId);
     const capabilities = await this.providerRuntime.getCapabilities(ctx.providerId);
+    const providerRow = await this.providerRuntime.getProviderRow(ctx.providerId).catch(() => null);
     const history = await this.getHostingHistory(ctx);
     let usageHistory = await this.getUsageHistory(ctx.service.id);
     let usage: unknown = null;
@@ -555,11 +960,60 @@ export class PortalService {
         backupError = normalizeProviderError(error).message;
       }
     }
+
+    let domains: unknown[] = [];
+    let domainsError: string | null = null;
+    if (capabilities.uapi) {
+      try {
+        domains = await this.providerRuntime.getDomains(ctx.providerId, ctx.accountRef);
+      } catch (error) {
+        domainsError = normalizeProviderError(error).message;
+      }
+    }
+
+    let email: unknown = null;
+    let emailError: string | null = null;
+    if (capabilities.uapi) {
+      try {
+        const [mailboxes, forwarders] = await Promise.all([
+          this.providerRuntime.listMailboxesWithDisk(ctx.providerId, ctx.accountRef),
+          this.providerRuntime.listForwarders(ctx.providerId, ctx.accountRef).catch(() => []),
+        ]);
+        email = { mailboxes, forwarders };
+      } catch (error) {
+        emailError = normalizeProviderError(error).message;
+      }
+    }
+
+    let databases: unknown[] = [];
+    let databasesError: string | null = null;
+    if (capabilities.uapi) {
+      try {
+        databases = await this.providerRuntime.listDatabases(ctx.providerId, ctx.accountRef);
+      } catch (error) {
+        databasesError = normalizeProviderError(error).message;
+      }
+    }
+
+    let ftp: unknown[] = [];
+    let ftpError: string | null = null;
+    if (capabilities.uapi) {
+      try {
+        ftp = await this.providerRuntime.listFtpAccounts(ctx.providerId, ctx.accountRef);
+      } catch (error) {
+        ftpError = normalizeProviderError(error).message;
+      }
+    }
+
     return {
       hostingId: ctx.service.id,
       subscriptionId: ctx.subscription.uuid,
       internalServiceId: ctx.internalServiceId,
-      provider: { id: ctx.providerId, kind: ctx.providerKind },
+      provider: {
+        id: ctx.providerId,
+        kind: ctx.providerKind,
+        lastSync: providerRow?.lastSync ?? null,
+      },
       capabilities,
       usage: { current: usage, history: usageHistory, error: usageError },
       ssl: { info: ssl, error: sslError },
@@ -570,6 +1024,18 @@ export class PortalService {
         downloadAvailable: capabilities.backupDownload,
         error: backupError,
       },
+      domains: { items: domains, error: domainsError },
+      email: {
+        mailboxes: email && typeof email === 'object' && !Array.isArray(email)
+          ? (email as { mailboxes?: unknown[] }).mailboxes ?? []
+          : [],
+        forwarders: email && typeof email === 'object' && !Array.isArray(email)
+          ? (email as { forwarders?: unknown[] }).forwarders ?? []
+          : [],
+        error: emailError,
+      },
+      databases: { items: databases, error: databasesError },
+      ftp: { items: ftp, error: ftpError },
       history,
     };
   }
@@ -590,9 +1056,6 @@ export class PortalService {
     if (Number(ticket.expiresAt.epochMilliseconds) <= Date.now()) {
       throw providerError('NOT_FOUND', 'SSO link has expired.');
     }
-    await this.prisma.orm.ProviderSsoTicket.where({ id: ticket.id }).update({
-      usedAt: Temporal.Now.instant(),
-    });
     const target = ticket.target as SsoTarget;
     const hostingService = await this.prisma.orm.HostingService.where({
       id: ticket.hostingServiceId,
@@ -623,6 +1086,12 @@ export class PortalService {
           target,
         ),
     );
+    // Mark the ticket consumed only after the provider session URL has been
+    // issued successfully. If the provider call fails the ticket remains
+    // unconsumed so the customer can retry within the 90-second window.
+    await this.prisma.orm.ProviderSsoTicket.where({ id: ticket.id }).update({
+      usedAt: Temporal.Now.instant(),
+    });
     return result.value;
   }
 

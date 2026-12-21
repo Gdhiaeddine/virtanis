@@ -61,7 +61,7 @@ function makePrisma(overrides: Record<string, unknown> = {}) {
   const hsUpdate = vi.fn();
   const hsWhereResult = { first: vi.fn(), all: vi.fn(), update: hsUpdate };
   const subWhereResult = { first: vi.fn(), update: vi.fn() };
-  const providerWhereResult = { first: vi.fn(), all: vi.fn() };
+  const providerWhereResult = { first: vi.fn(), all: vi.fn(), update: vi.fn(() => Promise.resolve()) };
   const userWhereResult = { first: vi.fn() };
   const base = {
     orm: {
@@ -134,6 +134,14 @@ function makeRuntime(overrides: Record<string, unknown> = {}) {
     addZoneRecord: vi.fn(async () => ({ line: 1 })),
     editZoneRecord: vi.fn(),
     removeZoneRecord: vi.fn(),
+    listPackages: vi.fn(async () => [
+      { name: 'virtanis_v_student', diskMb: 1024, bandwidthMb: null, maxEmail: 5, maxDatabases: 2, maxFtp: null },
+      { name: 'virtanis_v_start', diskMb: 5120, bandwidthMb: null, maxEmail: 10, maxDatabases: 5, maxFtp: null },
+      { name: 'virtanis_v_business', diskMb: 15360, bandwidthMb: null, maxEmail: 25, maxDatabases: 10, maxFtp: null },
+      { name: 'virtanis_v_pro', diskMb: 30720, bandwidthMb: null, maxEmail: 50, maxDatabases: 20, maxFtp: null },
+    ]),
+    createPackage: vi.fn(),
+    updatePackage: vi.fn(),
     listMailboxes: vi.fn(async () => []),
     createMailbox: vi.fn(),
     deleteMailbox: vi.fn(),
@@ -237,6 +245,87 @@ describe('HostingAdminService', () => {
       }),
     );
     expect(hsWhereResult.all).toHaveBeenCalled();
+  });
+
+  it('rejects provisioning when the provider package is missing or quotas are insufficient', async () => {
+    const admin = { staffId: 1, actor: 'Admin', ipAddress: '127.0.0.1' };
+    hsWhereResult.all.mockResolvedValue([]);
+    subWhereResult.first.mockResolvedValue(subscriptionRow());
+    userWhereResult.first.mockResolvedValue({ id: 99 });
+    (runtime.listPackages as any).mockResolvedValueOnce([]);
+    await expect(
+      service.provisionAccount(
+        {
+          providerId: '1',
+          domain: 'test.example.dz',
+          email: 'owner@example.dz',
+          planId: 'v-start',
+        },
+        admin,
+      ),
+    ).rejects.toThrow(/was not found/i);
+    expect(runtime.createAccount).not.toHaveBeenCalled();
+
+    (runtime.listPackages as any).mockResolvedValueOnce([
+      { name: 'virtanis_v_start', diskMb: 1024, bandwidthMb: null, maxEmail: 2, maxDatabases: 1, maxFtp: null },
+    ]);
+    await expect(
+      service.provisionAccount(
+        {
+          providerId: '1',
+          domain: 'test.example.dz',
+          email: 'owner@example.dz',
+          planId: 'v-start',
+        },
+        admin,
+      ),
+    ).rejects.toThrow(/quotas are below/i);
+    expect(runtime.createAccount).not.toHaveBeenCalled();
+    expect(prisma.orm.HostingService.create).not.toHaveBeenCalled();
+  });
+
+  it('lists and synchronizes Virtanis packages with the provider', async () => {
+    const admin = { staffId: 1, actor: 'Admin', ipAddress: '127.0.0.1' };
+    const listed = await service.listPackages({ providerId: '1' }, admin);
+    expect(listed.data.packages).toHaveLength(4);
+    expect(operations.run).toHaveBeenCalledWith(
+      expect.objectContaining({ operation: 'whm.listpkgs', providerId: 1 }),
+      expect.any(Function),
+    );
+
+    (runtime.listPackages as any).mockResolvedValueOnce([
+      { name: 'virtanis_v_student', diskMb: 1024, bandwidthMb: null, maxEmail: 5, maxDatabases: 2, maxFtp: null },
+      { name: 'virtanis_v_start', diskMb: 1024, bandwidthMb: null, maxEmail: 10, maxDatabases: 5, maxFtp: null },
+    ]);
+    const synced = await service.syncPackages({ providerId: '1' }, admin);
+    expect(synced.data).toMatchObject({
+      created: ['virtanis_v_business', 'virtanis_v_pro'],
+      updated: ['virtanis_v_start'],
+      unchanged: ['virtanis_v_student'],
+    });
+    expect(runtime.updatePackage).toHaveBeenCalledWith(
+      1,
+      expect.objectContaining({
+        name: 'virtanis_v_start',
+        diskMb: 5120,
+        maxEmail: 10,
+        maxDatabases: 5,
+      }),
+    );
+    expect(runtime.createPackage).toHaveBeenCalledWith(
+      1,
+      expect.objectContaining({ name: 'virtanis_v_business', diskMb: 15360 }),
+    );
+    expect(
+      (operations.run as any).mock.calls.some(
+        (call: any[]) => call[0]?.operation === 'whm.addpkg',
+      ),
+    ).toBe(true);
+    expect(
+      (operations.run as any).mock.calls.some(
+        (call: any[]) => call[0]?.operation === 'whm.editpkg',
+      ),
+    ).toBe(true);
   });
 
   it('inspects an account and persists service status', async () => {

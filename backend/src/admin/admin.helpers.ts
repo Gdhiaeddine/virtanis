@@ -36,6 +36,7 @@ export const SENSITIVE_ADMIN_ACTIONS: ReadonlySet<string> = new Set([
   'provider.configure',
   'provider.package.create',
   'provider.package.update',
+  'provider.package.sync',
   'ssl.renew',
 ]);
 
@@ -49,11 +50,16 @@ const NON_SENSITIVE_HOSTING_READS: ReadonlySet<string> = new Set([
   'hosting.inspect',
   'hosting.syncUsage',
   'hosting.sslInspect',
+  'hosting.sslVerify',
   'hosting.dnsList',
   'hosting.emailList',
   'hosting.databaseList',
+  'hosting.databaseInfo',
+  'hosting.domainList',
   'hosting.ftpList',
   'hosting.backupsList',
+  'hosting.restoreStatus',
+  'hosting.restoreHistory',
 ]);
 
 export function requiresMfaForAction(action: string): boolean {

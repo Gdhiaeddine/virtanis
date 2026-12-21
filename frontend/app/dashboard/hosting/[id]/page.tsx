@@ -28,6 +28,7 @@ type HostingTab =
   | "websites"
   | "emails"
   | "databases"
+  | "ftp"
   | "ssl"
   | "backups"
   | "access";
@@ -53,10 +54,30 @@ export default function HostingDetailsPage() {
   const [confirmDeleteDbId, setConfirmDeleteDbId] = useState<string | null>(
     null
   );
-  const [confirmResetMailboxId, setConfirmResetMailboxId] = useState<
+  const [resetPasswordEmail, setResetPasswordEmail] = useState<string | null>(
+    null,
+  );
+  const [newMailPassword, setNewMailPassword] = useState("");
+  const [editQuotaEmail, setEditQuotaEmail] = useState<string | null>(null);
+  const [newQuotaMb, setNewQuotaMb] = useState(1024);
+  const [confirmResetFtp, setConfirmResetFtp] = useState(false);
+  const [confirmProviderRestoreId, setConfirmProviderRestoreId] = useState<
     string | null
   >(null);
-  const [confirmResetFtp, setConfirmResetFtp] = useState(false);
+  const [confirmDomainRemove, setConfirmDomainRemove] = useState<{
+    domain: string;
+  } | null>(null);
+  const [editDocRootDomain, setEditDocRootDomain] = useState<string | null>(
+    null,
+  );
+  const [newDocumentRoot, setNewDocumentRoot] = useState("");
+  const [newFtpHome, setNewFtpHome] = useState("public_html");
+  const [newFtpQuota, setNewFtpQuota] = useState(1024);
+  const [confirmFtpRemove, setConfirmFtpRemove] = useState<string | null>(null);
+  const [editFtpHomedirUser, setEditFtpHomedirUser] = useState<string | null>(
+    null,
+  );
+  const [editFtpQuotaUser, setEditFtpQuotaUser] = useState<string | null>(null);
   const [phase4, setPhase4] = useState<HostingPhase4Overview | null>(null);
   const [phase4Error, setPhase4Error] = useState<string | null>(null);
   const [phase4Busy, setPhase4Busy] = useState(false);
@@ -102,8 +123,17 @@ export default function HostingDetailsPage() {
     );
   }
 
-  const mailboxes = data.mailboxes.filter((m) => m.hostingId === hosting.id);
+  const mailboxes = (phase4?.email.mailboxes ?? []).length > 0
+    ? (phase4?.email.mailboxes ?? []).map((m) => ({
+        id: m.email,
+        address: m.email,
+        usedMb: m.usedMb ?? 0,
+        quotaMb: m.quotaMb ?? 0,
+        status: "Active" as const,
+      }))
+    : data.mailboxes.filter((m) => m.hostingId === hosting.id);
   const databases = data.databases.filter((d) => d.hostingId === hosting.id);
+  const ftpAccounts = phase4?.ftp.items ?? [];
   const certs = data.sslCertificates.filter(
     (s) => s.hostingId === hosting.id || s.domain === hosting.primaryDomain
   );
@@ -161,6 +191,7 @@ export default function HostingDetailsPage() {
     { key: "websites", label: "Websites" },
     { key: "emails", label: "Email Accounts" },
     { key: "databases", label: "Databases" },
+    { key: "ftp", label: "FTP Accounts" },
     { key: "ssl", label: "SSL Certificates" },
     { key: "backups", label: "Backups" },
     { key: "access", label: "Access Information" },
@@ -340,6 +371,13 @@ export default function HostingDetailsPage() {
                 {phase4Busy ? "Refreshing?" : "Refresh Usage"}
               </button>
             </div>
+            {phase4?.provider.lastSync && (
+              <p className="text-[10px] text-[#666666] mt-1">
+                Provider last synced:{new Date(
+                  phase4.provider.lastSync,
+                ).toLocaleString()}
+              </p>
+            )}
             {phase4Error && (
               <p className="text-xs text-[#dc2626]">{phase4Error}</p>
             )}
@@ -393,7 +431,7 @@ export default function HostingDetailsPage() {
             onSubmit={async (e) => {
               e.preventDefault();
               const ok = await runAction({
-                action: "hosting.addWebsite",
+                action: "hosting.domainAdd",
                 hostingId: hosting.id,
                 domain: newSiteDomain,
                 kind: newSiteKind,
@@ -444,28 +482,49 @@ export default function HostingDetailsPage() {
                   <th className="px-4 py-3">Website</th>
                   <th className="px-4 py-3">Type</th>
                   <th className="px-4 py-3">Document Root</th>
-                  <th className="px-4 py-3">Runtime</th>
-                  <th className="px-4 py-3">Status</th>
+                  <th className="px-4 py-3 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#EAEAEA]">
-                {hosting.websites.map((w) => (
-                  <tr key={w.id}>
+                {(phase4?.domains.items ?? []).map((d) => (
+                  <tr key={d.domain}>
                     <td className="px-4 py-3 font-mono text-xs font-semibold">
-                      {w.domain}
+                      {d.domain}
                     </td>
                     <td className="px-4 py-3 text-xs text-[#666666]">
-                      {w.kind}
+                      {d.type}
                     </td>
                     <td className="px-4 py-3 font-mono text-xs text-[#666666]">
-                      {w.documentRoot}
+                      {d.documentRoot ?? "—"}
                     </td>
-                    <td className="px-4 py-3 text-xs">{w.phpVersion}</td>
-                    <td className="px-4 py-3">
-                      <StatusBadge status={w.status} />
+                    <td className="px-4 py-3 text-right space-x-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditDocRootDomain(d.domain);
+                          setNewDocumentRoot(d.documentRoot ?? "");
+                        }}
+                        className="text-xs font-medium text-[#111111] hover:underline cursor-pointer"
+                      >
+                        Change Root
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setConfirmDomainRemove({ domain: d.domain })}
+                        className="text-xs font-medium text-[#dc2626] hover:underline cursor-pointer"
+                      >
+                        Remove
+                      </button>
                     </td>
                   </tr>
                 ))}
+                {(phase4?.domains.items ?? []).length === 0 && phase4?.domains.error === null && (
+                  <tr>
+                    <td colSpan={4} className="px-4 py-3 text-xs text-[#666666] text-center">
+                      No domains on the provider yet. Add an addon domain or subdomain above.
+                    </td>
+                  </tr>
+                )}
               </tbody>
             </table>
           </div>
@@ -484,7 +543,10 @@ export default function HostingDetailsPage() {
                 localPart: newMailLocal,
                 quotaMb: 1024,
               });
-              if (ok) setNewMailLocal("");
+              if (ok) {
+                setNewMailLocal("");
+                await refreshPhase4();
+              }
             }}
             className="rounded-lg border border-[#EAEAEA] bg-white p-4 flex flex-col sm:flex-row gap-3 items-end"
           >
@@ -538,18 +600,33 @@ export default function HostingDetailsPage() {
                     <td className="px-4 py-3 text-right space-x-2">
                       <button
                         type="button"
-                        onClick={() => setConfirmResetMailboxId(mb.id)}
+                        onClick={() => {
+                          setResetPasswordEmail(mb.address);
+                          setNewMailPassword("");
+                        }}
                         className="text-xs font-medium text-[#111111] hover:underline cursor-pointer"
                       >
-                        Reset Password
+                        Set Password
                       </button>
                       <button
                         type="button"
-                        onClick={() => setConfirmDeleteMailboxId(mb.id)}
-                        className="text-xs font-medium text-[#dc2626] hover:underline cursor-pointer"
+                        onClick={() => {
+                          setEditQuotaEmail(mb.address);
+                          setNewQuotaMb(mb.quotaMb ?? 1024);
+                        }}
+                        className="text-xs font-medium text-[#111111] hover:underline cursor-pointer"
                       >
-                        Delete
+                        Set Quota
                       </button>
+                      {!phase4?.email.mailboxes && (
+                        <button
+                          type="button"
+                          onClick={() => setConfirmDeleteMailboxId(mb.id)}
+                          className="text-xs font-medium text-[#dc2626] hover:underline cursor-pointer"
+                        >
+                          Delete
+                        </button>
+                      )}
                     </td>
                   </tr>
                 ))}
@@ -640,9 +717,7 @@ export default function HostingDetailsPage() {
                     <td className="px-4 py-3 text-right space-x-3">
                       <button
                         type="button"
-                        onClick={() =>
-                          showToast("phpMyAdmin SSO session opened in panel.")
-                        }
+                        onClick={() => void openSso("phpmyadmin")}
                         className="text-xs font-medium text-[#111111] hover:underline cursor-pointer"
                       >
                         phpMyAdmin
@@ -664,6 +739,76 @@ export default function HostingDetailsPage() {
             Security notice: Database passwords are encrypted at rest and never
             displayed in plain text.
           </p>
+        </div>
+      )}
+
+      {/* Tab 5 — FTP Accounts */}
+      {tab === "ftp" && (
+        <div className="space-y-4">
+          {phase4?.ftp.error && (
+            <p className="text-xs text-[#dc2626]">{phase4.ftp.error}</p>
+          )}
+          {!phase4 ? (
+            <p className="text-xs text-[#666666]">Loading FTP accounts?</p>
+          ) : phase4.ftp.items.length === 0 ? (
+            <p className="text-xs text-[#666666]">
+              No FTP accounts reported by the provider.
+            </p>
+          ) : (
+            <div className="rounded-lg border border-[#EAEAEA] bg-white overflow-x-auto">
+              <table className="w-full text-left border-collapse text-sm">
+                <thead>
+                  <tr className="bg-[#FAFAFA] border-b border-[#EAEAEA] text-[11px] uppercase text-[#666666]">
+                    <th className="px-4 py-3">User</th>
+                    <th className="px-4 py-3">Home Dir</th>
+                    <th className="px-4 py-3">Quota</th>
+                    <th className="px-4 py-3">Used</th>
+                    <th className="px-4 py-3 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#EAEAEA]">
+                  {(ftpAccounts as Array<{ user?: string; homedir?: string; quotaMb?: number | null; usedMb?: number | null; suspended?: boolean }>).map((f) => (
+                    <tr key={f.user}>
+                      <td className="px-4 py-3 font-mono text-xs font-medium">
+                        {f.user}
+                      </td>
+                      <td className="px-4 py-3 font-mono text-xs text-[#666666]">
+                        {f.homedir ?? "—"}
+                      </td>
+                      <td className="px-4 py-3 text-xs text-[#666666]">
+                        {f.quotaMb === null ? "Unlimited" : `${f.quotaMb} MB`}
+                      </td>
+                      <td className="px-4 py-3 text-xs text-[#666666]">
+                        {f.usedMb === null ? "—" : `${f.usedMb} MB`}
+                      </td>
+                      <td className="px-4 py-3 text-right space-x-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditFtpHomedirUser(f.user ?? "");
+                            setNewFtpHome(f.homedir ?? "public_html");
+                          }}
+                          className="text-xs font-medium text-[#111111] hover:underline cursor-pointer"
+                        >
+                          Set Homedir
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditFtpQuotaUser(f.user ?? "");
+                            setNewFtpQuota(f.quotaMb ?? 1024);
+                          }}
+                          className="text-xs font-medium text-[#111111] hover:underline cursor-pointer"
+                        >
+                          Set Quota
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
       )}
 
@@ -694,6 +839,7 @@ export default function HostingDetailsPage() {
               <div><dt className="text-[#666666]">Status</dt><dd className="mt-0.5"><StatusBadge status={phase4.ssl.info.status} /></dd></div>
               <div><dt className="text-[#666666]">Issuer</dt><dd className="mt-0.5">{phase4.ssl.info.issuer ?? "?"}</dd></div>
               <div><dt className="text-[#666666]">Expires</dt><dd className="mt-0.5">{phase4.ssl.info.expiresAt ? phase4.ssl.info.expiresAt.slice(0, 10) : "?"}</dd></div>
+              <div><dt className="text-[#666666]">AutoSSL</dt><dd className="mt-0.5">{phase4.ssl.info.autoSslEnabled === true ? "Enabled" : phase4.ssl.info.autoSslEnabled === false ? "Disabled" : "Unknown"}</dd></div>
             </dl>
           ) : (
             <p className="text-xs text-[#666666]">SSL status is not available from the provider.</p>
@@ -785,14 +931,7 @@ export default function HostingDetailsPage() {
                           {phase4.backups.restoreAvailable && (
                             <button
                               type="button"
-                              onClick={() =>
-                                void providerAction({
-                                  action: "hosting.backupRestore",
-                                  hostingId: hosting.id,
-                                  backupId: b.id,
-                                  scope: "full",
-                                })
-                              }
+                              onClick={() => setConfirmProviderRestoreId(b.id)}
                               className="text-xs font-medium hover:underline cursor-pointer"
                             >
                               Restore
@@ -1003,19 +1142,203 @@ export default function HostingDetailsPage() {
       />
 
       <ConfirmDialog
-        open={Boolean(confirmResetMailboxId)}
-        title="Reset Mailbox Password?"
-        description="The current password will stop working immediately. Update every connected mail client with the new password."
-        confirmLabel="Reset Password"
+        open={Boolean(resetPasswordEmail)}
+        title="Set Mailbox Password?"
+        description="Enter a new password for this mailbox. It will take effect immediately at the provider."
+        confirmLabel="Set Password"
         destructive
-        onCancel={() => setConfirmResetMailboxId(null)}
+        onCancel={() => setResetPasswordEmail(null)}
         onConfirm={async () => {
-          const id = confirmResetMailboxId;
-          setConfirmResetMailboxId(null);
-          if (!id) return;
-          await runAction({ action: "hosting.resetMailboxPassword", mailboxId: id });
+          if (!resetPasswordEmail || !newMailPassword) return;
+          const email = resetPasswordEmail;
+          setResetPasswordEmail(null);
+          setNewMailPassword("");
+          await runAction({
+            action: "hosting.emailPassword",
+            hostingId: hosting.id,
+            email,
+            password: newMailPassword,
+          });
+          await refreshPhase4();
+        }}
+      >
+        <input
+          autoFocus
+          type="password"
+          value={newMailPassword}
+          onChange={(e) => setNewMailPassword(e.target.value)}
+          placeholder="New password"
+          className="w-full h-9 px-3 rounded-lg border border-[#EAEAEA] text-sm mt-2"
+        />
+      </ConfirmDialog>
+
+      <ConfirmDialog
+        open={Boolean(editQuotaEmail)}
+        title="Set Mailbox Quota?"
+        description="Enter the new disk quota in MB for this mailbox."
+        confirmLabel="Set Quota"
+        onCancel={() => setEditQuotaEmail(null)}
+        onConfirm={async () => {
+          if (!editQuotaEmail) return;
+          const email = editQuotaEmail;
+          const quotaMb = Number(newQuotaMb);
+          setEditQuotaEmail(null);
+          setNewQuotaMb(1024);
+          if (!Number.isFinite(quotaMb) || quotaMb < 0) return;
+          await runAction({
+            action: "hosting.emailQuota",
+            hostingId: hosting.id,
+            email,
+            quotaMb,
+          });
+          await refreshPhase4();
+        }}
+      >
+        <input
+          autoFocus
+          type="number"
+          value={newQuotaMb}
+          onChange={(e) => setNewQuotaMb(Number(e.target.value) || 0)}
+          min="0"
+          placeholder="Quota (MB)"
+          className="w-full h-9 px-3 rounded-lg border border-[#EAEAEA] text-sm mt-2"
+        />
+      </ConfirmDialog>
+
+      <ConfirmDialog
+        open={Boolean(confirmDomainRemove)}
+        title="Remove This Domain?"
+        description="Removing an addon domain or subdomain deletes its document root and content from the provider."
+        confirmLabel="Remove Domain"
+        destructive
+        onCancel={() => setConfirmDomainRemove(null)}
+        onConfirm={async () => {
+          if (!confirmDomainRemove) return;
+          const { domain } = confirmDomainRemove;
+          setConfirmDomainRemove(null);
+          await runAction({
+            action: "hosting.domainRemove",
+            hostingId: hosting.id,
+            domain,
+            kind: "Subdomain",
+          });
+          await refreshPhase4();
         }}
       />
+
+      <ConfirmDialog
+        open={Boolean(editDocRootDomain)}
+        title="Change Document Root?"
+        description="Enter the new document root for this domain."
+        confirmLabel="Change Root"
+        onCancel={() => setEditDocRootDomain(null)}
+        onConfirm={async () => {
+          if (!editDocRootDomain) return;
+          const domain = editDocRootDomain;
+          setEditDocRootDomain(null);
+          await runAction({
+            action: "hosting.domainDocumentRoot",
+            hostingId: hosting.id,
+            domain,
+            documentRoot: newDocumentRoot,
+          });
+          setNewDocumentRoot("");
+          await refreshPhase4();
+        }}
+      >
+        <input
+          autoFocus
+          type="text"
+          value={newDocumentRoot}
+          onChange={(e) => setNewDocumentRoot(e.target.value)}
+          placeholder="public_html/example"
+          className="w-full h-9 px-3 rounded-lg border border-[#EAEAEA] text-sm mt-2"
+        />
+      </ConfirmDialog>
+
+      <ConfirmDialog
+        open={Boolean(confirmProviderRestoreId)}
+        title="Restore Provider Backup?"
+        description="Restoring this provider backup will overwrite current website files and databases with the selected snapshot. This cannot be undone."
+        confirmLabel="Restore Backup"
+        destructive
+        onCancel={() => setConfirmProviderRestoreId(null)}
+        onConfirm={async () => {
+          const id = confirmProviderRestoreId;
+          setConfirmProviderRestoreId(null);
+          if (!id) return;
+          await runAction({
+            action: "hosting.backupRestore",
+            hostingId: hosting.id,
+            backupId: id,
+            scope: "full",
+          });
+          await refreshPhase4();
+        }}
+      />
+
+      <ConfirmDialog
+        open={Boolean(editFtpHomedirUser)}
+        title="Set FTP Home Directory?"
+        description="Enter the new home directory for this FTP account."
+        confirmLabel="Set Homedir"
+        onCancel={() => setEditFtpHomedirUser(null)}
+        onConfirm={async () => {
+          if (!editFtpHomedirUser) return;
+          const user = editFtpHomedirUser;
+          setEditFtpHomedirUser(null);
+          await runAction({
+            action: "hosting.ftpHomedir",
+            hostingId: hosting.id,
+            ftpUser: user,
+            homedir: newFtpHome,
+          });
+          setNewFtpHome("public_html");
+          await refreshPhase4();
+        }}
+      >
+        <input
+          autoFocus
+          type="text"
+          value={newFtpHome}
+          onChange={(e) => setNewFtpHome(e.target.value)}
+          placeholder="public_html"
+          className="w-full h-9 px-3 rounded-lg border border-[#EAEAEA] text-sm mt-2"
+        />
+      </ConfirmDialog>
+
+      <ConfirmDialog
+        open={Boolean(editFtpQuotaUser)}
+        title="Set FTP Quota?"
+        description="Enter the new disk quota in MB for this FTP account."
+        confirmLabel="Set Quota"
+        onCancel={() => setEditFtpQuotaUser(null)}
+        onConfirm={async () => {
+          if (!editFtpQuotaUser) return;
+          const user = editFtpQuotaUser;
+          const quotaMb = Number(newFtpQuota);
+          setEditFtpQuotaUser(null);
+          setNewFtpQuota(1024);
+          if (!Number.isFinite(quotaMb) || quotaMb < 0) return;
+          await runAction({
+            action: "hosting.ftpQuota",
+            hostingId: hosting.id,
+            ftpUser: user,
+            quotaMb,
+          });
+          await refreshPhase4();
+        }}
+      >
+        <input
+          autoFocus
+          type="number"
+          value={newFtpQuota}
+          onChange={(e) => setNewFtpQuota(Number(e.target.value) || 0)}
+          min="0"
+          placeholder="Quota (MB)"
+          className="w-full h-9 px-3 rounded-lg border border-[#EAEAEA] text-sm mt-2"
+        />
+      </ConfirmDialog>
 
       <ConfirmDialog
         open={confirmResetFtp}

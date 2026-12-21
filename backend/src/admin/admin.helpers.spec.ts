@@ -173,6 +173,7 @@ describe('requiresMfaForAction - sensitive operations', () => {
     'kb.create',
     'product.toggle',
     'provider.test',
+    'provider.package.list',
     'unknown.action',
   ])('does not require step-up MFA for %s', (action) => {
     expect(requiresMfaForAction(action)).toBe(false);

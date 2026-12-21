@@ -2,13 +2,18 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { ProviderCredentialService } from './provider-credential.service.js';
 import { PlusDatacenterAdapter } from './plus-datacenter.adapter.js';
-import { WhmHttpClient } from './whm-client.js';
+import { WhmHttpClient, normalizeWhmBaseUrl } from './whm-client.js';
 import { providerError } from './provider-errors.js';
 import {
   normalizeProviderCapabilities,
+  type DatabaseInfo,
+  type FtpAccountInfo,
+  type HostingDomainInfo,
   type JetBackupRecord,
+  type MailboxDiskInfo,
   type NormalizedDnsRecordInput,
   type ProviderCapabilities,
+  type RestoreStatusInfo,
   type SslCertificateInfo,
   type SsoTarget,
   type UsageSnapshot,
@@ -140,6 +145,7 @@ export class ProviderRuntimeService {
   async saveConfiguration(input: ProviderConfigurationInput) {
     const row = await this.getProviderRow(input.providerId);
     const endpointInput = input.hostname ?? input.endpoint;
+    const providerKind = input.providerKind ?? row.providerKind ?? 'plus_datacenter';
     let endpoint = row.endpoint;
     if (endpointInput && endpointInput.trim()) {
       const raw = endpointInput.trim();
@@ -156,7 +162,9 @@ export class ProviderRuntimeService {
       if (parsed.username || parsed.password) {
         throw providerError('VALIDATION', 'Provider endpoint must not contain embedded credentials.');
       }
-      endpoint = parsed.origin;
+      endpoint = isPlusKind(providerKind) ? normalizeWhmBaseUrl(raw) : parsed.origin;
+    } else if (endpoint && isPlusKind(providerKind)) {
+      endpoint = normalizeWhmBaseUrl(endpoint);
     }
 
     const authMethod = input.apiToken ? 'WHM API Token' : row.authMethod || 'WHM API Token';
@@ -180,7 +188,7 @@ export class ProviderRuntimeService {
       endpoint,
       authMethod,
       maskedSecret,
-      providerKind: input.providerKind ?? row.providerKind ?? 'plus_datacenter',
+      providerKind,
       defaultServer:
         input.defaultServer !== undefined ? input.defaultServer : row.defaultServer,
       defaultPackage:
@@ -386,6 +394,79 @@ export class ProviderRuntimeService {
     return (await this.getAdapter(providerId)).listDomains(username);
   }
 
+  async getDomains(providerId: number, username: string): Promise<HostingDomainInfo[]> {
+    await this.requireCapability(providerId, 'uapi');
+    return (await this.getAdapter(providerId)).getDomains(username);
+  }
+
+  async addAddonDomain(
+    providerId: number,
+    input: { username: string; domain: string; documentRoot?: string },
+  ): Promise<void> {
+    await this.requireCapability(providerId, 'uapi');
+    await (await this.getAdapter(providerId)).addAddonDomain(
+      input.username,
+      input.domain,
+      input.documentRoot,
+    );
+  }
+
+  async removeAddonDomain(
+    providerId: number,
+    input: { username: string; domain: string },
+  ): Promise<void> {
+    await this.requireCapability(providerId, 'uapi');
+    await (await this.getAdapter(providerId)).removeAddonDomain(
+      input.username,
+      input.domain,
+    );
+  }
+
+  async listAddonDomains(providerId: number, username: string) {
+    await this.requireCapability(providerId, 'uapi');
+    return (await this.getAdapter(providerId)).listAddonDomains(username);
+  }
+
+  async addSubdomain(
+    providerId: number,
+    input: { username: string; domain: string; documentRoot?: string },
+  ): Promise<void> {
+    await this.requireCapability(providerId, 'uapi');
+    await (await this.getAdapter(providerId)).addSubdomain(
+      input.username,
+      input.domain,
+      input.documentRoot,
+    );
+  }
+
+  async removeSubdomain(
+    providerId: number,
+    input: { username: string; domain: string },
+  ): Promise<void> {
+    await this.requireCapability(providerId, 'uapi');
+    await (await this.getAdapter(providerId)).removeSubdomain(
+      input.username,
+      input.domain,
+    );
+  }
+
+  async listSubdomains(providerId: number, username: string) {
+    await this.requireCapability(providerId, 'uapi');
+    return (await this.getAdapter(providerId)).listSubdomains(username);
+  }
+
+  async changeSubdomainDocumentRoot(
+    providerId: number,
+    input: { username: string; domain: string; documentRoot: string },
+  ): Promise<void> {
+    await this.requireCapability(providerId, 'uapi');
+    await (await this.getAdapter(providerId)).changeSubdomainDocumentRoot(
+      input.username,
+      input.domain,
+      input.documentRoot,
+    );
+  }
+
   async listMailboxes(providerId: number, username: string) {
     await this.requireCapability(providerId, 'uapi');
     return (await this.getAdapter(providerId)).listMailboxes(username);
@@ -413,6 +494,23 @@ export class ProviderRuntimeService {
   async setMailboxPassword(providerId: number, username: string, email: string, password: string): Promise<void> {
     await this.requireCapability(providerId, 'uapi');
     await (await this.getAdapter(providerId)).setMailboxPassword(username, email, password);
+  }
+
+  async editMailboxQuota(
+    providerId: number,
+    input: { username: string; email: string; quotaMb: number },
+  ): Promise<void> {
+    await this.requireCapability(providerId, 'uapi');
+    await (await this.getAdapter(providerId)).editMailboxQuota(
+      input.username,
+      input.email,
+      input.quotaMb,
+    );
+  }
+
+  async listMailboxesWithDisk(providerId: number, username: string): Promise<MailboxDiskInfo[]> {
+    await this.requireCapability(providerId, 'uapi');
+    return (await this.getAdapter(providerId)).listMailboxesWithDisk(username);
   }
 
   async listForwarders(providerId: number, username: string) {
@@ -474,6 +572,40 @@ export class ProviderRuntimeService {
     );
   }
 
+  async getDatabaseInfo(
+    providerId: number,
+    input: { username: string; dbName: string },
+  ): Promise<DatabaseInfo> {
+    await this.requireCapability(providerId, 'uapi');
+    return (await this.getAdapter(providerId)).getDatabaseInfo(
+      input.username,
+      input.dbName,
+    );
+  }
+
+  async createDatabaseUser(
+    providerId: number,
+    input: { username: string; dbUser: string; password: string },
+  ): Promise<void> {
+    await this.requireCapability(providerId, 'uapi');
+    await (await this.getAdapter(providerId)).createDatabaseUser(
+      input.username,
+      input.dbUser,
+      input.password,
+    );
+  }
+
+  async deleteDatabaseUser(
+    providerId: number,
+    input: { username: string; dbUser: string },
+  ): Promise<void> {
+    await this.requireCapability(providerId, 'uapi');
+    await (await this.getAdapter(providerId)).deleteDatabaseUser(
+      input.username,
+      input.dbUser,
+    );
+  }
+
   async listFtpAccounts(providerId: number, username: string) {
     await this.requireCapability(providerId, 'uapi');
     return (await this.getAdapter(providerId)).listFtpAccounts(username);
@@ -503,6 +635,30 @@ export class ProviderRuntimeService {
     await (await this.getAdapter(providerId)).setFtpPassword(username, ftpUser, password);
   }
 
+  async setFtpHomedir(
+    providerId: number,
+    input: { username: string; ftpUser: string; homedir: string },
+  ): Promise<void> {
+    await this.requireCapability(providerId, 'uapi');
+    await (await this.getAdapter(providerId)).setFtpHomedir(
+      input.username,
+      input.ftpUser,
+      input.homedir,
+    );
+  }
+
+  async setFtpQuota(
+    providerId: number,
+    input: { username: string; ftpUser: string; quotaMb: number },
+  ): Promise<void> {
+    await this.requireCapability(providerId, 'uapi');
+    await (await this.getAdapter(providerId)).setFtpQuota(
+      input.username,
+      input.ftpUser,
+      input.quotaMb,
+    );
+  }
+
   async getUsage(providerId: number, username: string, domain: string): Promise<UsageSnapshot> {
     await this.requireCapability(providerId, 'usage');
     return (await this.getAdapter(providerId)).getUsage(username, domain);
@@ -516,6 +672,17 @@ export class ProviderRuntimeService {
   async enableAutoSsl(providerId: number, username: string): Promise<void> {
     await this.requireCapability(providerId, 'ssl');
     await (await this.getAdapter(providerId)).enableAutoSsl(username);
+  }
+
+  async getAutoSslEnabled(
+    providerId: number,
+    input: { username: string; domain: string },
+  ): Promise<boolean | null> {
+    await this.requireCapability(providerId, 'ssl');
+    return (await this.getAdapter(providerId)).getAutoSslEnabled(
+      input.username,
+      input.domain,
+    );
   }
 
   async installSsl(
@@ -532,9 +699,14 @@ export class ProviderRuntimeService {
     );
   }
 
-  async createSessionUrl(providerId: number, username: string, target: SsoTarget): Promise<string> {
+  async createSessionUrl(
+    providerId: number,
+    username: string,
+    target: SsoTarget,
+    app?: string,
+  ): Promise<string> {
     await this.requireCapability(providerId, 'sso');
-    return (await this.getAdapter(providerId)).createSessionUrl(username, target);
+    return (await this.getAdapter(providerId)).createSessionUrl(username, target, app);
   }
 
   async listBackups(providerId: number, accountRef: string): Promise<JetBackupRecord[]> {
@@ -597,5 +769,26 @@ export class ProviderRuntimeService {
       );
     }
     return adapter.downloadBackup(input.accountRef, input.backupRef);
+  }
+
+  async getRestoreStatus(
+    providerId: number,
+    input: { accountRef: string; jobId: string },
+  ): Promise<RestoreStatusInfo> {
+    await this.requireCapability(providerId, 'jetbackup');
+    await this.requireCapability(providerId, 'jetbackupResellerVerified');
+    return (await this.getAdapter(providerId)).getRestoreStatus(
+      input.accountRef,
+      input.jobId,
+    );
+  }
+
+  async listRestoreHistory(
+    providerId: number,
+    accountRef: string,
+  ): Promise<RestoreStatusInfo[]> {
+    await this.requireCapability(providerId, 'jetbackup');
+    await this.requireCapability(providerId, 'jetbackupResellerVerified');
+    return (await this.getAdapter(providerId)).listRestoreHistory(accountRef);
   }
 }

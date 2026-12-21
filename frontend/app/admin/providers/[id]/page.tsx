@@ -30,6 +30,8 @@ export default function AdminProviderDetailsPage() {
   const [hostname, setHostname] = useState("");
   const [location, setLocation] = useState("");
   const [website, setWebsite] = useState("");
+  const [connectionStatus, setConnectionStatus] = useState("");
+  const [apiStatus, setApiStatus] = useState("");
   const [apiUsername, setApiUsername] = useState("");
   const [apiToken, setApiToken] = useState("");
   const [defaultServer, setDefaultServer] = useState("");
@@ -55,6 +57,8 @@ export default function AdminProviderDetailsPage() {
     setHostname(prv.endpoint ?? "");
     setLocation(prv.location ?? "");
     setWebsite(prv.website ?? "");
+    setConnectionStatus(prv.connectionStatus ?? "");
+    setApiStatus(prv.apiStatus ?? "");
     setDefaultServer(prv.defaultServer ?? "");
     setDefaultPackage(prv.defaultPackage ?? "");
     setMaintenanceMode(Boolean(prv.maintenanceMode));
@@ -81,6 +85,8 @@ export default function AdminProviderDetailsPage() {
       hostname,
       location,
       website,
+      connectionStatus,
+      apiStatus,
       defaultServer: defaultServer.trim() || null,
       defaultPackage: defaultPackage.trim() || null,
       maintenanceMode,
@@ -156,6 +162,28 @@ export default function AdminProviderDetailsPage() {
           <label className="space-y-1">
             <span className="text-[#666666]">Location</span>
             <input value={location} onChange={(e) => setLocation(e.target.value)} className="w-full h-9 px-3 rounded border border-[#EAEAEA]" />
+          </label>
+          <label className="space-y-1">
+            <span className="text-[#666666]">Provider Website</span>
+            <input value={website} onChange={(e) => setWebsite(e.target.value)} placeholder="https://provider.example.dz" className="w-full h-9 px-3 rounded border border-[#EAEAEA] font-mono" />
+          </label>
+          <label className="space-y-1">
+            <span className="text-[#666666]">Connection Status</span>
+            <select value={connectionStatus} onChange={(e) => setConnectionStatus(e.target.value)} className="w-full h-9 px-3 rounded border border-[#EAEAEA]">
+              <option value="">Keep current</option>
+              <option value="Online">Online</option>
+              <option value="Offline">Offline</option>
+              <option value="Degraded">Degraded</option>
+            </select>
+          </label>
+          <label className="space-y-1">
+            <span className="text-[#666666]">API Status</span>
+            <select value={apiStatus} onChange={(e) => setApiStatus(e.target.value)} className="w-full h-9 px-3 rounded border border-[#EAEAEA]">
+              <option value="">Keep current</option>
+              <option value="Healthy">Healthy</option>
+              <option value="Degraded">Degraded</option>
+              <option value="Error">Error</option>
+            </select>
           </label>
           <label className="space-y-1">
             <span className="text-[#666666]">WHM Reseller API Username</span>
@@ -239,42 +267,34 @@ export default function AdminProviderDetailsPage() {
           <input value={maxDatabases} onChange={(e) => setMaxDatabases(e.target.value)} placeholder="Max databases" className="h-9 px-3 rounded border border-[#EAEAEA]" />
           <input value={maxFtp} onChange={(e) => setMaxFtp(e.target.value)} placeholder="Max FTP" className="h-9 px-3 rounded border border-[#EAEAEA]" />
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <button
             type="button"
-            onClick={() =>
-              runAction({
-                action: "provider.package.create",
-                providerId: prv.id,
-                name: pkgName,
-                diskMb: optionalNumber(diskMb),
-                bandwidthMb: optionalNumber(bandwidthMb),
-                maxEmail: optionalNumber(maxEmail),
-                maxDatabases: optionalNumber(maxDatabases),
-                maxFtp: optionalNumber(maxFtp),
-              })
-            }
+            onClick={() => runAction({ action: "provider.package.list", providerId: prv.id })}
+            className="h-9 px-4 rounded border border-[#EAEAEA] font-medium cursor-pointer"
+          >
+            List Packages
+          </button>
+          <button
+            type="button"
+            onClick={() => runAction({ action: "provider.package.create", providerId: prv.id, name: pkgName, diskMb: optionalNumber(diskMb), bandwidthMb: optionalNumber(bandwidthMb), maxEmail: optionalNumber(maxEmail), maxDatabases: optionalNumber(maxDatabases), maxFtp: optionalNumber(maxFtp) })}
             className="h-9 px-4 rounded border border-[#EAEAEA] font-medium cursor-pointer"
           >
             Create Package
           </button>
           <button
             type="button"
-            onClick={() =>
-              runAction({
-                action: "provider.package.update",
-                providerId: prv.id,
-                name: pkgName,
-                diskMb: optionalNumber(diskMb),
-                bandwidthMb: optionalNumber(bandwidthMb),
-                maxEmail: optionalNumber(maxEmail),
-                maxDatabases: optionalNumber(maxDatabases),
-                maxFtp: optionalNumber(maxFtp),
-              })
-            }
+            onClick={() => runAction({ action: "provider.package.update", providerId: prv.id, name: pkgName, diskMb: optionalNumber(diskMb), bandwidthMb: optionalNumber(bandwidthMb), maxEmail: optionalNumber(maxEmail), maxDatabases: optionalNumber(maxDatabases), maxFtp: optionalNumber(maxFtp) })}
             className="h-9 px-4 rounded border border-[#EAEAEA] font-medium cursor-pointer"
           >
             Update Package
+          </button>
+          <button
+            type="button"
+            onClick={() => runAction({ action: "provider.package.sync", providerId: prv.id })}
+            className="h-9 px-4 rounded bg-[#111111] text-white font-medium cursor-pointer"
+          >
+            Sync Virtanis Packages
           </button>
         </div>
       </div>

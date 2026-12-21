@@ -392,7 +392,7 @@ export interface HostingPhase4Overview {
   hostingId: string;
   subscriptionId: string;
   internalServiceId: string;
-  provider: { id: number; kind: string };
+  provider: { id: number; kind: string; lastSync?: string | null };
   capabilities: Record<string, boolean>;
   usage: {
     current: HostingUsageSnapshot | null;
@@ -405,6 +405,27 @@ export interface HostingPhase4Overview {
     items: HostingBackupItem[];
     restoreAvailable: boolean;
     downloadAvailable: boolean;
+    error: string | null;
+  };
+  domains: {
+    items: Array<{ domain: string; type: string; documentRoot: string | null }>;
+    error: string | null;
+  };
+  email: {
+    mailboxes: Array<{
+      email: string;
+      quotaMb: number | null;
+      usedMb: number | null;
+    }>;
+    forwarders: unknown[];
+    error: string | null;
+  };
+  databases: {
+    items: unknown[];
+    error: string | null;
+  };
+  ftp: {
+    items: unknown[];
     error: string | null;
   };
   history: {

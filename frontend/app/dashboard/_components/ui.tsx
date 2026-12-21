@@ -133,6 +133,7 @@ export function ConfirmDialog({
   confirmLabel = "Confirm",
   destructive = false,
   busy = false,
+  children,
   onConfirm,
   onCancel,
 }: {
@@ -142,6 +143,7 @@ export function ConfirmDialog({
   confirmLabel?: string;
   destructive?: boolean;
   busy?: boolean;
+  children?: React.ReactNode;
   onConfirm: () => void;
   onCancel: () => void;
 }) {
@@ -174,6 +176,7 @@ export function ConfirmDialog({
             <p className="text-sm text-[#666666] leading-relaxed">
               {description}
             </p>
+            {children && <div className="mt-2 space-y-2">{children}</div>}
           </div>
         </div>
         <div className="mt-6 flex items-center justify-end gap-2.5">

@@ -53,6 +53,29 @@ export type ActionPayload =
       kind: 'Addon' | 'Subdomain';
     }
   | {
+      action: 'hosting.domainList';
+      hostingId: string;
+    }
+  | {
+      action: 'hosting.domainAdd';
+      hostingId: string;
+      domain: string;
+      kind: 'Addon' | 'Subdomain';
+      documentRoot?: string;
+    }
+  | {
+      action: 'hosting.domainRemove';
+      hostingId: string;
+      domain: string;
+      kind: 'Addon' | 'Subdomain';
+    }
+  | {
+      action: 'hosting.domainDocumentRoot';
+      hostingId: string;
+      domain: string;
+      documentRoot: string;
+    }
+  | {
       action: 'hosting.createMailbox';
       hostingId: string;
       localPart: string;
@@ -61,15 +84,58 @@ export type ActionPayload =
   | { action: 'hosting.deleteMailbox'; mailboxId: string }
   | { action: 'hosting.resetMailboxPassword'; mailboxId: string }
   | {
+      action: 'hosting.emailPassword';
+      hostingId: string;
+      email: string;
+      password: string;
+    }
+  | {
+      action: 'hosting.emailQuota';
+      hostingId: string;
+      email: string;
+      quotaMb: number;
+    }
+  | {
       action: 'hosting.createDatabase';
       hostingId: string;
       name: string;
       type: 'MySQL 8.0' | 'PostgreSQL 16' | 'Redis 7';
     }
   | { action: 'hosting.deleteDatabase'; databaseId: string }
+  | {
+      action: 'hosting.databaseInfo';
+      hostingId: string;
+      dbName: string;
+    }
+  | {
+      action: 'hosting.databaseUserCreate';
+      hostingId: string;
+      dbUser: string;
+      dbName?: string;
+      password: string;
+    }
+  | {
+      action: 'hosting.databaseUserDelete';
+      hostingId: string;
+      dbUser: string;
+      dbName?: string;
+    }
   | { action: 'hosting.resetFtpPassword'; hostingId: string }
+  | {
+      action: 'hosting.ftpHomedir';
+      hostingId: string;
+      ftpUser: string;
+      homedir: string;
+    }
+  | {
+      action: 'hosting.ftpQuota';
+      hostingId: string;
+      ftpUser: string;
+      quotaMb: number;
+    }
   | { action: 'ssl.enable'; domain: string; hostingId?: string }
   | { action: 'ssl.renew'; sslId: string }
+  | { action: 'hosting.sslVerify'; hostingId: string; domain?: string }
   | { action: 'backup.restore'; backupId: string }
   | { action: 'hosting.usage'; hostingId: string }
   | { action: 'hosting.sslStatus'; hostingId: string; domain?: string }
@@ -92,9 +158,16 @@ export type ActionPayload =
     }
   | { action: 'hosting.backupDownload'; hostingId: string; backupId: string }
   | {
+      action: 'hosting.restoreStatus';
+      hostingId: string;
+      jobId: string;
+    }
+  | { action: 'hosting.restoreHistory'; hostingId: string }
+  | {
       action: 'hosting.sso';
       hostingId: string;
       target: 'panel' | 'webmail' | 'phpmyadmin';
+      app?: string;
     }
   | { action: 'hosting.history'; hostingId: string }
   | {

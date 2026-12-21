@@ -52,6 +52,11 @@ export function normalizeWhmBaseUrl(input: string): string {
   if (!url.hostname) {
     throw providerError('VALIDATION', 'Provider hostname is required.');
   }
+  // WHM API 1 listens on 2087 by default. Keep an explicit non-default port
+  // (for example a custom proxy port) but never silently fall back to 443.
+  if (!url.port) {
+    url.port = '2087';
+  }
   return url.origin;
 }
 
