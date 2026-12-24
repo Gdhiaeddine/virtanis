@@ -1,5 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
-import { HOSTING_CATALOG_DISCLAIMER, HOSTING_PLANS } from '../lib/hosting-plans.js';
+import {
+  HOSTING_CATALOG_DISCLAIMER,
+  HOSTING_PLANS,
+  calculateEstimatedMargin,
+} from '../lib/hosting-plans.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { CatalogService } from './catalog.service.js';
 
@@ -551,5 +555,86 @@ describe('CatalogService', () => {
     expect(models.Product.rows[0].promoPriceDzd).toBeNull();
     expect(models.Product.rows[0].promoStartsAt).toBeNull();
     expect(models.Product.rows[0].promoEndsAt).toBeNull();
+  });
+
+  it('calculates estimated margin with operational cost and payment fee', () => {
+    const result = calculateEstimatedMargin(1990, 650, 200, 150);
+    expect(result.marginDzd).toBe(1340);
+    expect(result.marginPercent).toBe(67);
+    expect(result.operationalCostDzd).toBe(200);
+    expect(result.paymentProcessingFeeDzd).toBe(150);
+    expect(result.netProfitDzd).toBe(990);
+    expect(result.netMarginPercent).toBe(50);
+  });
+
+  it('calculates estimated margin with zero operational cost and fee', () => {
+    const result = calculateEstimatedMargin(3900, 1300);
+    expect(result.marginDzd).toBe(2600);
+    expect(result.marginPercent).toBe(67);
+    expect(result.operationalCostDzd).toBe(0);
+    expect(result.paymentProcessingFeeDzd).toBe(0);
+    expect(result.netProfitDzd).toBe(2600);
+    expect(result.netMarginPercent).toBe(67);
+  });
+
+  it('creates a product with operational cost and payment processing fee in specs', async () => {
+    const { prisma, models } = makePrisma({
+      categories: [{ id: 'cat_1', name: 'Shared Hosting' }],
+    });
+    const service = new CatalogService(prisma);
+
+    await service.createProduct({
+      name: 'V-Test',
+      category: 'Shared Hosting',
+      sellingPriceDzd: 2500,
+      supplierCostDzd: 900,
+      operationalCostDzd: 300,
+      paymentProcessingFeeDzd: 200,
+      billingPeriod: 'year',
+      providerName: 'Plus Datacenter DZ',
+      description: 'A test package',
+      specsSummary: '10 GB NVMe',
+      diskGb: 10,
+      bandwidthGb: 320,
+      websites: 7,
+      mailboxes: 12,
+      databases: 4,
+      subdomains: 6,
+      ftpAccounts: 8,
+      inodes: 120000,
+      nodejs: true,
+      redis: false,
+      ssl: true,
+      backups: true,
+      popular: true,
+      audience: { en: 'Testers', fr: 'Testeurs' },
+      comparisonNote: { en: 'Test note', fr: 'Note de test' },
+      providerPackageName: 'virtanis_custom',
+    });
+
+    expect(models.Product.rows[0].specs).toMatchObject({
+      supplierCostDzd: 900,
+      operationalCostDzd: 300,
+      paymentProcessingFeeDzd: 200,
+    });
+  });
+
+  it('preserves operational cost and payment fee when updating a product', async () => {
+    const { prisma, models } = makePrisma({
+      categories: [{ id: 'cat_1', name: 'Shared Hosting' }],
+      products: [productRow()],
+      packages: [packageRow()],
+    });
+    const service = new CatalogService(prisma);
+
+    await service.updateProduct('v-student', {
+      operationalCostDzd: 400,
+      paymentProcessingFeeDzd: 250,
+    });
+
+    expect(models.Product.rows[0].specs).toMatchObject({
+      operationalCostDzd: 400,
+      paymentProcessingFeeDzd: 250,
+    });
   });
 });

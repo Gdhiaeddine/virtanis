@@ -69,6 +69,10 @@ type AdminActionPayload =
         'Shared Hosting' | 'Domains' | 'VPS' | 'Email Services' | 'Add-ons';
       sellingPriceDzd: number;
       supplierCostDzd: number;
+      /** Estimated operational cost per billing period (DZD). */
+      operationalCostDzd: number;
+      /** Estimated payment processing fee per order (DZD). */
+      paymentProcessingFeeDzd: number;
       billingPeriod: 'year' | 'month';
       providerName: string;
       specsSummary: string;
@@ -104,6 +108,10 @@ type AdminActionPayload =
         'Shared Hosting' | 'Domains' | 'VPS' | 'Email Services' | 'Add-ons';
       sellingPriceDzd?: number;
       supplierCostDzd?: number;
+      /** Estimated operational cost per billing period (DZD). */
+      operationalCostDzd?: number;
+      /** Estimated payment processing fee per order (DZD). */
+      paymentProcessingFeeDzd?: number;
       billingPeriod?: 'year' | 'month';
       providerName?: string;
       specsSummary?: string;

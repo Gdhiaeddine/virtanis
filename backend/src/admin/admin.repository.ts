@@ -497,9 +497,13 @@ export class AdminRepository {
         promoActive && promoPriceDzd !== null
           ? promoPriceDzd
           : sellingPriceDzd;
+      const operationalCostDzd = numberOf(specs.operationalCostDzd ?? 0);
+      const paymentProcessingFeeDzd = numberOf(specs.paymentProcessingFeeDzd ?? 0);
       const margin = calculateEstimatedMargin(
         effectivePriceDzd,
         supplierCostDzd,
+        operationalCostDzd,
+        paymentProcessingFeeDzd,
       );
       result.push({
         id: p.slug,
@@ -509,6 +513,8 @@ export class AdminRepository {
         sellingPriceDzd,
         billingPeriod: p.billingPeriod,
         supplierCostDzd,
+        operationalCostDzd,
+        paymentProcessingFeeDzd,
         providerName: specs.provider ?? '',
         activeSubscribers: numberOf(specs.activeSubscribers ?? 0),
         enabled: p.isActive,
@@ -538,6 +544,8 @@ export class AdminRepository {
         effectivePriceDzd,
         estimatedMarginDzd: margin.marginDzd,
         estimatedMarginPercent: margin.marginPercent,
+        estimatedNetProfitDzd: margin.netProfitDzd,
+        estimatedNetMarginPercent: margin.netMarginPercent,
         badge: specs.badge,
         audience: specs.audience,
         comparisonNote: specs.comparisonNote,

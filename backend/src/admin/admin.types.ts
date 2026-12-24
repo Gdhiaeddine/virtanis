@@ -246,6 +246,14 @@ export interface AdminProduct {
   effectivePriceDzd: number;
   estimatedMarginDzd: number;
   estimatedMarginPercent: number;
+  /** Estimated operational cost per billing period (DZD). */
+  operationalCostDzd: number;
+  /** Estimated payment processing fee per order (DZD). */
+  paymentProcessingFeeDzd: number;
+  /** Net profit after all costs (DZD). */
+  estimatedNetProfitDzd: number;
+  /** Net margin percentage after all costs. */
+  estimatedNetMarginPercent: number;
   archived: boolean;
   archivedAt: string | null;
   badge?: Record<'en' | 'fr', string>;

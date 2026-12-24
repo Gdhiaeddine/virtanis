@@ -133,6 +133,8 @@ describe('AdminService product catalog actions', () => {
         category: 'Shared Hosting',
         sellingPriceDzd: 2500,
         supplierCostDzd: 900,
+        operationalCostDzd: 300,
+        paymentProcessingFeeDzd: 200,
         billingPeriod: 'year',
         providerName: 'Plus Datacenter DZ',
         specsSummary: '10 GB NVMe',
@@ -157,6 +159,8 @@ describe('AdminService product catalog actions', () => {
         diskGb: 10,
         inodes: 120000,
         nodejs: true,
+        operationalCostDzd: 300,
+        paymentProcessingFeeDzd: 200,
       }),
     );
     expect(result).toMatchObject({

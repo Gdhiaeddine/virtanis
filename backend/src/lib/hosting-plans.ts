@@ -40,19 +40,56 @@ export interface HostingPlan {
 export interface MarginEstimate {
   marginDzd: number;
   marginPercent: number;
+  /** Estimated operational cost per billing period (DZD). */
+  operationalCostDzd: number;
+  /** Estimated payment processing fee per order (DZD). */
+  paymentProcessingFeeDzd: number;
+  /** Net profit after all costs: margin - operationalCost - paymentProcessingFee. */
+  netProfitDzd: number;
+  /** Net margin percentage: netProfit / sellingPrice. */
+  netMarginPercent: number;
 }
 
-/** Estimated gross margin for one billing period. */
+/**
+ * Estimates margin and profit for one billing period.
+ *
+ * Gross margin = selling price - supplier cost.
+ * Net profit = gross margin - operational cost - payment processing fee.
+ *
+ * Customer prices are never automatically changed when costs change; this
+ * function only estimates profitability for the admin's review.
+ */
 export function calculateEstimatedMargin(
   sellingPriceDzd: number,
   supplierCostDzd: number,
+  operationalCostDzd = 0,
+  paymentProcessingFeeDzd = 0,
 ): MarginEstimate {
   const price = Number.isFinite(sellingPriceDzd) ? sellingPriceDzd : 0;
   const cost = Number.isFinite(supplierCostDzd) ? supplierCostDzd : 0;
+  const opCost = Number.isFinite(operationalCostDzd) ? operationalCostDzd : 0;
+  const fee = Number.isFinite(paymentProcessingFeeDzd)
+    ? paymentProcessingFeeDzd
+    : 0;
+
   const marginDzd = Math.round((price - cost) * 100) / 100;
   const marginPercent =
     price > 0 ? Math.round((marginDzd / price) * 100) : 0;
-  return { marginDzd, marginPercent };
+
+  const netProfitDzd = Math.round(
+    (marginDzd - opCost - fee) * 100,
+  ) / 100;
+  const netMarginPercent =
+    price > 0 ? Math.round((netProfitDzd / price) * 100) : 0;
+
+  return {
+    marginDzd,
+    marginPercent,
+    operationalCostDzd: opCost,
+    paymentProcessingFeeDzd: fee,
+    netProfitDzd,
+    netMarginPercent,
+  };
 }
 
 /** Reads a Date, Temporal.Instant or ISO string into epoch milliseconds. */

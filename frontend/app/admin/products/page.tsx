@@ -24,6 +24,8 @@ interface ProductFormState {
   description: string;
   sellingPriceDzd: number;
   supplierCostDzd: number;
+  operationalCostDzd: number;
+  paymentProcessingFeeDzd: number;
   billingPeriod: "year" | "month";
   providerName: string;
   providerPackageName: string;
@@ -58,6 +60,8 @@ const EMPTY_FORM: ProductFormState = {
   description: "",
   sellingPriceDzd: 5000,
   supplierCostDzd: 1800,
+  operationalCostDzd: 200,
+  paymentProcessingFeeDzd: 150,
   billingPeriod: "year",
   providerName: "Plus Datacenter DZ",
   providerPackageName: "",
@@ -95,6 +99,8 @@ function formFromProduct(product: AdminProduct): ProductFormState {
     description: product.description ?? "",
     sellingPriceDzd: product.sellingPriceDzd,
     supplierCostDzd: product.supplierCostDzd,
+    operationalCostDzd: product.operationalCostDzd ?? 0,
+    paymentProcessingFeeDzd: product.paymentProcessingFeeDzd ?? 0,
     billingPeriod: product.billingPeriod,
     providerName: product.providerName ?? "",
     providerPackageName: product.providerPackageName ?? "",
@@ -136,6 +142,8 @@ function buildActionPayload(form: ProductFormState) {
     description: form.description.trim(),
     sellingPriceDzd: Number(form.sellingPriceDzd),
     supplierCostDzd: Number(form.supplierCostDzd),
+    operationalCostDzd: Number(form.operationalCostDzd),
+    paymentProcessingFeeDzd: Number(form.paymentProcessingFeeDzd),
     billingPeriod: form.billingPeriod,
     providerName: form.providerName.trim(),
     providerPackageName: form.providerPackageName.trim() || null,
@@ -214,6 +222,8 @@ export default function AdminProductsPage() {
 
   const sellingPrice = Number(form.sellingPriceDzd);
   const supplierCost = Number(form.supplierCostDzd);
+  const operationalCost = Number(form.operationalCostDzd);
+  const paymentProcessingFee = Number(form.paymentProcessingFeeDzd);
   const promoPrice =
     form.promoPriceDzd.trim() === "" ? null : Number(form.promoPriceDzd);
   const today = new Date().toISOString().slice(0, 10);
@@ -225,9 +235,12 @@ export default function AdminProductsPage() {
     (!form.promoStartsAt || form.promoStartsAt <= today) &&
     (!form.promoEndsAt || form.promoEndsAt >= today);
   const effectivePrice = promoActive ? Number(promoPrice) : sellingPrice;
-  const estMargin = Math.round((effectivePrice - supplierCost) * 100) / 100;
-  const estPct =
-    effectivePrice > 0 ? Math.round((estMargin / effectivePrice) * 100) : 0;
+  const grossMargin = Math.round((effectivePrice - supplierCost) * 100) / 100;
+  const grossPct =
+    effectivePrice > 0 ? Math.round((grossMargin / effectivePrice) * 100) : 0;
+  const netProfit = Math.round((grossMargin - operationalCost - paymentProcessingFee) * 100) / 100;
+  const netPct =
+    effectivePrice > 0 ? Math.round((netProfit / effectivePrice) * 100) : 0;
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -356,6 +369,36 @@ export default function AdminProductsPage() {
                   value={form.supplierCostDzd}
                   onChange={(e) =>
                     update("supplierCostDzd", Number(e.target.value))
+                  }
+                  className="w-full h-8 px-2.5 rounded border border-[#EAEAEA] text-xs"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-medium text-[#666666] mb-1">
+                  Op. Cost / Period (DZD)
+                </label>
+                <input
+                  type="number"
+                  required
+                  min={0}
+                  value={form.operationalCostDzd}
+                  onChange={(e) =>
+                    update("operationalCostDzd", Number(e.target.value))
+                  }
+                  className="w-full h-8 px-2.5 rounded border border-[#EAEAEA] text-xs"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-medium text-[#666666] mb-1">
+                  Payment Fee / Order (DZD)
+                </label>
+                <input
+                  type="number"
+                  required
+                  min={0}
+                  value={form.paymentProcessingFeeDzd}
+                  onChange={(e) =>
+                    update("paymentProcessingFeeDzd", Number(e.target.value))
                   }
                   className="w-full h-8 px-2.5 rounded border border-[#EAEAEA] text-xs"
                 />
@@ -603,10 +646,16 @@ export default function AdminProductsPage() {
 
           <div className="flex items-center justify-between pt-2 border-t border-[#EAEAEA] text-xs">
             <span>
-              Estimated Margin:{" "}
+              Gross Margin:{" "}
               <strong className="text-emerald-700">
-                {estMargin.toLocaleString("en-US")} DA ({estPct}%)
+                {grossMargin.toLocaleString("en-US")} DA ({grossPct}%)
               </strong>
+              <br />
+              <span className="text-[10px] text-[#777777]">
+                Net Profit:{netProfit.toLocaleString("en-US")} DA ({netPct}%) •{" "}
+                Op. Cost:{operationalCost.toLocaleString("en-US")} •{" "}
+                Pmt. Fee:{paymentProcessingFee.toLocaleString("en-US")}
+              </span>
               {promoActive && (
                 <span className="ml-2 text-[#777777]">
                   Promo price {Number(promoPrice).toLocaleString("en-US")} DA
@@ -632,14 +681,6 @@ export default function AdminProductsPage() {
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
         {data.products.map((p) => {
           const archived = Boolean(p.archived);
-          const margin =
-            p.estimatedMarginDzd ??
-            (p.effectivePriceDzd ?? p.sellingPriceDzd) - p.supplierCostDzd;
-          const marginPct =
-            p.estimatedMarginPercent ??
-            (p.sellingPriceDzd > 0
-              ? Math.round((margin / p.sellingPriceDzd) * 100)
-              : 0);
           return (
             <div
               key={p.id}
@@ -687,7 +728,7 @@ export default function AdminProductsPage() {
                 )}
               </div>
 
-              <div className="grid grid-cols-4 gap-2 text-xs py-3 border-y border-[#EAEAEA]">
+              <div className="grid grid-cols-6 gap-2 text-xs py-3 border-y border-[#EAEAEA]">
                 <div>
                   <span className="text-[#777777] block">Selling</span>
                   <span className="font-semibold">
@@ -701,19 +742,27 @@ export default function AdminProductsPage() {
                   </span>
                 </div>
                 <div>
-                  <span className="text-[#777777] block">Cost</span>
+                  <span className="text-[#777777] block">Provider Cost</span>
                   <span>{p.supplierCostDzd.toLocaleString("en-US")} DA</span>
                 </div>
                 <div>
-                  <span className="text-[#777777] block">Margin</span>
+                  <span className="text-[#777777] block">Op. Cost</span>
+                  <span>{p.operationalCostDzd.toLocaleString("en-US")} DA</span>
+                </div>
+                <div>
+                  <span className="text-[#777777] block">Pmt. Fee</span>
+                  <span>{p.paymentProcessingFeeDzd.toLocaleString("en-US")} DA</span>
+                </div>
+                <div>
+                  <span className="text-[#777777] block">Profit</span>
                   <span className="font-semibold text-emerald-700">
-                    {margin.toLocaleString("en-US")} DA
+                    {p.estimatedNetProfitDzd.toLocaleString("en-US")} DA
                   </span>
                 </div>
                 <div>
                   <span className="text-[#777777] block">Margin %</span>
                   <span className="font-semibold text-emerald-700">
-                    {marginPct}%
+                    {p.estimatedNetMarginPercent}%
                   </span>
                 </div>
               </div>

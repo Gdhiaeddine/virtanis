@@ -21,6 +21,10 @@ export interface CatalogProductInput {
   description?: string;
   sellingPriceDzd?: number;
   supplierCostDzd?: number;
+  /** Estimated operational cost per billing period (DZD). */
+  operationalCostDzd?: number;
+  /** Estimated payment processing fee per order (DZD). */
+  paymentProcessingFeeDzd?: number;
   billingPeriod?: 'year' | 'month';
   providerName?: string;
   specsSummary?: string;
@@ -334,6 +338,14 @@ export class CatalogService {
     if (!Number.isFinite(supplierCostDzd)) {
       throw new Error('Supplier cost must be a valid number.');
     }
+    const operationalCostDzd = Math.max(0, Number(input.operationalCostDzd ?? 0));
+    if (!Number.isFinite(operationalCostDzd)) {
+      throw new Error('Operational cost must be a valid number.');
+    }
+    const paymentProcessingFeeDzd = Math.max(0, Number(input.paymentProcessingFeeDzd ?? 0));
+    if (!Number.isFinite(paymentProcessingFeeDzd)) {
+      throw new Error('Payment processing fee must be a valid number.');
+    }
     const billingPeriod = input.billingPeriod === 'month' ? 'month' : 'year';
     const providerName = String(input.providerName ?? '').trim();
     const description =
@@ -386,6 +398,8 @@ export class CatalogService {
         category: categoryName,
         provider: providerName,
         supplierCostDzd,
+        operationalCostDzd,
+        paymentProcessingFeeDzd,
         activeSubscribers: 0,
         popular,
         audience,
@@ -460,6 +474,20 @@ export class CatalogService {
           throw new Error('Supplier cost must be a valid number.');
         }
         nextSpecs.supplierCostDzd = cost;
+      }
+      if (input.operationalCostDzd !== undefined) {
+        const opCost = Number(input.operationalCostDzd);
+        if (!Number.isFinite(opCost) || opCost < 0) {
+          throw new Error('Operational cost must be a valid number.');
+        }
+        nextSpecs.operationalCostDzd = opCost;
+      }
+      if (input.paymentProcessingFeeDzd !== undefined) {
+        const fee = Number(input.paymentProcessingFeeDzd);
+        if (!Number.isFinite(fee) || fee < 0) {
+          throw new Error('Payment processing fee must be a valid number.');
+        }
+        nextSpecs.paymentProcessingFeeDzd = fee;
       }
       if (input.popular !== undefined) nextSpecs.popular = Boolean(input.popular);
       if (input.badge !== undefined) nextSpecs.badge = input.badge;
