@@ -320,6 +320,8 @@ export class HostingAdminService {
   /**
    * Synchronizes Virtanis hosting plans to WHM packages: creates missing
    * packages and edits packages whose quota limits differ from the plan.
+   * Records every package change (created/updated) in PackageChange for
+   * audit and change tracking.
    */
   async syncPackages(body: Record<string, unknown>, context: AdminHostingActionContext) {
     const providerId = await this.resolveProviderId(body.providerId as string);
@@ -348,6 +350,7 @@ export class HostingAdminService {
           name: mapped.packageName,
           diskMb: mapped.diskGb * 1024,
           bandwidthMb: mapped.bandwidthGb * 1024,
+          maxWebsites: mapped.websites,
           maxEmail: mapped.mailboxes,
           maxDatabases: mapped.databases,
           maxFtp: mapped.ftpAccounts,
@@ -357,6 +360,17 @@ export class HostingAdminService {
     const created: string[] = [];
     const updated: string[] = [];
     const unchanged: string[] = [];
+    const changes: Array<{
+      packageName: string;
+      changeType: 'CREATED' | 'UPDATED' | 'UNCHANGED';
+      diskMb: number;
+      bandwidthMb: number;
+      maxWebsites: number;
+      maxEmail: number;
+      maxDatabases: number;
+      maxFtp: number;
+      previousValues: Record<string, unknown> | null;
+    }> = [];
     for (const pkg of desired) {
       const current = existing.find(
         (entry) => entry.name.trim().toLowerCase() === pkg.name.toLowerCase(),
@@ -373,16 +387,45 @@ export class HostingAdminService {
           () => this.runtime.createPackage(providerId, pkg),
         );
         created.push(pkg.name);
+        changes.push({
+          packageName: pkg.name,
+          changeType: 'CREATED',
+          diskMb: pkg.diskMb,
+          bandwidthMb: pkg.bandwidthMb,
+          maxWebsites: pkg.maxWebsites,
+          maxEmail: pkg.maxEmail,
+          maxDatabases: pkg.maxDatabases,
+          maxFtp: pkg.maxFtp,
+          previousValues: null,
+        });
         continue;
       }
+      // Only compare fields where the provider reports a finite, non-null
+      // value. WHM reports unlimited/unknown limits as null or undefined;
+      // those should not trigger a drift alert because the provider does not
+      // enforce them.
+      const fieldDiffers = (current: number | null | undefined, desired: number) =>
+        current !== null && current !== undefined && current !== desired;
       const differs =
-        current.diskMb !== pkg.diskMb ||
-        current.bandwidthMb !== pkg.bandwidthMb ||
-        current.maxEmail !== pkg.maxEmail ||
-        current.maxDatabases !== pkg.maxDatabases ||
-        current.maxFtp !== pkg.maxFtp;
+        fieldDiffers(current.diskMb, pkg.diskMb) ||
+        fieldDiffers(current.bandwidthMb, pkg.bandwidthMb) ||
+        fieldDiffers(current.maxWebsites, pkg.maxWebsites) ||
+        fieldDiffers(current.maxEmail, pkg.maxEmail) ||
+        fieldDiffers(current.maxDatabases, pkg.maxDatabases) ||
+        fieldDiffers(current.maxFtp, pkg.maxFtp);
       if (!differs) {
         unchanged.push(pkg.name);
+        changes.push({
+          packageName: pkg.name,
+          changeType: 'UNCHANGED',
+          diskMb: pkg.diskMb,
+          bandwidthMb: pkg.bandwidthMb,
+          maxWebsites: pkg.maxWebsites,
+          maxEmail: pkg.maxEmail,
+          maxDatabases: pkg.maxDatabases,
+          maxFtp: pkg.maxFtp,
+          previousValues: null,
+        });
         continue;
       }
       await this.operations.run(
@@ -396,6 +439,43 @@ export class HostingAdminService {
         () => this.runtime.updatePackage(providerId, pkg),
       );
       updated.push(pkg.name);
+      changes.push({
+        packageName: pkg.name,
+        changeType: 'UPDATED',
+        diskMb: pkg.diskMb,
+        bandwidthMb: pkg.bandwidthMb,
+        maxWebsites: pkg.maxWebsites,
+        maxEmail: pkg.maxEmail,
+        maxDatabases: pkg.maxDatabases,
+        maxFtp: pkg.maxFtp,
+        previousValues: {
+          diskMb: current.diskMb,
+          bandwidthMb: current.bandwidthMb,
+          maxWebsites: current.maxWebsites,
+          maxEmail: current.maxEmail,
+          maxDatabases: current.maxDatabases,
+          maxFtp: current.maxFtp,
+        },
+      });
+    }
+    // Record all package changes for audit
+    const staffId = Number(context.staffId);
+    for (const ch of changes) {
+      if (ch.changeType === 'UNCHANGED') continue;
+      await this.prisma.orm.PackageChange.create({
+        providerId,
+        packageName: ch.packageName,
+        changeType: ch.changeType,
+        diskMb: ch.diskMb,
+        bandwidthMb: ch.bandwidthMb,
+        maxWebsites: ch.maxWebsites,
+        maxEmail: ch.maxEmail,
+        maxDatabases: ch.maxDatabases,
+        maxFtp: ch.maxFtp,
+        previousValues: ch.previousValues as any,
+        changedBy: Number.isInteger(staffId) && staffId > 0 ? staffId : null,
+        operationId: listed.operationId,
+      });
     }
     await this.prisma.orm.HostingProvider.where({ id: providerId }).update({
       lastSync: new Date().toISOString(),
@@ -409,6 +489,7 @@ export class HostingAdminService {
         unchanged,
         packages: desired,
         operationId: listed.operationId,
+        changes: changes.filter((c) => c.changeType !== 'UNCHANGED'),
       },
     };
   }
@@ -422,6 +503,7 @@ export class HostingAdminService {
       name,
       diskMb: parseOptionalNumber(body.diskMb),
       bandwidthMb: parseOptionalNumber(body.bandwidthMb),
+      maxWebsites: parseOptionalNumber(body.maxWebsites),
       maxEmail: parseOptionalNumber(body.maxEmail),
       maxDatabases: parseOptionalNumber(body.maxDatabases),
       maxFtp: parseOptionalNumber(body.maxFtp),
@@ -436,6 +518,20 @@ export class HostingAdminService {
       },
       () => this.runtime.createPackage(providerId, input),
     );
+    const staffId = Number(context.staffId);
+    await this.prisma.orm.PackageChange.create({
+      providerId,
+      packageName: name,
+      changeType: 'CREATED',
+      diskMb: input.diskMb ?? 0,
+      bandwidthMb: input.bandwidthMb ?? 0,
+      maxWebsites: input.maxWebsites ?? 0,
+      maxEmail: input.maxEmail ?? 0,
+      maxDatabases: input.maxDatabases ?? 0,
+      maxFtp: input.maxFtp ?? 0,
+      previousValues: null,
+      changedBy: Number.isInteger(staffId) && staffId > 0 ? staffId : null,
+    });
     return { message: `Package ${name} created.`, data: input };
   }
 
@@ -448,6 +544,7 @@ export class HostingAdminService {
       name,
       diskMb: parseOptionalNumber(body.diskMb),
       bandwidthMb: parseOptionalNumber(body.bandwidthMb),
+      maxWebsites: parseOptionalNumber(body.maxWebsites),
       maxEmail: parseOptionalNumber(body.maxEmail),
       maxDatabases: parseOptionalNumber(body.maxDatabases),
       maxFtp: parseOptionalNumber(body.maxFtp),
@@ -462,6 +559,20 @@ export class HostingAdminService {
       },
       () => this.runtime.updatePackage(providerId, input),
     );
+    const staffId = Number(context.staffId);
+    await this.prisma.orm.PackageChange.create({
+      providerId,
+      packageName: name,
+      changeType: 'UPDATED',
+      diskMb: input.diskMb ?? 0,
+      bandwidthMb: input.bandwidthMb ?? 0,
+      maxWebsites: input.maxWebsites ?? 0,
+      maxEmail: input.maxEmail ?? 0,
+      maxDatabases: input.maxDatabases ?? 0,
+      maxFtp: input.maxFtp ?? 0,
+      previousValues: null,
+      changedBy: Number.isInteger(staffId) && staffId > 0 ? staffId : null,
+    });
     return { message: `Package ${name} updated.`, data: input };
   }
 

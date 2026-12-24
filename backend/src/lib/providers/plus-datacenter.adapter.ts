@@ -370,6 +370,7 @@ export class PlusDatacenterAdapter {
       name: str(entry.name ?? entry.pkgname ?? entry.pkg),
       diskMb: num(entry.QUOTA ?? entry.quota ?? entry.disk),
       bandwidthMb: num(entry.BWLIMIT ?? entry.bwlimit ?? entry.bandwidth),
+      maxWebsites: num(entry.MAXSUB ?? entry.maxsub ?? entry.max_websites),
       maxEmail: num(entry.MAXPOP ?? entry.maxpop ?? entry.max_email),
       maxDatabases: num(entry.MAXSQL ?? entry.maxsql ?? entry.max_databases),
       maxFtp: num(entry.MAXFTP ?? entry.maxftp ?? entry.max_ftp),

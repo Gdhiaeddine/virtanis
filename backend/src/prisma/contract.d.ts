@@ -16,9 +16,9 @@ import type {
 } from '@prisma/orm-sqlite/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'e9792ed41c3cd73b758d2ed120954de00855f70ff5a51e0bc88b6435975149ef'>;
+  StorageHashBase<'83347caa244e6764cb917a5cd3ee7400471db30192f41232061b41b54bd77d27'>;
 export type ExecutionHash =
-  ExecutionHashBase<'d5354472a844cfb68e46a14a158d6531160b950d57d9d3a2f2ac5ddf65d0f432'>;
+  ExecutionHashBase<'ea83f0e2cb6045ce1b9d6db10bcb3c66de08392a8c989c90651219f7e14f9955'>;
 export type ProfileHash =
   ProfileHashBase<'357fbac0a0cecb0c2788ca86b5b7cbba92d4ecb7ea5d11531a4492675188cd2b'>;
 
@@ -1946,6 +1946,24 @@ export namespace Models {
     order: Order;
     readonly [RelationKeys]?: 'order';
   };
+  export type PackageChange = {
+    bandwidthMb: FieldOutputTypes['__unbound__']['PackageChange']['bandwidthMb'];
+    changeType: FieldOutputTypes['__unbound__']['PackageChange']['changeType'];
+    changedAt: FieldOutputTypes['__unbound__']['PackageChange']['changedAt'];
+    changedBy: FieldOutputTypes['__unbound__']['PackageChange']['changedBy'];
+    diskMb: FieldOutputTypes['__unbound__']['PackageChange']['diskMb'];
+    id: FieldOutputTypes['__unbound__']['PackageChange']['id'];
+    maxDatabases: FieldOutputTypes['__unbound__']['PackageChange']['maxDatabases'];
+    maxEmail: FieldOutputTypes['__unbound__']['PackageChange']['maxEmail'];
+    maxFtp: FieldOutputTypes['__unbound__']['PackageChange']['maxFtp'];
+    maxWebsites: FieldOutputTypes['__unbound__']['PackageChange']['maxWebsites'];
+    operationId: FieldOutputTypes['__unbound__']['PackageChange']['operationId'];
+    packageName: FieldOutputTypes['__unbound__']['PackageChange']['packageName'];
+    previousValues: FieldOutputTypes['__unbound__']['PackageChange']['previousValues'];
+    providerId: FieldOutputTypes['__unbound__']['PackageChange']['providerId'];
+    provider: HostingProvider;
+    readonly [RelationKeys]?: 'provider';
+  };
   export type PasswordResetToken = {
     createdAt: FieldOutputTypes['__unbound__']['PasswordResetToken']['createdAt'];
     expiresAt: FieldOutputTypes['__unbound__']['PasswordResetToken']['expiresAt'];
@@ -2768,6 +2786,7 @@ export declare const models: {
   NotificationTemplate: Models.NotificationTemplate;
   Order: Models.Order;
   OrderItem: Models.OrderItem;
+  PackageChange: Models.PackageChange;
   PasswordResetToken: Models.PasswordResetToken;
   Payment: Models.Payment;
   PaymentAttempt: Models.PaymentAttempt;
@@ -9182,6 +9201,125 @@ type ContractBase = Omit<
                 },
               ];
             };
+            readonly PackageChange: {
+              columns: {
+                readonly bandwidthMb: {
+                  readonly dataType: 'sqlite/integer';
+                  readonly codecId: 'sqlite/integer@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly changeType: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly changedAt: {
+                  readonly dataType: 'sqlite/datetime';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly many: false;
+                };
+                readonly changedBy: {
+                  readonly dataType: 'sqlite/integer';
+                  readonly codecId: 'sqlite/integer@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly diskMb: {
+                  readonly dataType: 'sqlite/integer';
+                  readonly codecId: 'sqlite/integer@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly maxDatabases: {
+                  readonly dataType: 'sqlite/integer';
+                  readonly codecId: 'sqlite/integer@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly maxEmail: {
+                  readonly dataType: 'sqlite/integer';
+                  readonly codecId: 'sqlite/integer@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly maxFtp: {
+                  readonly dataType: 'sqlite/integer';
+                  readonly codecId: 'sqlite/integer@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly maxWebsites: {
+                  readonly dataType: 'sqlite/integer';
+                  readonly codecId: 'sqlite/integer@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly operationId: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly packageName: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly previousValues: {
+                  readonly dataType: 'sqlite/json';
+                  readonly codecId: 'sqlite/json@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly providerId: {
+                  readonly dataType: 'sqlite/integer';
+                  readonly codecId: 'sqlite/integer@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'PackageChange_changedAt_idx_627a12db';
+                  readonly prefix: 'PackageChange_changedAt_idx';
+                  readonly columns: readonly ['changedAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'PackageChange_providerId_idx_d1904c54';
+                  readonly prefix: 'PackageChange_providerId_idx';
+                  readonly columns: readonly ['providerId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'PackageChange';
+                    readonly columns: readonly ['providerId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'HostingProvider';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly PasswordResetToken: {
               columns: {
                 readonly createdAt: {
@@ -15070,6 +15208,10 @@ type ContractBase = Omit<
       readonly namespace: '__unbound__' & NamespaceId;
       readonly model: 'OrderItem';
     };
+    readonly PackageChange: {
+      readonly namespace: '__unbound__' & NamespaceId;
+      readonly model: 'PackageChange';
+    };
     readonly PasswordResetToken: {
       readonly namespace: '__unbound__' & NamespaceId;
       readonly model: 'PasswordResetToken';
@@ -20058,6 +20200,103 @@ type ContractBase = Omit<
                 readonly quantity: { readonly column: 'quantity' };
                 readonly totalPriceDzd: { readonly column: 'totalPriceDzd' };
                 readonly unitPriceDzd: { readonly column: 'unitPriceDzd' };
+              };
+            };
+          };
+          readonly PackageChange: {
+            readonly fields: {
+              readonly bandwidthMb: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+              };
+              readonly changeType: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly changedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
+              };
+              readonly changedBy: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+              };
+              readonly diskMb: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly maxDatabases: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+              };
+              readonly maxEmail: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+              };
+              readonly maxFtp: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+              };
+              readonly maxWebsites: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+              };
+              readonly operationId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly packageName: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly previousValues: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/json@1' };
+              };
+              readonly providerId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+              };
+            };
+            readonly relations: {
+              readonly provider: {
+                readonly to: {
+                  readonly namespace: '__unbound__' & NamespaceId;
+                  readonly model: 'HostingProvider';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['providerId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'PackageChange';
+              readonly namespaceId: '__unbound__';
+              readonly fields: {
+                readonly bandwidthMb: { readonly column: 'bandwidthMb' };
+                readonly changeType: { readonly column: 'changeType' };
+                readonly changedAt: { readonly column: 'changedAt' };
+                readonly changedBy: { readonly column: 'changedBy' };
+                readonly diskMb: { readonly column: 'diskMb' };
+                readonly id: { readonly column: 'id' };
+                readonly maxDatabases: { readonly column: 'maxDatabases' };
+                readonly maxEmail: { readonly column: 'maxEmail' };
+                readonly maxFtp: { readonly column: 'maxFtp' };
+                readonly maxWebsites: { readonly column: 'maxWebsites' };
+                readonly operationId: { readonly column: 'operationId' };
+                readonly packageName: { readonly column: 'packageName' };
+                readonly previousValues: { readonly column: 'previousValues' };
+                readonly providerId: { readonly column: 'providerId' };
               };
             };
           };
@@ -25718,6 +25957,14 @@ type ContractBase = Omit<
           readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
           readonly ref: {
             readonly entry: 'OrderItem';
+            readonly field: 'id';
+            readonly namespace: '__unbound__';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'PackageChange';
             readonly field: 'id';
             readonly namespace: '__unbound__';
           };

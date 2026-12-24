@@ -1,0 +1,158 @@
+[
+  {
+    "id": "table.PackageChange",
+    "label": "Create table PackageChange",
+    "summary": "Creates table PackageChange with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "PackageChange"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"PackageChange\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "PackageChange"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"PackageChange\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"PackageChange\"",
+        "sql": "CREATE TABLE \"PackageChange\" (\n  \"bandwidthMb\" INTEGER NOT NULL,\n  \"changeType\" TEXT NOT NULL,\n  \"changedAt\" TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),\n  \"changedBy\" INTEGER,\n  \"diskMb\" INTEGER NOT NULL,\n  \"id\" TEXT NOT NULL,\n  \"maxDatabases\" INTEGER NOT NULL,\n  \"maxEmail\" INTEGER NOT NULL,\n  \"maxFtp\" INTEGER NOT NULL,\n  \"maxWebsites\" INTEGER NOT NULL,\n  \"operationId\" TEXT,\n  \"packageName\" TEXT NOT NULL,\n  \"previousValues\" TEXT,\n  \"providerId\" INTEGER NOT NULL,\n  PRIMARY KEY (\"id\"),\n  FOREIGN KEY (\"providerId\") REFERENCES \"HostingProvider\" (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"PackageChange\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "PackageChange"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"PackageChange\""
+        }
+      },
+      {
+        "description": "verify table \"PackageChange\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('PackageChange')) = 14 AND (SELECT COUNT(*) FROM pragma_table_info('PackageChange') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('bandwidthMb', 'integer', 1, 0), ('changeType', 'text', 1, 0), ('changedAt', 'text', 1, 0), ('changedBy', 'integer', 0, 0), ('diskMb', 'integer', 1, 0), ('id', 'text', 1, 1), ('maxDatabases', 'integer', 1, 0), ('maxEmail', 'integer', 1, 0), ('maxFtp', 'integer', 1, 0), ('maxWebsites', 'integer', 1, 0), ('operationId', 'text', 0, 0), ('packageName', 'text', 1, 0), ('previousValues', 'text', 0, 0), ('providerId', 'integer', 1, 0))) = 14"
+      }
+    ]
+  },
+  {
+    "id": "index.PackageChange.PackageChange_changedAt_idx_627a12db",
+    "label": "Create index PackageChange_changedAt_idx_627a12db on PackageChange",
+    "summary": "Creates index PackageChange_changedAt_idx_627a12db on PackageChange",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "PackageChange_changedAt_idx_627a12db",
+        "table": "PackageChange"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"PackageChange_changedAt_idx_627a12db\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "PackageChange_changedAt_idx_627a12db"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"PackageChange_changedAt_idx_627a12db\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"PackageChange_changedAt_idx_627a12db\"",
+        "sql": "CREATE INDEX \"PackageChange_changedAt_idx_627a12db\" ON \"PackageChange\" (\"changedAt\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"PackageChange_changedAt_idx_627a12db\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "PackageChange_changedAt_idx_627a12db"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"PackageChange_changedAt_idx_627a12db\""
+        }
+      },
+      {
+        "description": "verify index \"PackageChange_changedAt_idx_627a12db\" on \"PackageChange\" covers (changedAt)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('PackageChange') WHERE name = 'PackageChange_changedAt_idx_627a12db' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('PackageChange_changedAt_idx_627a12db')) = 1 AND (SELECT COUNT(*) FROM pragma_index_info('PackageChange_changedAt_idx_627a12db') WHERE (seqno, name) IN (VALUES (0, 'changedAt'))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.PackageChange.PackageChange_providerId_idx_d1904c54",
+    "label": "Create index PackageChange_providerId_idx_d1904c54 on PackageChange",
+    "summary": "Creates index PackageChange_providerId_idx_d1904c54 on PackageChange",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "PackageChange_providerId_idx_d1904c54",
+        "table": "PackageChange"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"PackageChange_providerId_idx_d1904c54\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "PackageChange_providerId_idx_d1904c54"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"PackageChange_providerId_idx_d1904c54\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"PackageChange_providerId_idx_d1904c54\"",
+        "sql": "CREATE INDEX \"PackageChange_providerId_idx_d1904c54\" ON \"PackageChange\" (\"providerId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"PackageChange_providerId_idx_d1904c54\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "PackageChange_providerId_idx_d1904c54"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"PackageChange_providerId_idx_d1904c54\""
+        }
+      },
+      {
+        "description": "verify index \"PackageChange_providerId_idx_d1904c54\" on \"PackageChange\" covers (providerId)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('PackageChange') WHERE name = 'PackageChange_providerId_idx_d1904c54' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('PackageChange_providerId_idx_d1904c54')) = 1 AND (SELECT COUNT(*) FROM pragma_index_info('PackageChange_providerId_idx_d1904c54') WHERE (seqno, name) IN (VALUES (0, 'providerId'))) = 1"
+      }
+    ]
+  }
+]

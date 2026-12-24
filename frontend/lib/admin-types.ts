@@ -287,6 +287,23 @@ export interface HostingProvider {
   capabilities?: Record<string, boolean>;
 }
 
+export interface AdminPackageChange {
+  id: string;
+  providerId: number;
+  packageName: string;
+  changeType: string;
+  diskMb: number;
+  bandwidthMb: number;
+  maxWebsites: number;
+  maxEmail: number;
+  maxDatabases: number;
+  maxFtp: number;
+  previousValues: Record<string, unknown> | null;
+  changedAt: string;
+  changedBy: number | null;
+  operationId: string | null;
+}
+
 export interface AdminHostingService {
   id: string;
   internalServiceId: string | null;
@@ -499,6 +516,7 @@ export interface AdminSnapshot {
   products: AdminProduct[];
   coupons: CouponPromotion[];
   providers: HostingProvider[];
+  packageChanges: AdminPackageChange[];
   hostingServices: AdminHostingService[];
   providerOperations: AdminProviderOperation[];
   servers: ProviderServer[];

@@ -771,6 +771,7 @@ function buildSeedAdminSnapshot(): AdminSnapshot {
       backupSchedule: "Daily 03:00 UTC",
       backupRetentionDays: 14,
     },
+    packageChanges: [],
   };
 }
 

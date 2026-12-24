@@ -51,6 +51,7 @@ export class AdminRepository {
       hostingServices,
       providerOperations,
       hostingPackages,
+      packageChanges,
     ] = await Promise.all([
       this.prisma.orm.AdminCustomer.where({}).all(),
       this.prisma.orm.CustomerGroup.where({}).all(),
@@ -83,6 +84,7 @@ export class AdminRepository {
       this.prisma.orm.HostingService.where({}).all(),
       this.prisma.orm.ProviderOperation.where({}).all(),
       this.prisma.orm.HostingPackage.where({}).all(),
+      this.prisma.orm.PackageChange.where({}).all(),
     ]);
 
     const staffRecord = staff[0] ?? { id: 1, name: 'Admin', email: 'admin@virtanis.net', role: 'super_admin', roleLabel: 'Super Administrator' };
@@ -104,6 +106,7 @@ export class AdminRepository {
     const productsArray = this.buildProductsArray(products, hostingPackages);
     const couponsArray = this.buildCouponsArray(coupons);
     const providersArray = this.buildProvidersArray(providers);
+    const packageChangesArray = this.buildPackageChangesArray(packageChanges);
     const hostingServicesArray = this.buildHostingServicesArray(hostingServices, providers);
     const providerOperationsArray = this.buildProviderOperationsArray(providerOperations, providers);
     const serversArray = this.buildServersArray(servers);
@@ -182,6 +185,7 @@ export class AdminRepository {
       products: productsArray,
       coupons: couponsArray,
       providers: providersArray,
+      packageChanges: packageChangesArray,
       hostingServices: hostingServicesArray,
       providerOperations: providerOperationsArray,
       servers: serversArray,
@@ -584,6 +588,29 @@ export class AdminRepository {
         defaultPackage: p.defaultPackage ?? null,
         maintenanceMode: Boolean(p.maintenanceMode),
         capabilities: jsonOf(p.capabilities, {}),
+      });
+    }
+    return result;
+  }
+
+  private buildPackageChangesArray(changes: any[]) {
+    const result = [];
+    for (const c of changes) {
+      result.push({
+        id: c.id,
+        providerId: c.providerId,
+        packageName: c.packageName,
+        changeType: c.changeType,
+        diskMb: c.diskMb,
+        bandwidthMb: c.bandwidthMb,
+        maxWebsites: c.maxWebsites,
+        maxEmail: c.maxEmail,
+        maxDatabases: c.maxDatabases,
+        maxFtp: c.maxFtp,
+        previousValues: c.previousValues ?? null,
+        changedAt: iso(c.changedAt),
+        changedBy: c.changedBy ?? null,
+        operationId: c.operationId ?? null,
       });
     }
     return result;

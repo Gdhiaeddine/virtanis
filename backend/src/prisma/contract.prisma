@@ -1413,6 +1413,27 @@ model HostingPackage {
   @@index([productId])
 }
 
+model PackageChange {
+  id              String   @id @onCreate(uuid())
+  providerId      Int
+  provider        HostingProvider @relation(fields: [providerId], references: [id])
+  packageName     String   // WHM package name
+  changeType      String   // CREATED, UPDATED, UNCHANGED, DELETED
+  diskMb          Int
+  bandwidthMb     Int
+  maxWebsites     Int
+  maxEmail        Int
+  maxDatabases    Int
+  maxFtp          Int
+  previousValues  Json?    // JSON snapshot of values before change
+  changedAt       DatetimeTemporal @default(now())
+  changedBy       Int?     // staff id
+  operationId     String?  // linked ProviderOperation id
+
+  @@index([providerId])
+  @@index([changedAt])
+}
+
 model VPSPackage {
   id              String   @id @onCreate(uuid())
   productId       String

@@ -151,6 +151,7 @@ export interface ProviderPackage {
   name: string;
   diskMb: number | null;
   bandwidthMb: number | null;
+  maxWebsites: number | null;
   maxEmail: number | null;
   maxDatabases: number | null;
   maxFtp: number | null;
@@ -160,6 +161,8 @@ export interface PackageQuotaRequirement {
   diskGb: number;
   /** Required monthly bandwidth in GB; checked when the provider reports a finite limit. */
   bandwidthGb?: number;
+  /** Required website limit; checked when the provider reports a finite limit. */
+  websites?: number;
   mailboxes: number;
   databases: number;
   /** Required FTP accounts; checked when the provider reports a finite limit. */
@@ -188,6 +191,10 @@ export function verifyProviderPackageQuotas(
       requirement.bandwidthGb === undefined
         ? undefined
         : Math.round(requirement.bandwidthGb * 1024),
+    maxWebsites:
+      requirement.websites === undefined
+        ? undefined
+        : requirement.websites,
     maxEmail: requirement.mailboxes,
     maxDatabases: requirement.databases,
     maxFtp: requirement.ftpAccounts,
@@ -214,6 +221,14 @@ export function verifyProviderPackageQuotas(
   }
   if (insufficient(match.maxDatabases, required.maxDatabases)) {
     problems.push(`databases ${match.maxDatabases} < required ${required.maxDatabases}`);
+  }
+  if (
+    required.maxWebsites !== undefined &&
+    insufficient(match.maxWebsites, required.maxWebsites)
+  ) {
+    problems.push(
+      `websites ${match.maxWebsites} < required ${required.maxWebsites}`,
+    );
   }
   if (
     required.maxFtp !== undefined &&

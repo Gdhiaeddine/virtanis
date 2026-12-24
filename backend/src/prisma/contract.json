@@ -200,6 +200,10 @@
       "model": "OrderItem",
       "namespace": "__unbound__"
     },
+    "PackageChange": {
+      "model": "PackageChange",
+      "namespace": "__unbound__"
+    },
     "PasswordResetToken": {
       "model": "PasswordResetToken",
       "namespace": "__unbound__"
@@ -9766,6 +9770,174 @@
               },
               "namespaceId": "__unbound__",
               "table": "OrderItem"
+            }
+          },
+          "PackageChange": {
+            "fields": {
+              "bandwidthMb": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/integer@1",
+                  "kind": "scalar"
+                }
+              },
+              "changeType": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "changedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/datetime-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "changedBy": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/integer@1",
+                  "kind": "scalar"
+                }
+              },
+              "diskMb": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/integer@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "maxDatabases": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/integer@1",
+                  "kind": "scalar"
+                }
+              },
+              "maxEmail": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/integer@1",
+                  "kind": "scalar"
+                }
+              },
+              "maxFtp": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/integer@1",
+                  "kind": "scalar"
+                }
+              },
+              "maxWebsites": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/integer@1",
+                  "kind": "scalar"
+                }
+              },
+              "operationId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "packageName": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "previousValues": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/json@1",
+                  "kind": "scalar"
+                }
+              },
+              "providerId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/integer@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "provider": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "providerId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "HostingProvider",
+                  "namespace": "__unbound__"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "bandwidthMb": {
+                  "column": "bandwidthMb"
+                },
+                "changeType": {
+                  "column": "changeType"
+                },
+                "changedAt": {
+                  "column": "changedAt"
+                },
+                "changedBy": {
+                  "column": "changedBy"
+                },
+                "diskMb": {
+                  "column": "diskMb"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "maxDatabases": {
+                  "column": "maxDatabases"
+                },
+                "maxEmail": {
+                  "column": "maxEmail"
+                },
+                "maxFtp": {
+                  "column": "maxFtp"
+                },
+                "maxWebsites": {
+                  "column": "maxWebsites"
+                },
+                "operationId": {
+                  "column": "operationId"
+                },
+                "packageName": {
+                  "column": "packageName"
+                },
+                "previousValues": {
+                  "column": "previousValues"
+                },
+                "providerId": {
+                  "column": "providerId"
+                }
+              },
+              "namespaceId": "__unbound__",
+              "table": "PackageChange"
             }
           },
           "PasswordResetToken": {
@@ -23849,6 +24021,129 @@
               },
               "uniques": []
             },
+            "PackageChange": {
+              "columns": {
+                "bandwidthMb": {
+                  "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
+                  "nullable": false
+                },
+                "changeType": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "changedAt": {
+                  "codecId": "sqlite/datetime-temporal@1",
+                  "dataType": "sqlite/datetime",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "changedBy": {
+                  "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
+                  "nullable": true
+                },
+                "diskMb": {
+                  "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "maxDatabases": {
+                  "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
+                  "nullable": false
+                },
+                "maxEmail": {
+                  "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
+                  "nullable": false
+                },
+                "maxFtp": {
+                  "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
+                  "nullable": false
+                },
+                "maxWebsites": {
+                  "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
+                  "nullable": false
+                },
+                "operationId": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true
+                },
+                "packageName": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "previousValues": {
+                  "codecId": "sqlite/json@1",
+                  "dataType": "sqlite/json",
+                  "nullable": true
+                },
+                "providerId": {
+                  "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "PackageChange_providerId_idx_d1904c54"
+                  },
+                  "source": {
+                    "columns": [
+                      "providerId"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "PackageChange"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "HostingProvider"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "changedAt"
+                  ],
+                  "name": "PackageChange_changedAt_idx_627a12db",
+                  "prefix": "PackageChange_changedAt_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "providerId"
+                  ],
+                  "name": "PackageChange_providerId_idx_d1904c54",
+                  "prefix": "PackageChange_providerId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
             "PasswordResetToken": {
               "columns": {
                 "createdAt": {
@@ -30334,10 +30629,10 @@
         "id": "__unbound__"
       }
     },
-    "storageHash": "e9792ed41c3cd73b758d2ed120954de00855f70ff5a51e0bc88b6435975149ef"
+    "storageHash": "83347caa244e6764cb917a5cd3ee7400471db30192f41232061b41b54bd77d27"
   },
   "execution": {
-    "executionHash": "d5354472a844cfb68e46a14a158d6531160b950d57d9d3a2f2ac5ddf65d0f432",
+    "executionHash": "ea83f0e2cb6045ce1b9d6db10bcb3c66de08392a8c989c90651219f7e14f9955",
     "mutations": {
       "defaults": [
         {
@@ -31167,6 +31462,17 @@
           },
           "ref": {
             "entry": "OrderItem",
+            "field": "id",
+            "namespace": "__unbound__"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "PackageChange",
             "field": "id",
             "namespace": "__unbound__"
           }

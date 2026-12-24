@@ -46,6 +46,7 @@ export default function AdminProviderDetailsPage() {
   const [pkgName, setPkgName] = useState("");
   const [diskMb, setDiskMb] = useState("");
   const [bandwidthMb, setBandwidthMb] = useState("");
+  const [maxWebsites, setMaxWebsites] = useState("");
   const [maxEmail, setMaxEmail] = useState("");
   const [maxDatabases, setMaxDatabases] = useState("");
   const [maxFtp, setMaxFtp] = useState("");
@@ -259,10 +260,11 @@ export default function AdminProviderDetailsPage() {
 
       <div className="rounded-lg border border-[#EAEAEA] bg-white p-5 text-xs space-y-3">
         <h2 className="text-sm font-semibold">WHM Packages</h2>
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
           <input value={pkgName} onChange={(e) => setPkgName(e.target.value)} placeholder="Package name" className="h-9 px-3 rounded border border-[#EAEAEA]" />
           <input value={diskMb} onChange={(e) => setDiskMb(e.target.value)} placeholder="Disk MB" className="h-9 px-3 rounded border border-[#EAEAEA]" />
           <input value={bandwidthMb} onChange={(e) => setBandwidthMb(e.target.value)} placeholder="Bandwidth MB" className="h-9 px-3 rounded border border-[#EAEAEA]" />
+          <input value={maxWebsites} onChange={(e) => setMaxWebsites(e.target.value)} placeholder="Max websites" className="h-9 px-3 rounded border border-[#EAEAEA]" />
           <input value={maxEmail} onChange={(e) => setMaxEmail(e.target.value)} placeholder="Max email" className="h-9 px-3 rounded border border-[#EAEAEA]" />
           <input value={maxDatabases} onChange={(e) => setMaxDatabases(e.target.value)} placeholder="Max databases" className="h-9 px-3 rounded border border-[#EAEAEA]" />
           <input value={maxFtp} onChange={(e) => setMaxFtp(e.target.value)} placeholder="Max FTP" className="h-9 px-3 rounded border border-[#EAEAEA]" />
@@ -277,14 +279,14 @@ export default function AdminProviderDetailsPage() {
           </button>
           <button
             type="button"
-            onClick={() => runAction({ action: "provider.package.create", providerId: prv.id, name: pkgName, diskMb: optionalNumber(diskMb), bandwidthMb: optionalNumber(bandwidthMb), maxEmail: optionalNumber(maxEmail), maxDatabases: optionalNumber(maxDatabases), maxFtp: optionalNumber(maxFtp) })}
+            onClick={() => runAction({ action: "provider.package.create", providerId: prv.id, name: pkgName, diskMb: optionalNumber(diskMb), bandwidthMb: optionalNumber(bandwidthMb), maxWebsites: optionalNumber(maxWebsites), maxEmail: optionalNumber(maxEmail), maxDatabases: optionalNumber(maxDatabases), maxFtp: optionalNumber(maxFtp) })}
             className="h-9 px-4 rounded border border-[#EAEAEA] font-medium cursor-pointer"
           >
             Create Package
           </button>
           <button
             type="button"
-            onClick={() => runAction({ action: "provider.package.update", providerId: prv.id, name: pkgName, diskMb: optionalNumber(diskMb), bandwidthMb: optionalNumber(bandwidthMb), maxEmail: optionalNumber(maxEmail), maxDatabases: optionalNumber(maxDatabases), maxFtp: optionalNumber(maxFtp) })}
+            onClick={() => runAction({ action: "provider.package.update", providerId: prv.id, name: pkgName, diskMb: optionalNumber(diskMb), bandwidthMb: optionalNumber(bandwidthMb), maxWebsites: optionalNumber(maxWebsites), maxEmail: optionalNumber(maxEmail), maxDatabases: optionalNumber(maxDatabases), maxFtp: optionalNumber(maxFtp) })}
             className="h-9 px-4 rounded border border-[#EAEAEA] font-medium cursor-pointer"
           >
             Update Package
@@ -331,6 +333,68 @@ export default function AdminProviderDetailsPage() {
             </table>
           </div>
         )}
+      </div>
+
+      <div className="rounded-lg border border-[#EAEAEA] bg-white p-5 text-xs space-y-3">
+        <h2 className="text-sm font-semibold">Package Change History</h2>
+        <p className="text-[11px] text-[#666666]">
+          Records of WHM package creates and updates from package synchronization.
+        </p>
+        {(() => {
+          const providerNumericId = Number((prv as unknown as { numericId?: number }).numericId);
+          const changes = (data.packageChanges ?? []).filter(
+            (c: any) => c.providerId === providerNumericId
+          );
+          if (changes.length === 0) {
+            return <p className="text-[#666666]">No package changes recorded yet.</p>;
+          }
+          return (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr className="bg-[#FAFAFA] border-b border-[#EAEAEA] text-[11px] uppercase text-[#666666]">
+                    <th className="px-3 py-2">Package</th>
+                    <th className="px-3 py-2">Change</th>
+                    <th className="px-3 py-2">Disk MB</th>
+                    <th className="px-3 py-2">Bandwidth MB</th>
+                    <th className="px-3 py-2">Websites</th>
+                    <th className="px-3 py-2">Email</th>
+                    <th className="px-3 py-2">Databases</th>
+                    <th className="px-3 py-2">FTP</th>
+                    <th className="px-3 py-2">Changed</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#EAEAEA]">
+                  {changes.slice(0, 50).map((c: any) => (
+                    <tr key={c.id}>
+                      <td className="px-3 py-2 font-mono">{c.packageName}</td>
+                      <td className="px-3 py-2">
+                        <span
+                          className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium ${
+                            c.changeType === 'CREATED'
+                              ? 'bg-emerald-50 text-emerald-700'
+                              : c.changeType === 'UPDATED'
+                                ? 'bg-amber-50 text-amber-700'
+                                : 'bg-zinc-50 text-zinc-700'
+                          }`}
+                        >
+                          {c.changeType}
+                        </span>
+                      </td>
+                      <td className="px-3 py-2 font-mono">{c.diskMb}</td>
+                      <td className="px-3 py-2 font-mono">{c.bandwidthMb}</td>
+                      <td className="px-3 py-2 font-mono">{c.maxWebsites}</td>
+                      <td className="px-3 py-2 font-mono">{c.maxEmail}</td>
+                      <td className="px-3 py-2 font-mono">{c.maxDatabases}</td>
+                      <td className="px-3 py-2 font-mono">{c.maxFtp}</td>
+                      <td className="px-3 py-2 text-[#666666]">{c.changedAt.slice(0, 19).replace("T", " ")}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          );
+        })()}
       </div>
     </div>
   );
