@@ -50,6 +50,18 @@ type AdminActionPayload =
       amountDzd: number;
     }
   | { action: 'order.retryProvision'; orderId: string }
+  | { action: 'order.approvePayment'; orderId: string }
+  | { action: 'order.rejectPayment'; orderId: string }
+  | { action: 'order.startProvisioning'; orderId: string }
+  | { action: 'order.completeProvisioning'; orderId: string }
+  | { action: 'order.failProvisioning'; orderId: string }
+  | { action: 'order.cancel'; orderId: string }
+  | { action: 'order.requestRefund'; orderId: string }
+  | { action: 'order.processRefund'; orderId: string }
+  | { action: 'order.reverseRefund'; orderId: string }
+  | { action: 'order.suspend'; orderId: string }
+  | { action: 'order.unsuspend'; orderId: string }
+  | { action: 'order.expire'; orderId: string }
   | {
       action: 'invoice.create';
       customerId: string;

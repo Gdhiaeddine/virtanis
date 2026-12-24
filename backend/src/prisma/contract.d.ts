@@ -16,7 +16,7 @@ import type {
 } from '@prisma/orm-sqlite/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'83347caa244e6764cb917a5cd3ee7400471db30192f41232061b41b54bd77d27'>;
+  StorageHashBase<'cd28fe162e5e7e8a0d832b1740413a10004d5612497b627f0a97d00c6f92fe1e'>;
 export type ExecutionHash =
   ExecutionHashBase<'ea83f0e2cb6045ce1b9d6db10bcb3c66de08392a8c989c90651219f7e14f9955'>;
 export type ProfileHash =
@@ -297,7 +297,13 @@ type FieldTypeOverrides = {
             | 'Provisioning'
             | 'Active'
             | 'Failed'
-            | 'Cancelled';
+            | 'Payment_Failed'
+            | 'Provisioning_Failed'
+            | 'Cancelled'
+            | 'Refund_Pending'
+            | 'Refunded'
+            | 'Suspended'
+            | 'Expired';
           readonly input:
             | 'Pending_Payment'
             | 'Payment_Review'
@@ -305,7 +311,13 @@ type FieldTypeOverrides = {
             | 'Provisioning'
             | 'Active'
             | 'Failed'
-            | 'Cancelled';
+            | 'Payment_Failed'
+            | 'Provisioning_Failed'
+            | 'Cancelled'
+            | 'Refund_Pending'
+            | 'Refunded'
+            | 'Suspended'
+            | 'Expired';
         };
       };
       readonly Payment: {
@@ -736,7 +748,13 @@ type ColumnTypeOverrides = {
           | 'Provisioning'
           | 'Active'
           | 'Failed'
-          | 'Cancelled';
+          | 'Payment_Failed'
+          | 'Provisioning_Failed'
+          | 'Cancelled'
+          | 'Refund_Pending'
+          | 'Refunded'
+          | 'Suspended'
+          | 'Expired';
         readonly input:
           | 'Pending_Payment'
           | 'Payment_Review'
@@ -744,7 +762,13 @@ type ColumnTypeOverrides = {
           | 'Provisioning'
           | 'Active'
           | 'Failed'
-          | 'Cancelled';
+          | 'Payment_Failed'
+          | 'Provisioning_Failed'
+          | 'Cancelled'
+          | 'Refund_Pending'
+          | 'Refunded'
+          | 'Suspended'
+          | 'Expired';
       };
     };
     readonly Payment: {
@@ -14778,7 +14802,13 @@ type ContractBase = Omit<
                 'Provisioning',
                 'Active',
                 'Failed',
+                'Payment_Failed',
+                'Provisioning_Failed',
                 'Cancelled',
+                'Refund_Pending',
+                'Refunded',
+                'Suspended',
+                'Expired',
               ];
             };
             readonly PanelProviderKind: {
@@ -24792,7 +24822,13 @@ type ContractBase = Omit<
               { readonly name: 'Provisioning'; readonly value: 'Provisioning' },
               { readonly name: 'Active'; readonly value: 'Active' },
               { readonly name: 'Failed'; readonly value: 'Failed' },
+              { readonly name: 'Payment_Failed'; readonly value: 'Payment_Failed' },
+              { readonly name: 'Provisioning_Failed'; readonly value: 'Provisioning_Failed' },
               { readonly name: 'Cancelled'; readonly value: 'Cancelled' },
+              { readonly name: 'Refund_Pending'; readonly value: 'Refund_Pending' },
+              { readonly name: 'Refunded'; readonly value: 'Refunded' },
+              { readonly name: 'Suspended'; readonly value: 'Suspended' },
+              { readonly name: 'Expired'; readonly value: 'Expired' },
             ];
           };
           readonly PanelProviderKind: {
@@ -25182,7 +25218,13 @@ type ContractBase = Omit<
             { readonly name: 'Provisioning'; readonly value: 'Provisioning' },
             { readonly name: 'Active'; readonly value: 'Active' },
             { readonly name: 'Failed'; readonly value: 'Failed' },
+            { readonly name: 'Payment_Failed'; readonly value: 'Payment_Failed' },
+            { readonly name: 'Provisioning_Failed'; readonly value: 'Provisioning_Failed' },
             { readonly name: 'Cancelled'; readonly value: 'Cancelled' },
+            { readonly name: 'Refund_Pending'; readonly value: 'Refund_Pending' },
+            { readonly name: 'Refunded'; readonly value: 'Refunded' },
+            { readonly name: 'Suspended'; readonly value: 'Suspended' },
+            { readonly name: 'Expired'; readonly value: 'Expired' },
           ];
           readonly PanelProviderKind: readonly [
             { readonly name: 'hestiacp'; readonly value: 'hestiacp' },

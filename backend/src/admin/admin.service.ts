@@ -25,6 +25,11 @@ import {
   canPerformAdminAction,
   requiresMfaForAction,
 } from './admin.helpers.js';
+import {
+  executeOrderTransition,
+  ORDER_STATUS_LABELS,
+  type OrderStatus,
+} from '../lib/order-state-machine.js';
 import { AdminRepository } from './admin.repository.js';
 import { HostingAdminService } from './hosting-admin.service.js';
 import type { AdminAction } from './admin.dto.js';
@@ -795,6 +800,7 @@ export class AdminService {
             paymentMethod: 'Bank Transfer',
             paymentStatus: 'Pending',
             provisioningStatus: 'Queued',
+            status: 'Pending_Payment',
             createdAt: new Date().toISOString().slice(0, 10),
             providerResponse: 'Manual order created by staff',
             internalNotes: `Created by ${actor}`,
@@ -845,6 +851,312 @@ export class AdminService {
             { product: ord.product, domain: ord.domain },
           );
           message = `Order ${ord.orderId} provisioned successfully`;
+          break;
+        }
+
+        case 'order.approvePayment': {
+          const ord = snap.orders.find((o) => o.orderId === body.orderId);
+          if (!ord) throw new Error('Order not found');
+          const result = executeOrderTransition(
+            ord.status as OrderStatus,
+            'Paid',
+          );
+          if (!result.ok) throw new Error(result.reason);
+          ord.status = 'Paid';
+          ord.paymentStatus = 'Paid';
+          ord.provisioningStatus = 'Queued';
+          ord.providerResponse = 'Payment approved by staff';
+          ord.internalNotes = `Payment approved by ${actor}`;
+          snap.auditLogs = appendAudit(
+            snap,
+            staffId,
+            actor,
+            'Approved order payment',
+            ord.orderId,
+            ipAddress,
+            'Success',
+            { orderId: ord.orderId, product: ord.product, amountDzd: ord.amountDzd },
+          );
+          message = `Order ${ord.orderId} payment approved`;
+          break;
+        }
+
+        case 'order.rejectPayment': {
+          const ord = snap.orders.find((o) => o.orderId === body.orderId);
+          if (!ord) throw new Error('Order not found');
+          const result = executeOrderTransition(
+            ord.status as OrderStatus,
+            'Payment_Failed',
+          );
+          if (!result.ok) throw new Error(result.reason);
+          ord.status = 'Payment_Failed';
+          ord.paymentStatus = 'Failed';
+          ord.providerResponse = 'Payment rejected by staff';
+          ord.internalNotes = `Payment rejected by ${actor}`;
+          snap.auditLogs = appendAudit(
+            snap,
+            staffId,
+            actor,
+            'Rejected order payment',
+            ord.orderId,
+            ipAddress,
+            'Success',
+            { orderId: ord.orderId, product: ord.product },
+          );
+          message = `Order ${ord.orderId} payment rejected`;
+          break;
+        }
+
+        case 'order.startProvisioning': {
+          const ord = snap.orders.find((o) => o.orderId === body.orderId);
+          if (!ord) throw new Error('Order not found');
+          const result = executeOrderTransition(
+            ord.status as OrderStatus,
+            'Provisioning',
+          );
+          if (!result.ok) throw new Error(result.reason);
+          ord.status = 'Provisioning';
+          ord.provisioningStatus = 'Processing';
+          ord.providerResponse = 'Provisioning started';
+          ord.internalNotes = `Provisioning started by ${actor}`;
+          snap.auditLogs = appendAudit(
+            snap,
+            staffId,
+            actor,
+            'Started order provisioning',
+            ord.orderId,
+            ipAddress,
+            'Success',
+            { orderId: ord.orderId, product: ord.product, domain: ord.domain },
+          );
+          message = `Order ${ord.orderId} provisioning started`;
+          break;
+        }
+
+        case 'order.completeProvisioning': {
+          const ord = snap.orders.find((o) => o.orderId === body.orderId);
+          if (!ord) throw new Error('Order not found');
+          const result = executeOrderTransition(
+            ord.status as OrderStatus,
+            'Active',
+          );
+          if (!result.ok) throw new Error(result.reason);
+          ord.status = 'Active';
+          ord.provisioningStatus = 'Completed';
+          ord.providerResponse = 'Provisioning completed';
+          ord.internalNotes = `Provisioning completed by ${actor}`;
+          snap.auditLogs = appendAudit(
+            snap,
+            staffId,
+            actor,
+            'Completed order provisioning',
+            ord.orderId,
+            ipAddress,
+            'Success',
+            { orderId: ord.orderId, product: ord.product, domain: ord.domain },
+          );
+          message = `Order ${ord.orderId} provisioned and active`;
+          break;
+        }
+
+        case 'order.failProvisioning': {
+          const ord = snap.orders.find((o) => o.orderId === body.orderId);
+          if (!ord) throw new Error('Order not found');
+          const result = executeOrderTransition(
+            ord.status as OrderStatus,
+            'Provisioning_Failed',
+          );
+          if (!result.ok) throw new Error(result.reason);
+          ord.status = 'Provisioning_Failed';
+          ord.provisioningStatus = 'Failed';
+          ord.providerResponse = 'Provisioning failed';
+          ord.internalNotes = `Provisioning failed by ${actor}`;
+          snap.auditLogs = appendAudit(
+            snap,
+            staffId,
+            actor,
+            'Failed order provisioning',
+            ord.orderId,
+            ipAddress,
+            'Success',
+            { orderId: ord.orderId, product: ord.product, domain: ord.domain },
+          );
+          message = `Order ${ord.orderId} provisioning failed`;
+          break;
+        }
+
+        case 'order.cancel': {
+          const ord = snap.orders.find((o) => o.orderId === body.orderId);
+          if (!ord) throw new Error('Order not found');
+          const result = executeOrderTransition(
+            ord.status as OrderStatus,
+            'Cancelled',
+          );
+          if (!result.ok) throw new Error(result.reason);
+          ord.status = 'Cancelled';
+          ord.providerResponse = 'Order cancelled by staff';
+          ord.internalNotes = `Order cancelled by ${actor}`;
+          snap.auditLogs = appendAudit(
+            snap,
+            staffId,
+            actor,
+            'Cancelled order',
+            ord.orderId,
+            ipAddress,
+            'Success',
+            { orderId: ord.orderId, product: ord.product, status: ord.status },
+          );
+          message = `Order ${ord.orderId} cancelled`;
+          break;
+        }
+
+        case 'order.requestRefund': {
+          const ord = snap.orders.find((o) => o.orderId === body.orderId);
+          if (!ord) throw new Error('Order not found');
+          const result = executeOrderTransition(
+            ord.status as OrderStatus,
+            'Refund_Pending',
+          );
+          if (!result.ok) throw new Error(result.reason);
+          ord.status = 'Refund_Pending';
+          ord.providerResponse = 'Refund requested';
+          ord.internalNotes = `Refund requested by ${actor}`;
+          snap.auditLogs = appendAudit(
+            snap,
+            staffId,
+            actor,
+            'Requested order refund',
+            ord.orderId,
+            ipAddress,
+            'Success',
+            { orderId: ord.orderId, product: ord.product, amountDzd: ord.amountDzd },
+          );
+          message = `Order ${ord.orderId} refund requested`;
+          break;
+        }
+
+        case 'order.processRefund': {
+          const ord = snap.orders.find((o) => o.orderId === body.orderId);
+          if (!ord) throw new Error('Order not found');
+          const result = executeOrderTransition(
+            ord.status as OrderStatus,
+            'Refunded',
+          );
+          if (!result.ok) throw new Error(result.reason);
+          ord.status = 'Refunded';
+          ord.providerResponse = 'Refund processed';
+          ord.internalNotes = `Refund processed by ${actor}`;
+          snap.auditLogs = appendAudit(
+            snap,
+            staffId,
+            actor,
+            'Processed order refund',
+            ord.orderId,
+            ipAddress,
+            'Success',
+            { orderId: ord.orderId, product: ord.product, amountDzd: ord.amountDzd },
+          );
+          message = `Order ${ord.orderId} refunded`;
+          break;
+        }
+
+        case 'order.reverseRefund': {
+          const ord = snap.orders.find((o) => o.orderId === body.orderId);
+          if (!ord) throw new Error('Order not found');
+          const result = executeOrderTransition(
+            ord.status as OrderStatus,
+            'Active',
+          );
+          if (!result.ok) throw new Error(result.reason);
+          ord.status = 'Active';
+          ord.providerResponse = 'Refund reversed';
+          ord.internalNotes = `Refund reversed by ${actor}`;
+          snap.auditLogs = appendAudit(
+            snap,
+            staffId,
+            actor,
+            'Reversed order refund',
+            ord.orderId,
+            ipAddress,
+            'Success',
+            { orderId: ord.orderId, product: ord.product },
+          );
+          message = `Order ${ord.orderId} refund reversed`;
+          break;
+        }
+
+        case 'order.suspend': {
+          const ord = snap.orders.find((o) => o.orderId === body.orderId);
+          if (!ord) throw new Error('Order not found');
+          const result = executeOrderTransition(
+            ord.status as OrderStatus,
+            'Suspended',
+          );
+          if (!result.ok) throw new Error(result.reason);
+          ord.status = 'Suspended';
+          ord.providerResponse = 'Service suspended';
+          ord.internalNotes = `Service suspended by ${actor}`;
+          snap.auditLogs = appendAudit(
+            snap,
+            staffId,
+            actor,
+            'Suspended order service',
+            ord.orderId,
+            ipAddress,
+            'Success',
+            { orderId: ord.orderId, product: ord.product },
+          );
+          message = `Order ${ord.orderId} service suspended`;
+          break;
+        }
+
+        case 'order.unsuspend': {
+          const ord = snap.orders.find((o) => o.orderId === body.orderId);
+          if (!ord) throw new Error('Order not found');
+          const result = executeOrderTransition(
+            ord.status as OrderStatus,
+            'Active',
+          );
+          if (!result.ok) throw new Error(result.reason);
+          ord.status = 'Active';
+          ord.providerResponse = 'Service unsuspended';
+          ord.internalNotes = `Service unsuspended by ${actor}`;
+          snap.auditLogs = appendAudit(
+            snap,
+            staffId,
+            actor,
+            'Unsuspended order service',
+            ord.orderId,
+            ipAddress,
+            'Success',
+            { orderId: ord.orderId, product: ord.product },
+          );
+          message = `Order ${ord.orderId} service unsuspended`;
+          break;
+        }
+
+        case 'order.expire': {
+          const ord = snap.orders.find((o) => o.orderId === body.orderId);
+          if (!ord) throw new Error('Order not found');
+          const result = executeOrderTransition(
+            ord.status as OrderStatus,
+            'Expired',
+          );
+          if (!result.ok) throw new Error(result.reason);
+          ord.status = 'Expired';
+          ord.providerResponse = 'Service expired';
+          ord.internalNotes = `Service expired`;
+          snap.auditLogs = appendAudit(
+            snap,
+            staffId,
+            actor,
+            'Expired order service',
+            ord.orderId,
+            ipAddress,
+            'Success',
+            { orderId: ord.orderId, product: ord.product },
+          );
+          message = `Order ${ord.orderId} service expired`;
           break;
         }
 

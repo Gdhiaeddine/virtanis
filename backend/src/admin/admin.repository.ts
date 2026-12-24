@@ -390,6 +390,7 @@ export class AdminRepository {
         paymentMethod: o.paymentMethod,
         paymentStatus: o.paymentStatus,
         provisioningStatus: o.provisioningStatus,
+        status: o.status ?? 'Pending_Payment',
         createdAt: o.orderDate,
         providerResponse: o.providerResponse,
         internalNotes: o.internalNotes,

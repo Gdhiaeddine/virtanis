@@ -81,8 +81,8 @@ export default function AdminOrdersPage() {
         rowKey={(o) => o.orderId}
         searchPlaceholder="Search orders..."
         searchFilter={(o, q) => o.orderId.toLowerCase().includes(q) || o.customerName.toLowerCase().includes(q) || o.domain.toLowerCase().includes(q)}
-        filterOptions={["Completed", "Queued", "Processing", "Failed"]}
-        filterFn={(o, v) => o.provisioningStatus === v}
+        filterOptions={["Completed", "Queued", "Processing", "Failed", "Active", "Suspended", "Expired", "Payment_Failed", "Refund_Pending", "Refunded"]}
+        filterFn={(o, v) => o.status === v}
         exportFileName="virtanis-orders"
         columns={[
           { key: "orderId", header: "Order ID", render: (o) => <Link href={`/admin/orders/${o.orderId}`} className="font-mono font-semibold hover:text-[#dc2626]">{o.orderId}</Link> },
@@ -90,6 +90,7 @@ export default function AdminOrdersPage() {
           { key: "product", header: "Product", render: (o) => <span>{o.product}</span> },
           { key: "amountDzd", header: "Amount", sortValue: (o) => o.amountDzd, render: (o) => <span className="font-medium">{o.amountDzd.toLocaleString("en-US")} DA</span> },
           { key: "paymentMethod", header: "Method", render: (o) => <span>{o.paymentMethod}</span> },
+          { key: "status", header: "Status", render: (o) => <AdminBadge status={o.status} /> },
           { key: "paymentStatus", header: "Payment", render: (o) => <AdminBadge status={o.paymentStatus} /> },
           { key: "provisioningStatus", header: "Provisioning", render: (o) => <AdminBadge status={o.provisioningStatus} /> },
           { key: "createdAt", header: "Created", render: (o) => <span className="text-[#666666]">{o.createdAt}</span> },
@@ -100,11 +101,81 @@ export default function AdminOrdersPage() {
             render: (o) => (
               <div className="inline-flex gap-2">
                 <Link href={`/admin/orders/${o.orderId}`} className="text-xs font-medium hover:underline">View</Link>
-                {canRetryProvision && o.provisioningStatus === "Failed" && o.paymentStatus === "Paid" && (
+                {o.status === "Payment_Review" && (
+                  <>
+                    <button type="button" onClick={() => void runAction({ action: "order.approvePayment", orderId: o.orderId })} className="text-xs text-[#059669] hover:underline cursor-pointer">
+                      Approve Payment
+                    </button>
+                    <button type="button" onClick={() => void runAction({ action: "order.rejectPayment", orderId: o.orderId })} className="text-xs text-[#dc2626] hover:underline cursor-pointer">
+                      Reject
+                    </button>
+                  </>
+                )}
+                {o.status === "Paid" && (
+                  <>
+                    <button type="button" onClick={() => void runAction({ action: "order.startProvisioning", orderId: o.orderId })} className="text-xs text-[#2563eb] hover:underline cursor-pointer">
+                      Start Provisioning
+                    </button>
+                    <button type="button" onClick={() => void runAction({ action: "order.cancel", orderId: o.orderId })} className="text-xs text-[#dc2626] hover:underline cursor-pointer">
+                      Cancel
+                    </button>
+                    <button type="button" onClick={() => void runAction({ action: "order.requestRefund", orderId: o.orderId })} className="text-xs text-[#7c3aed] hover:underline cursor-pointer">
+                      Request Refund
+                    </button>
+                  </>
+                )}
+                {o.status === "Provisioning" && (
+                  <>
+                    <button type="button" onClick={() => void runAction({ action: "order.completeProvisioning", orderId: o.orderId })} className="text-xs text-[#059669] hover:underline cursor-pointer">
+                      Complete
+                    </button>
+                    <button type="button" onClick={() => void runAction({ action: "order.failProvisioning", orderId: o.orderId })} className="text-xs text-[#dc2626] hover:underline cursor-pointer">
+                      Fail Provisioning
+                    </button>
+                    <button type="button" onClick={() => void runAction({ action: "order.cancel", orderId: o.orderId })} className="text-xs text-[#dc2626] hover:underline cursor-pointer">
+                      Cancel
+                    </button>
+                  </>
+                )}
+                {o.status === "Active" && (
+                  <>
+                    <button type="button" onClick={() => void runAction({ action: "order.suspend", orderId: o.orderId })} className="text-xs text-[#dc2626] hover:underline cursor-pointer">
+                      Suspend
+                    </button>
+                    <button type="button" onClick={() => void runAction({ action: "order.expire", orderId: o.orderId })} className="text-xs text-[#dc2626] hover:underline cursor-pointer">
+                      Expire
+                    </button>
+                    <button type="button" onClick={() => void runAction({ action: "order.requestRefund", orderId: o.orderId })} className="text-xs text-[#7c3aed] hover:underline cursor-pointer">
+                      Request Refund
+                    </button>
+                  </>
+                )}
+                {o.status === "Suspended" && (
+                  <>
+                    <button type="button" onClick={() => void runAction({ action: "order.unsuspend", orderId: o.orderId })} className="text-xs text-[#059669] hover:underline cursor-pointer">
+                      Unsuspend
+                    </button>
+                    <button type="button" onClick={() => void runAction({ action: "order.expire", orderId: o.orderId })} className="text-xs text-[#dc2626] hover:underline cursor-pointer">
+                      Expire
+                    </button>
+                  </>
+                )}
+                {o.status === "Refund_Pending" && (
+                  <>
+                    <button type="button" onClick={() => void runAction({ action: "order.processRefund", orderId: o.orderId })} className="text-xs text-[#7c3aed] hover:underline cursor-pointer">
+                      Process Refund
+                    </button>
+                    <button type="button" onClick={() => void runAction({ action: "order.reverseRefund", orderId: o.orderId })} className="text-xs text-[#059669] hover:underline cursor-pointer">
+                      Reverse Refund
+                    </button>
+                  </>
+                )}
+                {o.paymentStatus === "Paid" && o.provisioningStatus === "Failed" && o.status !== "Provisioning_Failed" && (
                   <button type="button" onClick={() => setConfirmRetry(o)} className="text-xs text-[#dc2626] hover:underline cursor-pointer">
-                    Retry
+                    Retry Provisioning
                   </button>
                 )}
+                {!o.status || o.status === "Pending_Payment" || o.status === "Payment_Failed" || o.status === "Cancelled" || o.status === "Refunded" || o.status === "Expired" || o.status === "Provisioning_Failed" ? null : null}
               </div>
             ),
           },

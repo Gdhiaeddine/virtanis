@@ -156,6 +156,20 @@ export interface AdminOrder {
   paymentMethod: "CIB" | "Edahabia" | "BaridiMob" | "Bank Transfer";
   paymentStatus: "Paid" | "Pending" | "Verification" | "Failed";
   provisioningStatus: "Completed" | "Queued" | "Processing" | "Failed" | "Cancelled";
+  /** Order lifecycle state machine status. */
+  status:
+    | "Pending_Payment"
+    | "Payment_Review"
+    | "Paid"
+    | "Provisioning"
+    | "Active"
+    | "Payment_Failed"
+    | "Provisioning_Failed"
+    | "Cancelled"
+    | "Refund_Pending"
+    | "Refunded"
+    | "Suspended"
+    | "Expired";
   createdAt: string;
   providerResponse: string;
   internalNotes: string;

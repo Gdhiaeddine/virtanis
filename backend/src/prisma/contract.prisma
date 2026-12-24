@@ -45,7 +45,13 @@ enum OrderStatus {
   Provisioning
   Active
   Failed
+  Payment_Failed
+  Provisioning_Failed
   Cancelled
+  Refund_Pending
+  Refunded
+  Suspended
+  Expired
 }
 
 enum TicketStatus {
