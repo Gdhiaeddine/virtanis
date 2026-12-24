@@ -17,7 +17,7 @@ type PlanCategory = "web" | "vps";
 
 export default function HostingPlans({ locale = "en" }: HostingPlansProps) {
   const t = getTranslations(locale).hostingPlans;
-  const { plans, vpsPlans, notice } = useHostingCatalog();
+  const { plans, vpsPlans } = useHostingCatalog();
   const isFr = locale === "fr";
   const contactHref = isFr ? "/fr/checkout" : "/checkout";
 
@@ -52,9 +52,6 @@ export default function HostingPlans({ locale = "en" }: HostingPlansProps) {
             {t.titleSuffix}
           </h2>
           <p className={styles.description}>{t.description}</p>
-          <p className={styles.disclaimer} role="note">
-            {notice[locale]}
-          </p>
 
           {/* Interactive Web Hosting / KVM VPS Switcher */}
           <div className={styles.switcherWrap}>

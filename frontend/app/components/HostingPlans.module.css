@@ -50,19 +50,6 @@
   color: #a1a1aa;
 }
 
-.disclaimer {
-  margin-top: 14px;
-  display: inline-block;
-  padding: 8px 14px;
-  border-radius: 999px;
-  border: 1px solid rgba(239, 68, 68, 0.35);
-  background: rgba(239, 68, 68, 0.08);
-  font-family: var(--font-inter), system-ui, sans-serif;
-  font-size: 12px;
-  line-height: 1.5;
-  color: #fca5a5;
-}
-
 .comparisonNote {
   margin-top: 10px;
   font-family: var(--font-inter), system-ui, sans-serif;
