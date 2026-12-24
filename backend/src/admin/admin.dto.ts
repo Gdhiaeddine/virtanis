@@ -62,6 +62,8 @@ type AdminActionPayload =
   | { action: 'order.suspend'; orderId: string }
   | { action: 'order.unsuspend'; orderId: string }
   | { action: 'order.expire'; orderId: string }
+  | { action: 'order.reconcile'; orderId: string; checkoutId: string }
+  | { action: 'refund.create'; orderId: string; checkoutId?: string; amountDzd: number; reason?: string }
   | {
       action: 'invoice.create';
       customerId: string;

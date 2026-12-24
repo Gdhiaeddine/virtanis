@@ -1,4 +1,4 @@
-/** The Chargily Pay `checkout.paid` webhook event payload. */
+/** The Chargily Pay webhook event payload. */
 export interface ChargilyWebhookEvent {
   type?: string;
   data?: {
@@ -9,3 +9,11 @@ export interface ChargilyWebhookEvent {
     metadata?: Record<string, string>;
   };
 }
+
+/** Supported Chargily webhook event types. */
+export const CHARGILY_EVENT_TYPES = {
+  PAID: 'checkout.paid',
+  EXPIRED: 'checkout.expired',
+  FAILED: 'checkout.failed',
+  CANCELED: 'checkout.canceled',
+} as const;

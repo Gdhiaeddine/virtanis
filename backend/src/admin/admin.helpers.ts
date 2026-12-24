@@ -38,6 +38,8 @@ export const SENSITIVE_ADMIN_ACTIONS: ReadonlySet<string> = new Set([
   'provider.package.update',
   'provider.package.sync',
   'ssl.renew',
+  'order.reconcile',
+  'refund.create',
 ]);
 
 /**

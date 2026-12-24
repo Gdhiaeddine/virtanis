@@ -402,4 +402,31 @@ export class CheckoutService {
     }
     return manualResponse;
   }
+
+  /**
+   * Public lookup of an order's payment status by orderId.
+   * Used by the frontend after returning from the Chargily redirect to verify
+   * that the webhook has confirmed the payment. The frontend redirect alone
+   * is never treated as proof of payment.
+   */
+  async getOrderStatus(orderId: string): Promise<{
+    orderId: string;
+    status: string;
+    paymentStatus: string;
+    amountDzd: number;
+    paid: boolean;
+  } | null> {
+    const order = await this.prisma.orm.Order.where({
+      orderId,
+    }).first();
+    if (!order) return null;
+
+    return {
+      orderId: order.orderId,
+      status: order.status,
+      paymentStatus: order.status === 'Paid' ? 'Paid' : 'Pending',
+      amountDzd: Number(order.totalAmountDzd),
+      paid: order.status === 'Paid',
+    };
+  }
 }

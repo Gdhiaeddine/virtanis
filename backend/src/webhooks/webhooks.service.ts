@@ -4,6 +4,11 @@ import { HttpException, Injectable } from '@nestjs/common';
 import { ProvisionServiceProcessor } from '../queue/processors/provision-service.processor.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { sendEmailSafe } from '../lib/mailer.js';
+import {
+  getChargilyCheckout,
+  mapChargilyStatusToOrderStatus,
+  type ChargilyCheckoutStatus,
+} from '../lib/chargily-client.js';
 import type { ChargilyWebhookEvent } from './webhooks.dto.js';
 import type { ProvisionServiceJob } from '../queue/queue.types.js';
 import { readJsonFile, writeJsonFile, DATA_DIR } from '../common/json-file.js';
@@ -177,6 +182,46 @@ export class WebhooksService {
       } catch (err) {
         console.error('Failed to send paid webhook notification:', formatErrorForLog(err));
       }
+    } else if (
+      event.type === 'checkout.expired' ||
+      event.type === 'checkout.failed' ||
+      event.type === 'checkout.canceled'
+    ) {
+      // Handle terminal non-payment states: mark the order as failed/expired
+      // and record the event for audit. No provisioning is enqueued.
+      const checkoutId = event.data?.id;
+      const meta = event.data?.metadata ?? {};
+      const orderId = meta.orderId ?? event.data?.id ?? 'N/A';
+      const totalAmountDzd = Number(
+        meta.totalAmountDzd ?? event.data?.amount ?? 0,
+      );
+
+      const targetStatus: 'Payment_Failed' | 'Expired' =
+        event.type === 'checkout.expired' ? 'Expired' : 'Payment_Failed';
+
+      try {
+        await this.recordPaymentTerminalEvent({
+          orderId,
+          checkoutId,
+          amountDzd: totalAmountDzd,
+          eventType: event.type,
+          targetStatus,
+          rawPayload: payload,
+        });
+      } catch (err) {
+        console.error(
+          `Failed to record Chargily ${event.type} event:`,
+          formatErrorForLog(err),
+        );
+        throw new HttpException(
+          'Unable to record payment terminal event.',
+          500,
+        );
+      }
+
+      if (checkoutId) {
+        await saveWebhookIdempotency(checkoutId);
+      }
     }
 
     return { received: true };
@@ -275,5 +320,193 @@ export class WebhooksService {
         timeout: 5000,
       },
     );
+  }
+
+  /**
+   * Records a terminal non-payment event (expired/failed/canceled): marks
+   * the order as Payment_Failed or Expired, records the Payment ledger row
+   * as Failed, and audits the webhook event. No provisioning is enqueued.
+   */
+  private async recordPaymentTerminalEvent(input: {
+    orderId: string;
+    checkoutId: string | undefined;
+    amountDzd: number;
+    eventType: string;
+    targetStatus: 'Payment_Failed' | 'Expired';
+    /** The raw, already-signature-verified request body. */
+    rawPayload: string;
+  }): Promise<void> {
+    await this.prisma.db.transaction(
+      async (tx) => {
+        const webhookEvent = await tx.orm.WebhookEvent.create({
+          source: 'chargily',
+          eventType: input.eventType,
+          payload: JSON.parse(input.rawPayload),
+          processed: false,
+        });
+
+        const order = await tx.orm.Order.where({
+          orderId: input.orderId,
+        }).first();
+
+        if (order) {
+          await tx.orm.Order.where({ orderId: order.orderId }).update({
+            status: input.targetStatus,
+          });
+
+          const dedupeKey = input.checkoutId ?? order.orderId;
+          const payment = input.checkoutId
+            ? await tx.orm.Payment.where({
+                providerRef: input.checkoutId,
+              }).first()
+            : await tx.orm.Payment.where({ reference: order.orderId }).first();
+          if (!payment) {
+            await tx.orm.Payment.create({
+              uuid: crypto.randomUUID(),
+              userId: order.userId,
+              orderId: order.id,
+              amountDzd: String(input.amountDzd),
+              currency: 'DZD',
+              method: 'Chargily',
+              status: 'Failed',
+              reference: order.orderId,
+              providerRef: input.checkoutId ?? null,
+              metadata: { eventType: input.eventType },
+              failedAt: Temporal.Now.instant(),
+            });
+          }
+
+          const ledgered = await tx.orm.Transaction.where({
+            reference: dedupeKey,
+          }).first();
+          if (!ledgered) {
+            await tx.orm.Transaction.create({
+              uuid: crypto.randomUUID(),
+              userId: order.userId,
+              date: Temporal.Now.instant(),
+              invoiceNumber: `INV-${order.orderId}`,
+              orderId: order.id,
+              paymentMethod: 'Chargily',
+              amountDzd: String(input.amountDzd),
+              status: 'Failed',
+              reference: dedupeKey,
+            });
+          }
+        }
+
+        await tx.orm.WebhookEvent.where({ id: webhookEvent.id }).update({
+          processed: true,
+          processedAt: Temporal.Now.instant(),
+        });
+      },
+      {
+        isolationLevel: 'Serializable',
+        timeout: 5000,
+      },
+    );
+  }
+
+  /**
+   * Reconciles an order's payment status against the Chargily gateway.
+   * Queries Chargily for the checkout status and updates the order/payment
+   * records to match the gateway's authoritative state. Returns the observed
+   * gateway status and whether a change was made.
+   */
+  async reconcilePayment(
+    orderId: string,
+    checkoutId: string,
+  ): Promise<{
+    orderId: string;
+    gatewayStatus: ChargilyCheckoutStatus;
+    orderStatus: string;
+    changed: boolean;
+  }> {
+    const apiKey = process.env.CHARGILY_API_KEY;
+    if (!apiKey) {
+      throw new HttpException(
+        'Chargily API key is not configured.',
+        500,
+      );
+    }
+
+    const checkout = await getChargilyCheckout(apiKey, checkoutId);
+    if (!checkout) {
+      throw new HttpException(
+        `Chargily checkout ${checkoutId} not found.`,
+        404,
+      );
+    }
+
+    const targetOrderStatus = mapChargilyStatusToOrderStatus(checkout.status);
+
+    const result = await this.prisma.db.transaction(
+      async (tx) => {
+        const order = await tx.orm.Order.where({
+          orderId,
+        }).first();
+        if (!order) {
+          throw new HttpException('Order not found.', 404);
+        }
+
+        const changed = order.status !== targetOrderStatus;
+
+        if (changed) {
+          await tx.orm.Order.where({ orderId: order.orderId }).update({
+            status: targetOrderStatus,
+          });
+        }
+
+        const payment = checkoutId
+          ? await tx.orm.Payment.where({
+              providerRef: checkoutId,
+            }).first()
+          : null;
+
+        if (payment && changed) {
+          const newStatus =
+            checkout.status === 'paid'
+              ? 'Succeeded'
+              : checkout.status === 'failed' || checkout.status === 'expired'
+                ? 'Failed'
+                : 'Pending';
+          await tx.orm.Payment.where({ id: payment.id }).update({
+            status: newStatus,
+            ...(newStatus === 'Succeeded'
+              ? { paidAt: Temporal.Now.instant() }
+              : {}),
+            ...(newStatus === 'Failed'
+              ? { failedAt: Temporal.Now.instant() }
+              : {}),
+          });
+        }
+
+        // Record the reconciliation as a webhook event for audit
+        await tx.orm.WebhookEvent.create({
+          source: 'chargily',
+          eventType: `checkout.reconciled`,
+          payload: {
+            checkoutId,
+            gatewayStatus: checkout.status,
+            orderStatus: targetOrderStatus,
+            changed,
+          },
+          processed: true,
+          processedAt: Temporal.Now.instant(),
+        });
+
+        return { changed };
+      },
+      {
+        isolationLevel: 'Serializable',
+        timeout: 5000,
+      },
+    );
+
+    return {
+      orderId,
+      gatewayStatus: checkout.status,
+      orderStatus: targetOrderStatus,
+      changed: result.changed,
+    };
   }
 }

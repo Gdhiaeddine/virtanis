@@ -125,6 +125,8 @@ export interface CheckoutTranslation {
   termsRequiredMsg: string;
   invoiceNumberLabel: string;
   orderAmountLabel: string;
+  verifyingPaymentTitle: string;
+  verifyingPaymentSubtitle: string;
 }
 
 export interface AuthTranslation {
@@ -850,6 +852,9 @@ export const translations: Record<Locale, TranslationDictionary> = {
       termsRequiredMsg: "You must accept the Terms & Conditions to continue.",
       invoiceNumberLabel: "Invoice Number",
       orderAmountLabel: "Order Amount",
+      verifyingPaymentTitle: "Verifying Payment",
+      verifyingPaymentSubtitle:
+        "Please wait while we confirm your payment with Chargily Pay.",
     },
     auth: {
       eyebrow: "CLIENT AREA",
@@ -1901,6 +1906,9 @@ export const translations: Record<Locale, TranslationDictionary> = {
       termsRequiredMsg: "Vous devez accepter les Conditions Générales pour continuer.",
       invoiceNumberLabel: "Numéro de Facture",
       orderAmountLabel: "Montant Commande",
+      verifyingPaymentTitle: "Vérification du Paiement",
+      verifyingPaymentSubtitle:
+        "Veuillez patienter pendant que nous confirmons votre paiement avec Chargily Pay.",
     },
     auth: {
       eyebrow: "ESPACE CLIENT",

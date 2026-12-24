@@ -107,10 +107,10 @@ export default function CheckoutContent({ locale = "en" }: CheckoutContentProps)
     couponDiscountDzd?: number;
     invoiceNumber?: string;
   } | null>(
-    returnStatus === "success" && returnOrder
-      ? { orderId: returnOrder }
-      : null
+    null
   );
+  const [verifyingPayment, setVerifyingPayment] = useState(false);
+  const [paymentVerified, setPaymentVerified] = useState(false);
 
   const activePlan = useMemo(() => {
     if (category === "web") {
@@ -317,7 +317,48 @@ export default function CheckoutContent({ locale = "en" }: CheckoutContentProps)
     }
   };
 
-  if (orderResult) {
+  // When returning from the Chargily redirect, verify payment with the backend
+  // before showing success. The frontend redirect alone is never treated as
+  // proof of payment.
+  useEffect(() => {
+    if (!returnOrder || paymentVerified || verifyingPayment) return;
+
+    let cancelled = false;
+    setVerifyingPayment(true);
+
+    const verify = async () => {
+      try {
+        const res = await fetch(
+          `${window.location.origin}/api/checkout/status/${returnOrder}`,
+          { method: 'GET', credentials: 'include' },
+        );
+        if (cancelled) return;
+        if (res.ok) {
+          const data = await res.json();
+          if (data.paid) {
+            setPaymentVerified(true);
+            setOrderResult({
+              orderId: data.orderId,
+              amountDzd: data.amountDzd,
+            });
+          }
+        }
+      } catch {
+        // Ignore network errors; will retry on next tick
+      } finally {
+        if (!cancelled) setVerifyingPayment(false);
+      }
+    };
+
+    verify();
+    const timer = setInterval(verify, 3000);
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+    };
+  }, [returnOrder, paymentVerified, verifyingPayment]);
+
+  if (paymentVerified && orderResult) {
     return (
       <div className={styles.page}>
         <div className={styles.container}>
@@ -380,6 +421,22 @@ export default function CheckoutContent({ locale = "en" }: CheckoutContentProps)
               >
                 <Link href={homeHref}>{t.backHomeBtn}</Link>
               </Button>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (verifyingPayment && returnOrder) {
+    return (
+      <div className={styles.page}>
+        <div className={styles.container}>
+          <div className={styles.successCard}>
+            <div className="flex flex-col items-center justify-center text-center py-20">
+              <div className="w-12 h-12 rounded-full border-4 border-[#ef4444]/30 border-t-[#ef4444] animate-spin mb-4"></div>
+              <h2 className="text-xl font-bold text-white">{t.verifyingPaymentTitle}</h2>
+              <p className="text-zinc-400 mt-3">{t.verifyingPaymentSubtitle}</p>
             </div>
           </div>
         </div>

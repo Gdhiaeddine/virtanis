@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Get,
   HttpCode,
   Post,
   Req,
@@ -36,5 +37,22 @@ export class CheckoutController {
       getRequestOrigin(req),
       idempotencyKey,
     );
+  }
+
+  /**
+   * Public endpoint to check the payment status of an order.
+   * Used by the frontend after returning from the Chargily redirect to verify
+   * that the webhook has confirmed the payment. The frontend redirect alone
+   * is never treated as proof of payment.
+   */
+  @Get('status/:orderId')
+  @HttpCode(200)
+  async orderStatus(
+    @Req() req: ExpressRequest,
+  ) {
+    const orderId = Array.isArray(req.params.orderId)
+      ? req.params.orderId[0]
+      : req.params.orderId;
+    return this.checkout.getOrderStatus(orderId);
   }
 }

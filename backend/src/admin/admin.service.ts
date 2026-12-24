@@ -18,6 +18,7 @@ import {
   sendPaymentReceiptEmail,
   sendTicketNotificationEmail,
 } from '../lib/mailer.js';
+import { formatErrorForLog } from '../common/log-sanitizer.js';
 import { ProvisionService } from '../provision/provision.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import {
@@ -30,8 +31,14 @@ import {
   ORDER_STATUS_LABELS,
   type OrderStatus,
 } from '../lib/order-state-machine.js';
+import {
+  getChargilyCheckout,
+  refundChargilyCheckout,
+  mapChargilyStatusToOrderStatus,
+} from '../lib/chargily-client.js';
 import { AdminRepository } from './admin.repository.js';
 import { HostingAdminService } from './hosting-admin.service.js';
+import { WebhooksService } from '../webhooks/webhooks.service.js';
 import type { AdminAction } from './admin.dto.js';
 
 /**
@@ -113,6 +120,7 @@ export class AdminService {
     private readonly prisma: PrismaService,
     @Optional() private readonly hostingAdmin?: HostingAdminService,
     @Optional() private readonly catalog?: CatalogService,
+    @Optional() private readonly webhooks?: WebhooksService,
   ) {}
 
   async getSnapshot(session: SessionPayload) {
@@ -1157,6 +1165,111 @@ export class AdminService {
             { orderId: ord.orderId, product: ord.product },
           );
           message = `Order ${ord.orderId} service expired`;
+          break;
+        }
+
+        case 'order.reconcile': {
+          if (!this.webhooks) {
+            throw new Error('Webhook service is not available.');
+          }
+          const ord = snap.orders.find((o) => o.orderId === body.orderId);
+          if (!ord) throw new Error('Order not found');
+          const result = await this.webhooks.reconcilePayment(
+            body.orderId,
+            body.checkoutId,
+          );
+          snap.auditLogs = appendAudit(
+            snap,
+            staffId,
+            actor,
+            'Reconciled order payment',
+            ord.orderId,
+            ipAddress,
+            'Success',
+            {
+              orderId: ord.orderId,
+              gatewayStatus: result.gatewayStatus,
+              orderStatus: result.orderStatus,
+              changed: result.changed,
+            },
+          );
+          message = result.changed
+            ? `Order ${ord.orderId} reconciled: ${result.orderStatus}`
+            : `Order ${ord.orderId} already at ${result.orderStatus}`;
+          break;
+        }
+
+        case 'refund.create': {
+          if (!this.webhooks) {
+            throw new Error('Webhook service is not available.');
+          }
+          const ord = snap.orders.find((o) => o.orderId === body.orderId);
+          if (!ord) throw new Error('Order not found');
+          if (ord.status !== 'Paid' && ord.status !== 'Active') {
+            throw new Error('Only paid or active orders can be refunded.');
+          }
+          const refundAmount = Math.max(
+            0,
+            Number(body.amountDzd ?? ord.amountDzd),
+          );
+          if (refundAmount > ord.amountDzd) {
+            throw new Error('Refund amount exceeds order total.');
+          }
+
+          // Find the payment record to get the Chargily checkout ID.
+          // Payment.orderId is the numeric order.id, so look up the order row first.
+          const orderRow = await this.prisma.orm.Order.where({
+            orderId: body.orderId,
+          }).first();
+          const paymentByOrder = orderRow
+            ? await this.prisma.orm.Payment.where({ orderId: orderRow.id }).first()
+            : null;
+          const checkoutId =
+            paymentByOrder?.providerRef ?? body.checkoutId ?? null;
+
+          if (!checkoutId) {
+            throw new Error(
+              'No Chargily checkout reference found for this order.',
+            );
+          }
+
+          try {
+            await refundChargilyCheckout(
+              process.env.CHARGILY_API_KEY ?? '',
+              checkoutId,
+              refundAmount,
+            );
+          } catch (err) {
+            console.error(
+              `Failed to process refund for order ${body.orderId}:`,
+              formatErrorForLog(err),
+            );
+            throw new Error('Refund could not be processed.');
+          }
+
+          const reconcileResult = executeOrderTransition(
+            ord.status as OrderStatus,
+            'Refund_Pending',
+          );
+          if (!reconcileResult.ok) throw new Error(reconcileResult.reason);
+          ord.status = 'Refund_Pending';
+          ord.providerResponse = `Refund of ${refundAmount} DA requested`;
+          ord.internalNotes = `Refund requested by ${actor}: ${body.reason ?? 'no reason'}`;
+          snap.auditLogs = appendAudit(
+            snap,
+            staffId,
+            actor,
+            'Created order refund',
+            ord.orderId,
+            ipAddress,
+            'Success',
+            {
+              orderId: ord.orderId,
+              amountDzd: refundAmount,
+              checkoutId,
+            },
+          );
+          message = `Refund of ${refundAmount} DA requested for order ${ord.orderId}`;
           break;
         }
 
