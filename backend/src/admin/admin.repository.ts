@@ -6,6 +6,7 @@ import {
   day,
   jsonOf,
   numberOf,
+  instantOf,
 } from '../prisma/snapshot-sync.js';
 import {
   calculateEstimatedMargin,
@@ -903,10 +904,11 @@ export class AdminRepository {
   private async syncAuditLogs(tx: any, records: any[]) {
     // Audit logs are append-only; we only create new entries that don't exist yet
     for (const r of records) {
+      const timestamp = instantOf(r.timestamp);
       const existing = await tx.orm.AuditLogEntry.where({
         action: r.action,
         resource: r.resource,
-        timestamp: { equals: r.timestamp },
+        timestamp: { equals: timestamp },
         staffName: r.staffName,
       }).first();
       if (!existing) {
@@ -918,7 +920,7 @@ export class AdminRepository {
           ipAddress: r.ipAddress,
           result: r.result,
           details: (r.details ?? null) as any,
-          timestamp: r.timestamp,
+          timestamp,
           prevHash: r.prevHash ?? null,
           hash: r.hash ?? null,
         });
