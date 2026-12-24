@@ -16,7 +16,7 @@ import type {
 } from '@prisma/orm-sqlite/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'b2f522962b7e855f0539067535b1f864ea8a7f78190af617626abfb484e38a9e'>;
+  StorageHashBase<'6cb4fb0c19f4337100d79ce750b2a61e129dee9fc2451cf587f393858c705869'>;
 export type ExecutionHash =
   ExecutionHashBase<'d5354472a844cfb68e46a14a158d6531160b950d57d9d3a2f2ac5ddf65d0f432'>;
 export type ProfileHash =
@@ -1717,10 +1717,13 @@ export namespace Models {
     diskLimitGb: FieldOutputTypes['__unbound__']['HostingPackage']['diskLimitGb'];
     ftpAccountsLimit: FieldOutputTypes['__unbound__']['HostingPackage']['ftpAccountsLimit'];
     id: FieldOutputTypes['__unbound__']['HostingPackage']['id'];
+    inodesLimit: FieldOutputTypes['__unbound__']['HostingPackage']['inodesLimit'];
     mailboxesLimit: FieldOutputTypes['__unbound__']['HostingPackage']['mailboxesLimit'];
     nodeVersions: FieldOutputTypes['__unbound__']['HostingPackage']['nodeVersions'];
+    nodejsIncluded: FieldOutputTypes['__unbound__']['HostingPackage']['nodejsIncluded'];
     phpVersions: FieldOutputTypes['__unbound__']['HostingPackage']['phpVersions'];
     productId: FieldOutputTypes['__unbound__']['HostingPackage']['productId'];
+    redisIncluded: FieldOutputTypes['__unbound__']['HostingPackage']['redisIncluded'];
     sslIncluded: FieldOutputTypes['__unbound__']['HostingPackage']['sslIncluded'];
     subdomainsLimit: FieldOutputTypes['__unbound__']['HostingPackage']['subdomainsLimit'];
     updatedAt: FieldOutputTypes['__unbound__']['HostingPackage']['updatedAt'];
@@ -7488,7 +7491,7 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly default: {
                     readonly kind: 'literal';
-                    readonly value: DefaultLiteralValue<'sqlite/boolean@1', false>;
+                    readonly value: DefaultLiteralValue<'sqlite/boolean@1', true>;
                   };
                   readonly many: false;
                 };
@@ -7535,6 +7538,16 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly inodesLimit: {
+                  readonly dataType: 'sqlite/integer';
+                  readonly codecId: 'sqlite/integer@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/integer@1', '0'>;
+                  };
+                  readonly many: false;
+                };
                 readonly mailboxesLimit: {
                   readonly dataType: 'sqlite/integer';
                   readonly codecId: 'sqlite/integer@1';
@@ -7547,6 +7560,16 @@ type ContractBase = Omit<
                   readonly nullable: true;
                   readonly many: false;
                 };
+                readonly nodejsIncluded: {
+                  readonly dataType: 'sqlite/boolean';
+                  readonly codecId: 'sqlite/boolean@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/boolean@1', false>;
+                  };
+                  readonly many: false;
+                };
                 readonly phpVersions: {
                   readonly dataType: 'sqlite/json';
                   readonly codecId: 'sqlite/json@1';
@@ -7557,6 +7580,16 @@ type ContractBase = Omit<
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly redisIncluded: {
+                  readonly dataType: 'sqlite/boolean';
+                  readonly codecId: 'sqlite/boolean@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/boolean@1', true>;
+                  };
                   readonly many: false;
                 };
                 readonly sslIncluded: {
@@ -18711,6 +18744,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
+              readonly inodesLimit: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+              };
               readonly mailboxesLimit: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
@@ -18719,6 +18756,10 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/json@1' };
               };
+              readonly nodejsIncluded: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/boolean@1' };
+              };
               readonly phpVersions: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/json@1' };
@@ -18726,6 +18767,10 @@ type ContractBase = Omit<
               readonly productId: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly redisIncluded: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/boolean@1' };
               };
               readonly sslIncluded: {
                 readonly nullable: false;
@@ -18766,10 +18811,13 @@ type ContractBase = Omit<
                 readonly diskLimitGb: { readonly column: 'diskLimitGb' };
                 readonly ftpAccountsLimit: { readonly column: 'ftpAccountsLimit' };
                 readonly id: { readonly column: 'id' };
+                readonly inodesLimit: { readonly column: 'inodesLimit' };
                 readonly mailboxesLimit: { readonly column: 'mailboxesLimit' };
                 readonly nodeVersions: { readonly column: 'nodeVersions' };
+                readonly nodejsIncluded: { readonly column: 'nodejsIncluded' };
                 readonly phpVersions: { readonly column: 'phpVersions' };
                 readonly productId: { readonly column: 'productId' };
+                readonly redisIncluded: { readonly column: 'redisIncluded' };
                 readonly sslIncluded: { readonly column: 'sslIncluded' };
                 readonly subdomainsLimit: { readonly column: 'subdomainsLimit' };
                 readonly updatedAt: { readonly column: 'updatedAt' };

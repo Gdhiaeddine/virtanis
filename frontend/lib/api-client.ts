@@ -4,6 +4,14 @@
  */
 
 import type { paths, operations, components } from '../src/types/api';
+import type { HostingPlan, VpsPlan } from '@/app/data/hosting-plans';
+
+export interface HostingCatalogResponse {
+  plans: HostingPlan[];
+  vpsPlans: VpsPlan[];
+  notice: Record<'en' | 'fr', string>;
+  source: 'database' | 'defaults';
+}
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001';
 
@@ -213,6 +221,11 @@ export const api = {
         '/api/auth/mfa/disable',
         { method: 'POST', body: { code } },
       ),
+  },
+
+  // Public hosting catalog (selling prices and resource limits from admin config)
+  catalog: {
+    hosting: () => apiRequest<HostingCatalogResponse>('/api/catalog/hosting'),
   },
 
   // Domains

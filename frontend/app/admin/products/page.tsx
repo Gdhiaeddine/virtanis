@@ -1,38 +1,207 @@
 "use client";
 
 import React, { useState } from "react";
-import { Plus } from "lucide-react";
+import { Pencil, Plus } from "lucide-react";
 import { useAdmin } from "../_components/AdminContext";
-import { AdminBadge, AdminConfirmDialog, AdminLoadingState, AdminPageHeader } from "../_components/ui";
+import {
+  AdminBadge,
+  AdminConfirmDialog,
+  AdminLoadingState,
+  AdminPageHeader,
+} from "../_components/ui";
 import type { AdminProduct } from "@/lib/admin-types";
+
+type ProductCategory =
+  | "Shared Hosting"
+  | "Domains"
+  | "VPS"
+  | "Email Services"
+  | "Add-ons";
+
+interface ProductFormState {
+  name: string;
+  category: ProductCategory;
+  description: string;
+  sellingPriceDzd: number;
+  supplierCostDzd: number;
+  billingPeriod: "year" | "month";
+  providerName: string;
+  specsSummary: string;
+  diskGb: number;
+  mailboxes: number;
+  databases: number;
+  subdomains: number;
+  inodes: number;
+  nodejs: boolean;
+  redis: boolean;
+  ssl: boolean;
+  backups: boolean;
+  popular: boolean;
+  badgeEn: string;
+  badgeFr: string;
+  audienceEn: string;
+  audienceFr: string;
+  comparisonEn: string;
+  comparisonFr: string;
+}
+
+const EMPTY_FORM: ProductFormState = {
+  name: "",
+  category: "Shared Hosting",
+  description: "",
+  sellingPriceDzd: 5000,
+  supplierCostDzd: 1800,
+  billingPeriod: "year",
+  providerName: "Plus Datacenter DZ",
+  specsSummary: "",
+  diskGb: 10,
+  mailboxes: 15,
+  databases: 5,
+  subdomains: 10,
+  inodes: 150000,
+  nodejs: true,
+  redis: false,
+  ssl: true,
+  backups: true,
+  popular: false,
+  badgeEn: "",
+  badgeFr: "",
+  audienceEn: "",
+  audienceFr: "",
+  comparisonEn: "",
+  comparisonFr: "",
+};
+
+function formFromProduct(product: AdminProduct): ProductFormState {
+  return {
+    name: product.name,
+    category: product.category,
+    description: product.description ?? "",
+    sellingPriceDzd: product.sellingPriceDzd,
+    supplierCostDzd: product.supplierCostDzd,
+    billingPeriod: product.billingPeriod,
+    providerName: product.providerName ?? "",
+    specsSummary: product.specsSummary ?? "",
+    diskGb: product.diskGb ?? 0,
+    mailboxes: product.mailboxes ?? 0,
+    databases: product.databases ?? 0,
+    subdomains: product.subdomains ?? 0,
+    inodes: product.inodes ?? 0,
+    nodejs: Boolean(product.nodejs),
+    redis: Boolean(product.redis),
+    ssl: product.ssl !== false,
+    backups: product.backups !== false,
+    popular: Boolean(product.popular),
+    badgeEn: product.badge?.en ?? "",
+    badgeFr: product.badge?.fr ?? "",
+    audienceEn: product.audience?.en ?? "",
+    audienceFr: product.audience?.fr ?? "",
+    comparisonEn: product.comparisonNote?.en ?? "",
+    comparisonFr: product.comparisonNote?.fr ?? "",
+  };
+}
+
+function buildActionPayload(form: ProductFormState) {
+  const payload: Record<string, unknown> = {
+    name: form.name.trim(),
+    category: form.category,
+    description: form.description.trim(),
+    sellingPriceDzd: Number(form.sellingPriceDzd),
+    supplierCostDzd: Number(form.supplierCostDzd),
+    billingPeriod: form.billingPeriod,
+    providerName: form.providerName.trim(),
+    specsSummary: form.specsSummary.trim(),
+    diskGb: Number(form.diskGb),
+    mailboxes: Number(form.mailboxes),
+    databases: Number(form.databases),
+    subdomains: Number(form.subdomains),
+    inodes: Number(form.inodes),
+    nodejs: form.nodejs,
+    redis: form.redis,
+    ssl: form.ssl,
+    backups: form.backups,
+    popular: form.popular,
+  };
+  const badge = { en: form.badgeEn.trim(), fr: form.badgeFr.trim() };
+  if (badge.en || badge.fr) payload.badge = badge;
+  const audience = { en: form.audienceEn.trim(), fr: form.audienceFr.trim() };
+  if (audience.en || audience.fr) payload.audience = audience;
+  const comparisonNote = {
+    en: form.comparisonEn.trim(),
+    fr: form.comparisonFr.trim(),
+  };
+  if (comparisonNote.en || comparisonNote.fr) {
+    payload.comparisonNote = comparisonNote;
+  }
+  return payload;
+}
 
 export default function AdminProductsPage() {
   const { data, loading, runAction } = useAdmin();
-  const [showCreate, setShowCreate] = useState(false);
+  const [formOpen, setFormOpen] = useState(false);
+  const [editing, setEditing] = useState<AdminProduct | null>(null);
+  const [form, setForm] = useState<ProductFormState>(EMPTY_FORM);
+  const [submitting, setSubmitting] = useState(false);
   const [confirmDisable, setConfirmDisable] = useState<AdminProduct | null>(null);
-  const [name, setName] = useState("");
-  const [category, setCategory] = useState<"Shared Hosting" | "Domains" | "VPS" | "Email Services" | "Add-ons">("Shared Hosting");
-  const [sellingPriceDzd, setSellingPriceDzd] = useState(5000);
-  const [supplierCostDzd, setSupplierCostDzd] = useState(1800);
-  const [billingPeriod, setBillingPeriod] = useState<"year" | "month">("year");
-  const [providerName, setProviderName] = useState("Plus Datacenter DZ");
-  const [specsSummary, setSpecsSummary] = useState("10 GB NVMe • 15 emails • PHP + Node.js");
 
   if (loading) return <AdminLoadingState />;
   if (!data) return null;
 
-  const estMargin = sellingPriceDzd - supplierCostDzd;
-  const estPct = sellingPriceDzd > 0 ? Math.round((estMargin / sellingPriceDzd) * 100) : 0;
+  const update = <K extends keyof ProductFormState>(
+    key: K,
+    value: ProductFormState[K]
+  ) => setForm((prev) => ({ ...prev, [key]: value }));
+
+  const openCreate = () => {
+    setEditing(null);
+    setForm(EMPTY_FORM);
+    setFormOpen(true);
+  };
+
+  const openEdit = (product: AdminProduct) => {
+    setEditing(product);
+    setForm(formFromProduct(product));
+    setFormOpen(true);
+  };
+
+  const closeForm = () => {
+    setFormOpen(false);
+    setEditing(null);
+  };
+
+  const estMargin = Number(form.sellingPriceDzd) - Number(form.supplierCostDzd);
+  const estPct =
+    Number(form.sellingPriceDzd) > 0
+      ? Math.round((estMargin / Number(form.sellingPriceDzd)) * 100)
+      : 0;
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setSubmitting(true);
+    try {
+      const payload = buildActionPayload(form);
+      const ok = editing
+        ? await runAction({
+            action: "product.update",
+            productId: editing.id,
+            ...payload,
+          })
+        : await runAction({ action: "product.create", ...payload });
+      if (ok) closeForm();
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   return (
     <div className="space-y-5">
       <AdminPageHeader
         title="Pricing & Packages"
-        subtitle="Configure Virtanis products, DZD selling prices, supplier costs, and profit margins."
+        subtitle="Configure Virtanis products, DZD selling prices, supplier costs, package limits, features, and profit margins."
         actions={
           <button
             type="button"
-            onClick={() => setShowCreate((v) => !v)}
+            onClick={() => (formOpen && !editing ? closeForm() : openCreate())}
             className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-md bg-[#111111] text-white text-xs font-medium cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5 text-[#ef4444]" /> Create Product
@@ -40,35 +209,48 @@ export default function AdminProductsPage() {
         }
       />
 
-      {showCreate && (
+      {formOpen && (
         <form
-          onSubmit={async (e) => {
-            e.preventDefault();
-            const ok = await runAction({
-              action: "product.create",
-              name,
-              category,
-              sellingPriceDzd,
-              supplierCostDzd,
-              billingPeriod,
-              providerName,
-              specsSummary,
-            });
-            if (ok) {
-              setName("");
-              setShowCreate(false);
-            }
-          }}
+          onSubmit={handleSubmit}
           className="rounded-lg border border-[#EAEAEA] bg-white p-5 space-y-4"
         >
+          <div className="flex items-center justify-between">
+            <h3 className="text-sm font-semibold text-[#111111]">
+              {editing ? `Edit ${editing.name}` : "Create Product"}
+            </h3>
+            <button
+              type="button"
+              onClick={closeForm}
+              className="text-xs text-[#666666] hover:text-[#111111] cursor-pointer"
+            >
+              Cancel
+            </button>
+          </div>
+
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label className="block text-[11px] font-medium text-[#666666] mb-1">Package Name</label>
-              <input required value={name} onChange={(e) => setName(e.target.value)} placeholder="V-Enterprise" className="w-full h-8 px-2.5 rounded border border-[#EAEAEA] text-xs" />
+              <label className="block text-[11px] font-medium text-[#666666] mb-1">
+                Package Name
+              </label>
+              <input
+                required
+                value={form.name}
+                onChange={(e) => update("name", e.target.value)}
+                placeholder="V-Enterprise"
+                className="w-full h-8 px-2.5 rounded border border-[#EAEAEA] text-xs"
+              />
             </div>
             <div>
-              <label className="block text-[11px] font-medium text-[#666666] mb-1">Category</label>
-              <select value={category} onChange={(e) => setCategory(e.target.value as typeof category)} className="w-full h-8 px-2.5 rounded border border-[#EAEAEA] text-xs bg-white">
+              <label className="block text-[11px] font-medium text-[#666666] mb-1">
+                Category
+              </label>
+              <select
+                value={form.category}
+                onChange={(e) =>
+                  update("category", e.target.value as ProductCategory)
+                }
+                className="w-full h-8 px-2.5 rounded border border-[#EAEAEA] text-xs bg-white"
+              >
                 <option>Shared Hosting</option>
                 <option>Domains</option>
                 <option>VPS</option>
@@ -77,34 +259,276 @@ export default function AdminProductsPage() {
               </select>
             </div>
             <div>
-              <label className="block text-[11px] font-medium text-[#666666] mb-1">Provider</label>
-              <input required value={providerName} onChange={(e) => setProviderName(e.target.value)} className="w-full h-8 px-2.5 rounded border border-[#EAEAEA] text-xs" />
+              <label className="block text-[11px] font-medium text-[#666666] mb-1">
+                Provider
+              </label>
+              <input
+                required
+                value={form.providerName}
+                onChange={(e) => update("providerName", e.target.value)}
+                className="w-full h-8 px-2.5 rounded border border-[#EAEAEA] text-xs"
+              />
             </div>
             <div>
-              <label className="block text-[11px] font-medium text-[#666666] mb-1">Selling Price (DZD)</label>
-              <input type="number" required value={sellingPriceDzd} onChange={(e) => setSellingPriceDzd(Number(e.target.value))} className="w-full h-8 px-2.5 rounded border border-[#EAEAEA] text-xs" />
+              <label className="block text-[11px] font-medium text-[#666666] mb-1">
+                Selling Price (DZD)
+              </label>
+              <input
+                type="number"
+                required
+                min={1}
+                value={form.sellingPriceDzd}
+                onChange={(e) =>
+                  update("sellingPriceDzd", Number(e.target.value))
+                }
+                className="w-full h-8 px-2.5 rounded border border-[#EAEAEA] text-xs"
+              />
             </div>
             <div>
-              <label className="block text-[11px] font-medium text-[#666666] mb-1">Supplier Cost (DZD)</label>
-              <input type="number" required value={supplierCostDzd} onChange={(e) => setSupplierCostDzd(Number(e.target.value))} className="w-full h-8 px-2.5 rounded border border-[#EAEAEA] text-xs" />
+              <label className="block text-[11px] font-medium text-[#666666] mb-1">
+                Supplier Cost (DZD)
+              </label>
+              <input
+                type="number"
+                required
+                min={0}
+                value={form.supplierCostDzd}
+                onChange={(e) =>
+                  update("supplierCostDzd", Number(e.target.value))
+                }
+                className="w-full h-8 px-2.5 rounded border border-[#EAEAEA] text-xs"
+              />
             </div>
             <div>
-              <label className="block text-[11px] font-medium text-[#666666] mb-1">Billing Cycle</label>
-              <select value={billingPeriod} onChange={(e) => setBillingPeriod(e.target.value as "year" | "month")} className="w-full h-8 px-2.5 rounded border border-[#EAEAEA] text-xs bg-white">
+              <label className="block text-[11px] font-medium text-[#666666] mb-1">
+                Billing Cycle
+              </label>
+              <select
+                value={form.billingPeriod}
+                onChange={(e) =>
+                  update("billingPeriod", e.target.value as "year" | "month")
+                }
+                className="w-full h-8 px-2.5 rounded border border-[#EAEAEA] text-xs bg-white"
+              >
                 <option value="year">Annual (/year)</option>
                 <option value="month">Monthly (/month)</option>
               </select>
             </div>
           </div>
-          <div>
-            <label className="block text-[11px] font-medium text-[#666666] mb-1">Resource Configuration</label>
-            <input required value={specsSummary} onChange={(e) => setSpecsSummary(e.target.value)} className="w-full h-8 px-2.5 rounded border border-[#EAEAEA] text-xs" />
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-[11px] font-medium text-[#666666] mb-1">
+                Description
+              </label>
+              <input
+                value={form.description}
+                onChange={(e) => update("description", e.target.value)}
+                placeholder="Small companies and business websites"
+                className="w-full h-8 px-2.5 rounded border border-[#EAEAEA] text-xs"
+              />
+            </div>
+            <div>
+              <label className="block text-[11px] font-medium text-[#666666] mb-1">
+                Specs Summary
+              </label>
+              <input
+                required
+                value={form.specsSummary}
+                onChange={(e) => update("specsSummary", e.target.value)}
+                placeholder="50 GB NVMe • 50 mailboxes • 25 DBs • PHP + Node.js + Redis"
+                className="w-full h-8 px-2.5 rounded border border-[#EAEAEA] text-xs"
+              />
+            </div>
           </div>
+
+          <div>
+            <span className="block text-[11px] font-semibold text-[#111111] mb-2">
+              Shared Hosting Resource Limits
+            </span>
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+              <div>
+                <label className="block text-[11px] font-medium text-[#666666] mb-1">
+                  NVMe (GB)
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  value={form.diskGb}
+                  onChange={(e) => update("diskGb", Number(e.target.value))}
+                  className="w-full h-8 px-2.5 rounded border border-[#EAEAEA] text-xs"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-medium text-[#666666] mb-1">
+                  Mailboxes
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  value={form.mailboxes}
+                  onChange={(e) => update("mailboxes", Number(e.target.value))}
+                  className="w-full h-8 px-2.5 rounded border border-[#EAEAEA] text-xs"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-medium text-[#666666] mb-1">
+                  Databases
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  value={form.databases}
+                  onChange={(e) => update("databases", Number(e.target.value))}
+                  className="w-full h-8 px-2.5 rounded border border-[#EAEAEA] text-xs"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-medium text-[#666666] mb-1">
+                  Subdomains
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  value={form.subdomains}
+                  onChange={(e) => update("subdomains", Number(e.target.value))}
+                  className="w-full h-8 px-2.5 rounded border border-[#EAEAEA] text-xs"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-medium text-[#666666] mb-1">
+                  Inodes
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  value={form.inodes}
+                  onChange={(e) => update("inodes", Number(e.target.value))}
+                  className="w-full h-8 px-2.5 rounded border border-[#EAEAEA] text-xs"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs">
+            {(
+              [
+                ["nodejs", "Node.js"],
+                ["redis", "Redis"],
+                ["ssl", "Free SSL"],
+                ["backups", "Automated Backups"],
+                ["popular", "Mark as Popular"],
+              ] as Array<[keyof ProductFormState, string]>
+            ).map(([key, label]) => (
+              <label key={key} className="inline-flex items-center gap-1.5">
+                <input
+                  type="checkbox"
+                  checked={Boolean(form[key])}
+                  onChange={(e) => update(key, e.target.checked as never)}
+                />
+                <span>{label}</span>
+              </label>
+            ))}
+          </div>
+
+          <div>
+            <span className="block text-[11px] font-semibold text-[#111111] mb-2">
+              Storefront Copy (EN / FR)
+            </span>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="block text-[11px] font-medium text-[#666666] mb-1">
+                    Badge (EN)
+                  </label>
+                  <input
+                    value={form.badgeEn}
+                    onChange={(e) => update("badgeEn", e.target.value)}
+                    placeholder="Most Popular"
+                    className="w-full h-8 px-2.5 rounded border border-[#EAEAEA] text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-medium text-[#666666] mb-1">
+                    Badge (FR)
+                  </label>
+                  <input
+                    value={form.badgeFr}
+                    onChange={(e) => update("badgeFr", e.target.value)}
+                    placeholder="Plus Populaire"
+                    className="w-full h-8 px-2.5 rounded border border-[#EAEAEA] text-xs"
+                  />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="block text-[11px] font-medium text-[#666666] mb-1">
+                    Audience (EN)
+                  </label>
+                  <input
+                    value={form.audienceEn}
+                    onChange={(e) => update("audienceEn", e.target.value)}
+                    placeholder="Small companies"
+                    className="w-full h-8 px-2.5 rounded border border-[#EAEAEA] text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-medium text-[#666666] mb-1">
+                    Audience (FR)
+                  </label>
+                  <input
+                    value={form.audienceFr}
+                    onChange={(e) => update("audienceFr", e.target.value)}
+                    placeholder="PME"
+                    className="w-full h-8 px-2.5 rounded border border-[#EAEAEA] text-xs"
+                  />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="block text-[11px] font-medium text-[#666666] mb-1">
+                    Comparison (EN)
+                  </label>
+                  <input
+                    value={form.comparisonEn}
+                    onChange={(e) => update("comparisonEn", e.target.value)}
+                    placeholder="39% cheaper than Medium"
+                    className="w-full h-8 px-2.5 rounded border border-[#EAEAEA] text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-medium text-[#666666] mb-1">
+                    Comparison (FR)
+                  </label>
+                  <input
+                    value={form.comparisonFr}
+                    onChange={(e) => update("comparisonFr", e.target.value)}
+                    placeholder="39 % moins cher que Medium"
+                    className="w-full h-8 px-2.5 rounded border border-[#EAEAEA] text-xs"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+
           <div className="flex items-center justify-between pt-2 border-t border-[#EAEAEA] text-xs">
             <span>
-              Margin Calculator: <strong className="text-emerald-700">{estMargin.toLocaleString("en-US")} DA ({estPct}%)</strong>
+              Margin Calculator:{" "}
+              <strong className="text-emerald-700">
+                {estMargin.toLocaleString("en-US")} DA ({estPct}%)
+              </strong>
             </span>
-            <button type="submit" className="h-8 px-4 rounded bg-[#111111] text-white font-medium cursor-pointer">Save Package</button>
+            <button
+              type="submit"
+              disabled={submitting}
+              className="h-8 px-4 rounded bg-[#111111] text-white font-medium cursor-pointer disabled:opacity-60"
+            >
+              {submitting
+                ? "Saving..."
+                : editing
+                  ? "Update Package"
+                  : "Save Package"}
+            </button>
           </div>
         </form>
       )}
@@ -113,20 +537,30 @@ export default function AdminProductsPage() {
         {data.products.map((p) => {
           const margin = p.sellingPriceDzd - p.supplierCostDzd;
           return (
-            <div key={p.id} className="rounded-lg border border-[#EAEAEA] bg-white p-5 flex flex-col justify-between gap-4">
+            <div
+              key={p.id}
+              className="rounded-lg border border-[#EAEAEA] bg-white p-5 flex flex-col justify-between gap-4"
+            >
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-medium text-[#666666]">{p.category}</span>
+                  <span className="text-[11px] font-medium text-[#666666]">
+                    {p.category}
+                  </span>
                   <AdminBadge status={p.enabled ? "Active" : "Inactive"} />
                 </div>
-                <h3 className="text-base font-semibold text-[#111111]">{p.name}</h3>
+                <h3 className="text-base font-semibold text-[#111111]">
+                  {p.name}
+                </h3>
                 <p className="text-xs text-[#666666]">{p.specsSummary}</p>
               </div>
 
               <div className="grid grid-cols-3 gap-2 text-xs py-3 border-y border-[#EAEAEA]">
                 <div>
                   <span className="text-[#777777] block">Selling</span>
-                  <span className="font-semibold">{p.sellingPriceDzd.toLocaleString("en-US")} DA/{p.billingPeriod}</span>
+                  <span className="font-semibold">
+                    {p.sellingPriceDzd.toLocaleString("en-US")} DA/
+                    {p.billingPeriod}
+                  </span>
                 </div>
                 <div>
                   <span className="text-[#777777] block">Cost</span>
@@ -134,22 +568,35 @@ export default function AdminProductsPage() {
                 </div>
                 <div>
                   <span className="text-[#777777] block">Margin</span>
-                  <span className="font-semibold text-emerald-700">{margin.toLocaleString("en-US")} DA</span>
+                  <span className="font-semibold text-emerald-700">
+                    {margin.toLocaleString("en-US")} DA
+                  </span>
                 </div>
               </div>
 
               <div className="flex items-center justify-between text-xs">
-                <span className="text-[#666666]">{p.activeSubscribers} active subscribers</span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (p.enabled) setConfirmDisable(p);
-                    else void runAction({ action: "product.toggle", productId: p.id });
-                  }}
-                  className="h-7 px-2.5 rounded border border-[#EAEAEA] font-medium hover:bg-[#FAFAFA] cursor-pointer"
-                >
-                  {p.enabled ? "Disable" : "Enable"}
-                </button>
+                <span className="text-[#666666]">
+                  {p.activeSubscribers} active subscribers
+                </span>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => openEdit(p)}
+                    className="inline-flex items-center gap-1 h-7 px-2.5 rounded border border-[#EAEAEA] font-medium hover:bg-[#FAFAFA] cursor-pointer"
+                  >
+                    <Pencil className="w-3 h-3" /> Edit
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (p.enabled) setConfirmDisable(p);
+                      else void runAction({ action: "product.toggle", productId: p.id });
+                    }}
+                    className="h-7 px-2.5 rounded border border-[#EAEAEA] font-medium hover:bg-[#FAFAFA] cursor-pointer"
+                  >
+                    {p.enabled ? "Disable" : "Enable"}
+                  </button>
+                </div>
               </div>
             </div>
           );

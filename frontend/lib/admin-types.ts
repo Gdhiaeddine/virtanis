@@ -224,6 +224,20 @@ export interface AdminProduct {
   activeSubscribers: number;
   enabled: boolean;
   specsSummary: string;
+  diskGb: number;
+  mailboxes: number;
+  databases: number;
+  subdomains: number;
+  inodes: number;
+  nodejs: boolean;
+  redis: boolean;
+  ssl: boolean;
+  backups: boolean;
+  popular: boolean;
+  badge?: Record<"en" | "fr", string>;
+  audience?: Record<"en" | "fr", string>;
+  comparisonNote?: Record<"en" | "fr", string>;
+  providerId?: number | string | null;
 }
 
 export interface CouponPromotion {

@@ -6,11 +6,8 @@ import { useRouter } from "next/navigation";
 import { ArrowUpRight, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { getTranslations, Locale } from "../data/translations";
-import {
-  HOSTING_PLANS,
-  VPS_PLANS,
-  formatPriceDzd,
-} from "../data/hosting-plans";
+import { formatPriceDzd } from "../data/hosting-plans";
+import { useHostingCatalog } from "@/lib/use-hosting-catalog";
 import type {
   OrderRecord,
   PublicUser,
@@ -31,6 +28,7 @@ export default function DashboardContent({
 }: DashboardContentProps) {
   const t = getTranslations(locale).dashboard;
   const plansT = getTranslations(locale).hostingPlans;
+  const { plans: webPlans, vpsPlans } = useHostingCatalog();
   const isFr = locale === "fr";
   const router = useRouter();
   const loginPath = isFr ? "/fr/login" : "/login";
@@ -211,10 +209,10 @@ export default function DashboardContent({
               </div>
             ) : (
               subscriptions.map((sub) => {
-                const webSpec = HOSTING_PLANS.find(
+                const webSpec = webPlans.find(
                   (p) => p.id === sub.planId
                 )?.specs;
-                const vpsSpec = VPS_PLANS.find(
+                const vpsSpec = vpsPlans.find(
                   (v) => v.id === sub.planId
                 )?.specs;
 

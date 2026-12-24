@@ -1,9 +1,13 @@
 import crypto from 'node:crypto';
-import { Injectable } from '@nestjs/common';
+import { Injectable, Optional } from '@nestjs/common';
 import { Temporal } from 'temporal-polyfill';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { hashPassword } from '../auth/session.js';
-import { mapPlanToPanelPackage, HOSTING_PLANS } from '../lib/hosting-plans.js';
+import { CatalogService } from '../catalog/catalog.service.js';
+import {
+  mapHostingPlanToPanelPackage,
+  HOSTING_PLANS,
+} from '../lib/hosting-plans.js';
 import { ProviderRuntimeService } from '../lib/providers/provider-runtime.service.js';
 import { ProviderOperationService } from '../lib/providers/provider-operation.service.js';
 import { providerError, isProviderError, normalizeProviderError } from '../lib/providers/provider-errors.js';
@@ -61,6 +65,7 @@ export class HostingAdminService {
     private readonly prisma: PrismaService,
     private readonly runtime: ProviderRuntimeService,
     private readonly operations: ProviderOperationService,
+    @Optional() private readonly catalog?: CatalogService,
   ) {}
 
   private async resolveService(serviceId: string): Promise<ResolvedHostingService> {
@@ -331,8 +336,11 @@ export class HostingAdminService {
       () => this.runtime.listPackages(providerId),
     );
     const existing = listed.value;
-    const desired = HOSTING_PLANS.map((plan) => {
-      const mapped = mapPlanToPanelPackage(plan.id);
+    const { plans } = this.catalog
+      ? await this.catalog.getPlans({ includeInactive: true })
+      : { plans: HOSTING_PLANS };
+    const desired = plans.map((plan) => {
+      const mapped = mapHostingPlanToPanelPackage(plan);
       return {
         name: mapped.packageName,
         diskMb: mapped.diskGb * 1024,
@@ -461,7 +469,13 @@ export class HostingAdminService {
       throw providerError('VALIDATION', 'A valid contact email is required.');
     }
     const planId = String(body.planId ?? 'v-start');
-    const planMapping = mapPlanToPanelPackage(planId);
+    const resolvedPlan =
+      (this.catalog
+        ? await this.catalog.findPlan(planId, { includeInactive: true })
+        : null) ??
+      HOSTING_PLANS.find((plan) => plan.id === planId) ??
+      HOSTING_PLANS[0];
+    const planMapping = mapHostingPlanToPanelPackage(resolvedPlan);
     const packageName =
       String(body.packageName ?? '').trim() || planMapping.packageName;
 
@@ -524,8 +538,8 @@ export class HostingAdminService {
         subscription = await this.prisma.orm.Subscription.create({
           uuid: `hst_${crypto.randomBytes(4).toString('hex')}`,
           userId: user.id,
-          planId,
-          planName: `${mapPlanToPanelPackage(planId).packageName} (Admin)`,
+          planId: resolvedPlan.id,
+          planName: `${planMapping.packageName} (Admin)`,
           category: 'web',
           domain,
           status: 'Pending',
@@ -608,7 +622,7 @@ export class HostingAdminService {
       serverName: result.serverName || row.defaultServer || '',
       ipAddress: result.ipAddress,
       controlPanelUrl: `${new URL(row.endpoint).hostname}:2083`,
-      planId,
+      planId: resolvedPlan.id,
     };
     let service: any;
     try {

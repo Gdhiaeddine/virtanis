@@ -39,9 +39,12 @@ export function mapPlanToPanelPackage(planId: string): {
   mailboxes: number;
   databases: number;
   subdomains: number;
+  inodes: number;
   php: boolean;
   nodejs: boolean;
   redis: boolean;
+  ssl: boolean;
+  backups: boolean;
 } {
   const plan = HOSTING_PLANS.find((p) => p.id === (planId as PlanId)) ?? HOSTING_PLANS[0];
   return {
@@ -50,9 +53,12 @@ export function mapPlanToPanelPackage(planId: string): {
     mailboxes: plan.specs.mailboxes,
     databases: plan.specs.databases,
     subdomains: plan.specs.subdomains,
+    inodes: plan.specs.inodes,
     php: plan.specs.php,
     nodejs: plan.specs.nodejs,
     redis: plan.specs.redis,
+    ssl: plan.specs.ssl,
+    backups: plan.specs.backups,
   };
 }
 

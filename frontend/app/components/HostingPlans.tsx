@@ -5,11 +5,8 @@ import Link from "next/link";
 import { ArrowUpRight, Check, ChevronDown, Minus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { getTranslations, Locale } from "../data/translations";
-import {
-  HOSTING_PLANS,
-  VPS_PLANS,
-  formatPriceDzd,
-} from "../data/hosting-plans";
+import { formatPriceDzd } from "../data/hosting-plans";
+import { useHostingCatalog } from "@/lib/use-hosting-catalog";
 import styles from "./HostingPlans.module.css";
 
 interface HostingPlansProps {
@@ -20,6 +17,7 @@ type PlanCategory = "web" | "vps";
 
 export default function HostingPlans({ locale = "en" }: HostingPlansProps) {
   const t = getTranslations(locale).hostingPlans;
+  const { plans, vpsPlans, notice } = useHostingCatalog();
   const isFr = locale === "fr";
   const contactHref = isFr ? "/fr/checkout" : "/checkout";
 
@@ -54,6 +52,9 @@ export default function HostingPlans({ locale = "en" }: HostingPlansProps) {
             {t.titleSuffix}
           </h2>
           <p className={styles.description}>{t.description}</p>
+          <p className={styles.disclaimer} role="note">
+            {notice[locale]}
+          </p>
 
           {/* Interactive Web Hosting / KVM VPS Switcher */}
           <div className={styles.switcherWrap}>
@@ -91,7 +92,7 @@ export default function HostingPlans({ locale = "en" }: HostingPlansProps) {
         {/* 4-Tier Package Grid (Web Hosting OR KVM VPS) */}
         {category === "web" ? (
           <div className={styles.grid}>
-            {HOSTING_PLANS.map((plan) => (
+            {plans.map((plan) => (
               <div
                 key={plan.id}
                 id={`plan-${plan.id}`}
@@ -114,6 +115,11 @@ export default function HostingPlans({ locale = "en" }: HostingPlansProps) {
                   </div>
 
                   <p className={styles.audience}>{plan.audience[locale]}</p>
+                  {plan.comparisonNote?.[locale] && (
+                    <p className={styles.comparisonNote}>
+                      {plan.comparisonNote[locale]}
+                    </p>
+                  )}
 
                   <div className={styles.priceRow}>
                     <span className={styles.priceValue}>
@@ -148,6 +154,15 @@ export default function HostingPlans({ locale = "en" }: HostingPlansProps) {
                       <span>
                         <strong>{plan.specs.subdomains}</strong>{" "}
                         {t.specs.subdomains}
+                      </span>
+                    </li>
+                    <li className={styles.specItem}>
+                      <Check size={15} className="text-[#ef4444] shrink-0" />
+                      <span>
+                        <strong>
+                          {plan.specs.inodes.toLocaleString("en-US")}
+                        </strong>{" "}
+                        {t.specs.inodes}
                       </span>
                     </li>
                     <li className={styles.specItem}>
@@ -198,6 +213,48 @@ export default function HostingPlans({ locale = "en" }: HostingPlansProps) {
                         </strong>
                       </span>
                     </li>
+                    <li
+                      className={
+                        plan.specs.ssl
+                          ? styles.specItem
+                          : styles.specItemDisabled
+                      }
+                    >
+                      {plan.specs.ssl ? (
+                        <Check size={15} className="text-[#ef4444] shrink-0" />
+                      ) : (
+                        <Minus size={15} className="text-zinc-600 shrink-0" />
+                      )}
+                      <span>
+                        {t.specs.ssl}:{" "}
+                        <strong>
+                          {plan.specs.ssl
+                            ? t.specs.included
+                            : t.specs.disabled}
+                        </strong>
+                      </span>
+                    </li>
+                    <li
+                      className={
+                        plan.specs.backups
+                          ? styles.specItem
+                          : styles.specItemDisabled
+                      }
+                    >
+                      {plan.specs.backups ? (
+                        <Check size={15} className="text-[#ef4444] shrink-0" />
+                      ) : (
+                        <Minus size={15} className="text-zinc-600 shrink-0" />
+                      )}
+                      <span>
+                        {t.specs.backups}:{" "}
+                        <strong>
+                          {plan.specs.backups
+                            ? t.specs.included
+                            : t.specs.disabled}
+                        </strong>
+                      </span>
+                    </li>
                   </ul>
                 </div>
 
@@ -230,7 +287,7 @@ export default function HostingPlans({ locale = "en" }: HostingPlansProps) {
           </div>
         ) : (
           <div className={styles.grid}>
-            {VPS_PLANS.map((vps) => (
+            {vpsPlans.map((vps) => (
               <div
                 key={vps.id}
                 id={`plan-${vps.id}`}
@@ -371,7 +428,7 @@ export default function HostingPlans({ locale = "en" }: HostingPlansProps) {
               <thead>
                 <tr>
                   <th>{t.matrix.featureHeader}</th>
-                  {HOSTING_PLANS.map((plan) => (
+                  {plans.map((plan) => (
                     <th
                       key={plan.id}
                       className={plan.popular ? styles.matrixPopularCol : ""}
@@ -386,7 +443,7 @@ export default function HostingPlans({ locale = "en" }: HostingPlansProps) {
                   <td className={styles.matrixFeatureCol}>
                     {t.matrix.priceRow}
                   </td>
-                  {HOSTING_PLANS.map((plan) => (
+                  {plans.map((plan) => (
                     <td
                       key={plan.id}
                       className={plan.popular ? styles.matrixPopularCol : ""}
@@ -399,7 +456,7 @@ export default function HostingPlans({ locale = "en" }: HostingPlansProps) {
                 </tr>
                 <tr>
                   <td className={styles.matrixFeatureCol}>{t.specs.disk}</td>
-                  {HOSTING_PLANS.map((plan) => (
+                  {plans.map((plan) => (
                     <td
                       key={plan.id}
                       className={plan.popular ? styles.matrixPopularCol : ""}
@@ -412,7 +469,7 @@ export default function HostingPlans({ locale = "en" }: HostingPlansProps) {
                   <td className={styles.matrixFeatureCol}>
                     {t.specs.mailboxes}
                   </td>
-                  {HOSTING_PLANS.map((plan) => (
+                  {plans.map((plan) => (
                     <td
                       key={plan.id}
                       className={plan.popular ? styles.matrixPopularCol : ""}
@@ -425,7 +482,7 @@ export default function HostingPlans({ locale = "en" }: HostingPlansProps) {
                   <td className={styles.matrixFeatureCol}>
                     {t.specs.databases}
                   </td>
-                  {HOSTING_PLANS.map((plan) => (
+                  {plans.map((plan) => (
                     <td
                       key={plan.id}
                       className={plan.popular ? styles.matrixPopularCol : ""}
@@ -438,7 +495,7 @@ export default function HostingPlans({ locale = "en" }: HostingPlansProps) {
                   <td className={styles.matrixFeatureCol}>
                     {t.specs.subdomains}
                   </td>
-                  {HOSTING_PLANS.map((plan) => (
+                  {plans.map((plan) => (
                     <td
                       key={plan.id}
                       className={plan.popular ? styles.matrixPopularCol : ""}
@@ -448,8 +505,19 @@ export default function HostingPlans({ locale = "en" }: HostingPlansProps) {
                   ))}
                 </tr>
                 <tr>
+                  <td className={styles.matrixFeatureCol}>{t.specs.inodes}</td>
+                  {plans.map((plan) => (
+                    <td
+                      key={plan.id}
+                      className={plan.popular ? styles.matrixPopularCol : ""}
+                    >
+                      {plan.specs.inodes.toLocaleString("en-US")}
+                    </td>
+                  ))}
+                </tr>
+                <tr>
                   <td className={styles.matrixFeatureCol}>{t.specs.php}</td>
-                  {HOSTING_PLANS.map((plan) => (
+                  {plans.map((plan) => (
                     <td
                       key={plan.id}
                       className={plan.popular ? styles.matrixPopularCol : ""}
@@ -463,7 +531,7 @@ export default function HostingPlans({ locale = "en" }: HostingPlansProps) {
                 </tr>
                 <tr>
                   <td className={styles.matrixFeatureCol}>{t.specs.nodejs}</td>
-                  {HOSTING_PLANS.map((plan) => (
+                  {plans.map((plan) => (
                     <td
                       key={plan.id}
                       className={plan.popular ? styles.matrixPopularCol : ""}
@@ -484,7 +552,7 @@ export default function HostingPlans({ locale = "en" }: HostingPlansProps) {
                 </tr>
                 <tr>
                   <td className={styles.matrixFeatureCol}>{t.specs.redis}</td>
-                  {HOSTING_PLANS.map((plan) => (
+                  {plans.map((plan) => (
                     <td
                       key={plan.id}
                       className={plan.popular ? styles.matrixPopularCol : ""}
@@ -505,15 +573,43 @@ export default function HostingPlans({ locale = "en" }: HostingPlansProps) {
                 </tr>
                 <tr>
                   <td className={styles.matrixFeatureCol}>{t.specs.ssl}</td>
-                  {HOSTING_PLANS.map((plan) => (
+                  {plans.map((plan) => (
                     <td
                       key={plan.id}
                       className={plan.popular ? styles.matrixPopularCol : ""}
                     >
-                      <span className="inline-flex items-center gap-1.5 text-white">
-                        <Check size={14} className="text-[#ef4444]" />
-                        {t.specs.included}
-                      </span>
+                      {plan.specs.ssl ? (
+                        <span className="inline-flex items-center gap-1.5 text-white">
+                          <Check size={14} className="text-[#ef4444]" />
+                          {t.specs.included}
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1.5 text-zinc-500">
+                          <Minus size={14} />
+                          {t.specs.disabled}
+                        </span>
+                      )}
+                    </td>
+                  ))}
+                </tr>
+                <tr>
+                  <td className={styles.matrixFeatureCol}>{t.specs.backups}</td>
+                  {plans.map((plan) => (
+                    <td
+                      key={plan.id}
+                      className={plan.popular ? styles.matrixPopularCol : ""}
+                    >
+                      {plan.specs.backups ? (
+                        <span className="inline-flex items-center gap-1.5 text-white">
+                          <Check size={14} className="text-[#ef4444]" />
+                          {t.specs.included}
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1.5 text-zinc-500">
+                          <Minus size={14} />
+                          {t.specs.disabled}
+                        </span>
+                      )}
                     </td>
                   ))}
                 </tr>
@@ -528,7 +624,7 @@ export default function HostingPlans({ locale = "en" }: HostingPlansProps) {
               <thead>
                 <tr>
                   <th>{t.matrix.featureHeader}</th>
-                  {VPS_PLANS.map((vps) => (
+                  {vpsPlans.map((vps) => (
                     <th
                       key={vps.id}
                       className={vps.popular ? styles.matrixPopularCol : ""}
@@ -543,7 +639,7 @@ export default function HostingPlans({ locale = "en" }: HostingPlansProps) {
                   <td className={styles.matrixFeatureCol}>
                     {t.matrix.monthlyPriceRow}
                   </td>
-                  {VPS_PLANS.map((vps) => (
+                  {vpsPlans.map((vps) => (
                     <td
                       key={vps.id}
                       className={vps.popular ? styles.matrixPopularCol : ""}
@@ -558,7 +654,7 @@ export default function HostingPlans({ locale = "en" }: HostingPlansProps) {
                   <td className={styles.matrixFeatureCol}>
                     {t.vpsSpecs.vcpu}
                   </td>
-                  {VPS_PLANS.map((vps) => (
+                  {vpsPlans.map((vps) => (
                     <td
                       key={vps.id}
                       className={vps.popular ? styles.matrixPopularCol : ""}
@@ -569,7 +665,7 @@ export default function HostingPlans({ locale = "en" }: HostingPlansProps) {
                 </tr>
                 <tr>
                   <td className={styles.matrixFeatureCol}>{t.vpsSpecs.ram}</td>
-                  {VPS_PLANS.map((vps) => (
+                  {vpsPlans.map((vps) => (
                     <td
                       key={vps.id}
                       className={vps.popular ? styles.matrixPopularCol : ""}
@@ -582,7 +678,7 @@ export default function HostingPlans({ locale = "en" }: HostingPlansProps) {
                   <td className={styles.matrixFeatureCol}>
                     {t.vpsSpecs.nvme}
                   </td>
-                  {VPS_PLANS.map((vps) => (
+                  {vpsPlans.map((vps) => (
                     <td
                       key={vps.id}
                       className={vps.popular ? styles.matrixPopularCol : ""}
@@ -595,7 +691,7 @@ export default function HostingPlans({ locale = "en" }: HostingPlansProps) {
                   <td className={styles.matrixFeatureCol}>
                     {t.vpsSpecs.bandwidth}
                   </td>
-                  {VPS_PLANS.map((vps) => (
+                  {vpsPlans.map((vps) => (
                     <td
                       key={vps.id}
                       className={vps.popular ? styles.matrixPopularCol : ""}
@@ -608,7 +704,7 @@ export default function HostingPlans({ locale = "en" }: HostingPlansProps) {
                   <td className={styles.matrixFeatureCol}>
                     {t.vpsSpecs.rootAccess}
                   </td>
-                  {VPS_PLANS.map((vps) => (
+                  {vpsPlans.map((vps) => (
                     <td
                       key={vps.id}
                       className={vps.popular ? styles.matrixPopularCol : ""}
@@ -624,7 +720,7 @@ export default function HostingPlans({ locale = "en" }: HostingPlansProps) {
                   <td className={styles.matrixFeatureCol}>
                     {t.vpsSpecs.dedicatedIp}
                   </td>
-                  {VPS_PLANS.map((vps) => (
+                  {vpsPlans.map((vps) => (
                     <td
                       key={vps.id}
                       className={vps.popular ? styles.matrixPopularCol : ""}
@@ -640,7 +736,7 @@ export default function HostingPlans({ locale = "en" }: HostingPlansProps) {
                   <td className={styles.matrixFeatureCol}>
                     {t.vpsSpecs.ddos}
                   </td>
-                  {VPS_PLANS.map((vps) => (
+                  {vpsPlans.map((vps) => (
                     <td
                       key={vps.id}
                       className={vps.popular ? styles.matrixPopularCol : ""}

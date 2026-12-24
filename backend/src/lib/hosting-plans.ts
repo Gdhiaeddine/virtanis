@@ -3,24 +3,40 @@ export type Locale = 'en' | 'fr';
 
 export type PlanId = 'v-student' | 'v-start' | 'v-business' | 'v-pro';
 
+export interface HostingPlanSpecs {
+  diskGb: number;
+  mailboxes: number;
+  databases: number;
+  subdomains: number;
+  inodes: number;
+  php: boolean;
+  nodejs: boolean;
+  redis: boolean;
+  ssl: boolean;
+  backups: boolean;
+}
+
 export interface HostingPlan {
-  id: PlanId;
+  id: string;
   name: string;
   priceDzd: number;
   billingPeriod: 'year';
   popular?: boolean;
   badge?: Record<Locale, string>;
   audience: Record<Locale, string>;
-  specs: {
-    diskGb: number;
-    mailboxes: number;
-    databases: number;
-    subdomains: number;
-    php: boolean;
-    nodejs: boolean;
-    redis: boolean;
-  };
+  /** Provisional comparison note against reference market plans. */
+  comparisonNote?: Record<Locale, string>;
+  specs: HostingPlanSpecs;
 }
+
+/**
+ * Catalog values are provisional: they must be validated against the purchased
+ * provider plans and actual operating costs before being treated as final.
+ */
+export const HOSTING_CATALOG_DISCLAIMER: Record<Locale, string> = {
+  en: 'Provisional catalog — final package limits and prices depend on validation against purchased provider plans and actual operating costs.',
+  fr: 'Catalogue provisoire — les limites finales des packs et les tarifs dépendent de la validation avec les offres fournisseurs achetées et les coûts d’exploitation réels.',
+};
 
 export const HOSTING_PLANS: HostingPlan[] = [
   {
@@ -32,39 +48,53 @@ export const HOSTING_PLANS: HostingPlan[] = [
       en: 'Personal portfolios and student projects',
       fr: 'Portfolios personnels et projets étudiants',
     },
+    comparisonNote: {
+      en: 'No equivalent market plan',
+      fr: 'Aucun équivalent sur le marché',
+    },
     specs: {
-      diskGb: 1,
+      diskGb: 3,
       mailboxes: 5,
       databases: 2,
       subdomains: 3,
+      inodes: 50000,
       php: true,
       nodejs: false,
       redis: false,
+      ssl: true,
+      backups: true,
     },
   },
   {
     id: 'v-start',
     name: 'V-Start',
-    priceDzd: 4000,
+    priceDzd: 3900,
     billingPeriod: 'year',
     audience: {
       en: 'Freelancers and small websites',
       fr: 'Freelances et petits sites web',
     },
+    comparisonNote: {
+      en: '13% cheaper than Starter',
+      fr: '13 % moins cher que Starter',
+    },
     specs: {
-      diskGb: 5,
-      mailboxes: 10,
-      databases: 5,
-      subdomains: 10,
+      diskGb: 20,
+      mailboxes: 15,
+      databases: 10,
+      subdomains: 15,
+      inodes: 150000,
       php: true,
       nodejs: true,
       redis: false,
+      ssl: true,
+      backups: true,
     },
   },
   {
     id: 'v-business',
     name: 'V-Business',
-    priceDzd: 7000,
+    priceDzd: 8500,
     billingPeriod: 'year',
     popular: true,
     badge: {
@@ -75,20 +105,27 @@ export const HOSTING_PLANS: HostingPlan[] = [
       en: 'Small companies and business websites',
       fr: "PME et sites web d'entreprise",
     },
+    comparisonNote: {
+      en: '39% cheaper than Medium',
+      fr: '39 % moins cher que Medium',
+    },
     specs: {
-      diskGb: 15,
-      mailboxes: 25,
-      databases: 10,
-      subdomains: 30,
+      diskGb: 50,
+      mailboxes: 50,
+      databases: 25,
+      subdomains: 50,
+      inodes: 300000,
       php: true,
       nodejs: true,
       redis: true,
+      ssl: true,
+      backups: true,
     },
   },
   {
     id: 'v-pro',
     name: 'V-Pro',
-    priceDzd: 12000,
+    priceDzd: 16000,
     billingPeriod: 'year',
     badge: {
       en: 'Max Power',
@@ -98,14 +135,21 @@ export const HOSTING_PLANS: HostingPlan[] = [
       en: 'Agencies and multiple websites',
       fr: 'Agences et sites multiples',
     },
+    comparisonNote: {
+      en: '48% cheaper than Power',
+      fr: '48 % moins cher que Power',
+    },
     specs: {
-      diskGb: 30,
-      mailboxes: 50,
-      databases: 20,
-      subdomains: 50,
+      diskGb: 100,
+      mailboxes: 100,
+      databases: 50,
+      subdomains: 100,
+      inodes: 600000,
       php: true,
       nodejs: true,
       redis: true,
+      ssl: true,
+      backups: true,
     },
   },
 ];
@@ -298,16 +342,40 @@ export function formatPriceDzd(price: number): string {
   return price.toLocaleString('en-US');
 }
 
-export function mapPlanToPanelPackage(planId: string) {
-  const plan = HOSTING_PLANS.find((p) => p.id === (planId as PlanId)) ?? HOSTING_PLANS[0];
+export interface PanelPackageMapping {
+  packageName: string;
+  diskGb: number;
+  mailboxes: number;
+  databases: number;
+  subdomains: number;
+  inodes: number;
+  php: boolean;
+  nodejs: boolean;
+  redis: boolean;
+  ssl: boolean;
+  backups: boolean;
+}
+
+export function mapHostingPlanToPanelPackage(plan: HostingPlan): PanelPackageMapping {
   return {
     packageName: `virtanis_${plan.id.replace(/-/g, '_')}`,
     diskGb: plan.specs.diskGb,
     mailboxes: plan.specs.mailboxes,
     databases: plan.specs.databases,
     subdomains: plan.specs.subdomains,
+    inodes: plan.specs.inodes,
     php: plan.specs.php,
     nodejs: plan.specs.nodejs,
     redis: plan.specs.redis,
+    ssl: plan.specs.ssl,
+    backups: plan.specs.backups,
   };
+}
+
+export function mapPlanToPanelPackage(
+  planId: string,
+  plans: HostingPlan[] = HOSTING_PLANS,
+): PanelPackageMapping {
+  const plan = plans.find((p) => p.id === planId) ?? plans[0] ?? HOSTING_PLANS[0];
+  return mapHostingPlanToPanelPackage(plan);
 }

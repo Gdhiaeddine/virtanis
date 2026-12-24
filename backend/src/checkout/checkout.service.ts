@@ -7,12 +7,9 @@ import {
   UnprocessableEntityException,
 } from '@nestjs/common';
 import type { SessionPayload } from '../auth/session.js';
+import { CatalogService } from '../catalog/catalog.service.js';
 import { FULL_DOMAIN_REGEX, checkSingleDomain } from '../lib/domain-check.js';
-import {
-  HOSTING_PLANS,
-  VPS_PLANS,
-  getDomainPriceDzd,
-} from '../lib/hosting-plans.js';
+import { VPS_PLANS, getDomainPriceDzd } from '../lib/hosting-plans.js';
 import type {
   CheckoutPayload,
   DomainOption,
@@ -35,28 +32,16 @@ function escapeHtml(value: string) {
     .replaceAll("'", '&#39;');
 }
 
-function findPlan(planId: string) {
-  const web = HOSTING_PLANS.find((p) => p.id === planId);
-  if (web) {
-    return {
-      id: web.id,
-      name: web.name,
-      category: 'Web Hosting' as const,
-      priceDzd: web.priceDzd,
-      period: 'year' as const,
-    };
-  }
+function findVpsPlan(planId: string) {
   const vps = VPS_PLANS.find((v) => v.id === planId);
-  if (vps) {
-    return {
-      id: vps.id,
-      name: vps.name,
-      category: 'KVM VPS' as const,
-      priceDzd: vps.priceDzd,
-      period: 'month' as const,
-    };
-  }
-  return null;
+  if (!vps) return null;
+  return {
+    id: vps.id,
+    name: vps.name,
+    category: 'KVM VPS' as const,
+    priceDzd: vps.priceDzd,
+    period: 'month' as const,
+  };
 }
 
 function generateOrderId() {
@@ -104,7 +89,24 @@ async function saveIdempotency(key: string, orderId: string, response: unknown):
 
 @Injectable()
 export class CheckoutService {
-  constructor(private readonly checkoutRepository: CheckoutRepository) {}
+  constructor(
+    private readonly checkoutRepository: CheckoutRepository,
+    private readonly catalog: CatalogService,
+  ) {}
+
+  private async findPlan(planId: string) {
+    const web = await this.catalog.findPlan(planId);
+    if (web) {
+      return {
+        id: web.id,
+        name: web.name,
+        category: 'Web Hosting' as const,
+        priceDzd: web.priceDzd,
+        period: web.billingPeriod,
+      };
+    }
+    return findVpsPlan(planId);
+  }
 
   async submit(
     body: CheckoutPayload,
@@ -112,7 +114,7 @@ export class CheckoutService {
     origin: string,
     idempotencyKey?: string,
   ) {
-    const plan = findPlan(body.planId);
+    const plan = await this.findPlan(body.planId);
     if (!plan) {
       throw new BadRequestException('Selected plan not found.');
     }

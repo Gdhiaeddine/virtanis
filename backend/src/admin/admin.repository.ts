@@ -45,6 +45,7 @@ export class AdminRepository {
       settingsRow,
       hostingServices,
       providerOperations,
+      hostingPackages,
     ] = await Promise.all([
       this.prisma.orm.AdminCustomer.where({}).all(),
       this.prisma.orm.CustomerGroup.where({}).all(),
@@ -76,6 +77,7 @@ export class AdminRepository {
       this.prisma.orm.AdminSetting.where({ id: 1 }).first(),
       this.prisma.orm.HostingService.where({}).all(),
       this.prisma.orm.ProviderOperation.where({}).all(),
+      this.prisma.orm.HostingPackage.where({}).all(),
     ]);
 
     const staffRecord = staff[0] ?? { id: 1, name: 'Admin', email: 'admin@virtanis.net', role: 'super_admin', roleLabel: 'Super Administrator' };
@@ -94,7 +96,7 @@ export class AdminRepository {
     const verificationsArray = this.buildVerificationsArray(verifications);
     const transactionsArray = this.buildTransactionsArray(transactions);
     const refundsArray = this.buildRefundsArray(refunds);
-    const productsArray = this.buildProductsArray(products);
+    const productsArray = this.buildProductsArray(products, hostingPackages);
     const couponsArray = this.buildCouponsArray(coupons);
     const providersArray = this.buildProvidersArray(providers);
     const hostingServicesArray = this.buildHostingServicesArray(hostingServices, providers);
@@ -462,11 +464,16 @@ export class AdminRepository {
     return result;
   }
 
-  private buildProductsArray(products: any[]) {
+  private buildProductsArray(products: any[], hostingPackages: any[] = []) {
+    const packageByProduct = new Map<string, any>();
+    for (const pkg of hostingPackages) packageByProduct.set(pkg.productId, pkg);
+
     const result = [];
     for (const p of products) {
+      if (p.deletedAt) continue;
       const specs = jsonOf(p.specs, {}) as Record<string, any>;
       const features = jsonOf(p.features, {}) as Record<string, any>;
+      const pkg = packageByProduct.get(p.id);
       result.push({
         id: p.slug,
         name: p.name,
@@ -476,9 +483,23 @@ export class AdminRepository {
         billingPeriod: p.billingPeriod,
         supplierCostDzd: numberOf(specs.supplierCostDzd ?? 0),
         providerName: specs.provider ?? '',
-        activeSubscribers: 0,
+        activeSubscribers: numberOf(specs.activeSubscribers ?? 0),
         enabled: p.isActive,
-        specsSummary: features.specsSummary ?? '',
+        specsSummary: features.specsSummary ?? p.shortDescription ?? '',
+        diskGb: numberOf(pkg?.diskLimitGb ?? 0),
+        mailboxes: numberOf(pkg?.mailboxesLimit ?? 0),
+        databases: numberOf(pkg?.databasesLimit ?? 0),
+        subdomains: numberOf(pkg?.subdomainsLimit ?? 0),
+        inodes: numberOf(pkg?.inodesLimit ?? 0),
+        nodejs: Boolean(pkg?.nodejsIncluded),
+        redis: Boolean(pkg?.redisIncluded),
+        ssl: pkg ? pkg.sslIncluded !== false : true,
+        backups: pkg ? pkg.backupIncluded !== false : false,
+        popular: Boolean(specs.popular),
+        badge: specs.badge,
+        audience: specs.audience,
+        comparisonNote: specs.comparisonNote,
+        providerId: specs.providerId ?? null,
       });
     }
     return result;

@@ -7,6 +7,7 @@ import { createObserveModule } from '@nestjs/observe';
 import { AdminModule } from './admin/admin.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { AuthGuard } from './auth/auth.guard.js';
+import { CatalogModule } from './catalog/catalog.module.js';
 import { CsrfGuard } from './auth/csrf.js';
 import { RolesGuard } from './auth/roles.guard.js';
 import { CheckoutModule } from './checkout/checkout.module.js';
@@ -58,6 +59,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     }),
     AdminModule,
     AuthModule,
+    CatalogModule,
     CheckoutModule,
     ContactModule,
     CronModule,

@@ -72,6 +72,50 @@ type AdminActionPayload =
       billingPeriod: 'year' | 'month';
       providerName: string;
       specsSummary: string;
+      description?: string;
+      diskGb?: number;
+      mailboxes?: number;
+      databases?: number;
+      subdomains?: number;
+      inodes?: number;
+      nodejs?: boolean;
+      redis?: boolean;
+      ssl?: boolean;
+      backups?: boolean;
+      popular?: boolean;
+      badge?: Record<'en' | 'fr', string>;
+      audience?: Record<'en' | 'fr', string>;
+      comparisonNote?: Record<'en' | 'fr', string>;
+      providerId?: number | string | null;
+      enabled?: boolean;
+    }
+  | {
+      action: 'product.update';
+      productId: string;
+      name?: string;
+      category?:
+        'Shared Hosting' | 'Domains' | 'VPS' | 'Email Services' | 'Add-ons';
+      sellingPriceDzd?: number;
+      supplierCostDzd?: number;
+      billingPeriod?: 'year' | 'month';
+      providerName?: string;
+      specsSummary?: string;
+      description?: string;
+      diskGb?: number;
+      mailboxes?: number;
+      databases?: number;
+      subdomains?: number;
+      inodes?: number;
+      nodejs?: boolean;
+      redis?: boolean;
+      ssl?: boolean;
+      backups?: boolean;
+      popular?: boolean;
+      badge?: Record<'en' | 'fr', string>;
+      audience?: Record<'en' | 'fr', string>;
+      comparisonNote?: Record<'en' | 'fr', string>;
+      providerId?: number | string | null;
+      enabled?: boolean;
     }
   | { action: 'product.toggle'; productId: string }
   | {

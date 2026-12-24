@@ -1,0 +1,113 @@
+[
+  {
+    "id": "recreateTable.HostingPackage",
+    "label": "Recreate table HostingPackage",
+    "summary": "Recreates table HostingPackage to apply schema changes: database/HostingPackage/column:backupIncluded/default; database/HostingPackage/column:inodesLimit; database/HostingPackage/column:nodejsIncluded; database/HostingPackage/column:redisIncluded",
+    "operationClass": "widening",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "HostingPackage"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"HostingPackage\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "HostingPackage"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"HostingPackage\""
+        }
+      },
+      {
+        "description": "ensure temp table \"_prisma_new_HostingPackage\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "_prisma_new_HostingPackage"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "temp table \"_prisma_new_HostingPackage\""
+        }
+      },
+      {
+        "description": "ensure table \"HostingPackage\" has exactly the columns the rebuild copies or leaves out (backupIncluded, bandwidthLimitGb, controlPanel, createdAt, databasesLimit, diskLimitGb, ftpAccountsLimit, id, mailboxesLimit, nodeVersions, phpVersions, productId, sslIncluded, subdomainsLimit, updatedAt)",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('HostingPackage')) = 15 AND (SELECT COUNT(*) FROM pragma_table_info('HostingPackage') WHERE name IN ('backupIncluded', 'bandwidthLimitGb', 'controlPanel', 'createdAt', 'databasesLimit', 'diskLimitGb', 'ftpAccountsLimit', 'id', 'mailboxesLimit', 'nodeVersions', 'phpVersions', 'productId', 'sslIncluded', 'subdomainsLimit', 'updatedAt')) = 15"
+      }
+    ],
+    "execute": [
+      {
+        "description": "create new table \"_prisma_new_HostingPackage\" with desired schema",
+        "sql": "CREATE TABLE \"_prisma_new_HostingPackage\" (\n  \"backupIncluded\" INTEGER DEFAULT 1 NOT NULL,\n  \"bandwidthLimitGb\" INTEGER NOT NULL,\n  \"controlPanel\" TEXT NOT NULL,\n  \"createdAt\" TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL,\n  \"databasesLimit\" INTEGER NOT NULL,\n  \"diskLimitGb\" INTEGER NOT NULL,\n  \"ftpAccountsLimit\" INTEGER NOT NULL,\n  \"id\" TEXT NOT NULL,\n  \"inodesLimit\" INTEGER DEFAULT 0 NOT NULL,\n  \"mailboxesLimit\" INTEGER NOT NULL,\n  \"nodeVersions\" TEXT,\n  \"nodejsIncluded\" INTEGER DEFAULT 0 NOT NULL,\n  \"phpVersions\" TEXT NOT NULL,\n  \"productId\" TEXT NOT NULL,\n  \"redisIncluded\" INTEGER DEFAULT 1 NOT NULL,\n  \"sslIncluded\" INTEGER DEFAULT 1 NOT NULL,\n  \"subdomainsLimit\" INTEGER NOT NULL,\n  \"updatedAt\" TEXT NOT NULL,\n  PRIMARY KEY (\"id\"),\n  FOREIGN KEY (\"productId\") REFERENCES \"Product\" (\"id\") ON DELETE CASCADE\n)"
+      },
+      {
+        "description": "copy data from \"HostingPackage\" to \"_prisma_new_HostingPackage\"",
+        "sql": "INSERT INTO \"_prisma_new_HostingPackage\" (\"backupIncluded\", \"bandwidthLimitGb\", \"controlPanel\", \"createdAt\", \"databasesLimit\", \"diskLimitGb\", \"ftpAccountsLimit\", \"id\", \"mailboxesLimit\", \"nodeVersions\", \"phpVersions\", \"productId\", \"sslIncluded\", \"subdomainsLimit\", \"updatedAt\") SELECT \"backupIncluded\", \"bandwidthLimitGb\", \"controlPanel\", \"createdAt\", \"databasesLimit\", \"diskLimitGb\", \"ftpAccountsLimit\", \"id\", \"mailboxesLimit\", \"nodeVersions\", \"phpVersions\", \"productId\", \"sslIncluded\", \"subdomainsLimit\", \"updatedAt\" FROM \"HostingPackage\""
+      },
+      {
+        "description": "drop old table \"HostingPackage\"",
+        "sql": "DROP TABLE \"HostingPackage\""
+      },
+      {
+        "description": "rename \"_prisma_new_HostingPackage\" to \"HostingPackage\"",
+        "sql": "ALTER TABLE \"_prisma_new_HostingPackage\" RENAME TO \"HostingPackage\""
+      },
+      {
+        "description": "recreate index \"HostingPackage_productId_idx_5858600a\" on \"HostingPackage\"",
+        "sql": "CREATE INDEX \"HostingPackage_productId_idx_5858600a\" ON \"HostingPackage\" (\"productId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"HostingPackage\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "HostingPackage"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"HostingPackage\""
+        }
+      },
+      {
+        "description": "verify temp table \"_prisma_new_HostingPackage\" is gone",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "_prisma_new_HostingPackage"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "temp table \"_prisma_new_HostingPackage\""
+        }
+      },
+      {
+        "description": "verify \"HostingPackage\" is stored as the rebuilt table",
+        "sql": "SELECT (SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'HostingPackage') = 'CREATE TABLE \"HostingPackage\" (\n  \"backupIncluded\" INTEGER DEFAULT 1 NOT NULL,\n  \"bandwidthLimitGb\" INTEGER NOT NULL,\n  \"controlPanel\" TEXT NOT NULL,\n  \"createdAt\" TEXT DEFAULT (strftime(''%Y-%m-%dT%H:%M:%fZ'',''now'')) NOT NULL,\n  \"databasesLimit\" INTEGER NOT NULL,\n  \"diskLimitGb\" INTEGER NOT NULL,\n  \"ftpAccountsLimit\" INTEGER NOT NULL,\n  \"id\" TEXT NOT NULL,\n  \"inodesLimit\" INTEGER DEFAULT 0 NOT NULL,\n  \"mailboxesLimit\" INTEGER NOT NULL,\n  \"nodeVersions\" TEXT,\n  \"nodejsIncluded\" INTEGER DEFAULT 0 NOT NULL,\n  \"phpVersions\" TEXT NOT NULL,\n  \"productId\" TEXT NOT NULL,\n  \"redisIncluded\" INTEGER DEFAULT 1 NOT NULL,\n  \"sslIncluded\" INTEGER DEFAULT 1 NOT NULL,\n  \"subdomainsLimit\" INTEGER NOT NULL,\n  \"updatedAt\" TEXT NOT NULL,\n  PRIMARY KEY (\"id\"),\n  FOREIGN KEY (\"productId\") REFERENCES \"Product\" (\"id\") ON DELETE CASCADE\n)'"
+      },
+      {
+        "description": "verify \"backupIncluded\" default on \"HostingPackage\"",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('HostingPackage') WHERE name = 'backupIncluded' AND dflt_value = '1'"
+      },
+      {
+        "description": "verify \"inodesLimit\" nullability on \"HostingPackage\"",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('HostingPackage') WHERE name = 'inodesLimit' AND \"notnull\" = 1"
+      },
+      {
+        "description": "verify \"nodejsIncluded\" nullability on \"HostingPackage\"",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('HostingPackage') WHERE name = 'nodejsIncluded' AND \"notnull\" = 1"
+      },
+      {
+        "description": "verify \"redisIncluded\" nullability on \"HostingPackage\"",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('HostingPackage') WHERE name = 'redisIncluded' AND \"notnull\" = 1"
+      }
+    ]
+  }
+]

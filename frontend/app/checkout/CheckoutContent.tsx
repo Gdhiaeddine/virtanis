@@ -7,10 +7,11 @@ import { ArrowUpRight, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { getTranslations, Locale } from "../data/translations";
 import {
-  HOSTING_PLANS,
-  VPS_PLANS,
+  HOSTING_PLANS as DEFAULT_HOSTING_PLANS,
+  VPS_PLANS as DEFAULT_VPS_PLANS,
   formatPriceDzd,
 } from "../data/hosting-plans";
+import { useHostingCatalog } from "@/lib/use-hosting-catalog";
 import styles from "./CheckoutContent.module.css";
 import { api, type DomainCheckResponse, type CheckoutSubmitResponse } from "@/lib/api-client";
 
@@ -31,6 +32,7 @@ interface CheckoutDomainItem {
 export default function CheckoutContent({ locale = "en" }: CheckoutContentProps) {
   const t = getTranslations(locale).checkout;
   const plansT = getTranslations(locale).hostingPlans;
+  const { plans: webPlans, vpsPlans, notice } = useHostingCatalog();
   const isFr = locale === "fr";
   const homeHref = isFr ? "/fr" : "/";
   const searchParams = useSearchParams();
@@ -42,21 +44,37 @@ export default function CheckoutContent({ locale = "en" }: CheckoutContentProps)
   const returnOrder = searchParams.get("order");
 
   const initialIsVps =
-    VPS_PLANS.some((v) => v.id === initialPlanParam) ||
+    DEFAULT_VPS_PLANS.some((v) => v.id === initialPlanParam) ||
     initialServiceParam === "vps-hosting";
 
-  const [category, setCategory] = useState<"web" | "vps">(
+  const [userCategory, setCategory] = useState<"web" | "vps">(
     initialIsVps ? "vps" : "web"
   );
-  const [selectedPlanId, setSelectedPlanId] = useState<string>(() => {
-    if (HOSTING_PLANS.some((p) => p.id === initialPlanParam)) {
+  const [userSelectedPlanId, setSelectedPlanId] = useState<string>(() => {
+    if (DEFAULT_HOSTING_PLANS.some((p) => p.id === initialPlanParam)) {
       return initialPlanParam;
     }
-    if (VPS_PLANS.some((v) => v.id === initialPlanParam)) {
+    if (DEFAULT_VPS_PLANS.some((v) => v.id === initialPlanParam)) {
       return initialPlanParam;
     }
     return initialIsVps ? "v-vps-2" : "v-business";
   });
+  const [planSelectionTouched, setPlanSelectionTouched] = useState(false);
+
+  const initialPlanIsWeb =
+    Boolean(initialPlanParam) && webPlans.some((p) => p.id === initialPlanParam);
+  const initialPlanIsVps =
+    Boolean(initialPlanParam) && vpsPlans.some((v) => v.id === initialPlanParam);
+  const category: "web" | "vps" =
+    !planSelectionTouched && (initialPlanIsWeb || initialPlanIsVps)
+      ? initialPlanIsWeb
+        ? "web"
+        : "vps"
+      : userCategory;
+  const selectedPlanId =
+    !planSelectionTouched && (initialPlanIsWeb || initialPlanIsVps)
+      ? initialPlanParam
+      : userSelectedPlanId;
 
   const [domainOption, setDomainOption] = useState<DomainOption>("new");
   const [domainName, setDomainName] = useState(initialDomainParam);
@@ -90,15 +108,37 @@ export default function CheckoutContent({ locale = "en" }: CheckoutContentProps)
   const activePlan = useMemo(() => {
     if (category === "web") {
       return (
-        HOSTING_PLANS.find((p) => p.id === selectedPlanId) ?? HOSTING_PLANS[2]
+        webPlans.find((p) => p.id === selectedPlanId) ??
+        webPlans.find((p) => p.id === "v-business") ??
+        webPlans[0] ??
+        DEFAULT_HOSTING_PLANS[0]
       );
     }
-    return VPS_PLANS.find((v) => v.id === selectedPlanId) ?? VPS_PLANS[1];
-  }, [category, selectedPlanId]);
+    return (
+      vpsPlans.find((v) => v.id === selectedPlanId) ??
+      vpsPlans.find((v) => v.id === "v-vps-2") ??
+      vpsPlans[0] ??
+      DEFAULT_VPS_PLANS[1]
+    );
+  }, [category, selectedPlanId, webPlans, vpsPlans]);
 
   const handleCategorySwitch = (nextCat: "web" | "vps") => {
+    setPlanSelectionTouched(true);
     setCategory(nextCat);
-    setSelectedPlanId(nextCat === "web" ? "v-business" : "v-vps-2");
+    setSelectedPlanId(
+      nextCat === "web"
+        ? (webPlans.find((p) => p.id === "v-business")?.id ??
+            webPlans[0]?.id ??
+            "v-business")
+        : (vpsPlans.find((v) => v.id === "v-vps-2")?.id ??
+            vpsPlans[0]?.id ??
+            "v-vps-2")
+    );
+  };
+
+  const handlePlanSelect = (planId: string) => {
+    setPlanSelectionTouched(true);
+    setSelectedPlanId(planId);
   };
 
   const checkDomainAvailability = useCallback(async (raw: string) => {
@@ -336,14 +376,14 @@ export default function CheckoutContent({ locale = "en" }: CheckoutContentProps)
               </div>
 
               <div className={styles.planGrid}>
-                {(category === "web" ? HOSTING_PLANS : VPS_PLANS).map(
+                {(category === "web" ? webPlans : vpsPlans).map(
                   (item) => {
                     const isActive = item.id === activePlan.id;
                     return (
                       <button
                         key={item.id}
                         type="button"
-                        onClick={() => setSelectedPlanId(item.id)}
+                        onClick={() => handlePlanSelect(item.id)}
                         className={`${styles.planOption} ${
                           isActive ? styles.planOptionActive : ""
                         }`}
@@ -367,6 +407,11 @@ export default function CheckoutContent({ locale = "en" }: CheckoutContentProps)
                   }
                 )}
               </div>
+              {notice[locale] && (
+                <p className="mt-3 text-[11px] leading-relaxed text-zinc-400" role="note">
+                  {notice[locale]}
+                </p>
+              )}
             </div>
 
             {/* 2. Domain Configuration */}

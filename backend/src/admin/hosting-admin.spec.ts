@@ -135,10 +135,10 @@ function makeRuntime(overrides: Record<string, unknown> = {}) {
     editZoneRecord: vi.fn(),
     removeZoneRecord: vi.fn(),
     listPackages: vi.fn(async () => [
-      { name: 'virtanis_v_student', diskMb: 1024, bandwidthMb: null, maxEmail: 5, maxDatabases: 2, maxFtp: null },
-      { name: 'virtanis_v_start', diskMb: 5120, bandwidthMb: null, maxEmail: 10, maxDatabases: 5, maxFtp: null },
-      { name: 'virtanis_v_business', diskMb: 15360, bandwidthMb: null, maxEmail: 25, maxDatabases: 10, maxFtp: null },
-      { name: 'virtanis_v_pro', diskMb: 30720, bandwidthMb: null, maxEmail: 50, maxDatabases: 20, maxFtp: null },
+      { name: 'virtanis_v_student', diskMb: 3072, bandwidthMb: null, maxEmail: 5, maxDatabases: 2, maxFtp: null },
+      { name: 'virtanis_v_start', diskMb: 20480, bandwidthMb: null, maxEmail: 15, maxDatabases: 10, maxFtp: null },
+      { name: 'virtanis_v_business', diskMb: 51200, bandwidthMb: null, maxEmail: 50, maxDatabases: 25, maxFtp: null },
+      { name: 'virtanis_v_pro', diskMb: 102400, bandwidthMb: null, maxEmail: 100, maxDatabases: 50, maxFtp: null },
     ]),
     createPackage: vi.fn(),
     updatePackage: vi.fn(),
@@ -294,7 +294,7 @@ describe('HostingAdminService', () => {
     );
 
     (runtime.listPackages as any).mockResolvedValueOnce([
-      { name: 'virtanis_v_student', diskMb: 1024, bandwidthMb: null, maxEmail: 5, maxDatabases: 2, maxFtp: null },
+      { name: 'virtanis_v_student', diskMb: 3072, bandwidthMb: null, maxEmail: 5, maxDatabases: 2, maxFtp: null },
       { name: 'virtanis_v_start', diskMb: 1024, bandwidthMb: null, maxEmail: 10, maxDatabases: 5, maxFtp: null },
     ]);
     const synced = await service.syncPackages({ providerId: '1' }, admin);
@@ -307,14 +307,14 @@ describe('HostingAdminService', () => {
       1,
       expect.objectContaining({
         name: 'virtanis_v_start',
-        diskMb: 5120,
-        maxEmail: 10,
-        maxDatabases: 5,
+        diskMb: 20480,
+        maxEmail: 15,
+        maxDatabases: 10,
       }),
     );
     expect(runtime.createPackage).toHaveBeenCalledWith(
       1,
-      expect.objectContaining({ name: 'virtanis_v_business', diskMb: 15360 }),
+      expect.objectContaining({ name: 'virtanis_v_business', diskMb: 51200 }),
     );
     expect(
       (operations.run as any).mock.calls.some(

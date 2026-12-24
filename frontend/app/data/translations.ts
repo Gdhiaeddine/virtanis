@@ -242,10 +242,12 @@ export interface HostingPlansTranslation {
     mailboxes: string;
     databases: string;
     subdomains: string;
+    inodes: string;
     php: string;
     nodejs: string;
     redis: string;
     ssl: string;
+    backups: string;
     enabled: string;
     disabled: string;
     included: string;
@@ -950,10 +952,12 @@ export const translations: Record<Locale, TranslationDictionary> = {
         mailboxes: "Mailboxes",
         databases: "Databases",
         subdomains: "Subdomains",
+        inodes: "Inodes Limit",
         php: "PHP Runtime",
         nodejs: "Node.js Runtime",
         redis: "Redis Caching",
-        ssl: "Free SSL & Backups",
+        ssl: "Free SSL Certificate",
+        backups: "Automated Backups",
         enabled: "Enabled",
         disabled: "Disabled",
         included: "Included",
@@ -991,7 +995,7 @@ export const translations: Record<Locale, TranslationDictionary> = {
         {
           question: "Which plans include Node.js and Redis support?",
           answer:
-            "PHP is enabled on all four plans. Node.js is enabled starting from V-Start (4,000 DA/year), and both Node.js and Redis caching are enabled on V-Business (7,000 DA/year) and V-Pro (12,000 DA/year).",
+            "PHP is enabled on all four plans. Node.js is enabled starting from V-Start (3,900 DA/year), V-Business (8,500 DA/year) and V-Pro (16,000 DA/year) add Redis caching.",
         },
         {
           question: "What payment methods are accepted in Algeria?",
@@ -1001,7 +1005,7 @@ export const translations: Record<Locale, TranslationDictionary> = {
         {
           question: "Are SSL certificates and email accounts included?",
           answer:
-            "Yes. Every hosting package includes free automated SSL certificates and between 5 and 50 custom domain mailboxes depending on your selected tier.",
+            "Yes. Every hosting package includes free automated SSL certificates, automated backups, and between 5 and 100 custom domain mailboxes depending on your selected tier.",
         },
         {
           question: "Can I connect a .dz or .com domain name?",
@@ -1984,10 +1988,12 @@ export const translations: Record<Locale, TranslationDictionary> = {
         mailboxes: "Boîtes Mail",
         databases: "Bases de Données",
         subdomains: "Sous-domaines",
+        inodes: "Limite d'Inodes",
         php: "Support PHP",
         nodejs: "Support Node.js",
         redis: "Cache Redis",
-        ssl: "SSL Gratuit & Sauvegardes",
+        ssl: "Certificat SSL Gratuit",
+        backups: "Sauvegardes Automatisées",
         enabled: "Activé",
         disabled: "Désactivé",
         included: "Inclus",
@@ -2025,7 +2031,7 @@ export const translations: Record<Locale, TranslationDictionary> = {
         {
           question: "Quels packs incluent Node.js et Redis ?",
           answer:
-            "PHP est activé sur les 4 packs. Node.js est activé dès V-Start (4 000 DA/an), et Node.js + Redis sont activés sur V-Business (7 000 DA/an) et V-Pro (12 000 DA/an).",
+            "PHP est activé sur les 4 packs. Node.js est activé dès V-Start (3 900 DA/an), et V-Business (8 500 DA/an) ainsi que V-Pro (16 000 DA/an) ajoutent le cache Redis.",
         },
         {
           question: "Quels moyens de paiement acceptez-vous en Algérie ?",
@@ -2035,7 +2041,7 @@ export const translations: Record<Locale, TranslationDictionary> = {
         {
           question: "Les certificats SSL et boîtes e-mail sont-ils inclus ?",
           answer:
-            "Oui. Chaque pack inclut le certificat SSL automatique gratuit ainsi que 5 à 50 boîtes mail professionnelles selon l'offre choisie.",
+            "Oui. Chaque pack inclut le certificat SSL automatique gratuit, les sauvegardes automatisées ainsi que 5 à 100 boîtes mail professionnelles selon l'offre choisie.",
         },
         {
           question: "Puis-je utiliser un nom de domaine .dz ou .com ?",

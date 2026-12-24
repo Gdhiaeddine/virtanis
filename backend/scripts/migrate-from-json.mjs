@@ -1468,7 +1468,18 @@ async function migrateAdminData(data) {
           stats.productCategories++;
         }
 
-        await upsertBy(tx, 'Product', { slug: p.id }, {
+        const specs = {
+          category: p.category,
+          provider: p.providerName,
+          supplierCostDzd: p.supplierCostDzd,
+          activeSubscribers: p.activeSubscribers,
+          popular: Boolean(p.popular),
+          ...(p.badge ? { badge: p.badge } : {}),
+          ...(p.audience ? { audience: p.audience } : {}),
+          ...(p.comparisonNote ? { comparisonNote: p.comparisonNote } : {}),
+          ...(p.providerId !== undefined ? { providerId: p.providerId } : {}),
+        };
+        const product = await upsertBy(tx, 'Product', { slug: p.id }, {
       update: {
             name: p.name,
             categoryId: cat.id,
@@ -1478,7 +1489,7 @@ async function migrateAdminData(data) {
             basePriceDzd: toDecimal(p.sellingPriceDzd),
             currency: 'DZD',
             features: { specsSummary: p.specsSummary },
-            specs: { provider: p.providerName, supplierCostDzd: p.supplierCostDzd, activeSubscribers: p.activeSubscribers },
+            specs,
             isActive: p.enabled,
           },
       create: {
@@ -1492,10 +1503,36 @@ async function migrateAdminData(data) {
             basePriceDzd: toDecimal(p.sellingPriceDzd),
             currency: 'DZD',
             features: { specsSummary: p.specsSummary },
-            specs: { provider: p.providerName, supplierCostDzd: p.supplierCostDzd, activeSubscribers: p.activeSubscribers },
+            specs,
             isActive: p.enabled,
           },
     });
+
+        if (p.category === 'Shared Hosting' && p.diskGb !== undefined) {
+          const nodejs = Boolean(p.nodejs);
+          const packageData = {
+            diskLimitGb: Number(p.diskGb ?? 0),
+            bandwidthLimitGb: Math.max(100, Number(p.diskGb ?? 0) * 30),
+            mailboxesLimit: Number(p.mailboxes ?? 0),
+            databasesLimit: Number(p.databases ?? 0),
+            subdomainsLimit: Number(p.subdomains ?? 0),
+            ftpAccountsLimit: Number(p.subdomains ?? 0),
+            inodesLimit: Number(p.inodes ?? 0),
+            controlPanel: 'cPanel',
+            phpVersions: ['8.3', '8.2', '8.1'],
+            nodeVersions: nodejs ? ['22', '20'] : [],
+            nodejsIncluded: nodejs,
+            redisIncluded: Boolean(p.redis),
+            sslIncluded: p.ssl !== false,
+            backupIncluded: p.backups !== false,
+          };
+          const existingPackage = await tx.orm.HostingPackage.where({ productId: product.id }).first();
+          if (existingPackage) {
+            await tx.orm.HostingPackage.where({ id: existingPackage.id }).update(packageData);
+          } else {
+            await tx.orm.HostingPackage.create({ productId: product.id, ...packageData });
+          }
+        }
       });
     }
     stats.products++;

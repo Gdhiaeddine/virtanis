@@ -7572,6 +7572,13 @@
                   "kind": "scalar"
                 }
               },
+              "inodesLimit": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/integer@1",
+                  "kind": "scalar"
+                }
+              },
               "mailboxesLimit": {
                 "nullable": false,
                 "type": {
@@ -7586,6 +7593,13 @@
                   "kind": "scalar"
                 }
               },
+              "nodejsIncluded": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/boolean@1",
+                  "kind": "scalar"
+                }
+              },
               "phpVersions": {
                 "nullable": false,
                 "type": {
@@ -7597,6 +7611,13 @@
                 "nullable": false,
                 "type": {
                   "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "redisIncluded": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/boolean@1",
                   "kind": "scalar"
                 }
               },
@@ -7666,17 +7687,26 @@
                 "id": {
                   "column": "id"
                 },
+                "inodesLimit": {
+                  "column": "inodesLimit"
+                },
                 "mailboxesLimit": {
                   "column": "mailboxesLimit"
                 },
                 "nodeVersions": {
                   "column": "nodeVersions"
                 },
+                "nodejsIncluded": {
+                  "column": "nodejsIncluded"
+                },
                 "phpVersions": {
                   "column": "phpVersions"
                 },
                 "productId": {
                   "column": "productId"
+                },
+                "redisIncluded": {
+                  "column": "redisIncluded"
                 },
                 "sslIncluded": {
                   "column": "sslIncluded"
@@ -21932,7 +21962,7 @@
                   "dataType": "sqlite/boolean",
                   "default": {
                     "kind": "literal",
-                    "value": false
+                    "value": true
                   },
                   "nullable": false
                 },
@@ -21975,6 +22005,15 @@
                   "dataType": "sqlite/text",
                   "nullable": false
                 },
+                "inodesLimit": {
+                  "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
+                  "default": {
+                    "kind": "literal",
+                    "value": "0"
+                  },
+                  "nullable": false
+                },
                 "mailboxesLimit": {
                   "codecId": "sqlite/integer@1",
                   "dataType": "sqlite/integer",
@@ -21985,6 +22024,15 @@
                   "dataType": "sqlite/json",
                   "nullable": true
                 },
+                "nodejsIncluded": {
+                  "codecId": "sqlite/boolean@1",
+                  "dataType": "sqlite/boolean",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nullable": false
+                },
                 "phpVersions": {
                   "codecId": "sqlite/json@1",
                   "dataType": "sqlite/json",
@@ -21993,6 +22041,15 @@
                 "productId": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "redisIncluded": {
+                  "codecId": "sqlite/boolean@1",
+                  "dataType": "sqlite/boolean",
+                  "default": {
+                    "kind": "literal",
+                    "value": true
+                  },
                   "nullable": false
                 },
                 "sslIncluded": {
@@ -30198,7 +30255,7 @@
         "id": "__unbound__"
       }
     },
-    "storageHash": "b2f522962b7e855f0539067535b1f864ea8a7f78190af617626abfb484e38a9e"
+    "storageHash": "6cb4fb0c19f4337100d79ce750b2a61e129dee9fc2451cf587f393858c705869"
   },
   "execution": {
     "executionHash": "d5354472a844cfb68e46a14a158d6531160b950d57d9d3a2f2ac5ddf65d0f432",

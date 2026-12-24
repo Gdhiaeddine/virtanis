@@ -13,6 +13,7 @@ import {
 } from '@virtanis/shared/rbac';
 import { getAuthSecret, type SessionPayload } from '../auth/session.js';
 import { decryptTotpSecret, verifyTotpCode } from '../auth/totp.js';
+import { CatalogService } from '../catalog/catalog.service.js';
 import {
   sendPaymentReceiptEmail,
   sendTicketNotificationEmail,
@@ -87,6 +88,16 @@ const PHASE4_ADMIN_ACTIONS: ReadonlySet<string> = new Set([
   'hosting.reconcile',
 ]);
 
+/**
+ * Product catalog actions persist directly to Product / HostingPackage rows
+ * through CatalogService instead of mutating the legacy in-memory snapshot.
+ */
+const PRODUCT_ADMIN_ACTIONS: ReadonlySet<string> = new Set([
+  'product.create',
+  'product.update',
+  'product.toggle',
+]);
+
 @Injectable()
 export class AdminService {
   constructor(
@@ -94,6 +105,7 @@ export class AdminService {
     private readonly provision: ProvisionService,
     private readonly prisma: PrismaService,
     @Optional() private readonly hostingAdmin?: HostingAdminService,
+    @Optional() private readonly catalog?: CatalogService,
   ) {}
 
   async getSnapshot(session: SessionPayload) {
@@ -116,6 +128,26 @@ export class AdminService {
           }
         : snapshot.currentAdmin,
     };
+  }
+
+  private async executeProductAdminAction(
+    body: AdminAction,
+  ): Promise<{ message: string; data?: unknown }> {
+    const svc = this.catalog;
+    if (!svc) {
+      throw new Error('Catalog integration is not available.');
+    }
+    const raw = body as unknown as Record<string, unknown>;
+    switch (body.action) {
+      case 'product.create':
+        return svc.createProduct(raw);
+      case 'product.update':
+        return svc.updateProduct(body.productId, raw);
+      case 'product.toggle':
+        return svc.toggleProduct(body.productId);
+      default:
+        throw new Error('Unsupported catalog action.');
+    }
   }
 
   private async executeHostingAdminAction(
@@ -365,6 +397,37 @@ export class AdminService {
     }
 
     try {
+      if (PRODUCT_ADMIN_ACTIONS.has(body.action)) {
+        const outcome = await this.executeProductAdminAction(body);
+        snap.auditLogs = appendAudit(
+          snap,
+          staffId,
+          actor,
+          body.action,
+          'Product Catalog',
+          ipAddress,
+          'Success',
+          {
+            productId:
+              'productId' in body && typeof body.productId === 'string'
+                ? body.productId
+                : undefined,
+            name:
+              'name' in body && typeof body.name === 'string'
+                ? body.name
+                : undefined,
+          },
+        );
+        await this.adminRepository.saveSnapshot(snap);
+        const refreshed = await this.adminRepository.getSnapshot();
+        return {
+          ok: true,
+          message: outcome.message,
+          snapshot: refreshed,
+          data: outcome.data ?? null,
+        };
+      }
+
       if (PHASE4_ADMIN_ACTIONS.has(body.action)) {
         const outcome = await this.executeHostingAdminAction(body, {
           staffId,
@@ -849,53 +912,6 @@ export class AdminService {
             { previousStatus: r.status, newStatus: body.status, amountDzd: r.amountDzd },
           );
           message = `Refund ${r.id} updated to ${body.status}`;
-          break;
-        }
-
-        case 'product.create': {
-          const id = body.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-          snap.products.push({
-            id,
-            name: body.name.trim(),
-            category: body.category,
-            description: `${body.category} package`,
-            sellingPriceDzd: Number(body.sellingPriceDzd),
-            billingPeriod: body.billingPeriod,
-            supplierCostDzd: Number(body.supplierCostDzd),
-            providerName: body.providerName,
-            activeSubscribers: 0,
-            enabled: true,
-            specsSummary: body.specsSummary.trim(),
-          });
-          snap.auditLogs = appendAudit(
-            snap,
-            staffId,
-            actor,
-            'Created product package',
-            body.name,
-            ipAddress,
-            'Success',
-            { category: body.category, sellingPriceDzd: body.sellingPriceDzd, billingPeriod: body.billingPeriod },
-          );
-          message = `Package ${body.name} created`;
-          break;
-        }
-
-        case 'product.toggle': {
-          const p = snap.products.find((x) => x.id === body.productId);
-          if (!p) throw new Error('Product not found');
-          p.enabled = !p.enabled;
-          snap.auditLogs = appendAudit(
-            snap,
-            staffId,
-            actor,
-            `Product ${p.enabled ? 'enabled' : 'disabled'}`,
-            p.name,
-            ipAddress,
-            'Success',
-            { enabled: p.enabled },
-          );
-          message = `${p.name} ${p.enabled ? 'enabled' : 'disabled'}`;
           break;
         }
 

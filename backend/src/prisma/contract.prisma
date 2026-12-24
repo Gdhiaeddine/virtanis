@@ -1394,11 +1394,14 @@ model HostingPackage {
   databasesLimit    Int
   subdomainsLimit   Int
   ftpAccountsLimit  Int
+  inodesLimit       Int      @default(0)
   controlPanel      String   // cPanel, DirectAdmin, Plesk
   phpVersions       Json     // string[]
   nodeVersions      Json?
+  nodejsIncluded    Boolean  @default(false)
+  redisIncluded     Boolean  @default(true)
   sslIncluded       Boolean  @default(true)
-  backupIncluded    Boolean  @default(false)
+  backupIncluded    Boolean  @default(true)
   createdAt DatetimeTemporal @default(now())
   updatedAt         temporal.UpdatedAt
 

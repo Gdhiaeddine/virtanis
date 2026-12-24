@@ -2,7 +2,12 @@ import crypto from 'node:crypto';
 import { Temporal } from 'temporal-polyfill';
 import { BadRequestException, Inject, Injectable } from '@nestjs/common';
 import type { SessionPayload } from '../auth/session.js';
-import { HOSTING_PLANS, VPS_PLANS, mapPlanToPanelPackage } from '../lib/hosting-plans.js';
+import { CatalogService } from '../catalog/catalog.service.js';
+import {
+  HOSTING_PLANS,
+  VPS_PLANS,
+  mapHostingPlanToPanelPackage,
+} from '../lib/hosting-plans.js';
 import { sendProvisionedWelcomeEmail } from '../lib/mailer.js';
 import { addActivity } from '../portal/portal.helpers.js';
 import { PortalRepository } from '../portal/portal.repository.js';
@@ -32,6 +37,7 @@ export class ProvisionService {
     @Inject(DNS_PROVIDER) private readonly dnsProvider: IDnsProvider,
     private readonly providerRuntime: ProviderRuntimeService,
     private readonly providerOperations: ProviderOperationService,
+    private readonly catalog: CatalogService,
   ) {}
 
   private async getPlusHostingProvider(): Promise<any | null> {
@@ -203,8 +209,10 @@ export class ProvisionService {
 
     // Shared Web Hosting Provisioning
     const webPlan =
-      HOSTING_PLANS.find((p) => p.id === input.planId) ?? HOSTING_PLANS[0];
-    const pkg = mapPlanToPanelPackage(webPlan.id);
+      (await this.catalog.findPlan(input.planId, { includeInactive: true })) ??
+      (await this.catalog.getPlans({ includeInactive: true })).plans[0] ??
+      HOSTING_PLANS[0];
+    const pkg = mapHostingPlanToPanelPackage(webPlan);
     const plusProvider = await this.getPlusHostingProvider();
     let hostingProviderId: number | null = null;
     let internalServiceId: string | null = null;
@@ -327,6 +335,14 @@ export class ProvisionService {
         providerId: hostingProviderId,
         internalServiceId,
         operationId,
+        packageLimits: {
+          subdomains: pkg.subdomains,
+          inodes: pkg.inodes,
+          nodejs: pkg.nodejs,
+          redis: pkg.redis,
+          ssl: pkg.ssl,
+          backups: pkg.backups,
+        },
       },
     });
 
@@ -435,6 +451,14 @@ export class ProvisionService {
       providerId?: number | null;
       internalServiceId?: string | null;
       operationId?: string | null;
+      packageLimits?: {
+        subdomains: number;
+        inodes: number;
+        nodejs: boolean;
+        redis: boolean;
+        ssl: boolean;
+        backups: boolean;
+      };
     };
   }): Promise<void> {
     try {
@@ -543,6 +567,7 @@ export class ProvisionService {
                   controlPanelUrl: input.hosting.provisioned.controlPanelUrl,
                   documentRoot: '/public_html',
                   phpVersion: input.hosting.phpVersion,
+                  limits: input.hosting.packageLimits ?? null,
                 } as any,
                 metadata: {
                   orderId: input.orderId,

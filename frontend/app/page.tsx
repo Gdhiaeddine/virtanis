@@ -10,7 +10,7 @@ import Contact from "./components/Contact";
 export const metadata: Metadata = {
   title: "Virtanis | High-Speed Web Hosting in Algeria (From 1,990 DA/year)",
   description:
-    "Launch and scale websites with Virtanis Web Hosting. Annual DZD plans (V-Student, V-Start, V-Business, V-Pro) with NVMe disk, mailboxes, databases, PHP, Node.js, and Redis.",
+    "Launch and scale websites with Virtanis Web Hosting. Annual DZD plans (V-Student, V-Start, V-Business, V-Pro) with NVMe disk, mailboxes, databases and PHP, plus Node.js and Redis on higher plans.",
   alternates: {
     canonical: "https://virtanis.com",
     languages: {
@@ -22,7 +22,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Virtanis | High-Speed Web Hosting in Algeria (From 1,990 DA/year)",
     description:
-      "Fast, reliable web hosting with PHP, Node.js, and Redis support starting at 1,990 DA/year.",
+      "Fast, reliable NVMe web hosting with PHP support starting at 1,990 DA/year; Node.js and Redis on higher plans.",
     url: "https://virtanis.com",
     siteName: "Virtanis Hosting",
     type: "website",
@@ -40,7 +40,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Virtanis | High-Speed Web Hosting in Algeria (From 1,990 DA/year)",
     description:
-      "Fast, reliable web hosting with PHP, Node.js, and Redis support starting at 1,990 DA/year.",
+      "Fast, reliable NVMe web hosting with PHP support starting at 1,990 DA/year; Node.js and Redis on higher plans.",
     images: ["/og-image.png"],
   },
 };
