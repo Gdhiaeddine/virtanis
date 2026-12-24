@@ -110,6 +110,21 @@ export interface CheckoutTranslation {
   successSubtitle: string;
   orderRefLabel: string;
   backHomeBtn: string;
+  billingPeriodLabel: string;
+  billingYear: string;
+  billingMonth: string;
+  noteDifferentPeriod: string;
+  couponLabel: string;
+  couponInputLabel: string;
+  couponPlaceholder: string;
+  couponClearBtn: string;
+  couponAppliedMsg: string;
+  couponDiscountLabel: string;
+  termsLabel: string;
+  termsLink: string;
+  termsRequiredMsg: string;
+  invoiceNumberLabel: string;
+  orderAmountLabel: string;
 }
 
 export interface AuthTranslation {
@@ -820,6 +835,21 @@ export const translations: Record<Locale, TranslationDictionary> = {
         "Thank you! Our team has received your order and will activate your service shortly.",
       orderRefLabel: "Order Reference",
       backHomeBtn: "Back to Homepage",
+      billingPeriodLabel: "Billing Period",
+      billingYear: "Annually (/year)",
+      billingMonth: "Monthly (/month)",
+      noteDifferentPeriod: "Price may vary",
+      couponLabel: "Promo Code",
+      couponInputLabel: "Enter coupon code",
+      couponPlaceholder: "e.g. VIRTANIS20",
+      couponClearBtn: "Clear",
+      couponAppliedMsg: "Discount applied:",
+      couponDiscountLabel: "Coupon Discount",
+      termsLabel: "I agree to the",
+      termsLink: "Terms & Conditions",
+      termsRequiredMsg: "You must accept the Terms & Conditions to continue.",
+      invoiceNumberLabel: "Invoice Number",
+      orderAmountLabel: "Order Amount",
     },
     auth: {
       eyebrow: "CLIENT AREA",
@@ -1856,6 +1886,21 @@ export const translations: Record<Locale, TranslationDictionary> = {
         "Merci ! Notre équipe a bien reçu votre commande et procédera à l'activation très rapidement.",
       orderRefLabel: "Référence Commande",
       backHomeBtn: "Retour à l'Accueil",
+      billingPeriodLabel: "Période de Facturation",
+      billingYear: "Annuel (/an)",
+      billingMonth: "Mensuel (/mois)",
+      noteDifferentPeriod: "Le prix peut varier",
+      couponLabel: "Code Promo",
+      couponInputLabel: "Saisir le code promo",
+      couponPlaceholder: "ex: VIRTANIS20",
+      couponClearBtn: "Effacer",
+      couponAppliedMsg: "Réduction appliquée :",
+      couponDiscountLabel: "Réduction Coupon",
+      termsLabel: "J'accepte les",
+      termsLink: "Conditions Générales",
+      termsRequiredMsg: "Vous devez accepter les Conditions Générales pour continuer.",
+      invoiceNumberLabel: "Numéro de Facture",
+      orderAmountLabel: "Montant Commande",
     },
     auth: {
       eyebrow: "ESPACE CLIENT",

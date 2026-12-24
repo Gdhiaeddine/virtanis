@@ -66,6 +66,18 @@ export class CheckoutPayload {
   @Transform(({ value }) => sanitizeString(value))
   company?: string;
 
+  /** Billing period: year or month. Defaults to the plan's configured period. */
+  @IsOptional()
+  @IsEnum(['year', 'month'], { message: 'Billing period must be year or month' })
+  billingPeriod?: 'year' | 'month';
+
+  /** Optional coupon code to apply to the order. */
+  @IsOptional()
+  @IsString()
+  @MaxLength(50, { message: 'Coupon code is too long' })
+  @Transform(({ value }) => sanitizeString(value))
+  couponCode?: string;
+
   @IsEnum(DomainOption, { message: 'Invalid domain option' })
   domainOption: DomainOption;
 

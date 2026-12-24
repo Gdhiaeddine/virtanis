@@ -92,6 +92,10 @@ export default function CheckoutContent({ locale = "en" }: CheckoutContentProps)
   const [notes, setNotes] = useState("");
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("chargily");
   const [receiptRef, setReceiptRef] = useState("");
+  const [billingPeriod, setBillingPeriod] = useState<"year" | "month">("year");
+  const [couponCode, setCouponCode] = useState("");
+  const [couponDiscount, setCouponDiscount] = useState(0);
+  const [agreeTerms, setAgreeTerms] = useState(false);
 
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
@@ -99,6 +103,9 @@ export default function CheckoutContent({ locale = "en" }: CheckoutContentProps)
     orderId: string;
     planName?: string;
     amountDzd?: number;
+    couponCode?: string;
+    couponDiscountDzd?: number;
+    invoiceNumber?: string;
   } | null>(
     returnStatus === "success" && returnOrder
       ? { orderId: returnOrder }
@@ -244,7 +251,8 @@ export default function CheckoutContent({ locale = "en" }: CheckoutContentProps)
       ? domainStatus.priceDzd
       : 0;
 
-  const totalDueDzd = activePlan.priceDzd + domainFeeDzd;
+  const subtotalDzd = activePlan.priceDzd + domainFeeDzd;
+  const totalDueDzd = Math.max(0, subtotalDzd - couponDiscount);
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -256,6 +264,10 @@ export default function CheckoutContent({ locale = "en" }: CheckoutContentProps)
     setErrorMsg("");
 
     try {
+      if (!agreeTerms) {
+        setErrorMsg(t.termsRequiredMsg);
+        return;
+      }
       const data = await api.checkout({
         planId: activePlan.id,
         locale,
@@ -268,6 +280,8 @@ export default function CheckoutContent({ locale = "en" }: CheckoutContentProps)
         paymentMethod,
         receiptRef,
         notes,
+        billingPeriod,
+        ...(couponCode ? { couponCode } : {}),
       });
 
       const typed = data as Record<string, unknown>;
@@ -282,11 +296,16 @@ export default function CheckoutContent({ locale = "en" }: CheckoutContentProps)
       const orderId = typeof typed.orderId === 'string' ? typed.orderId : undefined;
       const planName = typeof typed.planName === 'string' ? typed.planName : undefined;
       const amountDzd = typeof typed.amountDzd === 'number' ? typed.amountDzd : undefined;
+      const couponDiscountDzd = typeof typed.couponDiscountDzd === 'number' ? typed.couponDiscountDzd : undefined;
+      const invoiceNumber = typeof typed.invoiceNumber === 'string' ? typed.invoiceNumber : undefined;
       if (orderId) {
         setOrderResult({
           orderId,
           planName,
           amountDzd,
+          couponCode: couponCode || undefined,
+          couponDiscountDzd,
+          invoiceNumber,
         });
       }
     } catch (err) {
@@ -318,6 +337,40 @@ export default function CheckoutContent({ locale = "en" }: CheckoutContentProps)
               </div>
               <div className="text-xl font-bold text-[#ef4444] mt-1">
                 {orderResult.orderId}
+              </div>
+              {orderResult.invoiceNumber && (
+                <>
+                  <div className="text-xs uppercase tracking-wider text-zinc-400 mt-2">
+                    {t.invoiceNumberLabel}
+                  </div>
+                  <div className="text-lg font-bold text-[#ef4444] mt-1">
+                    {orderResult.invoiceNumber}
+                  </div>
+                </>
+              )}
+              {orderResult.couponCode && (
+                <>
+                  <div className="text-xs uppercase tracking-wider text-zinc-400 mt-2">
+                    {t.couponAppliedMsg}
+                  </div>
+                  <div className="text-lg font-bold text-[#4ade80] mt-1">
+                    {orderResult.couponCode}
+                    {orderResult.couponDiscountDzd !== undefined && (
+                      <>
+                        {" -"}
+                        <span className="text-white">
+                          {formatPriceDzd(orderResult.couponDiscountDzd)} DA
+                        </span>
+                      </>
+                    )}
+                  </div>
+                </>
+              )}
+              <div className="text-xs uppercase tracking-wider text-zinc-400 mt-2">
+                {t.orderAmountLabel}
+              </div>
+              <div className="text-xl font-bold text-[#ef4444] mt-1">
+                {formatPriceDzd(orderResult.amountDzd ?? totalDueDzd)} DA
               </div>
             </div>
             <div className="mt-7 flex justify-center">
@@ -412,6 +465,37 @@ export default function CheckoutContent({ locale = "en" }: CheckoutContentProps)
                   {notice[locale]}
                 </p>
               )}
+            </div>
+
+            {/* Billing Period Selection */}
+            <div className={styles.card}>
+              <h2 className={styles.cardTitle}>{t.billingPeriodLabel}</h2>
+              <div className={styles.billingPeriodGrid}>
+                {
+                  (["year", "month"] as const).map(
+                    (period: "year" | "month") => (
+                      <button
+                        key={period}
+                        type="button"
+                        onClick={() => setBillingPeriod(period)}
+                        className={`${styles.billingPeriodBtn} ${
+                          billingPeriod === period
+                            ? styles.billingPeriodBtnActive
+                            : ""
+                        }`}
+                      >
+                        {period === "year" ? t.billingYear : t.billingMonth}
+                        {activePlan.billingPeriod &&
+                          activePlan.billingPeriod !== period && (
+                            <span className="text-[10px] text-zinc-500 ml-1">
+                              ({t.noteDifferentPeriod})
+                            </span>
+                          )}
+                      </button>
+                    )
+                  )
+                }
+              </div>
             </div>
 
             {/* 2. Domain Configuration */}
@@ -614,6 +698,41 @@ export default function CheckoutContent({ locale = "en" }: CheckoutContentProps)
               </div>
             </div>
 
+            {/* Coupon Code */}
+            <div className={styles.card}>
+              <h2 className={styles.cardTitle}>{t.couponLabel}</h2>
+              <div className={styles.formGrid}>
+                <div className={styles.field}>
+                  <label className={styles.label} htmlFor="checkout-coupon">
+                    {t.couponInputLabel}
+                  </label>
+                  <div className="flex gap-2">
+                    <input
+                      id="checkout-coupon"
+                      type="text"
+                      value={couponCode}
+                      onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
+                      placeholder={t.couponPlaceholder}
+                      className={styles.input}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setCouponCode("")}
+                      disabled={!couponCode}
+                      className="h-8 px-3 rounded border border-[#EAEAEA] text-xs text-[#dc2626] hover:bg-[#dc2626]/10"
+                    >
+                      {t.couponClearBtn}
+                    </button>
+                  </div>
+                  {couponDiscount > 0 && (
+                    <p className="mt-1 text-[10px] text-[#4ade80] font-medium">
+                      {t.couponAppliedMsg} {formatPriceDzd(couponDiscount)} DA
+                    </p>
+                  )}
+                </div>
+              </div>
+            </div>
+
             {/* 4. Payment Method */}
             <div className={styles.card}>
               <h2 className={styles.cardTitle}>{t.paymentSectionTitle}</h2>
@@ -714,15 +833,49 @@ export default function CheckoutContent({ locale = "en" }: CheckoutContentProps)
               </div>
             </div>
 
+            {couponDiscount > 0 && (
+              <div className={styles.summaryRow}>
+                <span>{t.couponDiscountLabel}</span>
+                <span className="text-[#4ade80] font-bold">
+                  -{formatPriceDzd(couponDiscount)} DA
+                </span>
+              </div>
+            )}
+
             {errorMsg && (
               <p className="text-xs text-[#ef4444] mb-4 font-medium" role="alert">
                 {errorMsg}
               </p>
             )}
 
+            {/* Terms and Conditions */}
+            <div className="flex items-start gap-2 mb-4">
+              <input
+                type="checkbox"
+                id="checkout-terms"
+                checked={agreeTerms}
+                onChange={(e) => setAgreeTerms(e.target.checked)}
+                className="mt-1 h-4 w-4 rounded border-[#EAEAEA] text-[#ef4444] focus:ring-[#ef4444]"
+              />
+              <label
+                htmlFor="checkout-terms"
+                className="text-xs text-zinc-400 leading-relaxed cursor-pointer"
+              >
+                {t.termsLabel}{" "}
+                <a
+                  href="/terms"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[#ef4444] hover:underline"
+                >
+                  {t.termsLink}
+                </a>
+              </label>
+            </div>
+
             <Button
               type="submit"
-              disabled={submitting || checkingDomain || isNewDomainBlocked}
+              disabled={submitting || checkingDomain || isNewDomainBlocked || !agreeTerms}
               className="relative text-sm font-semibold rounded-full h-12 p-1 ps-6 pe-14 group transition-all duration-500 hover:ps-14 hover:pe-6 w-full justify-between overflow-hidden cursor-pointer bg-white text-black hover:bg-zinc-100 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <span className="relative z-10 transition-all duration-500 font-semibold tracking-tight">

@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import { Temporal } from 'temporal-polyfill';
 import {
   BadRequestException,
   BadGatewayException,
@@ -19,6 +20,7 @@ import { CheckoutRepository } from './checkout.repository.js';
 import { formatErrorForLog } from '../common/log-sanitizer.js';
 import { readJsonFile, writeJsonFile, DATA_DIR } from '../common/json-file.js';
 import { sendEmailSafe } from '../lib/mailer.js';
+import { PrismaService } from '../prisma/prisma.service.js';
 import path from 'node:path';
 
 const RECIPIENT_EMAIL = 'guettafdhiaeddine@gmail.com';
@@ -92,6 +94,7 @@ export class CheckoutService {
   constructor(
     private readonly checkoutRepository: CheckoutRepository,
     private readonly catalog: CatalogService,
+    private readonly prisma: PrismaService,
   ) {}
 
   private async findPlan(planId: string) {
@@ -129,6 +132,7 @@ export class CheckoutService {
     const paymentMethod: PaymentMethod = body.paymentMethod ?? 'chargily';
     const domainOption: DomainOption = body.domainOption ?? 'new';
     const locale = body.locale === 'fr' ? 'fr' : 'en';
+    const billingPeriod: 'year' | 'month' = body.billingPeriod ?? plan.period;
 
     if (!fullName || !email || !phone) {
       throw new BadRequestException(
@@ -174,7 +178,43 @@ export class CheckoutService {
       domainPriceDzd = getDomainPriceDzd(normalizedDomain);
     }
 
-    const totalAmountDzd = plan.priceDzd + domainPriceDzd;
+    // Validate and apply coupon code if provided
+    let couponDiscountDzd = 0;
+    let couponCode: string | null = null;
+    if (body.couponCode) {
+      const coupon = await this.prisma.orm.CouponPromotion.where({
+        code: body.couponCode.trim().toUpperCase(),
+      }).first();
+      if (!coupon || !coupon.active) {
+        throw new BadRequestException('Invalid or inactive coupon code.');
+      }
+      const now = Temporal.Now.instant();
+      if (coupon.validUntil && Temporal.Instant.compare(coupon.validUntil, now) < 0) {
+        throw new BadRequestException('Coupon code has expired.');
+      }
+      if (coupon.maxUses && coupon.usedCount >= coupon.maxUses) {
+        throw new BadRequestException('Coupon code usage limit reached.');
+      }
+      const subtotalBeforeCoupon = plan.priceDzd + domainPriceDzd;
+      if (coupon.minOrderDzd && subtotalBeforeCoupon < Number(coupon.minOrderDzd)) {
+        throw new BadRequestException(
+          `Order total must be at least ${coupon.minOrderDzd} DA to use this coupon.`,
+        );
+      }
+      couponCode = coupon.code;
+      if (coupon.discountType === 'Percentage') {
+        couponDiscountDzd = Math.round(
+          (subtotalBeforeCoupon * Number(coupon.discountValue)) / 100,
+        );
+      } else {
+        couponDiscountDzd = Math.min(
+          Number(coupon.discountValue),
+          subtotalBeforeCoupon,
+        );
+      }
+    }
+
+    const totalAmountDzd = plan.priceDzd + domainPriceDzd - couponDiscountDzd;
     const orderId = generateOrderId();
     const checkoutBase =
       locale === 'fr' ? `${origin}/fr/checkout` : `${origin}/checkout`;
@@ -213,6 +253,7 @@ export class CheckoutService {
               customerPhone: phone,
               domainOption,
               domainName,
+              ...(couponCode ? { couponCode, couponDiscountDzd: String(couponDiscountDzd) } : {}),
             },
           }),
         });
@@ -237,15 +278,33 @@ export class CheckoutService {
               paymentMethod,
               receiptRef,
               priceDzd: plan.priceDzd,
-              billingPeriod: plan.period,
+              billingPeriod,
               status: 'pending_verification',
             });
+
+            // Increment coupon usage if a coupon was applied
+            if (couponCode) {
+              const couponRow = await this.prisma.orm.CouponPromotion.where({
+                code: couponCode,
+              }).first();
+              if (couponRow) {
+                await this.prisma.orm.CouponPromotion.where({
+                  id: couponRow.id,
+                }).update({
+                  usedCount: Number(couponRow.usedCount) + 1,
+                });
+              }
+            }
 
             const chargilyResponse = {
               ok: true,
               mode: 'chargily',
               orderId,
               checkoutUrl: data.checkout_url,
+              couponCode,
+              couponDiscountDzd,
+              amountDzd: totalAmountDzd,
+              invoiceNumber: `INV-${orderId}`,
             };
             if (idempotencyKey) {
               await saveIdempotency(idempotencyKey, orderId, chargilyResponse);
@@ -307,9 +366,23 @@ export class CheckoutService {
       paymentMethod,
       receiptRef,
       priceDzd: plan.priceDzd,
-      billingPeriod: plan.period,
+      billingPeriod,
       status: 'pending_verification',
     });
+
+    // Increment coupon usage if a coupon was applied
+    if (couponCode) {
+      const couponRow = await this.prisma.orm.CouponPromotion.where({
+        code: couponCode,
+      }).first();
+      if (couponRow) {
+        await this.prisma.orm.CouponPromotion.where({
+          id: couponRow.id,
+        }).update({
+          usedCount: Number(couponRow.usedCount) + 1,
+        });
+      }
+    }
 
     const manualResponse = {
       ok: true,
@@ -318,8 +391,11 @@ export class CheckoutService {
       planName: plan.name,
       amountDzd: totalAmountDzd,
       domainPriceDzd,
-      period: plan.period,
+      period: billingPeriod,
       status: 'pending_verification',
+      couponCode,
+      couponDiscountDzd,
+      invoiceNumber: `INV-${orderId}`,
     };
     if (idempotencyKey) {
       await saveIdempotency(idempotencyKey, orderId, manualResponse);
