@@ -158,8 +158,12 @@ export interface ProviderPackage {
 
 export interface PackageQuotaRequirement {
   diskGb: number;
+  /** Required monthly bandwidth in GB; checked when the provider reports a finite limit. */
+  bandwidthGb?: number;
   mailboxes: number;
   databases: number;
+  /** Required FTP accounts; checked when the provider reports a finite limit. */
+  ftpAccounts?: number;
 }
 
 export function verifyProviderPackageQuotas(
@@ -180,8 +184,13 @@ export function verifyProviderPackageQuotas(
   }
   const required = {
     diskMb: Math.round(requirement.diskGb * 1024),
+    bandwidthMb:
+      requirement.bandwidthGb === undefined
+        ? undefined
+        : Math.round(requirement.bandwidthGb * 1024),
     maxEmail: requirement.mailboxes,
     maxDatabases: requirement.databases,
+    maxFtp: requirement.ftpAccounts,
   };
   // WHM reports unlimited package limits as 0, null or "unlimited" (which the
   // adapter normalizes to null). Only a finite, positive limit can be smaller
@@ -192,11 +201,27 @@ export function verifyProviderPackageQuotas(
   if (insufficient(match.diskMb, required.diskMb)) {
     problems.push(`disk ${match.diskMb}MB < required ${required.diskMb}MB`);
   }
+  if (
+    required.bandwidthMb !== undefined &&
+    insufficient(match.bandwidthMb, required.bandwidthMb)
+  ) {
+    problems.push(
+      `bandwidth ${match.bandwidthMb}MB < required ${required.bandwidthMb}MB`,
+    );
+  }
   if (insufficient(match.maxEmail, required.maxEmail)) {
     problems.push(`mailboxes ${match.maxEmail} < required ${required.maxEmail}`);
   }
   if (insufficient(match.maxDatabases, required.maxDatabases)) {
     problems.push(`databases ${match.maxDatabases} < required ${required.maxDatabases}`);
+  }
+  if (
+    required.maxFtp !== undefined &&
+    insufficient(match.maxFtp, required.maxFtp)
+  ) {
+    problems.push(
+      `FTP accounts ${match.maxFtp} < required ${required.maxFtp}`,
+    );
   }
   if (problems.length > 0) {
     throw providerError(

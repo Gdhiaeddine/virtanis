@@ -101,6 +101,14 @@ function makeService(catalogOverrides: Record<string, any> = {}) {
       message: `Package ${productId} toggled.`,
       data: { productId, enabled: false },
     })),
+    archiveProduct: vi.fn(async (productId: string) => ({
+      message: `Package ${productId} archived.`,
+      data: { productId, archived: true },
+    })),
+    restoreProduct: vi.fn(async (productId: string) => ({
+      message: `Package ${productId} restored (disabled).`,
+      data: { productId, archived: false, enabled: false },
+    })),
     ...catalogOverrides,
   };
   const service = new AdminService(
@@ -209,6 +217,72 @@ describe('AdminService product catalog actions', () => {
       result: 'Success',
       details: { productId: 'v-pro' },
     });
+  });
+
+  it('routes product.archive and product.restore with actor context and audit', async () => {
+    const { service, catalog } = makeService();
+
+    const archived = await service.executeAction(
+      session,
+      { action: 'product.archive', productId: 'v-pro' },
+      '127.0.0.1',
+    );
+    expect(catalog.archiveProduct).toHaveBeenCalledWith('v-pro', {
+      actorId: 13,
+    });
+    expect(archived.snapshot.auditLogs[0]).toMatchObject({
+      action: 'product.archive',
+      resource: 'Product Catalog',
+      result: 'Success',
+      details: { productId: 'v-pro' },
+    });
+
+    const restored = await service.executeAction(
+      session,
+      { action: 'product.restore', productId: 'v-pro' },
+      '127.0.0.1',
+    );
+    expect(catalog.restoreProduct).toHaveBeenCalledWith('v-pro');
+    expect(restored.snapshot.auditLogs[0]).toMatchObject({
+      action: 'product.restore',
+      resource: 'Product Catalog',
+      result: 'Success',
+      details: { productId: 'v-pro' },
+    });
+  });
+
+  it('forwards promotional pricing, quotas, and provider mapping to CatalogService', async () => {
+    const { service, catalog } = makeService();
+
+    await service.executeAction(
+      session,
+      {
+        action: 'product.update',
+        productId: 'v-start',
+        bandwidthGb: 600,
+        websites: 8,
+        ftpAccounts: 12,
+        providerPackageName: 'virtanis_start_v2',
+        promoPriceDzd: 2990,
+        promoStartsAt: '2026-12-01',
+        promoEndsAt: '2026-12-31',
+      },
+      '127.0.0.1',
+    );
+
+    expect(catalog.updateProduct).toHaveBeenCalledWith(
+      'v-start',
+      expect.objectContaining({
+        bandwidthGb: 600,
+        websites: 8,
+        ftpAccounts: 12,
+        providerPackageName: 'virtanis_start_v2',
+        promoPriceDzd: 2990,
+        promoStartsAt: '2026-12-01',
+        promoEndsAt: '2026-12-31',
+        changedBy: '13',
+      }),
+    );
   });
 
   it('records a failed audit entry when catalog validation rejects', async () => {

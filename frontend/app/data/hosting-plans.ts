@@ -6,15 +6,22 @@ export interface HostingPlan {
   id: PlanId;
   name: string;
   priceDzd: number;
+  /** Base price retained while a promotional price is active. */
+  originalPriceDzd?: number;
+  /** ISO timestamp when the active promotion ends. */
+  promoEndsAt?: string;
   billingPeriod: "year";
   popular?: boolean;
   badge?: Record<Locale, string>;
   audience: Record<Locale, string>;
   specs: {
     diskGb: number;
+    bandwidthGb?: number;
+    websites?: number;
     mailboxes: number;
     databases: number;
     subdomains: number;
+    ftpAccounts?: number;
     inodes: number;
     php: boolean;
     nodejs: boolean;
@@ -51,9 +58,12 @@ export const HOSTING_PLANS: HostingPlan[] = [
     },
     specs: {
       diskGb: 3,
+      bandwidthGb: 100,
+      websites: 1,
       mailboxes: 5,
       databases: 2,
       subdomains: 3,
+      ftpAccounts: 3,
       inodes: 50000,
       php: true,
       nodejs: false,
@@ -77,9 +87,12 @@ export const HOSTING_PLANS: HostingPlan[] = [
     },
     specs: {
       diskGb: 20,
+      bandwidthGb: 600,
+      websites: 5,
       mailboxes: 15,
       databases: 10,
       subdomains: 15,
+      ftpAccounts: 15,
       inodes: 150000,
       php: true,
       nodejs: true,
@@ -108,9 +121,12 @@ export const HOSTING_PLANS: HostingPlan[] = [
     },
     specs: {
       diskGb: 50,
+      bandwidthGb: 1500,
+      websites: 20,
       mailboxes: 50,
       databases: 25,
       subdomains: 50,
+      ftpAccounts: 50,
       inodes: 300000,
       php: true,
       nodejs: true,
@@ -138,9 +154,12 @@ export const HOSTING_PLANS: HostingPlan[] = [
     },
     specs: {
       diskGb: 100,
+      bandwidthGb: 3000,
+      websites: 50,
       mailboxes: 100,
       databases: 50,
       subdomains: 100,
+      ftpAccounts: 100,
       inodes: 600000,
       php: true,
       nodejs: true,

@@ -4,9 +4,7 @@ import { BadRequestException, Inject, Injectable } from '@nestjs/common';
 import type { SessionPayload } from '../auth/session.js';
 import { CatalogService } from '../catalog/catalog.service.js';
 import {
-  HOSTING_PLANS,
   VPS_PLANS,
-  mapHostingPlanToPanelPackage,
 } from '../lib/hosting-plans.js';
 import { sendProvisionedWelcomeEmail } from '../lib/mailer.js';
 import { addActivity } from '../portal/portal.helpers.js';
@@ -211,8 +209,8 @@ export class ProvisionService {
     const webPlan =
       (await this.catalog.findPlan(input.planId, { includeInactive: true })) ??
       (await this.catalog.getPlans({ includeInactive: true })).plans[0] ??
-      HOSTING_PLANS[0];
-    const pkg = mapHostingPlanToPanelPackage(webPlan);
+      (await this.catalog.getPlans({ includeInactive: true })).plans[0];
+    const pkg = await this.catalog.resolvePanelPackageMapping(webPlan);
     const plusProvider = await this.getPlusHostingProvider();
     let hostingProviderId: number | null = null;
     let internalServiceId: string | null = null;
@@ -227,7 +225,9 @@ export class ProvisionService {
       internalServiceId = subscription?.uuid ?? null;
       const username = this.generateHostingUsername(cleanDomain);
       const packageName =
-        plusProvider.defaultPackage?.trim() || pkg.packageName;
+        plusProvider.defaultPackage?.trim() ||
+        (await this.catalog.resolveProviderPackageName(webPlan.id)) ||
+        pkg.packageName;
       const providerKind = plusProvider.providerKind ?? 'plus_datacenter';
       const packageList = await this.providerOperations.run(
         {
@@ -247,8 +247,10 @@ export class ProvisionService {
         packageName,
         {
           diskGb: pkg.diskGb,
+          bandwidthGb: pkg.bandwidthGb,
           mailboxes: pkg.mailboxes,
           databases: pkg.databases,
+          ftpAccounts: pkg.ftpAccounts,
         },
       );
       const created = await this.providerOperations.run(
@@ -330,13 +332,16 @@ export class ProvisionService {
         diskLimitGb: pkg.diskGb,
         mailboxesLimit: pkg.mailboxes,
         databasesLimit: pkg.databases,
-        trafficLimitGb: pkg.diskGb * 30,
+        trafficLimitGb: pkg.bandwidthGb,
         phpVersion: pkg.nodejs ? 'PHP 8.3 + Node 20' : 'PHP 8.3',
         providerId: hostingProviderId,
         internalServiceId,
         operationId,
         packageLimits: {
+          bandwidthGb: pkg.bandwidthGb,
+          websites: pkg.websites,
           subdomains: pkg.subdomains,
+          ftpAccounts: pkg.ftpAccounts,
           inodes: pkg.inodes,
           nodejs: pkg.nodejs,
           redis: pkg.redis,
@@ -452,7 +457,10 @@ export class ProvisionService {
       internalServiceId?: string | null;
       operationId?: string | null;
       packageLimits?: {
+        bandwidthGb: number;
+        websites: number;
         subdomains: number;
+        ftpAccounts: number;
         inodes: number;
         nodejs: boolean;
         redis: boolean;

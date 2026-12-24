@@ -46,6 +46,7 @@ const BADGE_STYLES: Record<string, string> = {
   Closed: "bg-zinc-100 text-zinc-600 border-zinc-200",
   Cancelled: "bg-zinc-100 text-zinc-600 border-zinc-200",
   Inactive: "bg-zinc-100 text-zinc-600 border-zinc-200",
+  Archived: "bg-zinc-200 text-zinc-700 border-zinc-300",
   Unverified: "bg-zinc-100 text-zinc-600 border-zinc-200",
 };
 

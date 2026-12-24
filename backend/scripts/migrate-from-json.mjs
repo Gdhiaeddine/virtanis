@@ -1479,45 +1479,74 @@ async function migrateAdminData(data) {
           ...(p.comparisonNote ? { comparisonNote: p.comparisonNote } : {}),
           ...(p.providerId !== undefined ? { providerId: p.providerId } : {}),
         };
+        const promoPriceDzd =
+          p.promoPriceDzd !== undefined && p.promoPriceDzd !== null
+            ? toDecimal(p.promoPriceDzd)
+            : null;
+        const promoStartsAt =
+          promoPriceDzd !== null && p.promoStartsAt
+            ? dateValue('promoStartsAt', p.promoStartsAt)
+            : null;
+        const promoEndsAt =
+          promoPriceDzd !== null && p.promoEndsAt
+            ? dateValue('promoEndsAt', p.promoEndsAt)
+            : null;
+        const deletedAt = p.archived
+          ? dateValue('deletedAt', p.archivedAt)
+          : null;
+        const deletedBy =
+          p.archived && p.deletedBy !== undefined
+            ? toInt(p.deletedBy)
+            : null;
+        const productData = {
+          name: p.name,
+          categoryId: cat.id,
+          description: p.description,
+          shortDescription: p.specsSummary,
+          billingPeriod: p.billingPeriod,
+          basePriceDzd: toDecimal(p.sellingPriceDzd),
+          currency: 'DZD',
+          promoPriceDzd,
+          promoStartsAt,
+          promoEndsAt,
+          features: { specsSummary: p.specsSummary },
+          specs,
+          isActive: p.enabled,
+          deletedAt,
+          deletedBy,
+        };
         const product = await upsertBy(tx, 'Product', { slug: p.id }, {
-      update: {
-            name: p.name,
-            categoryId: cat.id,
-            description: p.description,
-            shortDescription: p.specsSummary,
-            billingPeriod: p.billingPeriod,
-            basePriceDzd: toDecimal(p.sellingPriceDzd),
-            currency: 'DZD',
-            features: { specsSummary: p.specsSummary },
-            specs,
-            isActive: p.enabled,
-          },
+      update: productData,
       create: {
             id: p.id,
-            name: p.name,
             slug: p.id,
-            categoryId: cat.id,
-            description: p.description,
-            shortDescription: p.specsSummary,
-            billingPeriod: p.billingPeriod,
-            basePriceDzd: toDecimal(p.sellingPriceDzd),
-            currency: 'DZD',
-            features: { specsSummary: p.specsSummary },
-            specs,
-            isActive: p.enabled,
+            ...productData,
           },
     });
 
         if (p.category === 'Shared Hosting' && p.diskGb !== undefined) {
           const nodejs = Boolean(p.nodejs);
+          const diskGb = Number(p.diskGb ?? 0);
+          const subdomains = Number(p.subdomains ?? 0);
           const packageData = {
-            diskLimitGb: Number(p.diskGb ?? 0),
-            bandwidthLimitGb: Math.max(100, Number(p.diskGb ?? 0) * 30),
+            diskLimitGb: diskGb,
+            bandwidthLimitGb:
+              p.bandwidthGb !== undefined
+                ? Number(p.bandwidthGb)
+                : Math.max(100, diskGb * 30),
+            websitesLimit:
+              p.websites !== undefined
+                ? Number(p.websites)
+                : Math.max(1, subdomains),
             mailboxesLimit: Number(p.mailboxes ?? 0),
             databasesLimit: Number(p.databases ?? 0),
-            subdomainsLimit: Number(p.subdomains ?? 0),
-            ftpAccountsLimit: Number(p.subdomains ?? 0),
+            subdomainsLimit: subdomains,
+            ftpAccountsLimit:
+              p.ftpAccounts !== undefined
+                ? Number(p.ftpAccounts)
+                : subdomains,
             inodesLimit: Number(p.inodes ?? 0),
+            providerPackageName: p.providerPackageName ?? null,
             controlPanel: 'cPanel',
             phpVersions: ['8.3', '8.2', '8.1'],
             nodeVersions: nodejs ? ['22', '20'] : [],

@@ -41,6 +41,7 @@ function makePrisma(seed: {
     Product: createModel(seed.products ?? []),
     HostingPackage: createModel(seed.packages ?? []),
     ProductCategory: createModel(seed.categories ?? []),
+    PriceHistory: createModel([]),
   };
   const prisma = {
     orm: models,
@@ -64,6 +65,9 @@ function productRow(overrides: Row = {}): Row {
     shortDescription: '3 GB NVMe',
     categoryId: 'cat_1',
     basePriceDzd: '1990',
+    promoPriceDzd: null,
+    promoStartsAt: null,
+    promoEndsAt: null,
     billingPeriod: 'year',
     features: { specsSummary: '3 GB NVMe' },
     specs: {
@@ -77,6 +81,7 @@ function productRow(overrides: Row = {}): Row {
     },
     isActive: true,
     deletedAt: null,
+    deletedBy: null,
     sortOrder: 0,
     ...overrides,
   };
@@ -87,10 +92,14 @@ function packageRow(overrides: Row = {}): Row {
     id: 'pkg_1',
     productId: 'prod_1',
     diskLimitGb: 3,
+    bandwidthLimitGb: 100,
+    websitesLimit: 3,
     mailboxesLimit: 5,
     databasesLimit: 2,
     subdomainsLimit: 3,
+    ftpAccountsLimit: 3,
     inodesLimit: 50000,
+    providerPackageName: null,
     nodejsIncluded: false,
     redisIncluded: false,
     sslIncluded: true,
@@ -157,9 +166,12 @@ describe('CatalogService', () => {
       billingPeriod: 'year',
       specs: {
         diskGb: 3,
+        bandwidthGb: 100,
+        websites: 3,
         mailboxes: 5,
         databases: 2,
         subdomains: 3,
+        ftpAccounts: 3,
         inodes: 50000,
         php: true,
         nodejs: false,
@@ -225,9 +237,12 @@ describe('CatalogService', () => {
       description: 'A test package',
       specsSummary: '10 GB NVMe',
       diskGb: 10,
+      bandwidthGb: 320,
+      websites: 7,
       mailboxes: 12,
       databases: 4,
       subdomains: 6,
+      ftpAccounts: 8,
       inodes: 120000,
       nodejs: true,
       redis: false,
@@ -236,6 +251,7 @@ describe('CatalogService', () => {
       popular: true,
       audience: { en: 'Testers', fr: 'Testeurs' },
       comparisonNote: { en: 'Test note', fr: 'Note de test' },
+      providerPackageName: 'virtanis_custom',
     });
 
     expect(transaction).toHaveBeenCalledTimes(1);
@@ -264,10 +280,14 @@ describe('CatalogService', () => {
     expect(models.HostingPackage.rows[0]).toMatchObject({
       productId: models.Product.rows[0].id,
       diskLimitGb: 10,
+      bandwidthLimitGb: 320,
+      websitesLimit: 7,
       mailboxesLimit: 12,
       databasesLimit: 4,
       subdomainsLimit: 6,
+      ftpAccountsLimit: 8,
       inodesLimit: 120000,
+      providerPackageName: 'virtanis_custom',
       nodejsIncluded: true,
       redisIncluded: false,
       sslIncluded: true,
@@ -300,10 +320,14 @@ describe('CatalogService', () => {
       sellingPriceDzd: 2500,
       supplierCostDzd: 800,
       diskGb: 6,
+      bandwidthGb: 250,
+      websites: 9,
       mailboxes: 8,
       databases: 3,
       subdomains: 4,
+      ftpAccounts: 5,
       inodes: 80000,
+      providerPackageName: 'virtanis_student_plus',
       nodejs: true,
       redis: true,
       ssl: false,
@@ -327,14 +351,24 @@ describe('CatalogService', () => {
     });
     expect(models.HostingPackage.rows[0]).toMatchObject({
       diskLimitGb: 6,
+      bandwidthLimitGb: 250,
+      websitesLimit: 9,
       mailboxesLimit: 8,
       databasesLimit: 3,
       subdomainsLimit: 4,
+      ftpAccountsLimit: 5,
       inodesLimit: 80000,
+      providerPackageName: 'virtanis_student_plus',
       nodejsIncluded: true,
       redisIncluded: true,
       sslIncluded: false,
       backupIncluded: false,
+    });
+    expect(models.PriceHistory.rows).toHaveLength(1);
+    expect(models.PriceHistory.rows[0]).toMatchObject({
+      productId: 'prod_1',
+      oldPriceDzd: '1990',
+      newPriceDzd: '2500',
     });
   });
 
@@ -370,5 +404,152 @@ describe('CatalogService', () => {
     const enabled = await service.toggleProduct('v-student');
     expect(enabled.data).toEqual({ productId: 'v-student', enabled: true });
     expect(models.Product.rows[0].isActive).toBe(true);
+  });
+
+  it('uses an active promotion as the effective catalog price', async () => {
+    const now = Date.now();
+    const { prisma } = makePrisma({
+      products: [
+        productRow({
+          promoPriceDzd: '1490',
+          promoStartsAt: new Date(now - 60_000),
+          promoEndsAt: new Date(now + 86_400_000),
+        }),
+      ],
+      packages: [packageRow()],
+    });
+    const service = new CatalogService(prisma);
+
+    const [{ plans }] = await Promise.all([service.getPlans()]);
+    expect(plans[0].priceDzd).toBe(1490);
+    expect(plans[0].originalPriceDzd).toBe(1990);
+    expect(plans[0].promoEndsAt).toBeTruthy();
+  });
+
+  it('ignores expired and not-yet-started promotions', async () => {
+    const now = Date.now();
+    const { prisma } = makePrisma({
+      products: [
+        productRow({
+          id: 'prod_1',
+          slug: 'v-student',
+          promoPriceDzd: '1490',
+          promoStartsAt: new Date(now - 172_800_000),
+          promoEndsAt: new Date(now - 60_000),
+        }),
+        productRow({
+          id: 'prod_2',
+          slug: 'v-start',
+          basePriceDzd: '3900',
+          promoPriceDzd: '2990',
+          promoStartsAt: new Date(now + 172_800_000),
+          promoEndsAt: new Date(now + 259_200_000),
+        }),
+      ],
+      packages: [
+        packageRow(),
+        packageRow({ id: 'pkg_2', productId: 'prod_2' }),
+      ],
+    });
+    const service = new CatalogService(prisma);
+
+    const { plans } = await service.getPlans();
+    expect(plans.map((p) => p.priceDzd)).toEqual([1990, 3900]);
+    expect(plans.every((p) => p.originalPriceDzd === undefined)).toBe(true);
+  });
+
+  it('resolves a configured provider package mapping for a plan', async () => {
+    const { prisma } = makePrisma({
+      products: [productRow()],
+      packages: [
+        packageRow({
+          providerPackageName: 'virtanis_student_custom',
+          bandwidthLimitGb: 180,
+          websitesLimit: 4,
+          ftpAccountsLimit: 6,
+        }),
+      ],
+    });
+    const service = new CatalogService(prisma);
+
+    expect(await service.resolveProviderPackageName('v-student')).toBe(
+      'virtanis_student_custom',
+    );
+    const plan = await service.findPlan('v-student');
+    const mapping = await service.resolvePanelPackageMapping(plan!);
+    expect(mapping).toMatchObject({
+      packageName: 'virtanis_student_custom',
+      bandwidthGb: 180,
+      websites: 4,
+      ftpAccounts: 6,
+    });
+  });
+
+  it('archives and restores a product while hiding archived plans', async () => {
+    const { prisma, models } = makePrisma({
+      products: [productRow()],
+      packages: [packageRow()],
+    });
+    const service = new CatalogService(prisma);
+
+    const archived = await service.archiveProduct('v-student', {
+      actorId: 13,
+    });
+    expect(archived.data).toEqual({ productId: 'v-student', archived: true });
+    expect(models.Product.rows[0]).toMatchObject({
+      isActive: false,
+      deletedBy: 13,
+    });
+    expect(models.Product.rows[0].deletedAt).toBeTruthy();
+
+    expect((await service.getPlans()).plans).toEqual(HOSTING_PLANS);
+    expect((await service.getPlans({ includeInactive: true })).plans).toEqual(
+      HOSTING_PLANS,
+    );
+    await expect(service.toggleProduct('v-student')).rejects.toThrow(
+      /archived/i,
+    );
+
+    const restored = await service.restoreProduct('v-student');
+    expect(restored).toMatchObject({
+      data: { productId: 'v-student', archived: false, enabled: false },
+    });
+    expect(models.Product.rows[0]).toMatchObject({
+      deletedAt: null,
+      deletedBy: null,
+      isActive: false,
+    });
+    expect((await service.getPlans()).plans).toEqual(HOSTING_PLANS);
+    expect((await service.getPlans({ includeInactive: true })).plans).toHaveLength(1);
+  });
+
+  it('validates and clears promotional pricing updates', async () => {
+    const { prisma, models } = makePrisma({
+      products: [productRow()],
+      packages: [packageRow()],
+    });
+    const service = new CatalogService(prisma);
+
+    await expect(
+      service.updateProduct('v-student', {
+        promoPriceDzd: 2500,
+      }),
+    ).rejects.toThrow(/lower than the selling price/i);
+
+    await service.updateProduct('v-student', {
+      promoPriceDzd: 1490,
+      promoStartsAt: '2026-12-01',
+      promoEndsAt: '2026-12-31',
+    });
+    expect(models.Product.rows[0]).toMatchObject({
+      promoPriceDzd: '1490',
+    });
+    expect(models.Product.rows[0].promoStartsAt).toBeTruthy();
+    expect(models.Product.rows[0].promoEndsAt).toBeTruthy();
+
+    await service.updateProduct('v-student', { promoPriceDzd: null });
+    expect(models.Product.rows[0].promoPriceDzd).toBeNull();
+    expect(models.Product.rows[0].promoStartsAt).toBeNull();
+    expect(models.Product.rows[0].promoEndsAt).toBeNull();
   });
 });

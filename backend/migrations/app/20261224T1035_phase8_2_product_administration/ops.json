@@ -1,0 +1,262 @@
+[
+  {
+    "id": "column.HostingPackage.providerPackageName",
+    "label": "Add column providerPackageName on HostingPackage",
+    "summary": "Adds column providerPackageName on HostingPackage",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "providerPackageName",
+        "table": "HostingPackage"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"providerPackageName\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "HostingPackage",
+          "providerPackageName"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"providerPackageName\" on \"HostingPackage\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"providerPackageName\"",
+        "sql": "ALTER TABLE \"HostingPackage\" ADD COLUMN \"providerPackageName\" TEXT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"providerPackageName\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "HostingPackage",
+          "providerPackageName"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"providerPackageName\" on \"HostingPackage\""
+        }
+      },
+      {
+        "description": "verify column \"providerPackageName\" on \"HostingPackage\" has type TEXT and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('HostingPackage') WHERE name = 'providerPackageName' AND LOWER(type) = 'text' AND \"notnull\" = 0"
+      }
+    ]
+  },
+  {
+    "id": "column.HostingPackage.websitesLimit",
+    "label": "Add column websitesLimit on HostingPackage",
+    "summary": "Adds column websitesLimit on HostingPackage",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "websitesLimit",
+        "table": "HostingPackage"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"websitesLimit\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "HostingPackage",
+          "websitesLimit"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"websitesLimit\" on \"HostingPackage\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"websitesLimit\"",
+        "sql": "ALTER TABLE \"HostingPackage\" ADD COLUMN \"websitesLimit\" INTEGER DEFAULT 0 NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"websitesLimit\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "HostingPackage",
+          "websitesLimit"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"websitesLimit\" on \"HostingPackage\""
+        }
+      },
+      {
+        "description": "verify column \"websitesLimit\" on \"HostingPackage\" has type INTEGER and is required",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('HostingPackage') WHERE name = 'websitesLimit' AND LOWER(type) = 'integer' AND \"notnull\" = 1"
+      }
+    ]
+  },
+  {
+    "id": "column.Product.promoEndsAt",
+    "label": "Add column promoEndsAt on Product",
+    "summary": "Adds column promoEndsAt on Product",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "promoEndsAt",
+        "table": "Product"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"promoEndsAt\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "Product",
+          "promoEndsAt"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"promoEndsAt\" on \"Product\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"promoEndsAt\"",
+        "sql": "ALTER TABLE \"Product\" ADD COLUMN \"promoEndsAt\" TEXT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"promoEndsAt\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "Product",
+          "promoEndsAt"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"promoEndsAt\" on \"Product\""
+        }
+      },
+      {
+        "description": "verify column \"promoEndsAt\" on \"Product\" has type TEXT and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('Product') WHERE name = 'promoEndsAt' AND LOWER(type) = 'text' AND \"notnull\" = 0"
+      }
+    ]
+  },
+  {
+    "id": "column.Product.promoPriceDzd",
+    "label": "Add column promoPriceDzd on Product",
+    "summary": "Adds column promoPriceDzd on Product",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "promoPriceDzd",
+        "table": "Product"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"promoPriceDzd\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "Product",
+          "promoPriceDzd"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"promoPriceDzd\" on \"Product\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"promoPriceDzd\"",
+        "sql": "ALTER TABLE \"Product\" ADD COLUMN \"promoPriceDzd\" TEXT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"promoPriceDzd\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "Product",
+          "promoPriceDzd"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"promoPriceDzd\" on \"Product\""
+        }
+      },
+      {
+        "description": "verify column \"promoPriceDzd\" on \"Product\" has type TEXT and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('Product') WHERE name = 'promoPriceDzd' AND LOWER(type) = 'text' AND \"notnull\" = 0"
+      }
+    ]
+  },
+  {
+    "id": "column.Product.promoStartsAt",
+    "label": "Add column promoStartsAt on Product",
+    "summary": "Adds column promoStartsAt on Product",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "promoStartsAt",
+        "table": "Product"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"promoStartsAt\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "Product",
+          "promoStartsAt"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"promoStartsAt\" on \"Product\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"promoStartsAt\"",
+        "sql": "ALTER TABLE \"Product\" ADD COLUMN \"promoStartsAt\" TEXT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"promoStartsAt\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "Product",
+          "promoStartsAt"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"promoStartsAt\" on \"Product\""
+        }
+      },
+      {
+        "description": "verify column \"promoStartsAt\" on \"Product\" has type TEXT and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('Product') WHERE name = 'promoStartsAt' AND LOWER(type) = 'text' AND \"notnull\" = 0"
+      }
+    ]
+  }
+]

@@ -1350,6 +1350,9 @@ model Product {
   billingPeriod   String   // month, year, onetime
   basePriceDzd    Decimal
   currency        String   @default("DZD")
+  promoPriceDzd   Decimal?
+  promoStartsAt   DatetimeTemporal?
+  promoEndsAt     DatetimeTemporal?
   features        Json     // ProductFeature[]
   specs           Json     // key-value specs
   isActive        Boolean  @default(true)
@@ -1390,11 +1393,13 @@ model HostingPackage {
   product           Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
   diskLimitGb       Int
   bandwidthLimitGb  Int
+  websitesLimit     Int      @default(0)
   mailboxesLimit    Int
   databasesLimit    Int
   subdomainsLimit   Int
   ftpAccountsLimit  Int
   inodesLimit       Int      @default(0)
+  providerPackageName String?
   controlPanel      String   // cPanel, DirectAdmin, Plesk
   phpVersions       Json     // string[]
   nodeVersions      Json?

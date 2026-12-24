@@ -5,9 +5,12 @@ export type PlanId = 'v-student' | 'v-start' | 'v-business' | 'v-pro';
 
 export interface HostingPlanSpecs {
   diskGb: number;
+  bandwidthGb?: number;
+  websites?: number;
   mailboxes: number;
   databases: number;
   subdomains: number;
+  ftpAccounts?: number;
   inodes: number;
   php: boolean;
   nodejs: boolean;
@@ -19,7 +22,12 @@ export interface HostingPlanSpecs {
 export interface HostingPlan {
   id: string;
   name: string;
+  /** Effective selling price (promotional price when a promotion is active). */
   priceDzd: number;
+  /** Base selling price retained while a promotion is active. */
+  originalPriceDzd?: number;
+  /** ISO date/time when the active promotion ends, if configured. */
+  promoEndsAt?: string;
   billingPeriod: 'year';
   popular?: boolean;
   badge?: Record<Locale, string>;
@@ -27,6 +35,66 @@ export interface HostingPlan {
   /** Provisional comparison note against reference market plans. */
   comparisonNote?: Record<Locale, string>;
   specs: HostingPlanSpecs;
+}
+
+export interface MarginEstimate {
+  marginDzd: number;
+  marginPercent: number;
+}
+
+/** Estimated gross margin for one billing period. */
+export function calculateEstimatedMargin(
+  sellingPriceDzd: number,
+  supplierCostDzd: number,
+): MarginEstimate {
+  const price = Number.isFinite(sellingPriceDzd) ? sellingPriceDzd : 0;
+  const cost = Number.isFinite(supplierCostDzd) ? supplierCostDzd : 0;
+  const marginDzd = Math.round((price - cost) * 100) / 100;
+  const marginPercent =
+    price > 0 ? Math.round((marginDzd / price) * 100) : 0;
+  return { marginDzd, marginPercent };
+}
+
+/** Reads a Date, Temporal.Instant or ISO string into epoch milliseconds. */
+export function toEpochMs(value: unknown): number | null {
+  if (value === null || value === undefined || value === '') return null;
+  if (value instanceof Date) {
+    return Number.isNaN(value.getTime()) ? null : value.getTime();
+  }
+  if (typeof value === 'number') {
+    return Number.isFinite(value) ? value : null;
+  }
+  if (typeof value === 'string') {
+    const parsed = Date.parse(value);
+    return Number.isNaN(parsed) ? null : parsed;
+  }
+  if (typeof value === 'object') {
+    const instant = value as { epochMilliseconds?: unknown };
+    if (typeof instant.epochMilliseconds === 'number') {
+      return instant.epochMilliseconds;
+    }
+  }
+  return null;
+}
+
+/** A promotion is active when its price is a valid discount inside its window. */
+export function isPromotionActive(
+  basePriceDzd: number,
+  promo: {
+    promoPriceDzd?: unknown;
+    promoStartsAt?: unknown;
+    promoEndsAt?: unknown;
+  },
+  nowMs: number = Date.now(),
+): boolean {
+  const promoPrice = Number(promo.promoPriceDzd ?? 0);
+  if (!Number.isFinite(promoPrice) || promoPrice <= 0) return false;
+  if (!Number.isFinite(basePriceDzd) || promoPrice >= basePriceDzd) return false;
+  const startsAt = toEpochMs(promo.promoStartsAt);
+  if (startsAt !== null && nowMs < startsAt) return false;
+  const endsAt = toEpochMs(promo.promoEndsAt);
+  if (endsAt !== null && nowMs > endsAt) return false;
+  return true;
 }
 
 /**
@@ -54,9 +122,12 @@ export const HOSTING_PLANS: HostingPlan[] = [
     },
     specs: {
       diskGb: 3,
+      bandwidthGb: 100,
+      websites: 1,
       mailboxes: 5,
       databases: 2,
       subdomains: 3,
+      ftpAccounts: 3,
       inodes: 50000,
       php: true,
       nodejs: false,
@@ -80,9 +151,12 @@ export const HOSTING_PLANS: HostingPlan[] = [
     },
     specs: {
       diskGb: 20,
+      bandwidthGb: 600,
+      websites: 5,
       mailboxes: 15,
       databases: 10,
       subdomains: 15,
+      ftpAccounts: 15,
       inodes: 150000,
       php: true,
       nodejs: true,
@@ -111,9 +185,12 @@ export const HOSTING_PLANS: HostingPlan[] = [
     },
     specs: {
       diskGb: 50,
+      bandwidthGb: 1500,
+      websites: 20,
       mailboxes: 50,
       databases: 25,
       subdomains: 50,
+      ftpAccounts: 50,
       inodes: 300000,
       php: true,
       nodejs: true,
@@ -141,9 +218,12 @@ export const HOSTING_PLANS: HostingPlan[] = [
     },
     specs: {
       diskGb: 100,
+      bandwidthGb: 3000,
+      websites: 50,
       mailboxes: 100,
       databases: 50,
       subdomains: 100,
+      ftpAccounts: 100,
       inodes: 600000,
       php: true,
       nodejs: true,
@@ -345,9 +425,12 @@ export function formatPriceDzd(price: number): string {
 export interface PanelPackageMapping {
   packageName: string;
   diskGb: number;
+  bandwidthGb: number;
+  websites: number;
   mailboxes: number;
   databases: number;
   subdomains: number;
+  ftpAccounts: number;
   inodes: number;
   php: boolean;
   nodejs: boolean;
@@ -356,13 +439,22 @@ export interface PanelPackageMapping {
   backups: boolean;
 }
 
-export function mapHostingPlanToPanelPackage(plan: HostingPlan): PanelPackageMapping {
+export function mapHostingPlanToPanelPackage(
+  plan: HostingPlan,
+  packageNameOverride?: string | null,
+): PanelPackageMapping {
+  const diskGb = plan.specs.diskGb;
+  const subdomains = plan.specs.subdomains;
   return {
-    packageName: `virtanis_${plan.id.replace(/-/g, '_')}`,
-    diskGb: plan.specs.diskGb,
+    packageName:
+      packageNameOverride?.trim() || `virtanis_${plan.id.replace(/-/g, '_')}`,
+    diskGb,
+    bandwidthGb: plan.specs.bandwidthGb ?? Math.max(100, diskGb * 30),
+    websites: plan.specs.websites ?? subdomains,
     mailboxes: plan.specs.mailboxes,
     databases: plan.specs.databases,
-    subdomains: plan.specs.subdomains,
+    subdomains,
+    ftpAccounts: plan.specs.ftpAccounts ?? subdomains,
     inodes: plan.specs.inodes,
     php: plan.specs.php,
     nodejs: plan.specs.nodejs,

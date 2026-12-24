@@ -96,6 +96,8 @@ const PRODUCT_ADMIN_ACTIONS: ReadonlySet<string> = new Set([
   'product.create',
   'product.update',
   'product.toggle',
+  'product.archive',
+  'product.restore',
 ]);
 
 @Injectable()
@@ -132,19 +134,30 @@ export class AdminService {
 
   private async executeProductAdminAction(
     body: AdminAction,
+    context: { staffId: number; actor: string; ipAddress: string },
   ): Promise<{ message: string; data?: unknown }> {
     const svc = this.catalog;
     if (!svc) {
       throw new Error('Catalog integration is not available.');
     }
     const raw = body as unknown as Record<string, unknown>;
+    const changedBy = String(context.staffId);
     switch (body.action) {
       case 'product.create':
-        return svc.createProduct(raw);
+        return svc.createProduct({ ...raw, changedBy });
       case 'product.update':
-        return svc.updateProduct(body.productId, raw);
+        return svc.updateProduct(body.productId, {
+          ...raw,
+          changedBy,
+        });
       case 'product.toggle':
         return svc.toggleProduct(body.productId);
+      case 'product.archive':
+        return svc.archiveProduct(body.productId, {
+          actorId: context.staffId,
+        });
+      case 'product.restore':
+        return svc.restoreProduct(body.productId);
       default:
         throw new Error('Unsupported catalog action.');
     }
@@ -398,7 +411,11 @@ export class AdminService {
 
     try {
       if (PRODUCT_ADMIN_ACTIONS.has(body.action)) {
-        const outcome = await this.executeProductAdminAction(body);
+        const outcome = await this.executeProductAdminAction(body, {
+          staffId,
+          actor,
+          ipAddress,
+        });
         snap.auditLogs = appendAudit(
           snap,
           staffId,

@@ -74,15 +74,22 @@ type AdminActionPayload =
       specsSummary: string;
       description?: string;
       diskGb?: number;
+      bandwidthGb?: number;
+      websites?: number;
       mailboxes?: number;
       databases?: number;
       subdomains?: number;
+      ftpAccounts?: number;
       inodes?: number;
       nodejs?: boolean;
       redis?: boolean;
       ssl?: boolean;
       backups?: boolean;
       popular?: boolean;
+      providerPackageName?: string | null;
+      promoPriceDzd?: number | null;
+      promoStartsAt?: string | null;
+      promoEndsAt?: string | null;
       badge?: Record<'en' | 'fr', string>;
       audience?: Record<'en' | 'fr', string>;
       comparisonNote?: Record<'en' | 'fr', string>;
@@ -102,15 +109,22 @@ type AdminActionPayload =
       specsSummary?: string;
       description?: string;
       diskGb?: number;
+      bandwidthGb?: number;
+      websites?: number;
       mailboxes?: number;
       databases?: number;
       subdomains?: number;
+      ftpAccounts?: number;
       inodes?: number;
       nodejs?: boolean;
       redis?: boolean;
       ssl?: boolean;
       backups?: boolean;
       popular?: boolean;
+      providerPackageName?: string | null;
+      promoPriceDzd?: number | null;
+      promoStartsAt?: string | null;
+      promoEndsAt?: string | null;
       badge?: Record<'en' | 'fr', string>;
       audience?: Record<'en' | 'fr', string>;
       comparisonNote?: Record<'en' | 'fr', string>;
@@ -118,6 +132,8 @@ type AdminActionPayload =
       enabled?: boolean;
     }
   | { action: 'product.toggle'; productId: string }
+  | { action: 'product.archive'; productId: string }
+  | { action: 'product.restore'; productId: string }
   | {
       action: 'coupon.create';
       code: string;

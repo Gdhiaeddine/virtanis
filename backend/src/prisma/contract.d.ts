@@ -16,7 +16,7 @@ import type {
 } from '@prisma/orm-sqlite/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'6cb4fb0c19f4337100d79ce750b2a61e129dee9fc2451cf587f393858c705869'>;
+  StorageHashBase<'e9792ed41c3cd73b758d2ed120954de00855f70ff5a51e0bc88b6435975149ef'>;
 export type ExecutionHash =
   ExecutionHashBase<'d5354472a844cfb68e46a14a158d6531160b950d57d9d3a2f2ac5ddf65d0f432'>;
 export type ProfileHash =
@@ -1723,10 +1723,12 @@ export namespace Models {
     nodejsIncluded: FieldOutputTypes['__unbound__']['HostingPackage']['nodejsIncluded'];
     phpVersions: FieldOutputTypes['__unbound__']['HostingPackage']['phpVersions'];
     productId: FieldOutputTypes['__unbound__']['HostingPackage']['productId'];
+    providerPackageName: FieldOutputTypes['__unbound__']['HostingPackage']['providerPackageName'];
     redisIncluded: FieldOutputTypes['__unbound__']['HostingPackage']['redisIncluded'];
     sslIncluded: FieldOutputTypes['__unbound__']['HostingPackage']['sslIncluded'];
     subdomainsLimit: FieldOutputTypes['__unbound__']['HostingPackage']['subdomainsLimit'];
     updatedAt: FieldOutputTypes['__unbound__']['HostingPackage']['updatedAt'];
+    websitesLimit: FieldOutputTypes['__unbound__']['HostingPackage']['websitesLimit'];
     product: Product;
     readonly [RelationKeys]?: 'product';
   };
@@ -2096,6 +2098,9 @@ export namespace Models {
     id: FieldOutputTypes['__unbound__']['Product']['id'];
     isActive: FieldOutputTypes['__unbound__']['Product']['isActive'];
     name: FieldOutputTypes['__unbound__']['Product']['name'];
+    promoEndsAt: FieldOutputTypes['__unbound__']['Product']['promoEndsAt'];
+    promoPriceDzd: FieldOutputTypes['__unbound__']['Product']['promoPriceDzd'];
+    promoStartsAt: FieldOutputTypes['__unbound__']['Product']['promoStartsAt'];
     shortDescription: FieldOutputTypes['__unbound__']['Product']['shortDescription'];
     slug: FieldOutputTypes['__unbound__']['Product']['slug'];
     sortOrder: FieldOutputTypes['__unbound__']['Product']['sortOrder'];
@@ -7582,6 +7587,12 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly providerPackageName: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly redisIncluded: {
                   readonly dataType: 'sqlite/boolean';
                   readonly codecId: 'sqlite/boolean@1';
@@ -7612,6 +7623,16 @@ type ContractBase = Omit<
                   readonly dataType: 'sqlite/datetime';
                   readonly codecId: 'sqlite/datetime@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly websitesLimit: {
+                  readonly dataType: 'sqlite/integer';
+                  readonly codecId: 'sqlite/integer@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/integer@1', '0'>;
+                  };
                   readonly many: false;
                 };
               };
@@ -10197,6 +10218,24 @@ type ContractBase = Omit<
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly promoEndsAt: {
+                  readonly dataType: 'sqlite/datetime';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly promoPriceDzd: {
+                  readonly dataType: 'sqlite/decimal';
+                  readonly codecId: 'sqlite/decimal@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly promoStartsAt: {
+                  readonly dataType: 'sqlite/datetime';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly shortDescription: {
@@ -18768,6 +18807,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
+              readonly providerPackageName: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
               readonly redisIncluded: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/boolean@1' };
@@ -18783,6 +18826,10 @@ type ContractBase = Omit<
               readonly updatedAt: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+              };
+              readonly websitesLimit: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
               };
             };
             readonly relations: {
@@ -18817,10 +18864,12 @@ type ContractBase = Omit<
                 readonly nodejsIncluded: { readonly column: 'nodejsIncluded' };
                 readonly phpVersions: { readonly column: 'phpVersions' };
                 readonly productId: { readonly column: 'productId' };
+                readonly providerPackageName: { readonly column: 'providerPackageName' };
                 readonly redisIncluded: { readonly column: 'redisIncluded' };
                 readonly sslIncluded: { readonly column: 'sslIncluded' };
                 readonly subdomainsLimit: { readonly column: 'subdomainsLimit' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
+                readonly websitesLimit: { readonly column: 'websitesLimit' };
               };
             };
           };
@@ -20851,6 +20900,24 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
+              readonly promoEndsAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
+              };
+              readonly promoPriceDzd: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/decimal@1' };
+              };
+              readonly promoStartsAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
+              };
               readonly shortDescription: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
@@ -20968,6 +21035,9 @@ type ContractBase = Omit<
                 readonly id: { readonly column: 'id' };
                 readonly isActive: { readonly column: 'isActive' };
                 readonly name: { readonly column: 'name' };
+                readonly promoEndsAt: { readonly column: 'promoEndsAt' };
+                readonly promoPriceDzd: { readonly column: 'promoPriceDzd' };
+                readonly promoStartsAt: { readonly column: 'promoStartsAt' };
                 readonly shortDescription: { readonly column: 'shortDescription' };
                 readonly slug: { readonly column: 'slug' };
                 readonly sortOrder: { readonly column: 'sortOrder' };

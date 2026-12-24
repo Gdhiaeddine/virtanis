@@ -294,7 +294,7 @@ describe('HostingAdminService', () => {
     );
 
     (runtime.listPackages as any).mockResolvedValueOnce([
-      { name: 'virtanis_v_student', diskMb: 3072, bandwidthMb: null, maxEmail: 5, maxDatabases: 2, maxFtp: null },
+      { name: 'virtanis_v_student', diskMb: 3072, bandwidthMb: 102400, maxEmail: 5, maxDatabases: 2, maxFtp: 3 },
       { name: 'virtanis_v_start', diskMb: 1024, bandwidthMb: null, maxEmail: 10, maxDatabases: 5, maxFtp: null },
     ]);
     const synced = await service.syncPackages({ providerId: '1' }, admin);
@@ -308,13 +308,22 @@ describe('HostingAdminService', () => {
       expect.objectContaining({
         name: 'virtanis_v_start',
         diskMb: 20480,
+        bandwidthMb: 614400,
         maxEmail: 15,
         maxDatabases: 10,
+        maxFtp: 15,
       }),
     );
     expect(runtime.createPackage).toHaveBeenCalledWith(
       1,
-      expect.objectContaining({ name: 'virtanis_v_business', diskMb: 51200 }),
+      expect.objectContaining({
+        name: 'virtanis_v_business',
+        diskMb: 51200,
+        bandwidthMb: 1536000,
+        maxEmail: 50,
+        maxDatabases: 25,
+        maxFtp: 50,
+      }),
     );
     expect(
       (operations.run as any).mock.calls.some(
@@ -326,6 +335,79 @@ describe('HostingAdminService', () => {
         (call: any[]) => call[0]?.operation === 'whm.editpkg',
       ),
     ).toBe(true);
+  });
+
+  it('syncs provider packages using configured quotes and package mapping', async () => {
+    const catalog = {
+      getPlans: vi.fn(async () => ({
+        plans: [
+          {
+            id: 'v-business',
+            name: 'V-Business',
+            priceDzd: 8500,
+            billingPeriod: 'year' as const,
+            audience: { en: 'SMEs', fr: 'PME' },
+            specs: {
+              diskGb: 50,
+              bandwidthGb: 1500,
+              websites: 20,
+              mailboxes: 50,
+              databases: 25,
+              subdomains: 50,
+              ftpAccounts: 60,
+              inodes: 300000,
+              php: true,
+              nodejs: true,
+              redis: true,
+              ssl: true,
+              backups: true,
+            },
+          },
+        ],
+        source: 'database' as const,
+      })),
+      resolvePanelPackageMapping: vi.fn(async (plan: any) => ({
+        packageName: 'virtanis_business_v2',
+        diskGb: plan.specs.diskGb,
+        bandwidthGb: plan.specs.bandwidthGb,
+        websites: plan.specs.websites,
+        mailboxes: plan.specs.mailboxes,
+        databases: plan.specs.databases,
+        subdomains: plan.specs.subdomains,
+        ftpAccounts: plan.specs.ftpAccounts,
+        inodes: plan.specs.inodes,
+        php: plan.specs.php,
+        nodejs: plan.specs.nodejs,
+        redis: plan.specs.redis,
+        ssl: plan.specs.ssl,
+        backups: plan.specs.backups,
+      })),
+    };
+    const serviceWithCatalog = new HostingAdminService(
+      prisma,
+      runtime,
+      operations,
+      catalog as never,
+    );
+    (runtime.listPackages as any).mockResolvedValueOnce([]);
+
+    const synced = await serviceWithCatalog.syncPackages(
+      { providerId: '1' },
+      { staffId: 1, actor: 'Admin', ipAddress: '127.0.0.1' },
+    );
+
+    expect(synced.data.created).toEqual(['virtanis_business_v2']);
+    expect(runtime.createPackage).toHaveBeenCalledWith(
+      1,
+      expect.objectContaining({
+        name: 'virtanis_business_v2',
+        diskMb: 51200,
+        bandwidthMb: 1536000,
+        maxEmail: 50,
+        maxDatabases: 25,
+        maxFtp: 60,
+      }),
+    );
   });
 
   it('inspects an account and persists service status', async () => {

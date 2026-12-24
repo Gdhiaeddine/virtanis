@@ -7,6 +7,10 @@ import {
   jsonOf,
   numberOf,
 } from '../prisma/snapshot-sync.js';
+import {
+  calculateEstimatedMargin,
+  isPromotionActive,
+} from '../lib/hosting-plans.js';
 
 @Injectable()
 export class AdminRepository {
@@ -470,32 +474,65 @@ export class AdminRepository {
 
     const result = [];
     for (const p of products) {
-      if (p.deletedAt) continue;
       const specs = jsonOf(p.specs, {}) as Record<string, any>;
       const features = jsonOf(p.features, {}) as Record<string, any>;
       const pkg = packageByProduct.get(p.id);
+      const sellingPriceDzd = numberOf(p.basePriceDzd);
+      const supplierCostDzd = numberOf(specs.supplierCostDzd ?? 0);
+      const promoPriceDzd =
+        p.promoPriceDzd === null || p.promoPriceDzd === undefined
+          ? null
+          : numberOf(p.promoPriceDzd);
+      const promoActive = isPromotionActive(sellingPriceDzd, {
+        promoPriceDzd: p.promoPriceDzd,
+        promoStartsAt: p.promoStartsAt,
+        promoEndsAt: p.promoEndsAt,
+      });
+      const effectivePriceDzd =
+        promoActive && promoPriceDzd !== null
+          ? promoPriceDzd
+          : sellingPriceDzd;
+      const margin = calculateEstimatedMargin(
+        effectivePriceDzd,
+        supplierCostDzd,
+      );
       result.push({
         id: p.slug,
         name: p.name,
         category: specs.category ?? 'Shared Hosting',
         description: p.description ?? '',
-        sellingPriceDzd: numberOf(p.basePriceDzd),
+        sellingPriceDzd,
         billingPeriod: p.billingPeriod,
-        supplierCostDzd: numberOf(specs.supplierCostDzd ?? 0),
+        supplierCostDzd,
         providerName: specs.provider ?? '',
         activeSubscribers: numberOf(specs.activeSubscribers ?? 0),
         enabled: p.isActive,
+        archived: Boolean(p.deletedAt),
+        archivedAt: p.deletedAt ? iso(p.deletedAt) : null,
         specsSummary: features.specsSummary ?? p.shortDescription ?? '',
         diskGb: numberOf(pkg?.diskLimitGb ?? 0),
+        bandwidthGb: numberOf(pkg?.bandwidthLimitGb ?? 0),
+        websites:
+          numberOf(pkg?.websitesLimit ?? 0) ||
+          numberOf(pkg?.subdomainsLimit ?? 0),
         mailboxes: numberOf(pkg?.mailboxesLimit ?? 0),
         databases: numberOf(pkg?.databasesLimit ?? 0),
         subdomains: numberOf(pkg?.subdomainsLimit ?? 0),
+        ftpAccounts: numberOf(pkg?.ftpAccountsLimit ?? 0),
         inodes: numberOf(pkg?.inodesLimit ?? 0),
         nodejs: Boolean(pkg?.nodejsIncluded),
         redis: Boolean(pkg?.redisIncluded),
         ssl: pkg ? pkg.sslIncluded !== false : true,
         backups: pkg ? pkg.backupIncluded !== false : false,
         popular: Boolean(specs.popular),
+        providerPackageName: pkg?.providerPackageName ?? null,
+        promoPriceDzd,
+        promoStartsAt: p.promoStartsAt ? iso(p.promoStartsAt).slice(0, 10) : null,
+        promoEndsAt: p.promoEndsAt ? iso(p.promoEndsAt).slice(0, 10) : null,
+        promoActive,
+        effectivePriceDzd,
+        estimatedMarginDzd: margin.marginDzd,
+        estimatedMarginPercent: margin.marginPercent,
         badge: specs.badge,
         audience: specs.audience,
         comparisonNote: specs.comparisonNote,

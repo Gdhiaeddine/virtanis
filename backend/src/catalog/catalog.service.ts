@@ -1,13 +1,18 @@
 import crypto from 'node:crypto';
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { Temporal } from 'temporal-polyfill';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { jsonOf, numberOf } from '../prisma/snapshot-sync.js';
 import {
   HOSTING_CATALOG_DISCLAIMER,
   HOSTING_PLANS,
   VPS_PLANS,
+  isPromotionActive,
+  mapHostingPlanToPanelPackage,
+  toEpochMs,
   type HostingPlan,
   type Locale,
+  type PanelPackageMapping,
 } from '../lib/hosting-plans.js';
 
 export interface CatalogProductInput {
@@ -20,9 +25,12 @@ export interface CatalogProductInput {
   providerName?: string;
   specsSummary?: string;
   diskGb?: number;
+  bandwidthGb?: number;
+  websites?: number;
   mailboxes?: number;
   databases?: number;
   subdomains?: number;
+  ftpAccounts?: number;
   inodes?: number;
   nodejs?: boolean;
   redis?: boolean;
@@ -32,8 +40,17 @@ export interface CatalogProductInput {
   badge?: Record<Locale, string>;
   audience?: Record<Locale, string>;
   comparisonNote?: Record<Locale, string>;
+  /** WHM/provider package name used by provisioning and package sync. */
+  providerPackageName?: string | null;
   providerId?: number | string | null;
+  /** Promotional selling price; null/0 clears the promotion. */
+  promoPriceDzd?: number | null;
+  promoStartsAt?: string | null;
+  promoEndsAt?: string | null;
   enabled?: boolean;
+  /** Set by AdminService from the authenticated session, never trusted from client. */
+  changedBy?: string;
+  priceChangeReason?: string;
 }
 
 export interface HostingCatalogResult {
@@ -68,6 +85,82 @@ function normalizeAudience(
   return { en: fallback, fr: fallback };
 }
 
+function emptyToNull(value: unknown): string | null {
+  if (value === null || value === undefined) return null;
+  const text = String(value).trim();
+  return text ? text : null;
+}
+
+function parsePromoInstant(
+  value: unknown,
+  endOfDay = false,
+): Temporal.Instant | null {
+  if (value === null || value === undefined || value === '') return null;
+  if (value instanceof Temporal.Instant) return value;
+  if (value instanceof Date) {
+    if (Number.isNaN(value.getTime())) {
+      throw new Error('Promotional pricing date is invalid.');
+    }
+    return Temporal.Instant.from(value.toISOString());
+  }
+  if (typeof value === 'string') {
+    const text = value.trim();
+    if (!text) return null;
+    try {
+      if (/^\d{4}-\d{2}-\d{2}$/.test(text)) {
+        return Temporal.Instant.from(
+          `${text}T${endOfDay ? '23:59:59.999' : '00:00:00.000'}Z`,
+        );
+      }
+      return Temporal.Instant.from(text);
+    } catch {
+      throw new Error('Promotional pricing date is invalid.');
+    }
+  }
+  throw new Error('Promotional pricing date is invalid.');
+}
+
+function parsePromoPrice(value: unknown, fallback: number | null): number | null {
+  if (value === undefined) return fallback;
+  if (value === null || value === '') return null;
+  const parsed = Number(value);
+  if (!Number.isFinite(parsed)) {
+    throw new Error('Promotional price must be a valid number.');
+  }
+  if (parsed === 0) return null;
+  if (parsed < 0) {
+    throw new Error('Promotional price cannot be negative.');
+  }
+  return parsed;
+}
+
+function assertValidPromotion(
+  basePriceDzd: number,
+  promoPriceDzd: number | null,
+  promoStartsAt: Temporal.Instant | null,
+  promoEndsAt: Temporal.Instant | null,
+): void {
+  if (promoPriceDzd !== null) {
+    if (promoPriceDzd >= basePriceDzd) {
+      throw new Error('Promotional price must be lower than the selling price.');
+    }
+  }
+  if (
+    promoStartsAt !== null &&
+    promoEndsAt !== null &&
+    Temporal.Instant.compare(promoStartsAt, promoEndsAt) >= 0
+  ) {
+    throw new Error(
+      'Promotional pricing end date must be after the start date.',
+    );
+  }
+}
+
+function instantToIso(value: unknown): string | null {
+  const ms = toEpochMs(value);
+  return ms === null ? null : new Date(ms).toISOString();
+}
+
 /**
  * Source of truth for the public hosting catalog. Products configured through
  * the admin panel (Product + HostingPackage rows) override the static defaults
@@ -82,10 +175,19 @@ export class CatalogService {
     const features = jsonOf<Record<string, any>>(product.features, {});
     const fallbackAudience =
       product.description || features.specsSummary || `${product.name} hosting package`;
-    return {
+    const basePriceDzd = numberOf(product.basePriceDzd);
+    const promoActive = isPromotionActive(basePriceDzd, {
+      promoPriceDzd: product.promoPriceDzd,
+      promoStartsAt: product.promoStartsAt,
+      promoEndsAt: product.promoEndsAt,
+    });
+    const priceDzd = promoActive
+      ? numberOf(product.promoPriceDzd)
+      : basePriceDzd;
+    const plan: HostingPlan = {
       id: product.slug,
       name: product.name,
-      priceDzd: numberOf(product.basePriceDzd),
+      priceDzd,
       billingPeriod: 'year',
       popular: Boolean(specs.popular ?? features.popular),
       badge: specs.badge ?? features.badge,
@@ -96,9 +198,12 @@ export class CatalogService {
       comparisonNote: specs.comparisonNote ?? features.comparisonNote,
       specs: {
         diskGb: numberOf(pkg.diskLimitGb),
+        bandwidthGb: numberOf(pkg.bandwidthLimitGb),
+        websites: numberOf(pkg.websitesLimit) || numberOf(pkg.subdomainsLimit),
         mailboxes: numberOf(pkg.mailboxesLimit),
         databases: numberOf(pkg.databasesLimit),
         subdomains: numberOf(pkg.subdomainsLimit),
+        ftpAccounts: numberOf(pkg.ftpAccountsLimit),
         inodes: numberOf(pkg.inodesLimit),
         php: true,
         nodejs: Boolean(pkg.nodejsIncluded),
@@ -107,6 +212,12 @@ export class CatalogService {
         backups: pkg.backupIncluded !== false,
       },
     };
+    if (promoActive) {
+      plan.originalPriceDzd = basePriceDzd;
+      const promoEndsAt = instantToIso(product.promoEndsAt);
+      if (promoEndsAt) plan.promoEndsAt = promoEndsAt;
+    }
+    return plan;
   }
 
   async getPlans(
@@ -167,6 +278,30 @@ export class CatalogService {
     };
   }
 
+  /**
+   * Resolves the configured WHM/provider package name for a catalog plan.
+   * Returns null when no custom mapping is stored (callers fall back to the
+   * deterministic `virtanis_<plan>` convention).
+   */
+  async resolveProviderPackageName(planId: string): Promise<string | null> {
+    const product =
+      (await this.prisma.orm.Product.where({ slug: planId }).first()) ??
+      (await this.prisma.orm.Product.where({ id: planId }).first());
+    if (!product) return null;
+    const pkg = await this.prisma.orm.HostingPackage.where({
+      productId: product.id,
+    }).first();
+    return emptyToNull(pkg?.providerPackageName);
+  }
+
+  /** Maps a catalog plan to its provider package, honoring configured mapping. */
+  async resolvePanelPackageMapping(
+    plan: HostingPlan,
+  ): Promise<PanelPackageMapping> {
+    const override = await this.resolveProviderPackageName(plan.id);
+    return mapHostingPlanToPanelPackage(plan, override);
+  }
+
   private async resolveCategory(tx: any, name: string) {
     let category = await tx.orm.ProductCategory.where({ name }).first();
     if (!category) {
@@ -195,26 +330,51 @@ export class CatalogService {
     if (!Number.isFinite(sellingPriceDzd) || sellingPriceDzd <= 0) {
       throw new Error('Selling price must be a positive number.');
     }
-    const supplierCostDzd = Number(input.supplierCostDzd ?? 0);
+    const supplierCostDzd = Math.max(0, Number(input.supplierCostDzd ?? 0));
+    if (!Number.isFinite(supplierCostDzd)) {
+      throw new Error('Supplier cost must be a valid number.');
+    }
     const billingPeriod = input.billingPeriod === 'month' ? 'month' : 'year';
     const providerName = String(input.providerName ?? '').trim();
     const description =
       String(input.description ?? '').trim() || `${categoryName} package`;
     const diskGb = Math.max(0, Number(input.diskGb ?? 3));
+    const bandwidthGb = Math.max(
+      0,
+      Number(input.bandwidthGb ?? Math.max(100, diskGb * 30)),
+    );
+    const subdomains = Math.max(0, Number(input.subdomains ?? 3));
+    const websites = Math.max(0, Number(input.websites ?? Math.max(1, subdomains)));
     const mailboxes = Math.max(0, Number(input.mailboxes ?? 5));
     const databases = Math.max(0, Number(input.databases ?? 2));
-    const subdomains = Math.max(0, Number(input.subdomains ?? 3));
+    const ftpAccounts = Math.max(
+      0,
+      Number(input.ftpAccounts ?? subdomains),
+    );
     const inodes = Math.max(0, Number(input.inodes ?? 50000));
     const nodejs = Boolean(input.nodejs);
     const redis = Boolean(input.redis);
     const ssl = input.ssl !== false;
     const backups = input.backups !== false;
     const popular = Boolean(input.popular);
+    const providerPackageName = emptyToNull(input.providerPackageName);
     const audience = normalizeAudience(input.audience, description);
     const specsSummary = String(
       input.specsSummary ??
         `${diskGb} GB NVMe • ${mailboxes} mailboxes • ${databases} databases • ${inodes.toLocaleString('en-US')} inodes`,
     ).trim();
+
+    const promoPriceDzd = parsePromoPrice(input.promoPriceDzd, null);
+    const rawPromoStartsAt = parsePromoInstant(input.promoStartsAt);
+    const rawPromoEndsAt = parsePromoInstant(input.promoEndsAt, true);
+    const promoStartsAt = promoPriceDzd === null ? null : rawPromoStartsAt;
+    const promoEndsAt = promoPriceDzd === null ? null : rawPromoEndsAt;
+    assertValidPromotion(
+      sellingPriceDzd,
+      promoPriceDzd,
+      promoStartsAt,
+      promoEndsAt,
+    );
 
     const product = await this.prisma.transaction(async (tx) => {
       const category = await this.resolveCategory(tx, categoryName);
@@ -245,6 +405,9 @@ export class CatalogService {
         billingPeriod,
         basePriceDzd: String(sellingPriceDzd),
         currency: 'DZD',
+        promoPriceDzd: promoPriceDzd === null ? null : String(promoPriceDzd),
+        promoStartsAt,
+        promoEndsAt,
         features: { specsSummary },
         specs: specsPayload as any,
         isActive: input.enabled !== false,
@@ -254,12 +417,14 @@ export class CatalogService {
       await tx.orm.HostingPackage.create({
         productId: created.id,
         diskLimitGb: diskGb,
-        bandwidthLimitGb: Math.max(100, diskGb * 30),
+        bandwidthLimitGb: bandwidthGb,
+        websitesLimit: websites,
         mailboxesLimit: mailboxes,
         databasesLimit: databases,
         subdomainsLimit: subdomains,
-        ftpAccountsLimit: subdomains,
+        ftpAccountsLimit: ftpAccounts,
         inodesLimit: inodes,
+        providerPackageName,
         controlPanel: 'cPanel',
         phpVersions: ['8.3', '8.2', '8.1'],
         nodeVersions: nodejs ? ['22', '20'] : [],
@@ -289,7 +454,13 @@ export class CatalogService {
         await tx.orm.Product.where({ id: product.id }).update({ categoryId: category.id });
       }
       if (input.providerName !== undefined) nextSpecs.provider = input.providerName;
-      if (input.supplierCostDzd !== undefined) nextSpecs.supplierCostDzd = Number(input.supplierCostDzd);
+      if (input.supplierCostDzd !== undefined) {
+        const cost = Number(input.supplierCostDzd);
+        if (!Number.isFinite(cost) || cost < 0) {
+          throw new Error('Supplier cost must be a valid number.');
+        }
+        nextSpecs.supplierCostDzd = cost;
+      }
       if (input.popular !== undefined) nextSpecs.popular = Boolean(input.popular);
       if (input.badge !== undefined) nextSpecs.badge = input.badge;
       if (input.audience !== undefined) nextSpecs.audience = input.audience;
@@ -297,50 +468,102 @@ export class CatalogService {
       if (input.providerId !== undefined) nextSpecs.providerId = input.providerId;
 
       const name = input.name !== undefined ? String(input.name).trim() : product.name;
+      if (!name) throw new Error('Package name is required.');
       const description =
         input.description !== undefined ? String(input.description).trim() : (product.description ?? '');
       const billingPeriod =
         input.billingPeriod !== undefined ? input.billingPeriod : product.billingPeriod;
+      const oldPriceDzd = numberOf(product.basePriceDzd);
       const basePriceDzd =
         input.sellingPriceDzd !== undefined
-          ? String(Number(input.sellingPriceDzd))
-          : String(product.basePriceDzd);
+          ? Number(input.sellingPriceDzd)
+          : oldPriceDzd;
+      if (!Number.isFinite(basePriceDzd) || basePriceDzd <= 0) {
+        throw new Error('Selling price must be a positive number.');
+      }
       const isActive = input.enabled !== undefined ? Boolean(input.enabled) : product.isActive;
       const specsSummary =
         input.specsSummary !== undefined
           ? String(input.specsSummary).trim()
           : String(features.specsSummary ?? product.shortDescription ?? '');
 
+      // Promotional pricing: preserve existing values unless explicitly changed;
+      // clearing the promo price also clears the validity window.
+      const existingPromoPrice =
+        product.promoPriceDzd === null || product.promoPriceDzd === undefined
+          ? null
+          : numberOf(product.promoPriceDzd);
+      let promoPriceDzd = parsePromoPrice(
+        input.promoPriceDzd,
+        existingPromoPrice && existingPromoPrice > 0 ? existingPromoPrice : null,
+      );
+      let promoStartsAt =
+        input.promoStartsAt !== undefined
+          ? parsePromoInstant(input.promoStartsAt)
+          : parsePromoInstant(product.promoStartsAt);
+      let promoEndsAt =
+        input.promoEndsAt !== undefined
+          ? parsePromoInstant(input.promoEndsAt, true)
+          : parsePromoInstant(product.promoEndsAt, true);
+      if (promoPriceDzd === null) {
+        promoStartsAt = null;
+        promoEndsAt = null;
+      }
+      assertValidPromotion(basePriceDzd, promoPriceDzd, promoStartsAt, promoEndsAt);
+
       await tx.orm.Product.where({ id: product.id }).update({
         name,
         description,
         shortDescription: specsSummary,
         billingPeriod,
-        basePriceDzd,
+        basePriceDzd: String(basePriceDzd),
+        promoPriceDzd: promoPriceDzd === null ? null : String(promoPriceDzd),
+        promoStartsAt,
+        promoEndsAt,
         isActive,
         features: { ...features, specsSummary },
         specs: nextSpecs,
       });
 
       const diskGb = Math.max(0, Number(input.diskGb ?? pkg?.diskLimitGb ?? 3));
+      const bandwidthGb = Math.max(
+        0,
+        Number(
+          input.bandwidthGb ??
+            pkg?.bandwidthLimitGb ??
+            Math.max(100, diskGb * 30),
+        ),
+      );
       const mailboxes = Math.max(0, Number(input.mailboxes ?? pkg?.mailboxesLimit ?? 5));
       const databases = Math.max(0, Number(input.databases ?? pkg?.databasesLimit ?? 2));
       const subdomains = Math.max(0, Number(input.subdomains ?? pkg?.subdomainsLimit ?? 3));
+      const pkgWebsites = pkg?.websitesLimit ?? pkg?.subdomainsLimit ?? Math.max(1, subdomains);
+      const websites = Math.max(0, Number(input.websites ?? pkgWebsites));
+      const ftpAccounts = Math.max(
+        0,
+        Number(input.ftpAccounts ?? pkg?.ftpAccountsLimit ?? subdomains),
+      );
       const inodes = Math.max(0, Number(input.inodes ?? pkg?.inodesLimit ?? 50000));
       const nodejs = input.nodejs !== undefined ? Boolean(input.nodejs) : Boolean(pkg?.nodejsIncluded);
       const redis = input.redis !== undefined ? Boolean(input.redis) : Boolean(pkg?.redisIncluded);
       const ssl = input.ssl !== undefined ? Boolean(input.ssl) : pkg?.sslIncluded !== false;
       const backups =
         input.backups !== undefined ? Boolean(input.backups) : pkg?.backupIncluded !== false;
+      const providerPackageName =
+        input.providerPackageName !== undefined
+          ? emptyToNull(input.providerPackageName)
+          : emptyToNull(pkg?.providerPackageName);
 
       const packageData = {
         diskLimitGb: diskGb,
-        bandwidthLimitGb: pkg?.bandwidthLimitGb ?? Math.max(100, diskGb * 30),
+        bandwidthLimitGb: bandwidthGb,
+        websitesLimit: websites,
         mailboxesLimit: mailboxes,
         databasesLimit: databases,
         subdomainsLimit: subdomains,
-        ftpAccountsLimit: pkg?.ftpAccountsLimit ?? subdomains,
+        ftpAccountsLimit: ftpAccounts,
         inodesLimit: inodes,
+        providerPackageName,
         controlPanel: pkg?.controlPanel ?? 'cPanel',
         phpVersions: pkg?.phpVersions ?? ['8.3', '8.2', '8.1'],
         nodeVersions: nodejs
@@ -358,6 +581,17 @@ export class CatalogService {
         await tx.orm.HostingPackage.create({ productId: product.id, ...packageData });
       }
 
+      if (basePriceDzd !== oldPriceDzd) {
+        await tx.orm.PriceHistory.create({
+          productId: product.id,
+          oldPriceDzd: String(oldPriceDzd),
+          newPriceDzd: String(basePriceDzd),
+          currency: product.currency ?? 'DZD',
+          changedBy: input.changedBy ?? null,
+          reason: input.priceChangeReason ?? 'Product price updated',
+        });
+      }
+
       return { ...product, name, slug: product.slug };
     });
 
@@ -367,6 +601,9 @@ export class CatalogService {
   async toggleProduct(productId: string) {
     const result = await this.prisma.transaction(async (tx) => {
       const product = await this.resolveProduct(tx, productId);
+      if (product.deletedAt) {
+        throw new Error('Archived products cannot be toggled. Restore the product first.');
+      }
       const enabled = !product.isActive;
       await tx.orm.Product.where({ id: product.id }).update({ isActive: enabled });
       return { product, enabled };
@@ -374,6 +611,57 @@ export class CatalogService {
     return {
       message: `${result.product.name} ${result.enabled ? 'enabled' : 'disabled'}.`,
       data: { productId: result.product.slug, enabled: result.enabled },
+    };
+  }
+
+  /**
+   * Archives a product without deleting commercial history. Archived products
+   * disappear from the public catalog, checkout, provisioning lookups and new
+   * orders while remaining visible to administrators.
+   */
+  async archiveProduct(
+    productId: string,
+    opts: { actorId?: string | number } = {},
+  ) {
+    const result = await this.prisma.transaction(async (tx) => {
+      const product = await this.resolveProduct(tx, productId);
+      if (product.deletedAt) {
+        return { product, alreadyArchived: true };
+      }
+      const actor = Number(opts.actorId);
+      await tx.orm.Product.where({ id: product.id }).update({
+        deletedAt: Temporal.Now.instant(),
+        deletedBy: Number.isInteger(actor) && actor > 0 ? actor : null,
+        isActive: false,
+      });
+      return { product, alreadyArchived: false };
+    });
+    return {
+      message: result.alreadyArchived
+        ? `${result.product.name} is already archived.`
+        : `${result.product.name} archived.`,
+      data: { productId: result.product.slug, archived: true },
+    };
+  }
+
+  /** Restores an archived product as disabled so it can be reviewed first. */
+  async restoreProduct(productId: string) {
+    const result = await this.prisma.transaction(async (tx) => {
+      const product = await this.resolveProduct(tx, productId);
+      await tx.orm.Product.where({ id: product.id }).update({
+        deletedAt: null,
+        deletedBy: null,
+        isActive: false,
+      });
+      return { product };
+    });
+    return {
+      message: `${result.product.name} restored (disabled).`,
+      data: {
+        productId: result.product.slug,
+        archived: false,
+        enabled: false,
+      },
     };
   }
 }

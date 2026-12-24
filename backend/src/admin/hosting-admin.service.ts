@@ -339,15 +339,21 @@ export class HostingAdminService {
     const { plans } = this.catalog
       ? await this.catalog.getPlans({ includeInactive: true })
       : { plans: HOSTING_PLANS };
-    const desired = plans.map((plan) => {
-      const mapped = mapHostingPlanToPanelPackage(plan);
-      return {
-        name: mapped.packageName,
-        diskMb: mapped.diskGb * 1024,
-        maxEmail: mapped.mailboxes,
-        maxDatabases: mapped.databases,
-      };
-    });
+    const desired = await Promise.all(
+      plans.map(async (plan) => {
+        const mapped = this.catalog
+          ? await this.catalog.resolvePanelPackageMapping(plan)
+          : mapHostingPlanToPanelPackage(plan);
+        return {
+          name: mapped.packageName,
+          diskMb: mapped.diskGb * 1024,
+          bandwidthMb: mapped.bandwidthGb * 1024,
+          maxEmail: mapped.mailboxes,
+          maxDatabases: mapped.databases,
+          maxFtp: mapped.ftpAccounts,
+        };
+      }),
+    );
     const created: string[] = [];
     const updated: string[] = [];
     const unchanged: string[] = [];
@@ -371,8 +377,10 @@ export class HostingAdminService {
       }
       const differs =
         current.diskMb !== pkg.diskMb ||
+        current.bandwidthMb !== pkg.bandwidthMb ||
         current.maxEmail !== pkg.maxEmail ||
-        current.maxDatabases !== pkg.maxDatabases;
+        current.maxDatabases !== pkg.maxDatabases ||
+        current.maxFtp !== pkg.maxFtp;
       if (!differs) {
         unchanged.push(pkg.name);
         continue;
@@ -476,8 +484,13 @@ export class HostingAdminService {
       HOSTING_PLANS.find((plan) => plan.id === planId) ??
       HOSTING_PLANS[0];
     const planMapping = mapHostingPlanToPanelPackage(resolvedPlan);
+    const mappedPackageName = this.catalog
+      ? await this.catalog.resolveProviderPackageName(resolvedPlan.id)
+      : null;
     const packageName =
-      String(body.packageName ?? '').trim() || planMapping.packageName;
+      String(body.packageName ?? '').trim() ||
+      mappedPackageName ||
+      planMapping.packageName;
 
     let providerId: number;
     if (body.providerId !== undefined && body.providerId !== null && body.providerId !== '') {
@@ -588,8 +601,10 @@ export class HostingAdminService {
       packageName,
       {
         diskGb: planMapping.diskGb,
+        bandwidthGb: planMapping.bandwidthGb,
         mailboxes: planMapping.mailboxes,
         databases: planMapping.databases,
+        ftpAccounts: planMapping.ftpAccounts,
       },
     );
 

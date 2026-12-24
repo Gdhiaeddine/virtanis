@@ -119,6 +119,19 @@ export default function HostingPlans({ locale = "en" }: HostingPlansProps) {
                   )}
 
                   <div className={styles.priceRow}>
+                    {typeof plan.originalPriceDzd === "number" &&
+                      plan.originalPriceDzd > plan.priceDzd && (
+                        <span
+                          style={{
+                            textDecoration: "line-through",
+                            opacity: 0.55,
+                            marginRight: 8,
+                            fontSize: "0.7em",
+                          }}
+                        >
+                          {formatPriceDzd(plan.originalPriceDzd)}
+                        </span>
+                      )}
                     <span className={styles.priceValue}>
                       {formatPriceDzd(plan.priceDzd)}
                     </span>
