@@ -20,6 +20,7 @@ import { PortalModule } from './portal/portal.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { ProvidersModule } from './lib/providers/providers.module.js';
 import { ProvisionModule } from './provision/provision.module.js';
+import { PaymentsModule } from './payments/payments.module.js';
 import { PinoLogger } from './common/pino-logger.js';
 import { QueueModule } from './queue/queue.module.js';
 import { StatusModule } from './status/status.module.js';
@@ -69,6 +70,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     PrismaModule,
     ProvidersModule,
     ProvisionModule,
+    PaymentsModule,
     QueueModule,
     HealthModule,
     StatusModule,

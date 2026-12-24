@@ -468,6 +468,10 @@ function buildSeedAdminSnapshot(): AdminSnapshot {
         receiptFile: "baridimob_receipt_8841.jpg",
         reference: "BM-2026-8841",
         status: "Pending",
+        reviewedBy: null,
+        reviewedByName: null,
+        reviewedAt: null,
+        reviewNotes: null,
       },
     ],
     transactions: [

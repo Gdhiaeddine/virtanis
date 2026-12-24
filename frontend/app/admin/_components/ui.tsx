@@ -128,6 +128,7 @@ export function AdminConfirmDialog({
   destructive = false,
   onConfirm,
   onCancel,
+  children,
 }: {
   open: boolean;
   title: string;
@@ -136,6 +137,7 @@ export function AdminConfirmDialog({
   destructive?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
+  children?: React.ReactNode;
 }) {
   if (!open) return null;
   return (
@@ -150,6 +152,11 @@ export function AdminConfirmDialog({
             <p className="text-xs text-[#666666] leading-relaxed">{description}</p>
           </div>
         </div>
+        {children && (
+          <div className="mt-4 mb-4">
+            {children}
+          </div>
+        )}
         <div className="mt-5 flex justify-end gap-2">
           <button type="button" onClick={onCancel} className="h-8 px-3.5 rounded-md border border-[#EAEAEA] text-xs font-medium hover:bg-[#FAFAFA] cursor-pointer">
             Cancel

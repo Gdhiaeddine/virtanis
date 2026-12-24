@@ -17,6 +17,7 @@ export default function AdminPaymentVerificationPage() {
   const { can } = usePermissions();
   const [confirmApprove, setConfirmApprove] = useState<PaymentVerificationItem | null>(null);
   const [confirmReject, setConfirmReject] = useState<PaymentVerificationItem | null>(null);
+  const [reviewNotes, setReviewNotes] = useState("");
 
   if (loading) return <AdminLoadingState />;
   if (!data) return null;
@@ -47,6 +48,17 @@ export default function AdminPaymentVerificationPage() {
               <p className="text-[#666666]">
                 Order: <span className="font-mono">{v.orderId}</span> • Reference: <span className="font-mono">{v.reference}</span> • Receipt: <span className="font-mono">{v.receiptFile}</span>
               </p>
+              {v.reviewedAt && (
+                <p className="text-[10px] text-[#777777] mt-1">
+                  Reviewed by <span className="font-medium">{v.reviewedByName ?? v.reviewedBy}</span>{" "}
+                  at {v.reviewedAt}{" "}
+                  {v.reviewNotes && (
+                    <>
+                      • <span className="font-medium">Notes:</span> {v.reviewNotes}
+                    </>
+                  )}
+                </p>
+              )}
             </div>
 
             {v.status === "Pending" && (
@@ -54,7 +66,10 @@ export default function AdminPaymentVerificationPage() {
                 {canApprovePayment && (
                   <button
                     type="button"
-                    onClick={() => setConfirmApprove(v)}
+                    onClick={() => {
+                      setReviewNotes("");
+                      setConfirmApprove(v);
+                    }}
                     className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded bg-[#111111] text-white text-xs font-medium hover:bg-zinc-800 cursor-pointer"
                   >
                     <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" /> Approve &amp; Provision
@@ -63,7 +78,10 @@ export default function AdminPaymentVerificationPage() {
                 {canRejectPayment && (
                   <button
                     type="button"
-                    onClick={() => setConfirmReject(v)}
+                    onClick={() => {
+                      setReviewNotes("");
+                      setConfirmReject(v);
+                    }}
                     className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded border border-red-200 bg-red-50 text-[#dc2626] text-xs font-medium cursor-pointer"
                   >
                     <XCircle className="w-3.5 h-3.5" /> Reject
@@ -79,15 +97,33 @@ export default function AdminPaymentVerificationPage() {
         open={Boolean(confirmApprove)}
         title={`Approve Payment ${confirmApprove?.reference ?? ""}?`}
         description={`Approving ${confirmApprove?.amountDzd.toLocaleString("en-US") ?? ""} DA will mark the invoice Paid and immediately provision order ${confirmApprove?.orderId ?? ""}.`}
-        confirmLabel="Approve & Provision"
+        confirmLabel="Approve &amp; Provision"
         onCancel={() => setConfirmApprove(null)}
         onConfirm={async () => {
           const target = confirmApprove;
           setConfirmApprove(null);
           if (!target) return;
-          await runAction({ action: "payment.approve", verificationId: target.id });
+          await runAction({
+            action: "payment.approve",
+            verificationId: target.id,
+            reviewNotes: reviewNotes || undefined,
+          });
+          setReviewNotes("");
         }}
-      />
+      >
+        <div className="space-y-2">
+          <label className="block text-[11px] font-medium text-[#666666] mb-1">
+            Review Notes (optional)
+          </label>
+          <textarea
+            value={reviewNotes}
+            onChange={(e) => setReviewNotes(e.target.value)}
+            rows={2}
+            placeholder="Add notes about this approval decision..."
+            className="w-full h-10 px-2.5 rounded border border-[#EAEAEA] text-xs"
+          />
+        </div>
+      </AdminConfirmDialog>
 
       <AdminConfirmDialog
         open={Boolean(confirmReject)}
@@ -100,9 +136,27 @@ export default function AdminPaymentVerificationPage() {
           const target = confirmReject;
           setConfirmReject(null);
           if (!target) return;
-          await runAction({ action: "payment.reject", verificationId: target.id });
+          await runAction({
+            action: "payment.reject",
+            verificationId: target.id,
+            reviewNotes: reviewNotes || undefined,
+          });
+          setReviewNotes("");
         }}
-      />
+      >
+        <div className="space-y-2">
+          <label className="block text-[11px] font-medium text-[#666666] mb-1">
+            Review Notes (optional)
+          </label>
+          <textarea
+            value={reviewNotes}
+            onChange={(e) => setReviewNotes(e.target.value)}
+            rows={2}
+            placeholder="Add notes about this rejection decision..."
+            className="w-full h-10 px-2.5 rounded border border-[#EAEAEA] text-xs"
+          />
+        </div>
+      </AdminConfirmDialog>
     </div>
   );
 }

@@ -203,6 +203,14 @@ export interface PaymentVerificationItem {
   receiptFile: string;
   reference: string;
   status: 'Pending' | 'Approved' | 'Rejected' | 'Info Requested';
+  /** Staff member who reviewed the verification (set on approve/reject). */
+  reviewedBy: string | null;
+  /** Staff name who reviewed. */
+  reviewedByName: string | null;
+  /** ISO timestamp when the review decision was made. */
+  reviewedAt: string | null;
+  /** Staff notes on the decision. */
+  reviewNotes: string | null;
 }
 
 export interface AdminTransaction {

@@ -15,6 +15,7 @@ import { getAuthSecret, type SessionPayload } from '../auth/session.js';
 import { decryptTotpSecret, verifyTotpCode } from '../auth/totp.js';
 import { CatalogService } from '../catalog/catalog.service.js';
 import {
+  sendPaymentDecisionEmail,
   sendPaymentReceiptEmail,
   sendTicketNotificationEmail,
 } from '../lib/mailer.js';
@@ -732,12 +733,21 @@ export class AdminService {
             (x) => x.id === body.verificationId,
           );
           if (!v) throw new Error('Verification record not found');
+          if (v.status !== 'Pending') {
+            throw new Error(
+              `Payment ${v.reference} already ${v.status.toLowerCase()}.`,
+            );
+          }
           if (!v.receiptFile || !v.reference) {
             throw new Error(
               'Cannot approve payment without valid receipt evidence',
             );
           }
           v.status = 'Approved';
+          v.reviewedBy = String(staffId);
+          v.reviewedByName = actor;
+          v.reviewedAt = new Date().toISOString();
+          v.reviewNotes = body.reviewNotes ?? null;
           const inv = snap.invoices.find((i) => i.id === v.invoiceId);
           if (inv) {
             inv.status = 'Paid';
@@ -770,6 +780,24 @@ export class AdminService {
             { paymentReference: v.reference, amountDzd: v.amountDzd, invoiceId: v.invoiceId },
           );
           message = `Payment ${v.reference} approved and provisioning completed`;
+
+          // Notify customer of approval
+          const cust = snap.customers.find((c) => c.id === v.customerId);
+          if (cust?.email) {
+            try {
+              await sendPaymentDecisionEmail({
+                to: cust.email,
+                customerName: v.customerName,
+                orderId: v.orderId,
+                amountDzd: v.amountDzd,
+                decision: 'approved',
+                reference: v.reference,
+                reviewNotes: v.reviewNotes ?? undefined,
+              });
+            } catch {
+              // Don't fail the approval if email fails
+            }
+          }
           break;
         }
 
@@ -778,7 +806,16 @@ export class AdminService {
             (x) => x.id === body.verificationId,
           );
           if (!v) throw new Error('Verification record not found');
+          if (v.status !== 'Pending') {
+            throw new Error(
+              `Payment ${v.reference} already ${v.status.toLowerCase()}.`,
+            );
+          }
           v.status = 'Rejected';
+          v.reviewedBy = String(staffId);
+          v.reviewedByName = actor;
+          v.reviewedAt = new Date().toISOString();
+          v.reviewNotes = body.reviewNotes ?? null;
           snap.auditLogs = appendAudit(
             snap,
             staffId,
@@ -790,6 +827,24 @@ export class AdminService {
             { paymentReference: v.reference, amountDzd: v.amountDzd },
           );
           message = `Payment ${v.id} rejected`;
+
+          // Notify customer of rejection
+          const cust = snap.customers.find((c) => c.id === v.customerId);
+          if (cust?.email) {
+            try {
+              await sendPaymentDecisionEmail({
+                to: cust.email,
+                customerName: v.customerName,
+                orderId: v.orderId,
+                amountDzd: v.amountDzd,
+                decision: 'rejected',
+                reference: v.reference,
+                reviewNotes: v.reviewNotes ?? undefined,
+              });
+            } catch {
+              // Don't fail the rejection if email fails
+            }
+          }
           break;
         }
 

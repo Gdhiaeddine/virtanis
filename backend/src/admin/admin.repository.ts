@@ -100,7 +100,7 @@ export class AdminRepository {
     const backupsArray = this.buildBackupsArray(backups);
     const ordersArray = this.buildOrdersArray(orders);
     const invoicesArray = this.buildInvoicesArray(invoices);
-    const verificationsArray = this.buildVerificationsArray(verifications);
+    const verificationsArray = this.buildVerificationsArray(verifications, staff);
     const transactionsArray = this.buildTransactionsArray(transactions);
     const refundsArray = this.buildRefundsArray(refunds);
     const productsArray = this.buildProductsArray(products, hostingPackages);
@@ -420,9 +420,14 @@ export class AdminRepository {
     return result;
   }
 
-  private buildVerificationsArray(verifications: any[]) {
+  private buildVerificationsArray(verifications: any[], staff: any[] = []) {
+    const staffById = new Map<string | number, any>();
+    for (const s of staff) {
+      staffById.set(String(s.id), s);
+    }
     const result = [];
     for (const v of verifications) {
+      const reviewer = v.reviewedBy != null ? staffById.get(String(v.reviewedBy)) : null;
       result.push({
         id: v.externalId ?? String(v.id),
         customerId: v.customerId,
@@ -435,6 +440,10 @@ export class AdminRepository {
         receiptFile: v.receiptFile,
         reference: v.reference,
         status: v.status,
+        reviewedBy: v.reviewedBy ?? null,
+        reviewedByName: reviewer?.name ?? null,
+        reviewedAt: v.reviewedAt ?? null,
+        reviewNotes: v.reviewNotes ?? null,
       });
     }
     return result;

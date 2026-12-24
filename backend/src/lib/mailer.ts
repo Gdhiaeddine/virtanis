@@ -150,6 +150,44 @@ export async function sendPaymentReceiptEmail(input: {
   });
 }
 
+/**
+ * Notifies the customer of a manual payment decision (approved or rejected).
+ */
+export async function sendPaymentDecisionEmail(input: {
+  to: string;
+  customerName: string;
+  orderId: string;
+  amountDzd: number;
+  decision: 'approved' | 'rejected';
+  reference?: string;
+  reviewNotes?: string;
+}): Promise<void> {
+  const approved = input.decision === 'approved';
+  await sendEmailSafe({
+    to: input.to,
+    subject: approved
+      ? `[Virtanis Billing] Payment Approved — Order ${input.orderId}`
+      : `[Virtanis Billing] Payment Rejected — Order ${input.orderId}`,
+    html: renderEmailLayout(
+      approved ? 'Payment Approved' : 'Payment Rejected',
+      approved ? `Your payment for order ${input.orderId} has been approved.` : `Your payment for order ${input.orderId} was not approved.`,
+      `
+        <p style="color:#d4d4d8;font-size:14px;">Hello ${escapeHtml(input.customerName)},</p>
+        <p>
+          ${approved
+            ? `Your payment of ${input.amountDzd.toLocaleString('en-US')} DA has been <strong>approved</strong>. Your service is being provisioned.`
+            : `Your payment of ${input.amountDzd.toLocaleString('en-US')} DA has been <strong>rejected</strong>. Please contact support or submit a new payment receipt.`}
+        </p>
+        ${input.reference ? `<p><strong>Reference:</strong> ${escapeHtml(input.reference)}</p>` : ''}
+        ${input.reviewNotes ? `<p><strong>Notes:</strong> ${escapeHtml(input.reviewNotes)}</p>` : ''}
+        <p style="color:#a1a1aa;font-size:12px;margin-top:16px;">
+          Questions? Reply to this email or open a support ticket from your dashboard.
+        </p>
+      `,
+    ),
+  });
+}
+
 export async function sendTicketNotificationEmail(input: {
   to: string;
   ticketNumber: string;

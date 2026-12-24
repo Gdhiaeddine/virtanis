@@ -40,8 +40,8 @@ type AdminActionPayload =
     }
   | { action: 'ssl.renew'; sslId: string }
   | { action: 'backup.restore'; backupId: string }
-  | { action: 'payment.approve'; verificationId: string }
-  | { action: 'payment.reject'; verificationId: string }
+  | { action: 'payment.approve'; verificationId: string; reviewNotes?: string }
+  | { action: 'payment.reject'; verificationId: string; reviewNotes?: string }
   | {
       action: 'order.create';
       customerId: string;
