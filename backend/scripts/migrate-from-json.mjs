@@ -40,6 +40,12 @@ const JSON_FILES = {
 const DRY_RUN = process.argv.includes('--dry-run');
 const VERIFY_ONLY = process.argv.includes('--verify');
 
+// Demo/development fallback staff password hash (scrypt). Seed data should
+// provide `passwordHash` per staff member; this default only applies when the
+// seed omits it so the "Try Demo Admin Portal" login works out of the box.
+const DEFAULT_STAFF_PASSWORD_HASH =
+  '97245a3bda89f6b20724a2becd11f032:535b06ed18831fb2742bcb4fb9261406f6095d3e9b10bdd8aa2e87fd37366798a833f5eeb56a00dded7071a1eb95d5a3c0f8e7efb6c16b7fbf68d5003df6e47a';
+
 // ============================================================================
 // DATABASE CLEANUP
 // ============================================================================
@@ -1838,6 +1844,7 @@ async function migrateAdminData(data) {
           name: s.name,
           role: s.role,
           roleLabel: s.roleLabel,
+          passwordHash: s.passwordHash ?? DEFAULT_STAFF_PASSWORD_HASH,
           mfaEnabled: s.mfaEnabled,
           lastLoginAt: dateValue('lastLogin', s.lastLogin),
           status: s.status,
