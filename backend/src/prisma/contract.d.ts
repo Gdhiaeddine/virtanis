@@ -16,7 +16,7 @@ import type {
 } from '@prisma/orm-sqlite/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'cd28fe162e5e7e8a0d832b1740413a10004d5612497b627f0a97d00c6f92fe1e'>;
+  StorageHashBase<'f344a7a3f32fbb26f1a613ddf6d24e6b24c18024b9a1466d9345470d95113b48'>;
 export type ExecutionHash =
   ExecutionHashBase<'ea83f0e2cb6045ce1b9d6db10bcb3c66de08392a8c989c90651219f7e14f9955'>;
 export type ProfileHash =
@@ -1843,15 +1843,21 @@ export namespace Models {
     invoiceNumber: FieldOutputTypes['__unbound__']['Invoice']['invoiceNumber'];
     issueDate: FieldOutputTypes['__unbound__']['Invoice']['issueDate'];
     items: FieldOutputTypes['__unbound__']['Invoice']['items'];
+    nifNumber: FieldOutputTypes['__unbound__']['Invoice']['nifNumber'];
     orderId: FieldOutputTypes['__unbound__']['Invoice']['orderId'];
     paidAt: FieldOutputTypes['__unbound__']['Invoice']['paidAt'];
     paymentEvidence: FieldOutputTypes['__unbound__']['Invoice']['paymentEvidence'];
     paymentMethod: FieldOutputTypes['__unbound__']['Invoice']['paymentMethod'];
     protected: FieldOutputTypes['__unbound__']['Invoice']['protected'];
+    rcNumber: FieldOutputTypes['__unbound__']['Invoice']['rcNumber'];
     status: FieldOutputTypes['__unbound__']['Invoice']['status'];
     subtotalDzd: FieldOutputTypes['__unbound__']['Invoice']['subtotalDzd'];
     taxDzd: FieldOutputTypes['__unbound__']['Invoice']['taxDzd'];
+    taxExempt: FieldOutputTypes['__unbound__']['Invoice']['taxExempt'];
+    taxNote: FieldOutputTypes['__unbound__']['Invoice']['taxNote'];
+    taxRate: FieldOutputTypes['__unbound__']['Invoice']['taxRate'];
     totalDzd: FieldOutputTypes['__unbound__']['Invoice']['totalDzd'];
+    tvaNumber: FieldOutputTypes['__unbound__']['Invoice']['tvaNumber'];
     updatedAt: FieldOutputTypes['__unbound__']['Invoice']['updatedAt'];
     userId: FieldOutputTypes['__unbound__']['Invoice']['userId'];
     uuid: FieldOutputTypes['__unbound__']['Invoice']['uuid'];
@@ -2293,15 +2299,29 @@ export namespace Models {
     readonly [RelationKeys]?: 'job';
   };
   export type ProvisioningJob = {
+    amountDzd: FieldOutputTypes['__unbound__']['ProvisioningJob']['amountDzd'];
     attempts: FieldOutputTypes['__unbound__']['ProvisioningJob']['attempts'];
+    category: FieldOutputTypes['__unbound__']['ProvisioningJob']['category'];
+    completedAt: FieldOutputTypes['__unbound__']['ProvisioningJob']['completedAt'];
     createdAt: FieldOutputTypes['__unbound__']['ProvisioningJob']['createdAt'];
+    currentStep: FieldOutputTypes['__unbound__']['ProvisioningJob']['currentStep'];
     customerName: FieldOutputTypes['__unbound__']['ProvisioningJob']['customerName'];
+    dispatchCount: FieldOutputTypes['__unbound__']['ProvisioningJob']['dispatchCount'];
+    domainName: FieldOutputTypes['__unbound__']['ProvisioningJob']['domainName'];
+    email: FieldOutputTypes['__unbound__']['ProvisioningJob']['email'];
     errorMessage: FieldOutputTypes['__unbound__']['ProvisioningJob']['errorMessage'];
     externalId: FieldOutputTypes['__unbound__']['ProvisioningJob']['externalId'];
     id: FieldOutputTypes['__unbound__']['ProvisioningJob']['id'];
+    lastDispatchAt: FieldOutputTypes['__unbound__']['ProvisioningJob']['lastDispatchAt'];
     operation: FieldOutputTypes['__unbound__']['ProvisioningJob']['operation'];
     orderId: FieldOutputTypes['__unbound__']['ProvisioningJob']['orderId'];
+    paymentMethod: FieldOutputTypes['__unbound__']['ProvisioningJob']['paymentMethod'];
+    planId: FieldOutputTypes['__unbound__']['ProvisioningJob']['planId'];
+    planName: FieldOutputTypes['__unbound__']['ProvisioningJob']['planName'];
+    providerData: FieldOutputTypes['__unbound__']['ProvisioningJob']['providerData'];
+    providerId: FieldOutputTypes['__unbound__']['ProvisioningJob']['providerId'];
     providerName: FieldOutputTypes['__unbound__']['ProvisioningJob']['providerName'];
+    providerRef: FieldOutputTypes['__unbound__']['ProvisioningJob']['providerRef'];
     providerResponse: FieldOutputTypes['__unbound__']['ProvisioningJob']['providerResponse'];
     serviceName: FieldOutputTypes['__unbound__']['ProvisioningJob']['serviceName'];
     status: FieldOutputTypes['__unbound__']['ProvisioningJob']['status'];
@@ -8283,6 +8303,12 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly nifNumber: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly orderId: {
                   readonly dataType: 'sqlite/integer';
                   readonly codecId: 'sqlite/integer@1';
@@ -8317,6 +8343,12 @@ type ContractBase = Omit<
                   };
                   readonly many: false;
                 };
+                readonly rcNumber: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly status: {
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
@@ -8343,10 +8375,42 @@ type ContractBase = Omit<
                   };
                   readonly many: false;
                 };
+                readonly taxExempt: {
+                  readonly dataType: 'sqlite/boolean';
+                  readonly codecId: 'sqlite/boolean@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/boolean@1', false>;
+                  };
+                  readonly many: false;
+                };
+                readonly taxNote: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly taxRate: {
+                  readonly dataType: 'sqlite/decimal';
+                  readonly codecId: 'sqlite/decimal@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/decimal@1', '19'>;
+                  };
+                  readonly many: false;
+                };
                 readonly totalDzd: {
                   readonly dataType: 'sqlite/decimal';
                   readonly codecId: 'sqlite/decimal@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly tvaNumber: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly updatedAt: {
@@ -11359,6 +11423,16 @@ type ContractBase = Omit<
             };
             readonly ProvisioningJob: {
               columns: {
+                readonly amountDzd: {
+                  readonly dataType: 'sqlite/decimal';
+                  readonly codecId: 'sqlite/decimal@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/decimal@1', '0'>;
+                  };
+                  readonly many: false;
+                };
                 readonly attempts: {
                   readonly dataType: 'sqlite/integer';
                   readonly codecId: 'sqlite/integer@1';
@@ -11369,6 +11443,22 @@ type ContractBase = Omit<
                   };
                   readonly many: false;
                 };
+                readonly category: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/text@1', 'web'>;
+                  };
+                  readonly many: false;
+                };
+                readonly completedAt: {
+                  readonly dataType: 'sqlite/datetime';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly createdAt: {
                   readonly dataType: 'sqlite/datetime';
                   readonly codecId: 'sqlite/datetime-temporal@1';
@@ -11376,10 +11466,50 @@ type ContractBase = Omit<
                   readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
                   readonly many: false;
                 };
+                readonly currentStep: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/text@1', 'pending'>;
+                  };
+                  readonly many: false;
+                };
                 readonly customerName: {
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly dispatchCount: {
+                  readonly dataType: 'sqlite/integer';
+                  readonly codecId: 'sqlite/integer@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/integer@1', '0'>;
+                  };
+                  readonly many: false;
+                };
+                readonly domainName: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/text@1', ''>;
+                  };
+                  readonly many: false;
+                };
+                readonly email: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/text@1', ''>;
+                  };
                   readonly many: false;
                 };
                 readonly errorMessage: {
@@ -11404,6 +11534,12 @@ type ContractBase = Omit<
                   };
                   readonly many: false;
                 };
+                readonly lastDispatchAt: {
+                  readonly dataType: 'sqlite/datetime';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly operation: {
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
@@ -11416,10 +11552,58 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly paymentMethod: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/text@1', 'chargily'>;
+                  };
+                  readonly many: false;
+                };
+                readonly planId: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/text@1', ''>;
+                  };
+                  readonly many: false;
+                };
+                readonly planName: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/text@1', ''>;
+                  };
+                  readonly many: false;
+                };
+                readonly providerData: {
+                  readonly dataType: 'sqlite/json';
+                  readonly codecId: 'sqlite/json@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly providerId: {
+                  readonly dataType: 'sqlite/integer';
+                  readonly codecId: 'sqlite/integer@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly providerName: {
                   readonly dataType: 'sqlite/text';
                   readonly codecId: 'sqlite/text@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly providerRef: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly providerResponse: {
@@ -11460,6 +11644,12 @@ type ContractBase = Omit<
                   readonly name: 'ProvisioningJob_status_idx_e98638ab';
                   readonly prefix: 'ProvisioningJob_status_idx';
                   readonly columns: readonly ['status'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'ProvisioningJob_status_updatedAt_idx_29f913bb';
+                  readonly prefix: 'ProvisioningJob_status_updatedAt_idx';
+                  readonly columns: readonly ['status', 'updatedAt'];
                   readonly unique: false;
                 },
               ];
@@ -19514,6 +19704,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/json@1' };
               };
+              readonly nifNumber: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
               readonly orderId: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
@@ -19537,6 +19731,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/boolean@1' };
               };
+              readonly rcNumber: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
               readonly status: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
@@ -19549,9 +19747,25 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/decimal@1' };
               };
+              readonly taxExempt: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/boolean@1' };
+              };
+              readonly taxNote: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly taxRate: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/decimal@1' };
+              };
               readonly totalDzd: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/decimal@1' };
+              };
+              readonly tvaNumber: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
               readonly updatedAt: {
                 readonly nullable: false;
@@ -19625,15 +19839,21 @@ type ContractBase = Omit<
                 readonly invoiceNumber: { readonly column: 'invoiceNumber' };
                 readonly issueDate: { readonly column: 'issueDate' };
                 readonly items: { readonly column: 'items' };
+                readonly nifNumber: { readonly column: 'nifNumber' };
                 readonly orderId: { readonly column: 'orderId' };
                 readonly paidAt: { readonly column: 'paidAt' };
                 readonly paymentEvidence: { readonly column: 'paymentEvidence' };
                 readonly paymentMethod: { readonly column: 'paymentMethod' };
                 readonly protected: { readonly column: 'protected' };
+                readonly rcNumber: { readonly column: 'rcNumber' };
                 readonly status: { readonly column: 'status' };
                 readonly subtotalDzd: { readonly column: 'subtotalDzd' };
                 readonly taxDzd: { readonly column: 'taxDzd' };
+                readonly taxExempt: { readonly column: 'taxExempt' };
+                readonly taxNote: { readonly column: 'taxNote' };
+                readonly taxRate: { readonly column: 'taxRate' };
                 readonly totalDzd: { readonly column: 'totalDzd' };
+                readonly tvaNumber: { readonly column: 'tvaNumber' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
                 readonly userId: { readonly column: 'userId' };
                 readonly uuid: { readonly column: 'uuid' };
@@ -22018,9 +22238,24 @@ type ContractBase = Omit<
           };
           readonly ProvisioningJob: {
             readonly fields: {
+              readonly amountDzd: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/decimal@1' };
+              };
               readonly attempts: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+              };
+              readonly category: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly completedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly createdAt: {
                 readonly nullable: false;
@@ -22029,7 +22264,23 @@ type ContractBase = Omit<
                   readonly codecId: 'sqlite/datetime-temporal@1';
                 };
               };
+              readonly currentStep: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
               readonly customerName: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly dispatchCount: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+              };
+              readonly domainName: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly email: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
@@ -22045,6 +22296,13 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
               };
+              readonly lastDispatchAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
+              };
               readonly operation: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
@@ -22053,8 +22311,32 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
+              readonly paymentMethod: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly planId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly planName: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly providerData: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/json@1' };
+              };
+              readonly providerId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+              };
               readonly providerName: {
                 readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly providerRef: {
+                readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
               readonly providerResponse: {
@@ -22079,15 +22361,29 @@ type ContractBase = Omit<
               readonly table: 'ProvisioningJob';
               readonly namespaceId: '__unbound__';
               readonly fields: {
+                readonly amountDzd: { readonly column: 'amountDzd' };
                 readonly attempts: { readonly column: 'attempts' };
+                readonly category: { readonly column: 'category' };
+                readonly completedAt: { readonly column: 'completedAt' };
                 readonly createdAt: { readonly column: 'createdAt' };
+                readonly currentStep: { readonly column: 'currentStep' };
                 readonly customerName: { readonly column: 'customerName' };
+                readonly dispatchCount: { readonly column: 'dispatchCount' };
+                readonly domainName: { readonly column: 'domainName' };
+                readonly email: { readonly column: 'email' };
                 readonly errorMessage: { readonly column: 'errorMessage' };
                 readonly externalId: { readonly column: 'externalId' };
                 readonly id: { readonly column: 'id' };
+                readonly lastDispatchAt: { readonly column: 'lastDispatchAt' };
                 readonly operation: { readonly column: 'operation' };
                 readonly orderId: { readonly column: 'orderId' };
+                readonly paymentMethod: { readonly column: 'paymentMethod' };
+                readonly planId: { readonly column: 'planId' };
+                readonly planName: { readonly column: 'planName' };
+                readonly providerData: { readonly column: 'providerData' };
+                readonly providerId: { readonly column: 'providerId' };
                 readonly providerName: { readonly column: 'providerName' };
+                readonly providerRef: { readonly column: 'providerRef' };
                 readonly providerResponse: { readonly column: 'providerResponse' };
                 readonly serviceName: { readonly column: 'serviceName' };
                 readonly status: { readonly column: 'status' };

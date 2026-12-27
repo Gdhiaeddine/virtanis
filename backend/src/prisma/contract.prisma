@@ -1898,10 +1898,28 @@ model ProvisioningJob {
   createdAt DatetimeTemporal  @default(now())
   errorMessage        String?
   providerResponse    String?
+  // Provisioning workflow payload snapshot. `Order` remains the source of
+  // truth at execution time; these columns keep the outbox row inspectable
+  // and let the worker resume a partially completed workflow.
+  email               String    @default("")
+  category            String    @default("web")
+  planId              String    @default("")
+  planName            String    @default("")
+  domainName          String    @default("")
+  paymentMethod       String    @default("chargily")
+  amountDzd           Decimal   @default(0)
+  currentStep         String    @default("pending")
+  dispatchCount       Int       @default(0)
+  providerId          Int?
+  providerRef         String?
+  providerData        Json?
+  lastDispatchAt DatetimeTemporal?
+  completedAt DatetimeTemporal?
   updatedAt           temporal.UpdatedAt
 
   @@index([orderId])
   @@index([status])
+  @@index([status, updatedAt])
 }
 
 model ProvisioningAttempt {

@@ -564,7 +564,7 @@ describe('AdminController DLQ authorization boundaries', () => {
         ForbiddenException,
       );
       await expect(
-        controller.retryDlqJob(staffSession(role), { queue: 'dns-sync', jobId: 'job-1' }),
+        controller.retryDlqJob(staffSession(role), { queue: 'domain-operations', jobId: 'job-1' }),
       ).rejects.toBeInstanceOf(ForbiddenException);
     }
     expect(deadLetterProcessor.getDlqStats).not.toHaveBeenCalled();
@@ -577,7 +577,7 @@ describe('AdminController DLQ authorization boundaries', () => {
     for (const role of ['tech_support', 'admin'] as const) {
       await expect(controller.getDlqStats(staffSession(role))).resolves.toEqual({ total: 1 });
       await expect(
-        controller.retryDlqJob(staffSession(role), { queue: 'dns-sync', jobId: 'job-1' }),
+        controller.retryDlqJob(staffSession(role), { queue: 'domain-operations', jobId: 'job-1' }),
       ).resolves.toEqual({ ok: true, message: 'Job re-queued for retry' });
     }
     expect(deadLetterProcessor.getDlqStats).toHaveBeenCalledTimes(2);

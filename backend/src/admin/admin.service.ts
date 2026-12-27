@@ -1,4 +1,5 @@
 ﻿import crypto from 'node:crypto';
+import { Temporal } from 'temporal-polyfill';
 import {
   ForbiddenException,
   HttpException,
@@ -21,7 +22,11 @@ import {
   sendTicketNotificationEmail,
 } from '../lib/mailer.js';
 import { formatErrorForLog } from '../common/log-sanitizer.js';
-import { ProvisionService } from '../provision/provision.service.js';
+import {
+  ProvisioningEnqueuer,
+  provisioningInputFromOrder,
+  type ProvisioningEnqueueInput,
+} from '../provision/provisioning-enqueuer.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import {
   appendAudit,
@@ -119,7 +124,7 @@ const PRODUCT_ADMIN_ACTIONS: ReadonlySet<string> = new Set([
 export class AdminService {
   constructor(
     private readonly adminRepository: AdminRepository,
-    private readonly provision: ProvisionService,
+    private readonly provisioningEnqueuer: ProvisioningEnqueuer,
     private readonly prisma: PrismaService,
     @Optional() private readonly hostingAdmin?: HostingAdminService,
     @Optional() private readonly catalog?: CatalogService,
@@ -294,6 +299,76 @@ export class AdminService {
       default:
         throw new Error('Unsupported provider action.');
     }
+  }
+
+  /**
+   * Persists a manual payment approval/retry in the database as one
+   * transaction: the order becomes `Paid` (the worker's precondition), the
+   * verification/payment evidence is updated, and the provisioning outbox row
+   * is created or re-armed. The queue dispatch happens only after commit so the
+   * worker can never observe an order that is not yet `Paid`.
+   */
+  private async persistManualProvisioningTrigger(options: {
+    orderId: string;
+    fallback: ProvisioningEnqueueInput;
+    verificationId?: string;
+  }): Promise<void> {
+    const enqueuer = this.provisioningEnqueuer;
+    if (!enqueuer || typeof enqueuer.prepareInTransaction !== 'function') {
+      throw new Error('Provisioning enqueue service is not available.');
+    }
+
+    const prepared = await this.prisma.db.transaction(async (tx) => {
+      const order = await tx.orm.Order.where({
+        orderId: options.orderId,
+      }).first();
+      if (!order) {
+        throw new Error(`Order ${options.orderId} not found in database.`);
+      }
+      if (order.status !== 'Paid' && order.status !== 'Active') {
+        await tx.orm.Order.where({ id: order.id }).update({
+          status: 'Paid',
+          updatedAt: new Date(),
+        });
+      }
+
+      if (options.verificationId) {
+        const verification =
+          (await tx.orm.PaymentVerificationItem.where({
+            externalId: options.verificationId,
+          }).first()) ??
+          (await tx.orm.PaymentVerificationItem.where({
+            id: Number(options.verificationId) || -1,
+          }).first());
+        if (verification) {
+          await tx.orm.PaymentVerificationItem.where({
+            id: verification.id,
+          }).update({
+            status: 'Approved',
+            updatedAt: new Date(),
+          });
+        }
+        const payments = await tx.orm.Payment.where({
+          orderId: order.id,
+        }).all();
+        for (const payment of payments) {
+          if (payment.status === 'Pending') {
+            await tx.orm.Payment.where({ id: payment.id }).update({
+              status: 'Succeeded',
+              paidAt: Temporal.Now.instant(),
+              updatedAt: new Date(),
+            });
+          }
+        }
+      }
+
+      return enqueuer.prepareInTransaction(
+        tx,
+        provisioningInputFromOrder(order, options.fallback),
+      );
+    });
+
+    await enqueuer.enqueuePrepared(prepared);
   }
 
   async executeAction(
@@ -745,21 +820,50 @@ export class AdminService {
               'Cannot approve payment without valid receipt evidence',
             );
           }
+          const inv = snap.invoices.find((i) => i.id === v.invoiceId);
+          const ord = snap.orders.find((o) => o.orderId === v.orderId);
+          const cust = snap.customers.find((c) => c.id === v.customerId);
+          const productLabel = (ord?.product ?? inv?.description ?? '').trim();
+          const category = productLabel.toLowerCase().includes('vps')
+            ? 'vps'
+            : 'web';
+          const fallback = {
+            orderId: v.orderId,
+            customerName: v.customerName,
+            serviceName: ord?.domain ?? 'app.virtanis.dz',
+            email: cust?.email ?? '',
+            planId: category === 'vps' ? 'v-vps-2' : 'v-start',
+            planName: productLabel || 'Hosting Plan',
+            category,
+            domainName: ord?.domain ?? 'app.virtanis.dz',
+            paymentMethod: v.paymentMethod,
+            amountDzd: v.amountDzd,
+          } as const;
+
+          // Persist the order/payment decision and the provisioning outbox
+          // row before mutating the in-memory snapshot, then enqueue.
+          await this.persistManualProvisioningTrigger({
+            orderId: v.orderId,
+            verificationId: v.id,
+            fallback,
+          });
+
           v.status = 'Approved';
           v.reviewedBy = String(staffId);
           v.reviewedByName = actor;
           v.reviewedAt = new Date().toISOString();
           v.reviewNotes = body.reviewNotes ?? null;
-          const inv = snap.invoices.find((i) => i.id === v.invoiceId);
           if (inv) {
             inv.status = 'Paid';
             inv.paymentEvidence = `${v.paymentMethod} Ref ${v.reference}`;
           }
-          const ord = snap.orders.find((o) => o.orderId === v.orderId);
           if (ord) {
             ord.paymentStatus = 'Paid';
-            ord.provisioningStatus = 'Completed';
-            ord.providerResponse = 'Provisioned after manual payment approval';
+            ord.provisioningStatus = 'Queued';
+            if (ord.status === 'Pending_Payment' || ord.status === 'Payment_Review') {
+              ord.status = 'Paid';
+            }
+            ord.providerResponse = 'Provisioning queued after manual payment approval';
           }
           snap.transactions.unshift({
             id: `TXN-${Math.floor(9920 + Math.random() * 800)}`,
@@ -775,16 +879,15 @@ export class AdminService {
             snap,
             staffId,
             actor,
-            'Approved manual payment & triggered provisioning',
+            'Approved manual payment & queued provisioning',
             v.orderId,
             ipAddress,
             'Success',
             { paymentReference: v.reference, amountDzd: v.amountDzd, invoiceId: v.invoiceId },
           );
-          message = `Payment ${v.reference} approved and provisioning completed`;
+          message = `Payment ${v.reference} approved and provisioning queued`;
 
           // Notify customer of approval
-          const cust = snap.customers.find((c) => c.id === v.customerId);
           if (cust?.email) {
             try {
               await sendPaymentDecisionEmail({
@@ -890,21 +993,27 @@ export class AdminService {
           if (ord.paymentStatus !== 'Paid') {
             throw new Error('Order must be Paid before provisioning');
           }
-          await this.provision.provisionPaidOrder({
+          const cust = snap.customers.find((c) => c.id === ord.customerId);
+          const category = ord.product.toLowerCase().includes('vps')
+            ? ('vps' as const)
+            : ('web' as const);
+          await this.persistManualProvisioningTrigger({
             orderId: ord.orderId,
-            email: 'demo@virtanis.com',
-            fullName: ord.customerName,
-            planId: ord.product.toLowerCase().includes('vps')
-              ? 'v-vps-2'
-              : 'v-start',
-            planName: ord.product,
-            category: ord.product.toLowerCase().includes('vps') ? 'vps' : 'web',
-            domainName: ord.domain,
-            totalAmountDzd: ord.amountDzd,
-            paymentMethod: ord.paymentMethod,
+            fallback: {
+              orderId: ord.orderId,
+              customerName: ord.customerName,
+              serviceName: ord.domain,
+              email: cust?.email ?? '',
+              planId: category === 'vps' ? 'v-vps-2' : 'v-start',
+              planName: ord.product,
+              category,
+              domainName: ord.domain,
+              paymentMethod: ord.paymentMethod,
+              amountDzd: ord.amountDzd,
+            },
           });
-          ord.provisioningStatus = 'Completed';
-          ord.providerResponse = '200 OK â€” Provisioned on retry';
+          ord.provisioningStatus = 'Queued';
+          ord.providerResponse = 'Provisioning re-queued by staff';
           snap.auditLogs = appendAudit(
             snap,
             staffId,
@@ -915,7 +1024,7 @@ export class AdminService {
             'Success',
             { product: ord.product, domain: ord.domain },
           );
-          message = `Order ${ord.orderId} provisioned successfully`;
+          message = `Order ${ord.orderId} provisioning queued`;
           break;
         }
 
@@ -927,10 +1036,29 @@ export class AdminService {
             'Paid',
           );
           if (!result.ok) throw new Error(result.reason);
+          const cust = snap.customers.find((c) => c.id === ord.customerId);
+          const category = ord.product.toLowerCase().includes('vps')
+            ? ('vps' as const)
+            : ('web' as const);
+          await this.persistManualProvisioningTrigger({
+            orderId: ord.orderId,
+            fallback: {
+              orderId: ord.orderId,
+              customerName: ord.customerName,
+              serviceName: ord.domain,
+              email: cust?.email ?? '',
+              planId: category === 'vps' ? 'v-vps-2' : 'v-start',
+              planName: ord.product,
+              category,
+              domainName: ord.domain,
+              paymentMethod: ord.paymentMethod,
+              amountDzd: ord.amountDzd,
+            },
+          });
           ord.status = 'Paid';
           ord.paymentStatus = 'Paid';
           ord.provisioningStatus = 'Queued';
-          ord.providerResponse = 'Payment approved by staff';
+          ord.providerResponse = 'Payment approved by staff; provisioning queued';
           ord.internalNotes = `Payment approved by ${actor}`;
           snap.auditLogs = appendAudit(
             snap,

@@ -1,0 +1,1094 @@
+[
+  {
+    "id": "column.Invoice.nifNumber",
+    "label": "Add column nifNumber on Invoice",
+    "summary": "Adds column nifNumber on Invoice",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "nifNumber",
+        "table": "Invoice"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"nifNumber\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "Invoice",
+          "nifNumber"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"nifNumber\" on \"Invoice\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"nifNumber\"",
+        "sql": "ALTER TABLE \"Invoice\" ADD COLUMN \"nifNumber\" TEXT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"nifNumber\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "Invoice",
+          "nifNumber"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"nifNumber\" on \"Invoice\""
+        }
+      },
+      {
+        "description": "verify column \"nifNumber\" on \"Invoice\" has type TEXT and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('Invoice') WHERE name = 'nifNumber' AND LOWER(type) = 'text' AND \"notnull\" = 0"
+      }
+    ]
+  },
+  {
+    "id": "column.Invoice.rcNumber",
+    "label": "Add column rcNumber on Invoice",
+    "summary": "Adds column rcNumber on Invoice",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "rcNumber",
+        "table": "Invoice"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"rcNumber\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "Invoice",
+          "rcNumber"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"rcNumber\" on \"Invoice\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"rcNumber\"",
+        "sql": "ALTER TABLE \"Invoice\" ADD COLUMN \"rcNumber\" TEXT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"rcNumber\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "Invoice",
+          "rcNumber"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"rcNumber\" on \"Invoice\""
+        }
+      },
+      {
+        "description": "verify column \"rcNumber\" on \"Invoice\" has type TEXT and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('Invoice') WHERE name = 'rcNumber' AND LOWER(type) = 'text' AND \"notnull\" = 0"
+      }
+    ]
+  },
+  {
+    "id": "column.Invoice.taxExempt",
+    "label": "Add column taxExempt on Invoice",
+    "summary": "Adds column taxExempt on Invoice",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "taxExempt",
+        "table": "Invoice"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"taxExempt\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "Invoice",
+          "taxExempt"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"taxExempt\" on \"Invoice\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"taxExempt\"",
+        "sql": "ALTER TABLE \"Invoice\" ADD COLUMN \"taxExempt\" INTEGER DEFAULT 0 NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"taxExempt\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "Invoice",
+          "taxExempt"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"taxExempt\" on \"Invoice\""
+        }
+      },
+      {
+        "description": "verify column \"taxExempt\" on \"Invoice\" has type INTEGER and is required",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('Invoice') WHERE name = 'taxExempt' AND LOWER(type) = 'integer' AND \"notnull\" = 1"
+      }
+    ]
+  },
+  {
+    "id": "column.Invoice.taxNote",
+    "label": "Add column taxNote on Invoice",
+    "summary": "Adds column taxNote on Invoice",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "taxNote",
+        "table": "Invoice"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"taxNote\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "Invoice",
+          "taxNote"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"taxNote\" on \"Invoice\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"taxNote\"",
+        "sql": "ALTER TABLE \"Invoice\" ADD COLUMN \"taxNote\" TEXT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"taxNote\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "Invoice",
+          "taxNote"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"taxNote\" on \"Invoice\""
+        }
+      },
+      {
+        "description": "verify column \"taxNote\" on \"Invoice\" has type TEXT and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('Invoice') WHERE name = 'taxNote' AND LOWER(type) = 'text' AND \"notnull\" = 0"
+      }
+    ]
+  },
+  {
+    "id": "column.Invoice.taxRate",
+    "label": "Add column taxRate on Invoice",
+    "summary": "Adds column taxRate on Invoice",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "taxRate",
+        "table": "Invoice"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"taxRate\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "Invoice",
+          "taxRate"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"taxRate\" on \"Invoice\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"taxRate\"",
+        "sql": "ALTER TABLE \"Invoice\" ADD COLUMN \"taxRate\" TEXT DEFAULT '19' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"taxRate\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "Invoice",
+          "taxRate"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"taxRate\" on \"Invoice\""
+        }
+      },
+      {
+        "description": "verify column \"taxRate\" on \"Invoice\" has type TEXT and is required",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('Invoice') WHERE name = 'taxRate' AND LOWER(type) = 'text' AND \"notnull\" = 1"
+      }
+    ]
+  },
+  {
+    "id": "column.Invoice.tvaNumber",
+    "label": "Add column tvaNumber on Invoice",
+    "summary": "Adds column tvaNumber on Invoice",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "tvaNumber",
+        "table": "Invoice"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"tvaNumber\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "Invoice",
+          "tvaNumber"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"tvaNumber\" on \"Invoice\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"tvaNumber\"",
+        "sql": "ALTER TABLE \"Invoice\" ADD COLUMN \"tvaNumber\" TEXT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"tvaNumber\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "Invoice",
+          "tvaNumber"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"tvaNumber\" on \"Invoice\""
+        }
+      },
+      {
+        "description": "verify column \"tvaNumber\" on \"Invoice\" has type TEXT and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('Invoice') WHERE name = 'tvaNumber' AND LOWER(type) = 'text' AND \"notnull\" = 0"
+      }
+    ]
+  },
+  {
+    "id": "column.ProvisioningJob.amountDzd",
+    "label": "Add column amountDzd on ProvisioningJob",
+    "summary": "Adds column amountDzd on ProvisioningJob",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "amountDzd",
+        "table": "ProvisioningJob"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"amountDzd\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "ProvisioningJob",
+          "amountDzd"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"amountDzd\" on \"ProvisioningJob\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"amountDzd\"",
+        "sql": "ALTER TABLE \"ProvisioningJob\" ADD COLUMN \"amountDzd\" TEXT DEFAULT '0' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"amountDzd\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "ProvisioningJob",
+          "amountDzd"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"amountDzd\" on \"ProvisioningJob\""
+        }
+      },
+      {
+        "description": "verify column \"amountDzd\" on \"ProvisioningJob\" has type TEXT and is required",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('ProvisioningJob') WHERE name = 'amountDzd' AND LOWER(type) = 'text' AND \"notnull\" = 1"
+      }
+    ]
+  },
+  {
+    "id": "column.ProvisioningJob.category",
+    "label": "Add column category on ProvisioningJob",
+    "summary": "Adds column category on ProvisioningJob",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "category",
+        "table": "ProvisioningJob"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"category\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "ProvisioningJob",
+          "category"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"category\" on \"ProvisioningJob\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"category\"",
+        "sql": "ALTER TABLE \"ProvisioningJob\" ADD COLUMN \"category\" TEXT DEFAULT 'web' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"category\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "ProvisioningJob",
+          "category"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"category\" on \"ProvisioningJob\""
+        }
+      },
+      {
+        "description": "verify column \"category\" on \"ProvisioningJob\" has type TEXT and is required",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('ProvisioningJob') WHERE name = 'category' AND LOWER(type) = 'text' AND \"notnull\" = 1"
+      }
+    ]
+  },
+  {
+    "id": "column.ProvisioningJob.completedAt",
+    "label": "Add column completedAt on ProvisioningJob",
+    "summary": "Adds column completedAt on ProvisioningJob",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "completedAt",
+        "table": "ProvisioningJob"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"completedAt\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "ProvisioningJob",
+          "completedAt"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"completedAt\" on \"ProvisioningJob\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"completedAt\"",
+        "sql": "ALTER TABLE \"ProvisioningJob\" ADD COLUMN \"completedAt\" TEXT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"completedAt\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "ProvisioningJob",
+          "completedAt"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"completedAt\" on \"ProvisioningJob\""
+        }
+      },
+      {
+        "description": "verify column \"completedAt\" on \"ProvisioningJob\" has type TEXT and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('ProvisioningJob') WHERE name = 'completedAt' AND LOWER(type) = 'text' AND \"notnull\" = 0"
+      }
+    ]
+  },
+  {
+    "id": "column.ProvisioningJob.currentStep",
+    "label": "Add column currentStep on ProvisioningJob",
+    "summary": "Adds column currentStep on ProvisioningJob",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "currentStep",
+        "table": "ProvisioningJob"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"currentStep\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "ProvisioningJob",
+          "currentStep"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"currentStep\" on \"ProvisioningJob\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"currentStep\"",
+        "sql": "ALTER TABLE \"ProvisioningJob\" ADD COLUMN \"currentStep\" TEXT DEFAULT 'pending' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"currentStep\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "ProvisioningJob",
+          "currentStep"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"currentStep\" on \"ProvisioningJob\""
+        }
+      },
+      {
+        "description": "verify column \"currentStep\" on \"ProvisioningJob\" has type TEXT and is required",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('ProvisioningJob') WHERE name = 'currentStep' AND LOWER(type) = 'text' AND \"notnull\" = 1"
+      }
+    ]
+  },
+  {
+    "id": "column.ProvisioningJob.dispatchCount",
+    "label": "Add column dispatchCount on ProvisioningJob",
+    "summary": "Adds column dispatchCount on ProvisioningJob",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "dispatchCount",
+        "table": "ProvisioningJob"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"dispatchCount\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "ProvisioningJob",
+          "dispatchCount"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"dispatchCount\" on \"ProvisioningJob\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"dispatchCount\"",
+        "sql": "ALTER TABLE \"ProvisioningJob\" ADD COLUMN \"dispatchCount\" INTEGER DEFAULT 0 NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"dispatchCount\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "ProvisioningJob",
+          "dispatchCount"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"dispatchCount\" on \"ProvisioningJob\""
+        }
+      },
+      {
+        "description": "verify column \"dispatchCount\" on \"ProvisioningJob\" has type INTEGER and is required",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('ProvisioningJob') WHERE name = 'dispatchCount' AND LOWER(type) = 'integer' AND \"notnull\" = 1"
+      }
+    ]
+  },
+  {
+    "id": "column.ProvisioningJob.domainName",
+    "label": "Add column domainName on ProvisioningJob",
+    "summary": "Adds column domainName on ProvisioningJob",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "domainName",
+        "table": "ProvisioningJob"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"domainName\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "ProvisioningJob",
+          "domainName"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"domainName\" on \"ProvisioningJob\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"domainName\"",
+        "sql": "ALTER TABLE \"ProvisioningJob\" ADD COLUMN \"domainName\" TEXT DEFAULT '' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"domainName\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "ProvisioningJob",
+          "domainName"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"domainName\" on \"ProvisioningJob\""
+        }
+      },
+      {
+        "description": "verify column \"domainName\" on \"ProvisioningJob\" has type TEXT and is required",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('ProvisioningJob') WHERE name = 'domainName' AND LOWER(type) = 'text' AND \"notnull\" = 1"
+      }
+    ]
+  },
+  {
+    "id": "column.ProvisioningJob.email",
+    "label": "Add column email on ProvisioningJob",
+    "summary": "Adds column email on ProvisioningJob",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "email",
+        "table": "ProvisioningJob"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"email\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "ProvisioningJob",
+          "email"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"email\" on \"ProvisioningJob\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"email\"",
+        "sql": "ALTER TABLE \"ProvisioningJob\" ADD COLUMN \"email\" TEXT DEFAULT '' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"email\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "ProvisioningJob",
+          "email"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"email\" on \"ProvisioningJob\""
+        }
+      },
+      {
+        "description": "verify column \"email\" on \"ProvisioningJob\" has type TEXT and is required",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('ProvisioningJob') WHERE name = 'email' AND LOWER(type) = 'text' AND \"notnull\" = 1"
+      }
+    ]
+  },
+  {
+    "id": "column.ProvisioningJob.lastDispatchAt",
+    "label": "Add column lastDispatchAt on ProvisioningJob",
+    "summary": "Adds column lastDispatchAt on ProvisioningJob",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "lastDispatchAt",
+        "table": "ProvisioningJob"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"lastDispatchAt\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "ProvisioningJob",
+          "lastDispatchAt"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"lastDispatchAt\" on \"ProvisioningJob\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"lastDispatchAt\"",
+        "sql": "ALTER TABLE \"ProvisioningJob\" ADD COLUMN \"lastDispatchAt\" TEXT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"lastDispatchAt\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "ProvisioningJob",
+          "lastDispatchAt"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"lastDispatchAt\" on \"ProvisioningJob\""
+        }
+      },
+      {
+        "description": "verify column \"lastDispatchAt\" on \"ProvisioningJob\" has type TEXT and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('ProvisioningJob') WHERE name = 'lastDispatchAt' AND LOWER(type) = 'text' AND \"notnull\" = 0"
+      }
+    ]
+  },
+  {
+    "id": "column.ProvisioningJob.paymentMethod",
+    "label": "Add column paymentMethod on ProvisioningJob",
+    "summary": "Adds column paymentMethod on ProvisioningJob",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "paymentMethod",
+        "table": "ProvisioningJob"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"paymentMethod\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "ProvisioningJob",
+          "paymentMethod"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"paymentMethod\" on \"ProvisioningJob\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"paymentMethod\"",
+        "sql": "ALTER TABLE \"ProvisioningJob\" ADD COLUMN \"paymentMethod\" TEXT DEFAULT 'chargily' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"paymentMethod\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "ProvisioningJob",
+          "paymentMethod"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"paymentMethod\" on \"ProvisioningJob\""
+        }
+      },
+      {
+        "description": "verify column \"paymentMethod\" on \"ProvisioningJob\" has type TEXT and is required",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('ProvisioningJob') WHERE name = 'paymentMethod' AND LOWER(type) = 'text' AND \"notnull\" = 1"
+      }
+    ]
+  },
+  {
+    "id": "column.ProvisioningJob.planId",
+    "label": "Add column planId on ProvisioningJob",
+    "summary": "Adds column planId on ProvisioningJob",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "planId",
+        "table": "ProvisioningJob"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"planId\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "ProvisioningJob",
+          "planId"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"planId\" on \"ProvisioningJob\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"planId\"",
+        "sql": "ALTER TABLE \"ProvisioningJob\" ADD COLUMN \"planId\" TEXT DEFAULT '' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"planId\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "ProvisioningJob",
+          "planId"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"planId\" on \"ProvisioningJob\""
+        }
+      },
+      {
+        "description": "verify column \"planId\" on \"ProvisioningJob\" has type TEXT and is required",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('ProvisioningJob') WHERE name = 'planId' AND LOWER(type) = 'text' AND \"notnull\" = 1"
+      }
+    ]
+  },
+  {
+    "id": "column.ProvisioningJob.planName",
+    "label": "Add column planName on ProvisioningJob",
+    "summary": "Adds column planName on ProvisioningJob",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "planName",
+        "table": "ProvisioningJob"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"planName\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "ProvisioningJob",
+          "planName"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"planName\" on \"ProvisioningJob\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"planName\"",
+        "sql": "ALTER TABLE \"ProvisioningJob\" ADD COLUMN \"planName\" TEXT DEFAULT '' NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"planName\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "ProvisioningJob",
+          "planName"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"planName\" on \"ProvisioningJob\""
+        }
+      },
+      {
+        "description": "verify column \"planName\" on \"ProvisioningJob\" has type TEXT and is required",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('ProvisioningJob') WHERE name = 'planName' AND LOWER(type) = 'text' AND \"notnull\" = 1"
+      }
+    ]
+  },
+  {
+    "id": "column.ProvisioningJob.providerData",
+    "label": "Add column providerData on ProvisioningJob",
+    "summary": "Adds column providerData on ProvisioningJob",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "providerData",
+        "table": "ProvisioningJob"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"providerData\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "ProvisioningJob",
+          "providerData"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"providerData\" on \"ProvisioningJob\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"providerData\"",
+        "sql": "ALTER TABLE \"ProvisioningJob\" ADD COLUMN \"providerData\" TEXT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"providerData\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "ProvisioningJob",
+          "providerData"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"providerData\" on \"ProvisioningJob\""
+        }
+      },
+      {
+        "description": "verify column \"providerData\" on \"ProvisioningJob\" has type TEXT and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('ProvisioningJob') WHERE name = 'providerData' AND LOWER(type) = 'text' AND \"notnull\" = 0"
+      }
+    ]
+  },
+  {
+    "id": "column.ProvisioningJob.providerId",
+    "label": "Add column providerId on ProvisioningJob",
+    "summary": "Adds column providerId on ProvisioningJob",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "providerId",
+        "table": "ProvisioningJob"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"providerId\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "ProvisioningJob",
+          "providerId"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"providerId\" on \"ProvisioningJob\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"providerId\"",
+        "sql": "ALTER TABLE \"ProvisioningJob\" ADD COLUMN \"providerId\" INTEGER"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"providerId\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "ProvisioningJob",
+          "providerId"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"providerId\" on \"ProvisioningJob\""
+        }
+      },
+      {
+        "description": "verify column \"providerId\" on \"ProvisioningJob\" has type INTEGER and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('ProvisioningJob') WHERE name = 'providerId' AND LOWER(type) = 'integer' AND \"notnull\" = 0"
+      }
+    ]
+  },
+  {
+    "id": "column.ProvisioningJob.providerRef",
+    "label": "Add column providerRef on ProvisioningJob",
+    "summary": "Adds column providerRef on ProvisioningJob",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "providerRef",
+        "table": "ProvisioningJob"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"providerRef\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "ProvisioningJob",
+          "providerRef"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"providerRef\" on \"ProvisioningJob\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"providerRef\"",
+        "sql": "ALTER TABLE \"ProvisioningJob\" ADD COLUMN \"providerRef\" TEXT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"providerRef\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "ProvisioningJob",
+          "providerRef"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"providerRef\" on \"ProvisioningJob\""
+        }
+      },
+      {
+        "description": "verify column \"providerRef\" on \"ProvisioningJob\" has type TEXT and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('ProvisioningJob') WHERE name = 'providerRef' AND LOWER(type) = 'text' AND \"notnull\" = 0"
+      }
+    ]
+  },
+  {
+    "id": "index.ProvisioningJob.ProvisioningJob_status_updatedAt_idx_29f913bb",
+    "label": "Create index ProvisioningJob_status_updatedAt_idx_29f913bb on ProvisioningJob",
+    "summary": "Creates index ProvisioningJob_status_updatedAt_idx_29f913bb on ProvisioningJob",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "ProvisioningJob_status_updatedAt_idx_29f913bb",
+        "table": "ProvisioningJob"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"ProvisioningJob_status_updatedAt_idx_29f913bb\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "ProvisioningJob_status_updatedAt_idx_29f913bb"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"ProvisioningJob_status_updatedAt_idx_29f913bb\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"ProvisioningJob_status_updatedAt_idx_29f913bb\"",
+        "sql": "CREATE INDEX \"ProvisioningJob_status_updatedAt_idx_29f913bb\" ON \"ProvisioningJob\" (\"status\", \"updatedAt\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"ProvisioningJob_status_updatedAt_idx_29f913bb\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "ProvisioningJob_status_updatedAt_idx_29f913bb"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"ProvisioningJob_status_updatedAt_idx_29f913bb\""
+        }
+      },
+      {
+        "description": "verify index \"ProvisioningJob_status_updatedAt_idx_29f913bb\" on \"ProvisioningJob\" covers (status, updatedAt)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('ProvisioningJob') WHERE name = 'ProvisioningJob_status_updatedAt_idx_29f913bb' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('ProvisioningJob_status_updatedAt_idx_29f913bb')) = 2 AND (SELECT COUNT(*) FROM pragma_index_info('ProvisioningJob_status_updatedAt_idx_29f913bb') WHERE (seqno, name) IN (VALUES (0, 'status'), (1, 'updatedAt'))) = 2"
+      }
+    ]
+  }
+]

@@ -6,7 +6,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { WebhooksService } from './webhooks.service.js';
 import { DATA_DIR } from '../common/json-file.js';
 import type { PrismaService } from '../prisma/prisma.service.js';
-import type { ProvisionServiceProcessor } from '../queue/processors/provision-service.processor.js';
+import { ProvisioningEnqueuer } from '../provision/provisioning-enqueuer.service.js';
+import type { QueueProducerService } from '../queue/queue.producers.js';
 
 const SECRET = 'whsec_test';
 const ORDER_ID = 'VRT-20261214-WH00';
@@ -100,7 +101,7 @@ function restoreEnv(name: keyof typeof originalEnv, value: string | undefined) {
 describe('WebhooksService payment confirmation', () => {
   let tables: Record<string, Table>;
   let transaction: ReturnType<typeof makeTransaction>;
-  let scheduleProvision: ReturnType<typeof vi.fn>;
+  let enqueueProvisioning: ReturnType<typeof vi.fn>;
   let service: WebhooksService;
 
   function setup() {
@@ -111,13 +112,17 @@ describe('WebhooksService payment confirmation', () => {
       Payment: makeTable(),
       Transaction: makeTable(),
       WebhookEvent: makeTable(),
+      ProvisioningJob: makeTable(),
     };
     transaction = makeTransaction(tables);
-    scheduleProvision = vi.fn(async () => undefined);
-    service = new WebhooksService(
-      { scheduleProvision } as unknown as ProvisionServiceProcessor,
-      { db: { transaction } } as unknown as PrismaService,
+    enqueueProvisioning = vi.fn(async () => undefined);
+    const enqueuer = new ProvisioningEnqueuer(
+      {} as PrismaService,
+      { enqueueProvisioning } as unknown as QueueProducerService,
     );
+    service = new WebhooksService(enqueuer, {
+      db: { transaction },
+    } as unknown as PrismaService);
   }
 
   async function deliver(checkoutId: string) {
@@ -138,7 +143,7 @@ describe('WebhooksService payment confirmation', () => {
     vi.restoreAllMocks();
   });
 
-  it('commits the order, the payment and the ledger as one transaction', async () => {
+  it('commits the order, the payment, the ledger and the provisioning outbox in one transaction', async () => {
     await deliver('chg_wh_1');
 
     expect(transaction).toHaveBeenCalledTimes(1);
@@ -162,6 +167,18 @@ describe('WebhooksService payment confirmation', () => {
       paymentMethod: 'Chargily',
     });
 
+    expect(tables.ProvisioningJob.rows).toHaveLength(1);
+    expect(tables.ProvisioningJob.rows[0]).toMatchObject({
+      externalId: `provision:${ORDER_ID}`,
+      orderId: ORDER_ID,
+      status: 'Queued',
+      category: 'web',
+      planId: 'v-business',
+      dispatchCount: 1,
+      currentStep: 'pending',
+    });
+    expect(tables.ProvisioningJob.rows[0].lastDispatchAt).toBeDefined();
+
     expect(tables.WebhookEvent.rows).toHaveLength(1);
     expect(tables.WebhookEvent.rows[0]).toMatchObject({
       source: 'chargily',
@@ -170,7 +187,7 @@ describe('WebhooksService payment confirmation', () => {
     });
   });
 
-  it('does not double-record a replayed delivery', async () => {
+  it('does not double-record a replayed delivery or re-arm the queued outbox row', async () => {
     await deliver('chg_wh_1');
 
     // Clear only the JSON-level guard so the database-level one is exercised.
@@ -182,15 +199,24 @@ describe('WebhooksService payment confirmation', () => {
     // Each delivery still leaves its own audit row.
     expect(tables.WebhookEvent.rows).toHaveLength(2);
     expect(tables.Order.rows[0]).toMatchObject({ status: 'Paid' });
+    expect(tables.ProvisioningJob.rows).toHaveLength(1);
+    expect(tables.ProvisioningJob.rows[0]).toMatchObject({ dispatchCount: 1 });
+    expect(enqueueProvisioning).toHaveBeenCalledTimes(1);
   });
 
   it('enqueues provisioning only after the commit', async () => {
     await deliver('chg_wh_1');
 
     expect(transaction.mock.invocationCallOrder[0]).toBeLessThan(
-      scheduleProvision.mock.invocationCallOrder[0]!,
+      enqueueProvisioning.mock.invocationCallOrder[0]!,
     );
-    expect(scheduleProvision).toHaveBeenCalledTimes(1);
+    expect(enqueueProvisioning).toHaveBeenCalledTimes(1);
+    expect(enqueueProvisioning).toHaveBeenCalledWith({
+      provisioningJobId: 1,
+      orderId: ORDER_ID,
+      category: 'hosting',
+      dispatchCount: 1,
+    });
   });
 
   it('rolls the whole block back when a write fails', async () => {
@@ -206,6 +232,8 @@ describe('WebhooksService payment confirmation', () => {
     });
     expect(tables.WebhookEvent.rows).toHaveLength(0);
     expect(tables.Transaction.rows).toHaveLength(0);
+    expect(tables.ProvisioningJob.rows).toHaveLength(0);
+    expect(enqueueProvisioning).not.toHaveBeenCalled();
   });
 
   it('answers 500 and enqueues nothing when the commit fails', async () => {
@@ -219,6 +247,39 @@ describe('WebhooksService payment confirmation', () => {
     expect((caught as HttpException).message).toBe(
       'Unable to record payment confirmation.',
     );
-    expect(scheduleProvision).not.toHaveBeenCalled();
+    expect(enqueueProvisioning).not.toHaveBeenCalled();
+  });
+
+  it('propagates enqueue failure without saving idempotency; the sweeper can recover the Queued row', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    enqueueProvisioning.mockRejectedValueOnce(new Error('redis down'));
+
+    const caught = await deliver('chg_wh_1').catch((err: unknown) => err);
+
+    expect(caught).toBeInstanceOf(HttpException);
+    expect((caught as HttpException).getStatus()).toBe(500);
+    expect((caught as HttpException).message).toBe(
+      'Unable to enqueue provisioning job.',
+    );
+    // The transaction committed the order and the outbox row.
+    expect(tables.Order.rows[0]).toMatchObject({ status: 'Paid' });
+    expect(tables.ProvisioningJob.rows).toHaveLength(1);
+    expect(tables.ProvisioningJob.rows[0]).toMatchObject({ status: 'Queued' });
+    // The idempotency store file is seeded on first read, but the failed
+    // delivery must not be marked as processed.
+    const storeAfterFailure = JSON.parse(
+      fs.readFileSync(IDEMPOTENCY_FILE, 'utf8'),
+    ) as Record<string, unknown>;
+    expect(storeAfterFailure.chg_wh_1).toBeUndefined();
+
+    // A gateway retry does not create a second outbox row or bump the dispatch.
+    await deliver('chg_wh_1');
+    expect(tables.ProvisioningJob.rows).toHaveLength(1);
+    expect(tables.ProvisioningJob.rows[0]).toMatchObject({ dispatchCount: 1 });
+    expect(enqueueProvisioning).toHaveBeenCalledTimes(1);
+    const storeAfterRetry = JSON.parse(
+      fs.readFileSync(IDEMPOTENCY_FILE, 'utf8'),
+    ) as Record<string, unknown>;
+    expect(storeAfterRetry.chg_wh_1).toBeDefined();
   });
 });

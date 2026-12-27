@@ -8555,6 +8555,13 @@
                   "kind": "scalar"
                 }
               },
+              "nifNumber": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
               "orderId": {
                 "nullable": false,
                 "type": {
@@ -8590,6 +8597,13 @@
                   "kind": "scalar"
                 }
               },
+              "rcNumber": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
               "status": {
                 "nullable": false,
                 "type": {
@@ -8617,10 +8631,38 @@
                   "kind": "scalar"
                 }
               },
+              "taxExempt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/boolean@1",
+                  "kind": "scalar"
+                }
+              },
+              "taxNote": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "taxRate": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/decimal@1",
+                  "kind": "scalar"
+                }
+              },
               "totalDzd": {
                 "nullable": false,
                 "type": {
                   "codecId": "sqlite/decimal@1",
+                  "kind": "scalar"
+                }
+              },
+              "tvaNumber": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/text@1",
                   "kind": "scalar"
                 }
               },
@@ -8735,6 +8777,9 @@
                 "items": {
                   "column": "items"
                 },
+                "nifNumber": {
+                  "column": "nifNumber"
+                },
                 "orderId": {
                   "column": "orderId"
                 },
@@ -8750,6 +8795,9 @@
                 "protected": {
                   "column": "protected"
                 },
+                "rcNumber": {
+                  "column": "rcNumber"
+                },
                 "status": {
                   "column": "status"
                 },
@@ -8759,8 +8807,20 @@
                 "taxDzd": {
                   "column": "taxDzd"
                 },
+                "taxExempt": {
+                  "column": "taxExempt"
+                },
+                "taxNote": {
+                  "column": "taxNote"
+                },
+                "taxRate": {
+                  "column": "taxRate"
+                },
                 "totalDzd": {
                   "column": "totalDzd"
+                },
+                "tvaNumber": {
+                  "column": "tvaNumber"
                 },
                 "updatedAt": {
                   "column": "updatedAt"
@@ -12779,10 +12839,31 @@
           },
           "ProvisioningJob": {
             "fields": {
+              "amountDzd": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/decimal@1",
+                  "kind": "scalar"
+                }
+              },
               "attempts": {
                 "nullable": false,
                 "type": {
                   "codecId": "sqlite/integer@1",
+                  "kind": "scalar"
+                }
+              },
+              "category": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "completedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -12793,7 +12874,35 @@
                   "kind": "scalar"
                 }
               },
+              "currentStep": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
               "customerName": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "dispatchCount": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/integer@1",
+                  "kind": "scalar"
+                }
+              },
+              "domainName": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "email": {
                 "nullable": false,
                 "type": {
                   "codecId": "sqlite/text@1",
@@ -12821,6 +12930,13 @@
                   "kind": "scalar"
                 }
               },
+              "lastDispatchAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/datetime-temporal@1",
+                  "kind": "scalar"
+                }
+              },
               "operation": {
                 "nullable": false,
                 "type": {
@@ -12835,8 +12951,50 @@
                   "kind": "scalar"
                 }
               },
+              "paymentMethod": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "planId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "planName": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "providerData": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/json@1",
+                  "kind": "scalar"
+                }
+              },
+              "providerId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/integer@1",
+                  "kind": "scalar"
+                }
+              },
               "providerName": {
                 "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "providerRef": {
+                "nullable": true,
                 "type": {
                   "codecId": "sqlite/text@1",
                   "kind": "scalar"
@@ -12874,14 +13032,35 @@
             "relations": {},
             "storage": {
               "fields": {
+                "amountDzd": {
+                  "column": "amountDzd"
+                },
                 "attempts": {
                   "column": "attempts"
+                },
+                "category": {
+                  "column": "category"
+                },
+                "completedAt": {
+                  "column": "completedAt"
                 },
                 "createdAt": {
                   "column": "createdAt"
                 },
+                "currentStep": {
+                  "column": "currentStep"
+                },
                 "customerName": {
                   "column": "customerName"
+                },
+                "dispatchCount": {
+                  "column": "dispatchCount"
+                },
+                "domainName": {
+                  "column": "domainName"
+                },
+                "email": {
+                  "column": "email"
                 },
                 "errorMessage": {
                   "column": "errorMessage"
@@ -12892,14 +13071,35 @@
                 "id": {
                   "column": "id"
                 },
+                "lastDispatchAt": {
+                  "column": "lastDispatchAt"
+                },
                 "operation": {
                   "column": "operation"
                 },
                 "orderId": {
                   "column": "orderId"
                 },
+                "paymentMethod": {
+                  "column": "paymentMethod"
+                },
+                "planId": {
+                  "column": "planId"
+                },
+                "planName": {
+                  "column": "planName"
+                },
+                "providerData": {
+                  "column": "providerData"
+                },
+                "providerId": {
+                  "column": "providerId"
+                },
                 "providerName": {
                   "column": "providerName"
+                },
+                "providerRef": {
+                  "column": "providerRef"
                 },
                 "providerResponse": {
                   "column": "providerResponse"
@@ -22998,6 +23198,11 @@
                   "dataType": "sqlite/json",
                   "nullable": false
                 },
+                "nifNumber": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true
+                },
                 "orderId": {
                   "codecId": "sqlite/integer@1",
                   "dataType": "sqlite/integer",
@@ -23026,6 +23231,11 @@
                     "value": true
                   },
                   "nullable": false
+                },
+                "rcNumber": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true
                 },
                 "status": {
                   "codecId": "sqlite/text@1",
@@ -23056,10 +23266,38 @@
                   },
                   "nullable": false
                 },
+                "taxExempt": {
+                  "codecId": "sqlite/boolean@1",
+                  "dataType": "sqlite/boolean",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nullable": false
+                },
+                "taxNote": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true
+                },
+                "taxRate": {
+                  "codecId": "sqlite/decimal@1",
+                  "dataType": "sqlite/decimal",
+                  "default": {
+                    "kind": "literal",
+                    "value": "19"
+                  },
+                  "nullable": false
+                },
                 "totalDzd": {
                   "codecId": "sqlite/decimal@1",
                   "dataType": "sqlite/decimal",
                   "nullable": false
+                },
+                "tvaNumber": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true
                 },
                 "updatedAt": {
                   "codecId": "sqlite/datetime@1",
@@ -26370,6 +26608,15 @@
             },
             "ProvisioningJob": {
               "columns": {
+                "amountDzd": {
+                  "codecId": "sqlite/decimal@1",
+                  "dataType": "sqlite/decimal",
+                  "default": {
+                    "kind": "literal",
+                    "value": "0"
+                  },
+                  "nullable": false
+                },
                 "attempts": {
                   "codecId": "sqlite/integer@1",
                   "dataType": "sqlite/integer",
@@ -26378,6 +26625,20 @@
                     "value": "0"
                   },
                   "nullable": false
+                },
+                "category": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "web"
+                  },
+                  "nullable": false
+                },
+                "completedAt": {
+                  "codecId": "sqlite/datetime-temporal@1",
+                  "dataType": "sqlite/datetime",
+                  "nullable": true
                 },
                 "createdAt": {
                   "codecId": "sqlite/datetime-temporal@1",
@@ -26388,9 +26649,45 @@
                   },
                   "nullable": false
                 },
+                "currentStep": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "pending"
+                  },
+                  "nullable": false
+                },
                 "customerName": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "dispatchCount": {
+                  "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
+                  "default": {
+                    "kind": "literal",
+                    "value": "0"
+                  },
+                  "nullable": false
+                },
+                "domainName": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": ""
+                  },
+                  "nullable": false
+                },
+                "email": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": ""
+                  },
                   "nullable": false
                 },
                 "errorMessage": {
@@ -26412,6 +26709,11 @@
                   },
                   "nullable": false
                 },
+                "lastDispatchAt": {
+                  "codecId": "sqlite/datetime-temporal@1",
+                  "dataType": "sqlite/datetime",
+                  "nullable": true
+                },
                 "operation": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
@@ -26422,10 +26724,52 @@
                   "dataType": "sqlite/text",
                   "nullable": false
                 },
+                "paymentMethod": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "chargily"
+                  },
+                  "nullable": false
+                },
+                "planId": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": ""
+                  },
+                  "nullable": false
+                },
+                "planName": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": ""
+                  },
+                  "nullable": false
+                },
+                "providerData": {
+                  "codecId": "sqlite/json@1",
+                  "dataType": "sqlite/json",
+                  "nullable": true
+                },
+                "providerId": {
+                  "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
+                  "nullable": true
+                },
                 "providerName": {
                   "codecId": "sqlite/text@1",
                   "dataType": "sqlite/text",
                   "nullable": false
+                },
+                "providerRef": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true
                 },
                 "providerResponse": {
                   "codecId": "sqlite/text@1",
@@ -26464,6 +26808,15 @@
                   ],
                   "name": "ProvisioningJob_status_idx_e98638ab",
                   "prefix": "ProvisioningJob_status_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "status",
+                    "updatedAt"
+                  ],
+                  "name": "ProvisioningJob_status_updatedAt_idx_29f913bb",
+                  "prefix": "ProvisioningJob_status_updatedAt_idx",
                   "unique": false
                 }
               ],
@@ -30659,7 +31012,7 @@
         "id": "__unbound__"
       }
     },
-    "storageHash": "cd28fe162e5e7e8a0d832b1740413a10004d5612497b627f0a97d00c6f92fe1e"
+    "storageHash": "f344a7a3f32fbb26f1a613ddf6d24e6b24c18024b9a1466d9345470d95113b48"
   },
   "execution": {
     "executionHash": "ea83f0e2cb6045ce1b9d6db10bcb3c66de08392a8c989c90651219f7e14f9955",

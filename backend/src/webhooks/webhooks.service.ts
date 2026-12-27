@@ -1,7 +1,6 @@
 import crypto from 'node:crypto';
 import { Temporal } from 'temporal-polyfill';
 import { HttpException, Injectable } from '@nestjs/common';
-import { ProvisionServiceProcessor } from '../queue/processors/provision-service.processor.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { sendEmailSafe } from '../lib/mailer.js';
 import {
@@ -10,7 +9,12 @@ import {
   type ChargilyCheckoutStatus,
 } from '../lib/chargily-client.js';
 import type { ChargilyWebhookEvent } from './webhooks.dto.js';
-import type { ProvisionServiceJob } from '../queue/queue.types.js';
+import {
+  ProvisioningEnqueuer,
+  provisioningExternalId,
+  provisioningInputFromOrder,
+  type PreparedProvisioning,
+} from '../provision/provisioning-enqueuer.service.js';
 import { readJsonFile, writeJsonFile, DATA_DIR } from '../common/json-file.js';
 import { formatErrorForLog } from '../common/log-sanitizer.js';
 import path from 'node:path';
@@ -72,7 +76,7 @@ async function saveWebhookIdempotency(eventId: string): Promise<void> {
 @Injectable()
 export class WebhooksService {
   constructor(
-    private readonly provisionProcessor: ProvisionServiceProcessor,
+    private readonly provisioningEnqueuer: ProvisioningEnqueuer,
     private readonly prisma: PrismaService,
   ) {}
 
@@ -120,28 +124,29 @@ export class WebhooksService {
         meta.totalAmountDzd ?? event.data?.amount ?? 0,
       );
 
-      const provisionJob: ProvisionServiceJob = {
-        orderId,
-        email: customerEmail || 'demo@virtanis.com',
-        fullName: customerName,
-        planId,
-        planName,
-        category: planId.includes('vps') ? 'vps' : 'web',
-        domainName,
-        totalAmountDzd,
-        paymentMethod: 'chargily',
-      };
-
-      // Commit the payment confirmation first: the audit row, the order
-      // status and the payment ledger move together, so a crash can never
-      // leave an order marked Paid without its ledger entry.
+      // Commit the payment confirmation and its provisioning outbox row in
+      // one transaction: the audit row, the order status, the payment ledger
+      // and the ProvisioningJob move together, so a crash can never leave an
+      // order marked Paid without its provisioning work persisted.
+      let prepared: PreparedProvisioning | null = null;
       try {
-        await this.recordPaymentConfirmation({
+        prepared = await this.recordPaymentConfirmation({
           orderId,
           checkoutId,
           amountDzd: totalAmountDzd,
           eventType: event.type,
           rawPayload: payload,
+          fallback: {
+            orderId,
+            customerName,
+            email: customerEmail || 'demo@virtanis.com',
+            planId,
+            planName,
+            category: planId.includes('vps') ? 'vps' : 'web',
+            domainName,
+            paymentMethod: 'Chargily',
+            amountDzd: totalAmountDzd,
+          },
         });
       } catch (err) {
         // Nothing was committed, so a 5xx lets Chargily retry cleanly.
@@ -149,15 +154,21 @@ export class WebhooksService {
         throw new HttpException('Unable to record payment confirmation.', 500);
       }
 
-      // Enqueue only after the commit — the worker must never pick up an
-      // order that is still Pending_Payment.
-      try {
-        await this.provisionProcessor.scheduleProvision(provisionJob);
-      } catch (err) {
-        console.error(
-          'Failed to enqueue provisioning job on Chargily webhook:',
-          formatErrorForLog(err),
-        );
+      // Enqueue only after the commit - the worker must never pick up an
+      // order that is still Pending_Payment. The ProvisioningJob row is
+      // already persisted as Queued; if dispatch fails, we propagate the
+      // failure (without saving idempotency) so the gateway retry or the
+      // worker sweeper recovers the row.
+      if (prepared) {
+        try {
+          await this.provisioningEnqueuer.enqueuePrepared(prepared);
+        } catch (err) {
+          console.error(
+            'Failed to enqueue provisioning job on Chargily webhook:',
+            formatErrorForLog(err),
+          );
+          throw new HttpException('Unable to enqueue provisioning job.', 500);
+        }
       }
 
       // Mark as processed after successful provisioning enqueue
@@ -244,8 +255,10 @@ export class WebhooksService {
     eventType: string;
     /** The raw, already-signature-verified request body. */
     rawPayload: string;
-  }): Promise<void> {
-    await this.prisma.db.transaction(
+    /** Metadata fields used only when legacy Order rows lack a column. */
+    fallback?: Partial<import('../provision/provisioning-enqueuer.service.js').ProvisioningEnqueueInput>;
+  }): Promise<PreparedProvisioning | null> {
+    return this.prisma.db.transaction(
       async (tx) => {
         const webhookEvent = await tx.orm.WebhookEvent.create({
           source: 'chargily',
@@ -261,10 +274,15 @@ export class WebhooksService {
           orderId: input.orderId,
         }).first();
 
+        let prepared: PreparedProvisioning | null = null;
         if (order) {
-          await tx.orm.Order.where({ orderId: order.orderId }).update({
-            status: 'Paid',
-          });
+          // Never downgrade an already Active service back to Paid on a
+          // replayed delivery.
+          if (order.status !== 'Active') {
+            await tx.orm.Order.where({ orderId: order.orderId }).update({
+              status: 'Paid',
+            });
+          }
 
           // One row per provider checkout, falling back to the order when
           // the delivery carries no checkout id.
@@ -308,12 +326,29 @@ export class WebhooksService {
               reference: dedupeKey,
             });
           }
+
+          const externalId = provisioningExternalId(order.orderId);
+          const existingJob = await tx.orm.ProvisioningJob.where({
+            externalId,
+          }).first();
+          const liveJobStatuses = ['Queued', 'Processing', 'Completed', 'Retrying'];
+          if (
+            order.status !== 'Active' &&
+            (!existingJob || !liveJobStatuses.includes(existingJob.status))
+          ) {
+            prepared = await this.provisioningEnqueuer.prepareInTransaction(
+              tx,
+              provisioningInputFromOrder(order, input.fallback),
+            );
+          }
         }
 
         await tx.orm.WebhookEvent.where({ id: webhookEvent.id }).update({
           processed: true,
           processedAt: Temporal.Now.instant(),
         });
+
+        return prepared;
       },
       {
         isolationLevel: 'Serializable',
@@ -480,6 +515,24 @@ export class WebhooksService {
           });
         }
 
+        let prepared: PreparedProvisioning | null = null;
+        if (targetOrderStatus === 'Paid' && order.status !== 'Active') {
+          const existingJob = await tx.orm.ProvisioningJob.where({
+            externalId: provisioningExternalId(order.orderId),
+          }).first();
+          if (
+            !existingJob ||
+            !['Queued', 'Processing', 'Completed', 'Retrying'].includes(
+              existingJob.status,
+            )
+          ) {
+            prepared = await this.provisioningEnqueuer.prepareInTransaction(
+              tx,
+              provisioningInputFromOrder(order),
+            );
+          }
+        }
+
         // Record the reconciliation as a webhook event for audit
         await tx.orm.WebhookEvent.create({
           source: 'chargily',
@@ -494,13 +547,25 @@ export class WebhooksService {
           processedAt: Temporal.Now.instant(),
         });
 
-        return { changed };
+        return { changed, prepared };
       },
       {
         isolationLevel: 'Serializable',
         timeout: 5000,
       },
     );
+
+    if (result.prepared) {
+      try {
+        await this.provisioningEnqueuer.enqueuePrepared(result.prepared);
+      } catch (err) {
+        console.error(
+          'Failed to enqueue provisioning job after payment reconciliation:',
+          formatErrorForLog(err),
+        );
+        throw new HttpException('Unable to enqueue provisioning job.', 500);
+      }
+    }
 
     return {
       orderId,
