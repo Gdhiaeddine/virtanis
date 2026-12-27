@@ -4,11 +4,18 @@ import {
   BARE_NAME_REGEX,
   FULL_DOMAIN_REGEX,
   checkSingleDomain,
+  DomainVerificationLevel,
 } from '../lib/domain-check.js';
+import type { IRegistrar } from '../lib/providers/registrar.interface.js';
+import { checkAvailabilityViaRegistrar } from '../lib/domain-check.js';
 
 @Injectable()
 export class DomainsService {
-  async check(domainParam: string, excludeParam: string) {
+  async check(
+    domainParam: string,
+    excludeParam: string,
+    options: { registrar?: IRegistrar; providerId?: number } = {},
+  ) {
     const raw = domainParam.trim().toLowerCase();
 
     // Optional TLDs to skip, e.g. "exclude=dz" (used by the home hero, which
@@ -29,6 +36,19 @@ export class DomainsService {
       );
     }
 
+    // Choose the check function: registrar-confirmed when a registrar is
+    // provided, otherwise RDAP/DNS fallback.
+    const checkFn = async (domain: string) => {
+      if (options.registrar) {
+        return checkAvailabilityViaRegistrar(
+          domain,
+          options.registrar,
+          options.providerId,
+        );
+      }
+      return checkSingleDomain(domain);
+    };
+
     // Case 1: Bare brand/name without TLD (e.g. "virtanis") -> check all supported TLDs
     if (!raw.includes('.')) {
       if (!BARE_NAME_REGEX.test(raw)) {
@@ -39,7 +59,7 @@ export class DomainsService {
 
       const checkedTlDs = tlds.length > 0 ? tlds : SUPPORTED_TLDS;
       const results = await Promise.all(
-        checkedTlDs.map((tld) => checkSingleDomain(`${raw}${tld}`)),
+        checkedTlDs.map((tld) => checkFn(`${raw}${tld}`)),
       );
 
       const firstAvailable =
@@ -67,8 +87,8 @@ export class DomainsService {
     const otherTlds = tlds.filter((tld) => `${baseName}${tld}` !== raw);
 
     const [primary, ...alternatives] = await Promise.all([
-      checkSingleDomain(raw),
-      ...otherTlds.map((tld) => checkSingleDomain(`${baseName}${tld}`)),
+      checkFn(raw),
+      ...otherTlds.map((tld) => checkFn(`${baseName}${tld}`)),
     ]);
 
     return {

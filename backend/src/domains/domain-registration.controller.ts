@@ -14,6 +14,7 @@ import { CurrentUser } from '../auth/auth.guard.js';
 import { isAdminRole, type SessionPayload } from '../auth/session.js';
 import { canPerformAdminAction } from '../admin/admin.helpers.js';
 import { DomainRegistrationService } from './domain-registration.service.js';
+import { DomainsService } from './domains.service.js';
 import {
   DomainRegistrationSchema,
   DomainRenewalSchema,
@@ -24,6 +25,9 @@ import {
   DomainAvailabilityCheckSchema,
 } from './domain-registration.dto.js';
 import type { Request } from 'express';
+import { REGISTRAR } from '../lib/providers/registrars.module.js';
+import { Inject } from '@nestjs/common';
+import type { IRegistrar } from '../lib/providers/registrar.interface.js';
 
 /**
  * Domain registration controller.
@@ -33,7 +37,11 @@ import type { Request } from 'express';
  */
 @Controller('domains')
 export class DomainRegistrationController {
-  constructor(private readonly registration: DomainRegistrationService) {}
+  constructor(
+    private readonly registration: DomainRegistrationService,
+    private readonly domains: DomainsService,
+    @Inject(REGISTRAR) private readonly registrar: IRegistrar,
+  ) {}
 
   private requireActor(session: SessionPayload, action?: string): void {
     if (action && !canPerformAdminAction(session.role, action)) {
@@ -122,22 +130,27 @@ export class DomainRegistrationController {
   @Get('check')
   async checkAvailability(
     @Query() query: { domain?: string; excludeTlds?: string },
+    @CurrentUser() session?: SessionPayload,
   ) {
     const input = DomainAvailabilityCheckSchema.parse({
       domain: query.domain,
       excludeTlds: query.excludeTlds ? query.excludeTlds.split(',') : [],
     });
-    // Use the existing domain-check logic (RDAP + DNS fallback)
-    const { checkSingleDomain } = await import('../lib/domain-check.js');
-    const result = await checkSingleDomain(input.domain);
+    // Use registrar-confirmed check when a registrar is configured; otherwise
+    // fall back to RDAP/DNS.
+    const result = await this.domains.check(input.domain, '', {
+      registrar: this.registrar,
+    });
     return {
-      domain: result.domain,
-      tld: result.tld,
-      priceDzd: result.priceDzd,
-      available: result.available,
-      status: result.status,
-      method: result.method,
-      verificationLevel: 'dns_or_rdap',
+      domain: result.primary.domain,
+      tld: result.primary.tld,
+      priceDzd: result.primary.priceDzd,
+      available: result.primary.available,
+      status: result.primary.status,
+      method: result.primary.method,
+      verificationLevel: result.primary.verificationLevel,
+      manualProcessing: result.primary.manualProcessing,
+      documentsRequired: result.primary.documentsRequired,
     };
   }
 

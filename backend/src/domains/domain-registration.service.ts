@@ -21,6 +21,7 @@ import {
 import { QueueProducerService } from '../queue/queue.producers.js';
 import { formatErrorForLog } from '../common/log-sanitizer.js';
 import { QueueName } from '../queue/queue.types.js';
+import { checkAvailabilityViaRegistrar } from '../lib/domain-check.js';
 import { SUPPORTED_TLDS, getDomainTld, getDomainPriceDzd } from '../lib/hosting-plans.js';
 
 function instantToDate(value: Temporal.Instant | Date | null | undefined): Date | null {
@@ -136,12 +137,15 @@ export class DomainRegistrationService {
       );
     }
 
-    // 6. Check availability via the registrar (authoritative, not DNS alone)
+    // 6. Check availability via the registrar (authoritative, not DNS alone).
+    // Use checkAvailabilityViaRegistrar for a consistent result shape with
+    // verificationLevel, manualProcessing, and documentsRequired.
     let availability;
     try {
-      availability = await this.registrar.checkAvailability(
-        registrarProvider.id,
+      availability = await checkAvailabilityViaRegistrar(
         domain,
+        this.registrar,
+        registrarProvider.id,
       );
     } catch (error) {
       throw new BadRequestException(
