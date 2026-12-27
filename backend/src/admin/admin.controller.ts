@@ -19,7 +19,7 @@ import {
 import { AdminService } from './admin.service.js';
 import { canPerformAdminAction } from './admin.helpers.js';
 import { DeadLetterProcessor } from '../queue/processors/dead-letter.processor.js';
-import { type QueueName } from '../queue/queue.types.js';
+import { type PrimaryQueueName, type QueueName } from '../queue/queue.types.js';
 import type { Request } from 'express';
 
 @Controller('admin')
@@ -107,7 +107,10 @@ export class AdminController {
     if (!body.queue || !body.jobId) {
       throw new HttpException('queue and jobId required', 400);
     }
-    await this.deadLetterProcessor.retryDlqJob(body.queue as QueueName, body.jobId);
+    await this.deadLetterProcessor.retryDlqJob(
+      body.queue as PrimaryQueueName,
+      body.jobId,
+    );
     return { ok: true, message: 'Job re-queued for retry' };
   }
 }

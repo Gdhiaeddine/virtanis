@@ -1,34 +1,35 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { HealthIndicatorService, HealthCheckAttempt } from '@nestjs/terminus';
-import { Queue } from 'bullmq';
-import { QUEUE_NAMES } from '@queue/queue.types.js';
+
+import {
+  QUEUE_REGISTRY,
+  type QueueRegistry,
+} from '../../queue/queue.registry.js';
+import { PRIMARY_QUEUES } from '../../queue/queue.types.js';
 
 @Injectable()
 export class WorkerHealthIndicator {
   constructor(
     private readonly healthIndicatorService: HealthIndicatorService,
-    @Inject('BullQueue_renewal-reminders') private readonly renewalQueue: Queue,
-    @Inject('BullQueue_suspend-services') private readonly suspendQueue: Queue,
-    @Inject('BullQueue_provision-services') private readonly provisionQueue: Queue,
-    @Inject('BullQueue_dns-sync') private readonly dnsQueue: Queue,
-    @Inject('BullQueue_backup-verification') private readonly backupQueue: Queue,
+    @Inject(QUEUE_REGISTRY)
+    private readonly queueRegistry: QueueRegistry,
   ) {}
 
   isHealthy(key: string): HealthCheckAttempt {
     return this.healthIndicatorService
       .check(key)
       .attempt(async () => {
-        const queues = [
-          { name: QUEUE_NAMES.RENEWAL_REMINDERS, queue: this.renewalQueue },
-          { name: QUEUE_NAMES.SUSPEND_SERVICES, queue: this.suspendQueue },
-          { name: QUEUE_NAMES.PROVISION_SERVICES, queue: this.provisionQueue },
-          { name: QUEUE_NAMES.DNS_SYNC, queue: this.dnsQueue },
-          { name: QUEUE_NAMES.BACKUP_VERIFICATION, queue: this.backupQueue },
-        ];
-
         const results: Record<string, unknown> = {};
 
-        for (const { name, queue } of queues) {
+        for (const { name } of PRIMARY_QUEUES) {
+          const queue = this.queueRegistry.get(name);
+          if (!queue) {
+            results[name] = {
+              status: 'unhealthy',
+              error: 'Queue is not registered',
+            };
+            continue;
+          }
           try {
             const [waiting, active, completed, failed, delayed] = await Promise.all([
               queue.getWaitingCount(),

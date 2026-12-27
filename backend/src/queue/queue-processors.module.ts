@@ -1,40 +1,66 @@
 import { Module } from '@nestjs/common';
-import { BullModule } from '@nestjs/bullmq';
 
-import { RenewalReminderProcessor } from './processors/renewal-reminder.processor.js';
-import { SuspendServiceProcessor } from './processors/suspend-service.processor.js';
-import { ProvisionServiceProcessor } from './processors/provision-service.processor.js';
-import { DnsSyncProcessor } from './processors/dns-sync.processor.js';
-import { BackupVerificationProcessor } from './processors/backup-verification.processor.js';
-import { bullmqModuleOptions } from './bullmq.options.js';
-import { QueueErrorLogger } from './queue-error-logger.js';
-import { QUEUE_NAMES } from './queue.types.js';
-import { ProvisionModule } from '../provision/provision.module.js';
-import { PortalModule } from '../portal/portal.module.js';
+import { CatalogModule } from '../catalog/catalog.module.js';
 import { ProvidersModule } from '../lib/providers/providers.module.js';
+import { PortalModule } from '../portal/portal.module.js';
+import { PrismaModule } from '../prisma/prisma.module.js';
+import { ProvisionModule } from '../provision/provision.module.js';
+import { WebhooksModule } from '../webhooks/webhooks.module.js';
+import { QueueModule } from './queue.module.js';
+import { BackupSynchronizationProcessor } from './processors/backup-synchronization.processor.js';
+import { DomainOperationsProcessor } from './processors/domain-operations.processor.js';
+import { EmailNotificationsProcessor } from './processors/email-notifications.processor.js';
+import { ExpirationHandlingProcessor } from './processors/expiration-handling.processor.js';
+import { PaymentReconciliationProcessor } from './processors/payment-reconciliation.processor.js';
+import { ProviderHealthChecksProcessor } from './processors/provider-health-checks.processor.js';
+import { ProvisioningSweeperService } from './processors/provisioning-sweeper.service.js';
+import { ProvisioningProcessor } from './processors/provisioning.processor.js';
+import { ServiceRenewalsProcessor } from './processors/service-renewals.processor.js';
+import { SuspensionProcessor } from './processors/suspension.processor.js';
+import { UsageSynchronizationProcessor } from './processors/usage-synchronization.processor.js';
 
-/** Module that provides queue processors for the worker app */
+/**
+ * Worker-process-only module.
+ *
+ * Imports the producer/queue registry from `QueueModule` (which owns the
+ * single `BullModule.forRoot` registration) and registers every queue
+ * consumer. The API app never imports this module.
+ */
 @Module({
   imports: [
-    BullModule.forRoot(bullmqModuleOptions()),
-    BullModule.registerQueue(
-      { name: QUEUE_NAMES.RENEWAL_REMINDERS },
-      { name: QUEUE_NAMES.SUSPEND_SERVICES },
-      { name: QUEUE_NAMES.PROVISION_SERVICES },
-      { name: QUEUE_NAMES.DNS_SYNC },
-      { name: QUEUE_NAMES.BACKUP_VERIFICATION },
-    ),
+    QueueModule,
+    PrismaModule,
     ProvisionModule,
     PortalModule,
     ProvidersModule,
+    CatalogModule,
+    WebhooksModule,
   ],
   providers: [
-    QueueErrorLogger,
-    RenewalReminderProcessor,
-    SuspendServiceProcessor,
-    ProvisionServiceProcessor,
-    DnsSyncProcessor,
-    BackupVerificationProcessor,
+    ProvisioningProcessor,
+    DomainOperationsProcessor,
+    PaymentReconciliationProcessor,
+    UsageSynchronizationProcessor,
+    ServiceRenewalsProcessor,
+    ExpirationHandlingProcessor,
+    SuspensionProcessor,
+    BackupSynchronizationProcessor,
+    EmailNotificationsProcessor,
+    ProviderHealthChecksProcessor,
+    ProvisioningSweeperService,
+  ],
+  exports: [
+    ProvisioningProcessor,
+    DomainOperationsProcessor,
+    PaymentReconciliationProcessor,
+    UsageSynchronizationProcessor,
+    ServiceRenewalsProcessor,
+    ExpirationHandlingProcessor,
+    SuspensionProcessor,
+    BackupSynchronizationProcessor,
+    EmailNotificationsProcessor,
+    ProviderHealthChecksProcessor,
+    ProvisioningSweeperService,
   ],
 })
 export class QueueProcessorsModule {}

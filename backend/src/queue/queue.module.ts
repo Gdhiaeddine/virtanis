@@ -1,57 +1,62 @@
 import { Module } from '@nestjs/common';
-import { BullModule } from '@nestjs/bullmq';
-import { ProvidersModule } from '../lib/providers/providers.module.js';
-import { ProvisionModule } from '../provision/provision.module.js';
-import { PortalModule } from '../portal/portal.module.js';
+import { BullModule, getQueueToken } from '@nestjs/bullmq';
+import type { Queue } from 'bullmq';
 
-import { RenewalReminderProcessor } from './processors/renewal-reminder.processor.js';
-import { SuspendServiceProcessor } from './processors/suspend-service.processor.js';
-import { ProvisionServiceProcessor } from './processors/provision-service.processor.js';
-import { DnsSyncProcessor } from './processors/dns-sync.processor.js';
-import { BackupVerificationProcessor } from './processors/backup-verification.processor.js';
-import { DeadLetterProcessor } from './processors/dead-letter.processor.js';
 import { bullmqModuleOptions } from './bullmq.options.js';
 import { QueueErrorLogger } from './queue-error-logger.js';
-import { QUEUE_NAMES } from './queue.types.js';
+import { DeadLetterProcessor } from './processors/dead-letter.processor.js';
+import { QueueProducerService } from './queue.producers.js';
+import {
+  QUEUE_REGISTRY,
+  type QueueRegistry,
+} from './queue.registry.js';
+import {
+  ALL_QUEUE_NAMES,
+  type QueueName,
+} from './queue.types.js';
 
-/** BullMQ module configuration - provides queues and processors for enqueueing */
+const queueTokens = ALL_QUEUE_NAMES.map((name) => getQueueToken(name));
+
+/**
+ * Producer-side BullMQ module.
+ *
+ * The API process only ever writes to queues: processors and workers live in
+ * `QueueProcessorsModule` (the worker app). This module registers all primary
+ * queues and their dead-letter queues, exposes the registry + queue tokens, and
+ * provides the shared producer/error-logger/DLQ inspection service. No DLQ
+ * worker is started here - `DeadLetterProcessor.startDlqWorkers()` is called
+ * explicitly by the worker bootstrap.
+ */
 @Module({
   imports: [
-    ProvidersModule,
-    ProvisionModule,
-    PortalModule,
     BullModule.forRoot(bullmqModuleOptions()),
     BullModule.registerQueue(
-      { name: QUEUE_NAMES.RENEWAL_REMINDERS },
-      { name: QUEUE_NAMES.SUSPEND_SERVICES },
-      { name: QUEUE_NAMES.PROVISION_SERVICES },
-      { name: QUEUE_NAMES.DNS_SYNC },
-      { name: QUEUE_NAMES.BACKUP_VERIFICATION },
-      // Dead Letter Queues
-      { name: QUEUE_NAMES.RENEWAL_REMINDERS_DLQ },
-      { name: QUEUE_NAMES.SUSPEND_SERVICES_DLQ },
-      { name: QUEUE_NAMES.PROVISION_SERVICES_DLQ },
-      { name: QUEUE_NAMES.DNS_SYNC_DLQ },
-      { name: QUEUE_NAMES.BACKUP_VERIFICATION_DLQ },
+      ...ALL_QUEUE_NAMES.map((name) => ({ name })),
     ),
   ],
   providers: [
+    {
+      provide: QUEUE_REGISTRY,
+      useFactory: (...queues: Queue[]): QueueRegistry => {
+        const registry: QueueRegistry = new Map();
+        ALL_QUEUE_NAMES.forEach((name, index) => {
+          registry.set(name as QueueName, queues[index]!);
+        });
+        return registry;
+      },
+      inject: queueTokens,
+    },
     QueueErrorLogger,
     DeadLetterProcessor,
-    RenewalReminderProcessor,
-    SuspendServiceProcessor,
-    ProvisionServiceProcessor,
-    DnsSyncProcessor,
-    BackupVerificationProcessor,
+    QueueProducerService,
   ],
   exports: [
     BullModule,
+    ...queueTokens,
+    QUEUE_REGISTRY,
+    QueueErrorLogger,
     DeadLetterProcessor,
-    RenewalReminderProcessor,
-    SuspendServiceProcessor,
-    ProvisionServiceProcessor,
-    DnsSyncProcessor,
-    BackupVerificationProcessor,
+    QueueProducerService,
   ],
 })
 export class QueueModule {}

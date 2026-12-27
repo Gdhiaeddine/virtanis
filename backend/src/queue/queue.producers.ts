@@ -1,0 +1,230 @@
+import { InjectQueue } from '@nestjs/bullmq';
+import { Injectable } from '@nestjs/common';
+import type { Queue } from 'bullmq';
+
+import {
+  QUEUE_NAMES,
+  type BackupVerificationJob,
+  type DomainOperationJob,
+  type EmailNotificationJob,
+  type PaymentReconciliationJob,
+  type ProviderHealthCheckJob,
+  type ProvisioningWorkflowJob,
+  type ServiceRenewalJob,
+  type SuspendServiceJob,
+  type UsageSynchronizationJob,
+} from './queue.types.js';
+
+export function safeJobIdPart(value: string): string {
+  return value.replace(/[^a-zA-Z0-9_-]/g, '-');
+}
+
+/** BullMQ job id for one persisted provisioning dispatch. */
+export function provisioningJobId(
+  orderId: string,
+  dispatchCount: number,
+): string {
+  return `provision-${safeJobIdPart(orderId)}-${dispatchCount}`;
+}
+
+/**
+ * Producer-side access to every BullMQ queue.
+ *
+ * Only this service (and the queues it owns) is available to the API process;
+ * processors and workers live exclusively in `QueueProcessorsModule`. Keeping
+ * the write side separate means an API instance can never consume a job and
+ * the worker instances own all job execution.
+ */
+@Injectable()
+export class QueueProducerService {
+  constructor(
+    @InjectQueue(QUEUE_NAMES.HOSTING_PROVISIONING)
+    private readonly hostingProvisioning: Queue<ProvisioningWorkflowJob>,
+    @InjectQueue(QUEUE_NAMES.VPS_PROVISIONING)
+    private readonly vpsProvisioning: Queue<ProvisioningWorkflowJob>,
+    @InjectQueue(QUEUE_NAMES.DOMAIN_OPERATIONS)
+    private readonly domainOperations: Queue<DomainOperationJob>,
+    @InjectQueue(QUEUE_NAMES.PAYMENT_RECONCILIATION)
+    private readonly paymentReconciliation: Queue<PaymentReconciliationJob>,
+    @InjectQueue(QUEUE_NAMES.USAGE_SYNCHRONIZATION)
+    private readonly usageSynchronization: Queue<
+      { kind: 'sync_service'; serviceId: string } | { kind: 'sweep' }
+    >,
+    @InjectQueue(QUEUE_NAMES.SERVICE_RENEWALS)
+    private readonly serviceRenewals: Queue<ServiceRenewalJob>,
+    @InjectQueue(QUEUE_NAMES.EXPIRATION_HANDLING)
+    private readonly expirationHandling: Queue<{ kind: 'sweep' }>,
+    @InjectQueue(QUEUE_NAMES.SUSPENSION)
+    private readonly suspension: Queue<SuspendServiceJob>,
+    @InjectQueue(QUEUE_NAMES.BACKUP_SYNCHRONIZATION)
+    private readonly backupSynchronization: Queue<BackupVerificationJob>,
+    @InjectQueue(QUEUE_NAMES.EMAIL_NOTIFICATIONS)
+    private readonly emailNotifications: Queue<EmailNotificationJob>,
+    @InjectQueue(QUEUE_NAMES.PROVIDER_HEALTH_CHECKS)
+    private readonly providerHealthChecks: Queue<
+      { kind: 'check_all' } | { kind: 'check_provider'; providerId: number }
+    >,
+  ) {}
+
+  /**
+   * Enqueues one provisioning workflow job. The BullMQ job id is derived from
+   * the order and the persisted dispatch counter, so duplicate triggers for
+   * the same dispatch collapse into a single job while a deliberate retry
+   * (counter incremented in the database) always gets a fresh job.
+   */
+  async enqueueProvisioning(input: {
+    provisioningJobId: number;
+    orderId: string;
+    category: 'hosting' | 'vps';
+    dispatchCount: number;
+  }): Promise<void> {
+    const data: ProvisioningWorkflowJob = {
+      provisioningJobId: input.provisioningJobId,
+      orderId: input.orderId,
+      dispatchCount: input.dispatchCount,
+    };
+    const options = {
+      jobId: provisioningJobId(input.orderId, input.dispatchCount),
+      attempts: 5,
+      backoff: { type: 'exponential' as const, delay: 10_000 },
+    };
+    if (input.category === 'vps') {
+      await this.vpsProvisioning.add('provision-vps', data, options);
+    } else {
+      await this.hostingProvisioning.add('provision-hosting', data, options);
+    }
+  }
+
+  async enqueueEmail(data: EmailNotificationJob): Promise<void> {
+    await this.emailNotifications.add(`email-${data.template}`, data, {
+      jobId: `email-${safeJobIdPart(data.dedupeKey)}`,
+      attempts: 5,
+      backoff: { type: 'exponential', delay: 15_000 },
+    });
+  }
+
+  async scheduleRenewalReminder(
+    data: ServiceRenewalJob,
+    delayMs?: number,
+  ): Promise<void> {
+    await this.serviceRenewals.add('send-reminder', data, {
+      delay: delayMs ?? 0,
+      jobId: `renewal-${safeJobIdPart(data.serviceId)}-${safeJobIdPart(data.renewsAt)}`,
+      attempts: 5,
+    });
+  }
+
+  async scheduleBulkRenewalReminders(
+    reminders: ServiceRenewalJob[],
+  ): Promise<void> {
+    if (reminders.length === 0) return;
+    await this.serviceRenewals.addBulk(
+      reminders.map((reminder) => ({
+        name: 'send-reminder',
+        data: reminder,
+        opts: {
+          jobId: `renewal-${safeJobIdPart(reminder.serviceId)}-${safeJobIdPart(reminder.renewsAt)}`,
+          attempts: 5,
+        },
+      })),
+    );
+  }
+
+  async scheduleSuspend(data: SuspendServiceJob): Promise<void> {
+    await this.suspension.add('suspend-service', data, {
+      jobId: `suspend-${data.serviceType}-${safeJobIdPart(data.username)}`,
+      attempts: 5,
+      backoff: { type: 'exponential', delay: 15_000 },
+    });
+  }
+
+  async scheduleDomainOperation(data: DomainOperationJob): Promise<void> {
+    const scope =
+      'type' in data && data.name
+        ? `${data.domainName}-${data.type}-${data.name}`
+        : data.domainName;
+    await this.domainOperations.add(data.action, data, {
+      jobId: `domain-${data.action}-${safeJobIdPart(scope)}`,
+      attempts: 5,
+      backoff: { type: 'exponential', delay: 10_000 },
+    });
+  }
+
+  async scheduleBackupSynchronization(
+    data: BackupVerificationJob,
+  ): Promise<void> {
+    await this.backupSynchronization.add('verify-backup', data, {
+      jobId: `backup-verify-${safeJobIdPart(data.backupId)}`,
+      attempts: 5,
+    });
+  }
+
+  async enqueuePaymentReconciliation(
+    data: PaymentReconciliationJob,
+  ): Promise<void> {
+    const jobId =
+      data.kind === 'reconcile_payment'
+        ? `reconcile-${safeJobIdPart(data.orderId)}-${safeJobIdPart(data.checkoutId)}`
+        : undefined;
+    await this.paymentReconciliation.add(data.kind, data, {
+      ...(jobId ? { jobId } : {}),
+      attempts: 5,
+    });
+  }
+
+  async enqueueUsageSync(
+    data: { kind: 'sync_service'; serviceId: string } | { kind: 'sweep' },
+  ): Promise<void> {
+    await this.usageSynchronization.add(
+      data.kind,
+      data,
+      data.kind === 'sync_service'
+        ? {
+            jobId: `usage-sync-${safeJobIdPart(data.serviceId)}-${Math.floor(Date.now() / 60_000)}`,
+            attempts: 3,
+          }
+        : { attempts: 3 },
+    );
+  }
+
+  async enqueueExpirationSweep(): Promise<void> {
+    await this.expirationHandling.add(
+      'sweep',
+      { kind: 'sweep' },
+      { attempts: 3 },
+    );
+  }
+
+  async enqueueProviderHealthCheck(
+    data: { kind: 'check_all' } | { kind: 'check_provider'; providerId: number },
+  ): Promise<void> {
+    await this.providerHealthChecks.add(data.kind, data, { attempts: 3 });
+  }
+
+  /**
+   * Registers the repeatable maintenance jobs. Called once by the worker
+   * process (`ScheduledJobsService`), never by the API.
+   */
+  async registerRepeatableJobs(): Promise<void> {
+    await this.paymentReconciliation.upsertJobScheduler(
+      'payment-reconciliation-sweep',
+      { every: 5 * 60_000 },
+      { name: 'sweep', data: { kind: 'sweep' } },
+    );
+    await this.usageSynchronization.upsertJobScheduler(
+      'usage-synchronization-sweep',
+      { every: 6 * 60 * 60_000 },
+      { name: 'sweep', data: { kind: 'sweep' } },
+    );
+    await this.expirationHandling.upsertJobScheduler(
+      'expiration-handling-sweep',
+      { every: 60 * 60_000 },
+      { name: 'sweep', data: { kind: 'sweep' } },
+    );
+    await this.providerHealthChecks.upsertJobScheduler(
+      'provider-health-check-sweep',
+      { every: 5 * 60_000 },
+      { name: 'check_all', data: { kind: 'check_all' } },
+    );
+  }
+}

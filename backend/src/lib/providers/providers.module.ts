@@ -2,6 +2,7 @@ import { Module, Provider } from '@nestjs/common';
 import { ProviderCredentialService } from './provider-credential.service.js';
 import { ProviderRuntimeService } from './provider-runtime.service.js';
 import { ProviderOperationService } from './provider-operation.service.js';
+import { ProviderSelectionService } from './provider-selection.service.js';
 
 import { IDnsProvider } from './dns-provider.interface.js';
 
@@ -113,6 +114,7 @@ export const VpsHypervisorFactory: Provider = {
     ProviderCredentialService,
     ProviderRuntimeService,
     ProviderOperationService,
+    ProviderSelectionService,
     DnsProviderFactory,
     HostingPanelFactory,
     VpsHypervisorFactory,
@@ -125,6 +127,7 @@ export const VpsHypervisorFactory: Provider = {
     VPS_HYPERVISOR,
     ProviderRuntimeService,
     ProviderOperationService,
+    ProviderSelectionService,
   ],
 })
 export class ProvidersModule {}

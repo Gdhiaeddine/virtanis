@@ -1,17 +1,15 @@
 import { Injectable } from '@nestjs/common';
 import { PortalRepository } from '../portal/portal.repository.js';
-import { RenewalReminderProcessor } from '../queue/processors/renewal-reminder.processor.js';
-import { SuspendServiceProcessor } from '../queue/processors/suspend-service.processor.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import type { RenewalReminderJob, SuspendServiceJob } from '../queue/queue.types.js';
+import { QueueProducerService } from '../queue/queue.producers.js';
+import type { SuspendServiceJob, ServiceRenewalJob } from '../queue/queue.types.js';
 import { Temporal } from 'temporal-polyfill';
 
 @Injectable()
 export class CronService {
   constructor(
     private readonly portalRepository: PortalRepository,
-    private readonly renewalProcessor: RenewalReminderProcessor,
-    private readonly suspendProcessor: SuspendServiceProcessor,
+    private readonly queueProducer: QueueProducerService,
     private readonly prisma: PrismaService,
   ) {}
 
@@ -22,7 +20,7 @@ export class CronService {
       .toISOString()
       .slice(0, 10);
 
-    const renewalJobs: RenewalReminderJob[] = [];
+    const renewalJobs: ServiceRenewalJob[] = [];
     const suspendJobs: SuspendServiceJob[] = [];
 
     // Auto-transition unpaid invoices past due date to Overdue
@@ -112,12 +110,12 @@ export class CronService {
       },
     );
 
-    // Enqueue jobs
+    // Enqueue jobs through the shared producer service (worker owns consumers).
     if (renewalJobs.length > 0) {
-      await this.renewalProcessor.scheduleBulkReminders(renewalJobs);
+      await this.queueProducer.scheduleBulkRenewalReminders(renewalJobs);
     }
     for (const job of suspendJobs) {
-      await this.suspendProcessor.scheduleSuspend(job);
+      await this.queueProducer.scheduleSuspend(job);
     }
 
     return {
