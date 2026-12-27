@@ -126,11 +126,13 @@ export const VpsHypervisorFactory: Provider = {
   ],
   // ProviderCredentialService stays private to this module: consumers use the
   // adapter tokens below and never touch decrypted provider secrets directly.
+  // RegistrarsModule is re-exported so consumers of ProvidersModule can access
+  // the REGISTRAR token and RegistrarSelectionService.
   exports: [
     DNS_PROVIDER,
     HOSTING_PANEL,
     VPS_HYPERVISOR,
-    REGISTRAR,
+    RegistrarsModule,
     ProviderRuntimeService,
     ProviderOperationService,
     ProviderSelectionService,
