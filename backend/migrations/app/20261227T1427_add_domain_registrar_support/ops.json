@@ -1,0 +1,853 @@
+[
+  {
+    "id": "table.DnsRecordHistory",
+    "label": "Create table DnsRecordHistory",
+    "summary": "Creates table DnsRecordHistory with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "DnsRecordHistory"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"DnsRecordHistory\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "DnsRecordHistory"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"DnsRecordHistory\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"DnsRecordHistory\"",
+        "sql": "CREATE TABLE \"DnsRecordHistory\" (\n  \"action\" TEXT NOT NULL,\n  \"changedAt\" TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),\n  \"changedBy\" TEXT NOT NULL,\n  \"domainId\" INTEGER NOT NULL,\n  \"id\" INTEGER PRIMARY KEY AUTOINCREMENT,\n  \"name\" TEXT NOT NULL,\n  \"newPriority\" INTEGER,\n  \"newTtl\" INTEGER,\n  \"newValue\" TEXT,\n  \"oldPriority\" INTEGER,\n  \"oldTtl\" INTEGER,\n  \"oldValue\" TEXT,\n  \"recordId\" INTEGER,\n  \"type\" TEXT NOT NULL,\n  \"userId\" INTEGER NOT NULL,\n  FOREIGN KEY (\"domainId\") REFERENCES \"Domain\" (\"id\") ON DELETE CASCADE\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"DnsRecordHistory\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "DnsRecordHistory"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"DnsRecordHistory\""
+        }
+      },
+      {
+        "description": "verify table \"DnsRecordHistory\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('DnsRecordHistory')) = 15 AND (SELECT COUNT(*) FROM pragma_table_info('DnsRecordHistory') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('action', 'text', 1, 0), ('changedAt', 'text', 1, 0), ('changedBy', 'text', 1, 0), ('domainId', 'integer', 1, 0), ('id', 'integer', 0, 1), ('name', 'text', 1, 0), ('newPriority', 'integer', 0, 0), ('newTtl', 'integer', 0, 0), ('newValue', 'text', 0, 0), ('oldPriority', 'integer', 0, 0), ('oldTtl', 'integer', 0, 0), ('oldValue', 'text', 0, 0), ('recordId', 'integer', 0, 0), ('type', 'text', 1, 0), ('userId', 'integer', 1, 0))) = 15"
+      }
+    ]
+  },
+  {
+    "id": "table.DomainExpirationNotice",
+    "label": "Create table DomainExpirationNotice",
+    "summary": "Creates table DomainExpirationNotice with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "DomainExpirationNotice"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"DomainExpirationNotice\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "DomainExpirationNotice"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"DomainExpirationNotice\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"DomainExpirationNotice\"",
+        "sql": "CREATE TABLE \"DomainExpirationNotice\" (\n  \"acknowledgedAt\" TEXT,\n  \"domainId\" INTEGER NOT NULL,\n  \"emailSent\" INTEGER NOT NULL DEFAULT 0,\n  \"id\" TEXT NOT NULL,\n  \"noticeType\" TEXT NOT NULL,\n  \"sentAt\" TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),\n  PRIMARY KEY (\"id\"),\n  FOREIGN KEY (\"domainId\") REFERENCES \"Domain\" (\"id\") ON DELETE CASCADE\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"DomainExpirationNotice\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "DomainExpirationNotice"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"DomainExpirationNotice\""
+        }
+      },
+      {
+        "description": "verify table \"DomainExpirationNotice\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('DomainExpirationNotice')) = 6 AND (SELECT COUNT(*) FROM pragma_table_info('DomainExpirationNotice') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('acknowledgedAt', 'text', 0, 0), ('domainId', 'integer', 1, 0), ('emailSent', 'integer', 1, 0), ('id', 'text', 1, 1), ('noticeType', 'text', 1, 0), ('sentAt', 'text', 1, 0))) = 6"
+      }
+    ]
+  },
+  {
+    "id": "table.Registrar",
+    "label": "Create table Registrar",
+    "summary": "Creates table Registrar with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "Registrar"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Registrar\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "Registrar"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"Registrar\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"Registrar\"",
+        "sql": "CREATE TABLE \"Registrar\" (\n  \"activeServices\" INTEGER NOT NULL DEFAULT 0,\n  \"apiStatus\" TEXT NOT NULL,\n  \"authMethod\" TEXT,\n  \"capabilities\" TEXT,\n  \"connectionStatus\" TEXT NOT NULL,\n  \"createdAt\" TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),\n  \"defaultPackage\" TEXT,\n  \"defaultServer\" TEXT,\n  \"documentsRequired\" TEXT,\n  \"endpoint\" TEXT,\n  \"externalId\" TEXT,\n  \"id\" INTEGER PRIMARY KEY AUTOINCREMENT,\n  \"isDzManual\" INTEGER NOT NULL DEFAULT 0,\n  \"lastSync\" TEXT,\n  \"location\" TEXT,\n  \"maintenanceMode\" INTEGER NOT NULL DEFAULT 0,\n  \"maskedSecret\" TEXT,\n  \"name\" TEXT NOT NULL,\n  \"providerKind\" TEXT,\n  \"type\" TEXT NOT NULL,\n  \"updatedAt\" TEXT NOT NULL,\n  \"website\" TEXT,\n  UNIQUE (\"externalId\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Registrar\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "Registrar"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Registrar\""
+        }
+      },
+      {
+        "description": "verify table \"Registrar\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('Registrar')) = 22 AND (SELECT COUNT(*) FROM pragma_table_info('Registrar') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('activeServices', 'integer', 1, 0), ('apiStatus', 'text', 1, 0), ('authMethod', 'text', 0, 0), ('capabilities', 'text', 0, 0), ('connectionStatus', 'text', 1, 0), ('createdAt', 'text', 1, 0), ('defaultPackage', 'text', 0, 0), ('defaultServer', 'text', 0, 0), ('documentsRequired', 'text', 0, 0), ('endpoint', 'text', 0, 0), ('externalId', 'text', 0, 0), ('id', 'integer', 0, 1), ('isDzManual', 'integer', 1, 0), ('lastSync', 'text', 0, 0), ('location', 'text', 0, 0), ('maintenanceMode', 'integer', 1, 0), ('maskedSecret', 'text', 0, 0), ('name', 'text', 1, 0), ('providerKind', 'text', 0, 0), ('type', 'text', 1, 0), ('updatedAt', 'text', 1, 0), ('website', 'text', 0, 0))) = 22"
+      }
+    ]
+  },
+  {
+    "id": "index.DnsRecordHistory.DnsRecordHistory_changedAt_idx_627a12db",
+    "label": "Create index DnsRecordHistory_changedAt_idx_627a12db on DnsRecordHistory",
+    "summary": "Creates index DnsRecordHistory_changedAt_idx_627a12db on DnsRecordHistory",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "DnsRecordHistory_changedAt_idx_627a12db",
+        "table": "DnsRecordHistory"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"DnsRecordHistory_changedAt_idx_627a12db\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "DnsRecordHistory_changedAt_idx_627a12db"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"DnsRecordHistory_changedAt_idx_627a12db\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"DnsRecordHistory_changedAt_idx_627a12db\"",
+        "sql": "CREATE INDEX \"DnsRecordHistory_changedAt_idx_627a12db\" ON \"DnsRecordHistory\" (\"changedAt\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"DnsRecordHistory_changedAt_idx_627a12db\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "DnsRecordHistory_changedAt_idx_627a12db"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"DnsRecordHistory_changedAt_idx_627a12db\""
+        }
+      },
+      {
+        "description": "verify index \"DnsRecordHistory_changedAt_idx_627a12db\" on \"DnsRecordHistory\" covers (changedAt)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('DnsRecordHistory') WHERE name = 'DnsRecordHistory_changedAt_idx_627a12db' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('DnsRecordHistory_changedAt_idx_627a12db')) = 1 AND (SELECT COUNT(*) FROM pragma_index_info('DnsRecordHistory_changedAt_idx_627a12db') WHERE (seqno, name) IN (VALUES (0, 'changedAt'))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.DnsRecordHistory.DnsRecordHistory_domainId_idx_20643a34",
+    "label": "Create index DnsRecordHistory_domainId_idx_20643a34 on DnsRecordHistory",
+    "summary": "Creates index DnsRecordHistory_domainId_idx_20643a34 on DnsRecordHistory",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "DnsRecordHistory_domainId_idx_20643a34",
+        "table": "DnsRecordHistory"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"DnsRecordHistory_domainId_idx_20643a34\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "DnsRecordHistory_domainId_idx_20643a34"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"DnsRecordHistory_domainId_idx_20643a34\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"DnsRecordHistory_domainId_idx_20643a34\"",
+        "sql": "CREATE INDEX \"DnsRecordHistory_domainId_idx_20643a34\" ON \"DnsRecordHistory\" (\"domainId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"DnsRecordHistory_domainId_idx_20643a34\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "DnsRecordHistory_domainId_idx_20643a34"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"DnsRecordHistory_domainId_idx_20643a34\""
+        }
+      },
+      {
+        "description": "verify index \"DnsRecordHistory_domainId_idx_20643a34\" on \"DnsRecordHistory\" covers (domainId)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('DnsRecordHistory') WHERE name = 'DnsRecordHistory_domainId_idx_20643a34' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('DnsRecordHistory_domainId_idx_20643a34')) = 1 AND (SELECT COUNT(*) FROM pragma_index_info('DnsRecordHistory_domainId_idx_20643a34') WHERE (seqno, name) IN (VALUES (0, 'domainId'))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.DnsRecordHistory.DnsRecordHistory_recordId_idx_6f7ec67b",
+    "label": "Create index DnsRecordHistory_recordId_idx_6f7ec67b on DnsRecordHistory",
+    "summary": "Creates index DnsRecordHistory_recordId_idx_6f7ec67b on DnsRecordHistory",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "DnsRecordHistory_recordId_idx_6f7ec67b",
+        "table": "DnsRecordHistory"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"DnsRecordHistory_recordId_idx_6f7ec67b\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "DnsRecordHistory_recordId_idx_6f7ec67b"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"DnsRecordHistory_recordId_idx_6f7ec67b\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"DnsRecordHistory_recordId_idx_6f7ec67b\"",
+        "sql": "CREATE INDEX \"DnsRecordHistory_recordId_idx_6f7ec67b\" ON \"DnsRecordHistory\" (\"recordId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"DnsRecordHistory_recordId_idx_6f7ec67b\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "DnsRecordHistory_recordId_idx_6f7ec67b"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"DnsRecordHistory_recordId_idx_6f7ec67b\""
+        }
+      },
+      {
+        "description": "verify index \"DnsRecordHistory_recordId_idx_6f7ec67b\" on \"DnsRecordHistory\" covers (recordId)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('DnsRecordHistory') WHERE name = 'DnsRecordHistory_recordId_idx_6f7ec67b' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('DnsRecordHistory_recordId_idx_6f7ec67b')) = 1 AND (SELECT COUNT(*) FROM pragma_index_info('DnsRecordHistory_recordId_idx_6f7ec67b') WHERE (seqno, name) IN (VALUES (0, 'recordId'))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.DnsRecordHistory.DnsRecordHistory_userId_idx_a489d58a",
+    "label": "Create index DnsRecordHistory_userId_idx_a489d58a on DnsRecordHistory",
+    "summary": "Creates index DnsRecordHistory_userId_idx_a489d58a on DnsRecordHistory",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "DnsRecordHistory_userId_idx_a489d58a",
+        "table": "DnsRecordHistory"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"DnsRecordHistory_userId_idx_a489d58a\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "DnsRecordHistory_userId_idx_a489d58a"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"DnsRecordHistory_userId_idx_a489d58a\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"DnsRecordHistory_userId_idx_a489d58a\"",
+        "sql": "CREATE INDEX \"DnsRecordHistory_userId_idx_a489d58a\" ON \"DnsRecordHistory\" (\"userId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"DnsRecordHistory_userId_idx_a489d58a\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "DnsRecordHistory_userId_idx_a489d58a"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"DnsRecordHistory_userId_idx_a489d58a\""
+        }
+      },
+      {
+        "description": "verify index \"DnsRecordHistory_userId_idx_a489d58a\" on \"DnsRecordHistory\" covers (userId)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('DnsRecordHistory') WHERE name = 'DnsRecordHistory_userId_idx_a489d58a' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('DnsRecordHistory_userId_idx_a489d58a')) = 1 AND (SELECT COUNT(*) FROM pragma_index_info('DnsRecordHistory_userId_idx_a489d58a') WHERE (seqno, name) IN (VALUES (0, 'userId'))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.DomainExpirationNotice.DomainExpirationNotice_domainId_idx_20643a34",
+    "label": "Create index DomainExpirationNotice_domainId_idx_20643a34 on DomainExpirationNotice",
+    "summary": "Creates index DomainExpirationNotice_domainId_idx_20643a34 on DomainExpirationNotice",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "DomainExpirationNotice_domainId_idx_20643a34",
+        "table": "DomainExpirationNotice"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"DomainExpirationNotice_domainId_idx_20643a34\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "DomainExpirationNotice_domainId_idx_20643a34"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"DomainExpirationNotice_domainId_idx_20643a34\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"DomainExpirationNotice_domainId_idx_20643a34\"",
+        "sql": "CREATE INDEX \"DomainExpirationNotice_domainId_idx_20643a34\" ON \"DomainExpirationNotice\" (\"domainId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"DomainExpirationNotice_domainId_idx_20643a34\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "DomainExpirationNotice_domainId_idx_20643a34"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"DomainExpirationNotice_domainId_idx_20643a34\""
+        }
+      },
+      {
+        "description": "verify index \"DomainExpirationNotice_domainId_idx_20643a34\" on \"DomainExpirationNotice\" covers (domainId)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('DomainExpirationNotice') WHERE name = 'DomainExpirationNotice_domainId_idx_20643a34' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('DomainExpirationNotice_domainId_idx_20643a34')) = 1 AND (SELECT COUNT(*) FROM pragma_index_info('DomainExpirationNotice_domainId_idx_20643a34') WHERE (seqno, name) IN (VALUES (0, 'domainId'))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.DomainExpirationNotice.DomainExpirationNotice_noticeType_idx_52976845",
+    "label": "Create index DomainExpirationNotice_noticeType_idx_52976845 on DomainExpirationNotice",
+    "summary": "Creates index DomainExpirationNotice_noticeType_idx_52976845 on DomainExpirationNotice",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "DomainExpirationNotice_noticeType_idx_52976845",
+        "table": "DomainExpirationNotice"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"DomainExpirationNotice_noticeType_idx_52976845\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "DomainExpirationNotice_noticeType_idx_52976845"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"DomainExpirationNotice_noticeType_idx_52976845\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"DomainExpirationNotice_noticeType_idx_52976845\"",
+        "sql": "CREATE INDEX \"DomainExpirationNotice_noticeType_idx_52976845\" ON \"DomainExpirationNotice\" (\"noticeType\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"DomainExpirationNotice_noticeType_idx_52976845\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "DomainExpirationNotice_noticeType_idx_52976845"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"DomainExpirationNotice_noticeType_idx_52976845\""
+        }
+      },
+      {
+        "description": "verify index \"DomainExpirationNotice_noticeType_idx_52976845\" on \"DomainExpirationNotice\" covers (noticeType)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('DomainExpirationNotice') WHERE name = 'DomainExpirationNotice_noticeType_idx_52976845' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('DomainExpirationNotice_noticeType_idx_52976845')) = 1 AND (SELECT COUNT(*) FROM pragma_index_info('DomainExpirationNotice_noticeType_idx_52976845') WHERE (seqno, name) IN (VALUES (0, 'noticeType'))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.DomainExpirationNotice.DomainExpirationNotice_sentAt_idx_143b1b4c",
+    "label": "Create index DomainExpirationNotice_sentAt_idx_143b1b4c on DomainExpirationNotice",
+    "summary": "Creates index DomainExpirationNotice_sentAt_idx_143b1b4c on DomainExpirationNotice",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "DomainExpirationNotice_sentAt_idx_143b1b4c",
+        "table": "DomainExpirationNotice"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"DomainExpirationNotice_sentAt_idx_143b1b4c\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "DomainExpirationNotice_sentAt_idx_143b1b4c"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"DomainExpirationNotice_sentAt_idx_143b1b4c\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"DomainExpirationNotice_sentAt_idx_143b1b4c\"",
+        "sql": "CREATE INDEX \"DomainExpirationNotice_sentAt_idx_143b1b4c\" ON \"DomainExpirationNotice\" (\"sentAt\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"DomainExpirationNotice_sentAt_idx_143b1b4c\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "DomainExpirationNotice_sentAt_idx_143b1b4c"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"DomainExpirationNotice_sentAt_idx_143b1b4c\""
+        }
+      },
+      {
+        "description": "verify index \"DomainExpirationNotice_sentAt_idx_143b1b4c\" on \"DomainExpirationNotice\" covers (sentAt)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('DomainExpirationNotice') WHERE name = 'DomainExpirationNotice_sentAt_idx_143b1b4c' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('DomainExpirationNotice_sentAt_idx_143b1b4c')) = 1 AND (SELECT COUNT(*) FROM pragma_index_info('DomainExpirationNotice_sentAt_idx_143b1b4c') WHERE (seqno, name) IN (VALUES (0, 'sentAt'))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.Registrar.Registrar_connectionStatus_idx_776a4b6e",
+    "label": "Create index Registrar_connectionStatus_idx_776a4b6e on Registrar",
+    "summary": "Creates index Registrar_connectionStatus_idx_776a4b6e on Registrar",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "Registrar_connectionStatus_idx_776a4b6e",
+        "table": "Registrar"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Registrar_connectionStatus_idx_776a4b6e\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "Registrar_connectionStatus_idx_776a4b6e"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Registrar_connectionStatus_idx_776a4b6e\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Registrar_connectionStatus_idx_776a4b6e\"",
+        "sql": "CREATE INDEX \"Registrar_connectionStatus_idx_776a4b6e\" ON \"Registrar\" (\"connectionStatus\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Registrar_connectionStatus_idx_776a4b6e\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "Registrar_connectionStatus_idx_776a4b6e"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"Registrar_connectionStatus_idx_776a4b6e\""
+        }
+      },
+      {
+        "description": "verify index \"Registrar_connectionStatus_idx_776a4b6e\" on \"Registrar\" covers (connectionStatus)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('Registrar') WHERE name = 'Registrar_connectionStatus_idx_776a4b6e' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('Registrar_connectionStatus_idx_776a4b6e')) = 1 AND (SELECT COUNT(*) FROM pragma_index_info('Registrar_connectionStatus_idx_776a4b6e') WHERE (seqno, name) IN (VALUES (0, 'connectionStatus'))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.Registrar.Registrar_isDzManual_idx_6062b80a",
+    "label": "Create index Registrar_isDzManual_idx_6062b80a on Registrar",
+    "summary": "Creates index Registrar_isDzManual_idx_6062b80a on Registrar",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "Registrar_isDzManual_idx_6062b80a",
+        "table": "Registrar"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Registrar_isDzManual_idx_6062b80a\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "Registrar_isDzManual_idx_6062b80a"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Registrar_isDzManual_idx_6062b80a\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Registrar_isDzManual_idx_6062b80a\"",
+        "sql": "CREATE INDEX \"Registrar_isDzManual_idx_6062b80a\" ON \"Registrar\" (\"isDzManual\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Registrar_isDzManual_idx_6062b80a\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "Registrar_isDzManual_idx_6062b80a"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"Registrar_isDzManual_idx_6062b80a\""
+        }
+      },
+      {
+        "description": "verify index \"Registrar_isDzManual_idx_6062b80a\" on \"Registrar\" covers (isDzManual)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('Registrar') WHERE name = 'Registrar_isDzManual_idx_6062b80a' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('Registrar_isDzManual_idx_6062b80a')) = 1 AND (SELECT COUNT(*) FROM pragma_index_info('Registrar_isDzManual_idx_6062b80a') WHERE (seqno, name) IN (VALUES (0, 'isDzManual'))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.Registrar.Registrar_type_idx_b6b604ea",
+    "label": "Create index Registrar_type_idx_b6b604ea on Registrar",
+    "summary": "Creates index Registrar_type_idx_b6b604ea on Registrar",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "Registrar_type_idx_b6b604ea",
+        "table": "Registrar"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"Registrar_type_idx_b6b604ea\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "Registrar_type_idx_b6b604ea"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"Registrar_type_idx_b6b604ea\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"Registrar_type_idx_b6b604ea\"",
+        "sql": "CREATE INDEX \"Registrar_type_idx_b6b604ea\" ON \"Registrar\" (\"type\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"Registrar_type_idx_b6b604ea\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "Registrar_type_idx_b6b604ea"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"Registrar_type_idx_b6b604ea\""
+        }
+      },
+      {
+        "description": "verify index \"Registrar_type_idx_b6b604ea\" on \"Registrar\" covers (type)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('Registrar') WHERE name = 'Registrar_type_idx_b6b604ea' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('Registrar_type_idx_b6b604ea')) = 1 AND (SELECT COUNT(*) FROM pragma_index_info('Registrar_type_idx_b6b604ea') WHERE (seqno, name) IN (VALUES (0, 'type'))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "recreateTable.Domain",
+    "label": "Recreate table Domain",
+    "summary": "Recreates table Domain to apply schema changes: database/Domain/unique:idempotencyKey; database/Domain/column:cancellationReason; database/Domain/column:cancelledAt; database/Domain/column:documentsRequired; database/Domain/column:documentsSubmitted; database/Domain/column:idempotencyKey; database/Domain/column:manualProcessing; database/Domain/column:registrarDomainId; database/Domain/column:registrarResponse; database/Domain/column:transferAuthCode; database/Domain/column:transferRequestedAt; database/Domain/column:transferStatus",
+    "operationClass": "widening",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "Domain"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"Domain\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "Domain"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Domain\""
+        }
+      },
+      {
+        "description": "ensure temp table \"_prisma_new_Domain\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "_prisma_new_Domain"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "temp table \"_prisma_new_Domain\""
+        }
+      },
+      {
+        "description": "ensure table \"Domain\" has exactly the columns the rebuild copies or leaves out (autoRenew, contacts, createdAt, currency, deletedAt, deletedBy, expiresAt, id, isDemo, name, nameservers, registeredAt, registrar, renewalPriceDzd, status, tld, transferLock, updatedAt, userId, usingVirtanisNs, uuid)",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('Domain')) = 21 AND (SELECT COUNT(*) FROM pragma_table_info('Domain') WHERE name IN ('autoRenew', 'contacts', 'createdAt', 'currency', 'deletedAt', 'deletedBy', 'expiresAt', 'id', 'isDemo', 'name', 'nameservers', 'registeredAt', 'registrar', 'renewalPriceDzd', 'status', 'tld', 'transferLock', 'updatedAt', 'userId', 'usingVirtanisNs', 'uuid')) = 21"
+      }
+    ],
+    "execute": [
+      {
+        "description": "create new table \"_prisma_new_Domain\" with desired schema",
+        "sql": "CREATE TABLE \"_prisma_new_Domain\" (\n  \"autoRenew\" INTEGER DEFAULT 1 NOT NULL,\n  \"cancellationReason\" TEXT,\n  \"cancelledAt\" TEXT,\n  \"contacts\" TEXT NOT NULL,\n  \"createdAt\" TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL,\n  \"currency\" TEXT DEFAULT 'DZD' NOT NULL,\n  \"deletedAt\" TEXT,\n  \"deletedBy\" INTEGER,\n  \"documentsRequired\" TEXT,\n  \"documentsSubmitted\" INTEGER DEFAULT 0 NOT NULL,\n  \"expiresAt\" TEXT NOT NULL,\n  \"id\" INTEGER PRIMARY KEY AUTOINCREMENT,\n  \"idempotencyKey\" TEXT,\n  \"isDemo\" INTEGER DEFAULT 0 NOT NULL,\n  \"manualProcessing\" INTEGER DEFAULT 0 NOT NULL,\n  \"name\" TEXT NOT NULL,\n  \"nameservers\" TEXT NOT NULL,\n  \"registeredAt\" TEXT NOT NULL,\n  \"registrar\" TEXT NOT NULL,\n  \"registrarDomainId\" TEXT,\n  \"registrarResponse\" TEXT,\n  \"renewalPriceDzd\" TEXT NOT NULL,\n  \"status\" TEXT DEFAULT 'Pending' NOT NULL,\n  \"tld\" TEXT NOT NULL,\n  \"transferAuthCode\" TEXT,\n  \"transferLock\" INTEGER DEFAULT 1 NOT NULL,\n  \"transferRequestedAt\" TEXT,\n  \"transferStatus\" TEXT,\n  \"updatedAt\" TEXT NOT NULL,\n  \"userId\" INTEGER NOT NULL,\n  \"usingVirtanisNs\" INTEGER DEFAULT 1 NOT NULL,\n  \"uuid\" TEXT NOT NULL,\n  UNIQUE (\"idempotencyKey\"),\n  UNIQUE (\"name\", \"tld\"),\n  UNIQUE (\"uuid\"),\n  FOREIGN KEY (\"userId\") REFERENCES \"User\" (\"id\") ON DELETE CASCADE\n)"
+      },
+      {
+        "description": "copy data from \"Domain\" to \"_prisma_new_Domain\"",
+        "sql": "INSERT INTO \"_prisma_new_Domain\" (\"autoRenew\", \"contacts\", \"createdAt\", \"currency\", \"deletedAt\", \"deletedBy\", \"expiresAt\", \"id\", \"isDemo\", \"name\", \"nameservers\", \"registeredAt\", \"registrar\", \"renewalPriceDzd\", \"status\", \"tld\", \"transferLock\", \"updatedAt\", \"userId\", \"usingVirtanisNs\", \"uuid\") SELECT \"autoRenew\", \"contacts\", \"createdAt\", \"currency\", \"deletedAt\", \"deletedBy\", \"expiresAt\", \"id\", \"isDemo\", \"name\", \"nameservers\", \"registeredAt\", \"registrar\", \"renewalPriceDzd\", \"status\", \"tld\", \"transferLock\", \"updatedAt\", \"userId\", \"usingVirtanisNs\", \"uuid\" FROM \"Domain\""
+      },
+      {
+        "description": "drop old table \"Domain\"",
+        "sql": "DROP TABLE \"Domain\""
+      },
+      {
+        "description": "rename \"_prisma_new_Domain\" to \"Domain\"",
+        "sql": "ALTER TABLE \"_prisma_new_Domain\" RENAME TO \"Domain\""
+      },
+      {
+        "description": "recreate index \"Domain_expiresAt_idx_6b6b8c10\" on \"Domain\"",
+        "sql": "CREATE INDEX \"Domain_expiresAt_idx_6b6b8c10\" ON \"Domain\" (\"expiresAt\")"
+      },
+      {
+        "description": "recreate index \"Domain_status_expiresAt_idx_c206f415\" on \"Domain\"",
+        "sql": "CREATE INDEX \"Domain_status_expiresAt_idx_c206f415\" ON \"Domain\" (\"status\", \"expiresAt\")"
+      },
+      {
+        "description": "recreate index \"Domain_status_idx_e98638ab\" on \"Domain\"",
+        "sql": "CREATE INDEX \"Domain_status_idx_e98638ab\" ON \"Domain\" (\"status\")"
+      },
+      {
+        "description": "recreate index \"Domain_userId_idx_a489d58a\" on \"Domain\"",
+        "sql": "CREATE INDEX \"Domain_userId_idx_a489d58a\" ON \"Domain\" (\"userId\")"
+      },
+      {
+        "description": "recreate index \"Domain_userId_status_expiresAt_idx_10ff801b\" on \"Domain\"",
+        "sql": "CREATE INDEX \"Domain_userId_status_expiresAt_idx_10ff801b\" ON \"Domain\" (\"userId\", \"status\", \"expiresAt\")"
+      },
+      {
+        "description": "recreate index \"Domain_userId_status_idx_e4a128ba\" on \"Domain\"",
+        "sql": "CREATE INDEX \"Domain_userId_status_idx_e4a128ba\" ON \"Domain\" (\"userId\", \"status\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"Domain\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "Domain"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"Domain\""
+        }
+      },
+      {
+        "description": "verify temp table \"_prisma_new_Domain\" is gone",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "_prisma_new_Domain"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "temp table \"_prisma_new_Domain\""
+        }
+      },
+      {
+        "description": "verify \"Domain\" is stored as the rebuilt table",
+        "sql": "SELECT (SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'Domain') = 'CREATE TABLE \"Domain\" (\n  \"autoRenew\" INTEGER DEFAULT 1 NOT NULL,\n  \"cancellationReason\" TEXT,\n  \"cancelledAt\" TEXT,\n  \"contacts\" TEXT NOT NULL,\n  \"createdAt\" TEXT DEFAULT (strftime(''%Y-%m-%dT%H:%M:%fZ'',''now'')) NOT NULL,\n  \"currency\" TEXT DEFAULT ''DZD'' NOT NULL,\n  \"deletedAt\" TEXT,\n  \"deletedBy\" INTEGER,\n  \"documentsRequired\" TEXT,\n  \"documentsSubmitted\" INTEGER DEFAULT 0 NOT NULL,\n  \"expiresAt\" TEXT NOT NULL,\n  \"id\" INTEGER PRIMARY KEY AUTOINCREMENT,\n  \"idempotencyKey\" TEXT,\n  \"isDemo\" INTEGER DEFAULT 0 NOT NULL,\n  \"manualProcessing\" INTEGER DEFAULT 0 NOT NULL,\n  \"name\" TEXT NOT NULL,\n  \"nameservers\" TEXT NOT NULL,\n  \"registeredAt\" TEXT NOT NULL,\n  \"registrar\" TEXT NOT NULL,\n  \"registrarDomainId\" TEXT,\n  \"registrarResponse\" TEXT,\n  \"renewalPriceDzd\" TEXT NOT NULL,\n  \"status\" TEXT DEFAULT ''Pending'' NOT NULL,\n  \"tld\" TEXT NOT NULL,\n  \"transferAuthCode\" TEXT,\n  \"transferLock\" INTEGER DEFAULT 1 NOT NULL,\n  \"transferRequestedAt\" TEXT,\n  \"transferStatus\" TEXT,\n  \"updatedAt\" TEXT NOT NULL,\n  \"userId\" INTEGER NOT NULL,\n  \"usingVirtanisNs\" INTEGER DEFAULT 1 NOT NULL,\n  \"uuid\" TEXT NOT NULL,\n  UNIQUE (\"idempotencyKey\"),\n  UNIQUE (\"name\", \"tld\"),\n  UNIQUE (\"uuid\"),\n  FOREIGN KEY (\"userId\") REFERENCES \"User\" (\"id\") ON DELETE CASCADE\n)'"
+      },
+      {
+        "description": "verify \"cancellationReason\" nullability on \"Domain\"",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('Domain') WHERE name = 'cancellationReason' AND \"notnull\" = 0"
+      },
+      {
+        "description": "verify \"cancelledAt\" nullability on \"Domain\"",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('Domain') WHERE name = 'cancelledAt' AND \"notnull\" = 0"
+      },
+      {
+        "description": "verify \"documentsRequired\" nullability on \"Domain\"",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('Domain') WHERE name = 'documentsRequired' AND \"notnull\" = 0"
+      },
+      {
+        "description": "verify \"documentsSubmitted\" nullability on \"Domain\"",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('Domain') WHERE name = 'documentsSubmitted' AND \"notnull\" = 1"
+      },
+      {
+        "description": "verify \"idempotencyKey\" nullability on \"Domain\"",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('Domain') WHERE name = 'idempotencyKey' AND \"notnull\" = 0"
+      },
+      {
+        "description": "verify \"manualProcessing\" nullability on \"Domain\"",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('Domain') WHERE name = 'manualProcessing' AND \"notnull\" = 1"
+      },
+      {
+        "description": "verify \"registrarDomainId\" nullability on \"Domain\"",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('Domain') WHERE name = 'registrarDomainId' AND \"notnull\" = 0"
+      },
+      {
+        "description": "verify \"registrarResponse\" nullability on \"Domain\"",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('Domain') WHERE name = 'registrarResponse' AND \"notnull\" = 0"
+      },
+      {
+        "description": "verify \"transferAuthCode\" nullability on \"Domain\"",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('Domain') WHERE name = 'transferAuthCode' AND \"notnull\" = 0"
+      },
+      {
+        "description": "verify \"transferRequestedAt\" nullability on \"Domain\"",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('Domain') WHERE name = 'transferRequestedAt' AND \"notnull\" = 0"
+      },
+      {
+        "description": "verify \"transferStatus\" nullability on \"Domain\"",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('Domain') WHERE name = 'transferStatus' AND \"notnull\" = 0"
+      },
+      {
+        "description": "verify unique constraint (idempotencyKey) on \"Domain\"",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('Domain') l WHERE l.\"unique\" = 1 AND (SELECT COUNT(*) FROM pragma_index_info(l.name)) = 1 AND (SELECT COUNT(*) FROM pragma_index_info(l.name) WHERE name IN ('idempotencyKey')) = 1)"
+      },
+      {
+        "description": "verify unique constraint (name, tld) on \"Domain\"",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('Domain') l WHERE l.\"unique\" = 1 AND (SELECT COUNT(*) FROM pragma_index_info(l.name)) = 2 AND (SELECT COUNT(*) FROM pragma_index_info(l.name) WHERE name IN ('name', 'tld')) = 2)"
+      },
+      {
+        "description": "verify unique constraint (uuid) on \"Domain\"",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('Domain') l WHERE l.\"unique\" = 1 AND (SELECT COUNT(*) FROM pragma_index_info(l.name)) = 1 AND (SELECT COUNT(*) FROM pragma_index_info(l.name) WHERE name IN ('uuid')) = 1)"
+      },
+      {
+        "description": "verify \"Domain\" has no unique constraint besides the expected ones",
+        "sql": "SELECT NOT EXISTS (SELECT 1 FROM pragma_index_list('Domain') l WHERE l.origin = 'u' AND NOT (((SELECT COUNT(*) FROM pragma_index_info(l.name)) = 1 AND (SELECT COUNT(*) FROM pragma_index_info(l.name) WHERE name IN ('idempotencyKey')) = 1) OR ((SELECT COUNT(*) FROM pragma_index_info(l.name)) = 2 AND (SELECT COUNT(*) FROM pragma_index_info(l.name) WHERE name IN ('name', 'tld')) = 2) OR ((SELECT COUNT(*) FROM pragma_index_info(l.name)) = 1 AND (SELECT COUNT(*) FROM pragma_index_info(l.name) WHERE name IN ('uuid')) = 1)))"
+      }
+    ]
+  }
+]

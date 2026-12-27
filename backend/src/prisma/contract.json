@@ -120,8 +120,16 @@
       "model": "DnsRecord",
       "namespace": "__unbound__"
     },
+    "DnsRecordHistory": {
+      "model": "DnsRecordHistory",
+      "namespace": "__unbound__"
+    },
     "Domain": {
       "model": "Domain",
+      "namespace": "__unbound__"
+    },
+    "DomainExpirationNotice": {
+      "model": "DomainExpirationNotice",
       "namespace": "__unbound__"
     },
     "DomainPricing": {
@@ -278,6 +286,10 @@
     },
     "RefundRequest": {
       "model": "RefundRequest",
+      "namespace": "__unbound__"
+    },
+    "Registrar": {
+      "model": "Registrar",
       "namespace": "__unbound__"
     },
     "RenewalJob": {
@@ -487,6 +499,10 @@
               {
                 "name": "Expired",
                 "value": "Expired"
+              },
+              {
+                "name": "Cancelled",
+                "value": "Cancelled"
               }
             ]
           },
@@ -6537,12 +6553,210 @@
               "table": "DnsRecord"
             }
           },
+          "DnsRecordHistory": {
+            "fields": {
+              "action": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "changedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/datetime-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "changedBy": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "domainId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/integer@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/integer@1",
+                  "kind": "scalar"
+                }
+              },
+              "name": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "newPriority": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/integer@1",
+                  "kind": "scalar"
+                }
+              },
+              "newTtl": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/integer@1",
+                  "kind": "scalar"
+                }
+              },
+              "newValue": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "oldPriority": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/integer@1",
+                  "kind": "scalar"
+                }
+              },
+              "oldTtl": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/integer@1",
+                  "kind": "scalar"
+                }
+              },
+              "oldValue": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "recordId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/integer@1",
+                  "kind": "scalar"
+                }
+              },
+              "type": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "DnsRecordType",
+                  "namespaceId": "__unbound__",
+                  "plane": "domain"
+                }
+              },
+              "userId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/integer@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "domain": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "domainId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Domain",
+                  "namespace": "__unbound__"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "action": {
+                  "column": "action"
+                },
+                "changedAt": {
+                  "column": "changedAt"
+                },
+                "changedBy": {
+                  "column": "changedBy"
+                },
+                "domainId": {
+                  "column": "domainId"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "name": {
+                  "column": "name"
+                },
+                "newPriority": {
+                  "column": "newPriority"
+                },
+                "newTtl": {
+                  "column": "newTtl"
+                },
+                "newValue": {
+                  "column": "newValue"
+                },
+                "oldPriority": {
+                  "column": "oldPriority"
+                },
+                "oldTtl": {
+                  "column": "oldTtl"
+                },
+                "oldValue": {
+                  "column": "oldValue"
+                },
+                "recordId": {
+                  "column": "recordId"
+                },
+                "type": {
+                  "column": "type"
+                },
+                "userId": {
+                  "column": "userId"
+                }
+              },
+              "namespaceId": "__unbound__",
+              "table": "DnsRecordHistory"
+            }
+          },
           "Domain": {
             "fields": {
               "autoRenew": {
                 "nullable": false,
                 "type": {
                   "codecId": "sqlite/boolean@1",
+                  "kind": "scalar"
+                }
+              },
+              "cancellationReason": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "cancelledAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/datetime-temporal@1",
                   "kind": "scalar"
                 }
               },
@@ -6581,6 +6795,27 @@
                   "kind": "scalar"
                 }
               },
+              "documentsRequired": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/json@1",
+                  "kind": "scalar"
+                }
+              },
+              "documentsSubmitted": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/boolean@1",
+                  "kind": "scalar"
+                }
+              },
+              "errorMessage": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
               "expiresAt": {
                 "nullable": false,
                 "type": {
@@ -6595,7 +6830,21 @@
                   "kind": "scalar"
                 }
               },
+              "idempotencyKey": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
               "isDemo": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/boolean@1",
+                  "kind": "scalar"
+                }
+              },
+              "manualProcessing": {
                 "nullable": false,
                 "type": {
                   "codecId": "sqlite/boolean@1",
@@ -6630,6 +6879,20 @@
                   "kind": "scalar"
                 }
               },
+              "registrarDomainId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "registrarResponse": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/json@1",
+                  "kind": "scalar"
+                }
+              },
               "renewalPriceDzd": {
                 "nullable": false,
                 "type": {
@@ -6657,10 +6920,31 @@
                   "kind": "scalar"
                 }
               },
+              "transferAuthCode": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
               "transferLock": {
                 "nullable": false,
                 "type": {
                   "codecId": "sqlite/boolean@1",
+                  "kind": "scalar"
+                }
+              },
+              "transferRequestedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/datetime-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "transferStatus": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/text@1",
                   "kind": "scalar"
                 }
               },
@@ -6731,6 +7015,12 @@
                 "autoRenew": {
                   "column": "autoRenew"
                 },
+                "cancellationReason": {
+                  "column": "cancellationReason"
+                },
+                "cancelledAt": {
+                  "column": "cancelledAt"
+                },
                 "contacts": {
                   "column": "contacts"
                 },
@@ -6746,14 +7036,29 @@
                 "deletedBy": {
                   "column": "deletedBy"
                 },
+                "documentsRequired": {
+                  "column": "documentsRequired"
+                },
+                "documentsSubmitted": {
+                  "column": "documentsSubmitted"
+                },
+                "errorMessage": {
+                  "column": "errorMessage"
+                },
                 "expiresAt": {
                   "column": "expiresAt"
                 },
                 "id": {
                   "column": "id"
                 },
+                "idempotencyKey": {
+                  "column": "idempotencyKey"
+                },
                 "isDemo": {
                   "column": "isDemo"
+                },
+                "manualProcessing": {
+                  "column": "manualProcessing"
                 },
                 "name": {
                   "column": "name"
@@ -6767,6 +7072,12 @@
                 "registrar": {
                   "column": "registrar"
                 },
+                "registrarDomainId": {
+                  "column": "registrarDomainId"
+                },
+                "registrarResponse": {
+                  "column": "registrarResponse"
+                },
                 "renewalPriceDzd": {
                   "column": "renewalPriceDzd"
                 },
@@ -6776,8 +7087,17 @@
                 "tld": {
                   "column": "tld"
                 },
+                "transferAuthCode": {
+                  "column": "transferAuthCode"
+                },
                 "transferLock": {
                   "column": "transferLock"
+                },
+                "transferRequestedAt": {
+                  "column": "transferRequestedAt"
+                },
+                "transferStatus": {
+                  "column": "transferStatus"
                 },
                 "updatedAt": {
                   "column": "updatedAt"
@@ -6794,6 +7114,94 @@
               },
               "namespaceId": "__unbound__",
               "table": "Domain"
+            }
+          },
+          "DomainExpirationNotice": {
+            "fields": {
+              "acknowledgedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/datetime-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "domainId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/integer@1",
+                  "kind": "scalar"
+                }
+              },
+              "emailSent": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/boolean@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "noticeType": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "sentAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/datetime-temporal@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "domain": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "domainId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Domain",
+                  "namespace": "__unbound__"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "acknowledgedAt": {
+                  "column": "acknowledgedAt"
+                },
+                "domainId": {
+                  "column": "domainId"
+                },
+                "emailSent": {
+                  "column": "emailSent"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "noticeType": {
+                  "column": "noticeType"
+                },
+                "sentAt": {
+                  "column": "sentAt"
+                }
+              },
+              "namespaceId": "__unbound__",
+              "table": "DomainExpirationNotice"
             }
           },
           "DomainPricing": {
@@ -13314,6 +13722,237 @@
               },
               "namespaceId": "__unbound__",
               "table": "RefundRequest"
+            }
+          },
+          "Registrar": {
+            "fields": {
+              "activeServices": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/integer@1",
+                  "kind": "scalar"
+                }
+              },
+              "apiStatus": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "authMethod": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "capabilities": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/json@1",
+                  "kind": "scalar"
+                }
+              },
+              "connectionStatus": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/datetime-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "defaultPackage": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "defaultServer": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "documentsRequired": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/json@1",
+                  "kind": "scalar"
+                }
+              },
+              "endpoint": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "externalId": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/integer@1",
+                  "kind": "scalar"
+                }
+              },
+              "isDzManual": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/boolean@1",
+                  "kind": "scalar"
+                }
+              },
+              "lastSync": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "location": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "maintenanceMode": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/boolean@1",
+                  "kind": "scalar"
+                }
+              },
+              "maskedSecret": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "name": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "providerKind": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "type": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/datetime@1",
+                  "kind": "scalar"
+                }
+              },
+              "website": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "fields": {
+                "activeServices": {
+                  "column": "activeServices"
+                },
+                "apiStatus": {
+                  "column": "apiStatus"
+                },
+                "authMethod": {
+                  "column": "authMethod"
+                },
+                "capabilities": {
+                  "column": "capabilities"
+                },
+                "connectionStatus": {
+                  "column": "connectionStatus"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "defaultPackage": {
+                  "column": "defaultPackage"
+                },
+                "defaultServer": {
+                  "column": "defaultServer"
+                },
+                "documentsRequired": {
+                  "column": "documentsRequired"
+                },
+                "endpoint": {
+                  "column": "endpoint"
+                },
+                "externalId": {
+                  "column": "externalId"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "isDzManual": {
+                  "column": "isDzManual"
+                },
+                "lastSync": {
+                  "column": "lastSync"
+                },
+                "location": {
+                  "column": "location"
+                },
+                "maintenanceMode": {
+                  "column": "maintenanceMode"
+                },
+                "maskedSecret": {
+                  "column": "maskedSecret"
+                },
+                "name": {
+                  "column": "name"
+                },
+                "providerKind": {
+                  "column": "providerKind"
+                },
+                "type": {
+                  "column": "type"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                },
+                "website": {
+                  "column": "website"
+                }
+              },
+              "namespaceId": "__unbound__",
+              "table": "Registrar"
             }
           },
           "RenewalJob": {
@@ -21496,6 +22135,161 @@
                 }
               ]
             },
+            "DnsRecordHistory": {
+              "columns": {
+                "action": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "changedAt": {
+                  "codecId": "sqlite/datetime-temporal@1",
+                  "dataType": "sqlite/datetime",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "changedBy": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "domainId": {
+                  "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "name": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "newPriority": {
+                  "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
+                  "nullable": true
+                },
+                "newTtl": {
+                  "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
+                  "nullable": true
+                },
+                "newValue": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true
+                },
+                "oldPriority": {
+                  "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
+                  "nullable": true
+                },
+                "oldTtl": {
+                  "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
+                  "nullable": true
+                },
+                "oldValue": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true
+                },
+                "recordId": {
+                  "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
+                  "nullable": true
+                },
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "DnsRecordType",
+                    "namespaceId": "__unbound__",
+                    "plane": "storage"
+                  }
+                },
+                "userId": {
+                  "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "DnsRecordHistory_domainId_idx_20643a34"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "domainId"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "DnsRecordHistory"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "Domain"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "changedAt"
+                  ],
+                  "name": "DnsRecordHistory_changedAt_idx_627a12db",
+                  "prefix": "DnsRecordHistory_changedAt_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "domainId"
+                  ],
+                  "name": "DnsRecordHistory_domainId_idx_20643a34",
+                  "prefix": "DnsRecordHistory_domainId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "recordId"
+                  ],
+                  "name": "DnsRecordHistory_recordId_idx_6f7ec67b",
+                  "prefix": "DnsRecordHistory_recordId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "userId"
+                  ],
+                  "name": "DnsRecordHistory_userId_idx_a489d58a",
+                  "prefix": "DnsRecordHistory_userId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
+            },
             "Domain": {
               "columns": {
                 "autoRenew": {
@@ -21506,6 +22300,16 @@
                     "value": true
                   },
                   "nullable": false
+                },
+                "cancellationReason": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true
+                },
+                "cancelledAt": {
+                  "codecId": "sqlite/datetime-temporal@1",
+                  "dataType": "sqlite/datetime",
+                  "nullable": true
                 },
                 "contacts": {
                   "codecId": "sqlite/json@1",
@@ -21540,6 +22344,25 @@
                   "dataType": "sqlite/integer",
                   "nullable": true
                 },
+                "documentsRequired": {
+                  "codecId": "sqlite/json@1",
+                  "dataType": "sqlite/json",
+                  "nullable": true
+                },
+                "documentsSubmitted": {
+                  "codecId": "sqlite/boolean@1",
+                  "dataType": "sqlite/boolean",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nullable": false
+                },
+                "errorMessage": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true
+                },
                 "expiresAt": {
                   "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
@@ -21554,7 +22377,21 @@
                   },
                   "nullable": false
                 },
+                "idempotencyKey": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true
+                },
                 "isDemo": {
+                  "codecId": "sqlite/boolean@1",
+                  "dataType": "sqlite/boolean",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nullable": false
+                },
+                "manualProcessing": {
                   "codecId": "sqlite/boolean@1",
                   "dataType": "sqlite/boolean",
                   "default": {
@@ -21583,6 +22420,16 @@
                   "dataType": "sqlite/text",
                   "nullable": false
                 },
+                "registrarDomainId": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true
+                },
+                "registrarResponse": {
+                  "codecId": "sqlite/json@1",
+                  "dataType": "sqlite/json",
+                  "nullable": true
+                },
                 "renewalPriceDzd": {
                   "codecId": "sqlite/decimal@1",
                   "dataType": "sqlite/decimal",
@@ -21608,6 +22455,11 @@
                   "dataType": "sqlite/text",
                   "nullable": false
                 },
+                "transferAuthCode": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true
+                },
                 "transferLock": {
                   "codecId": "sqlite/boolean@1",
                   "dataType": "sqlite/boolean",
@@ -21616,6 +22468,16 @@
                     "value": true
                   },
                   "nullable": false
+                },
+                "transferRequestedAt": {
+                  "codecId": "sqlite/datetime-temporal@1",
+                  "dataType": "sqlite/datetime",
+                  "nullable": true
+                },
+                "transferStatus": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true
                 },
                 "updatedAt": {
                   "codecId": "sqlite/datetime@1",
@@ -21726,6 +22588,11 @@
               "uniques": [
                 {
                   "columns": [
+                    "idempotencyKey"
+                  ]
+                },
+                {
+                  "columns": [
                     "name",
                     "tld"
                   ]
@@ -21736,6 +22603,102 @@
                   ]
                 }
               ]
+            },
+            "DomainExpirationNotice": {
+              "columns": {
+                "acknowledgedAt": {
+                  "codecId": "sqlite/datetime-temporal@1",
+                  "dataType": "sqlite/datetime",
+                  "nullable": true
+                },
+                "domainId": {
+                  "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
+                  "nullable": false
+                },
+                "emailSent": {
+                  "codecId": "sqlite/boolean@1",
+                  "dataType": "sqlite/boolean",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "noticeType": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "sentAt": {
+                  "codecId": "sqlite/datetime-temporal@1",
+                  "dataType": "sqlite/datetime",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "DomainExpirationNotice_domainId_idx_20643a34"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "domainId"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "DomainExpirationNotice"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "Domain"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "domainId"
+                  ],
+                  "name": "DomainExpirationNotice_domainId_idx_20643a34",
+                  "prefix": "DomainExpirationNotice_domainId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "noticeType"
+                  ],
+                  "name": "DomainExpirationNotice_noticeType_idx_52976845",
+                  "prefix": "DomainExpirationNotice_noticeType_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "sentAt"
+                  ],
+                  "name": "DomainExpirationNotice_sentAt_idx_143b1b4c",
+                  "prefix": "DomainExpirationNotice_sentAt_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": []
             },
             "DomainPricing": {
               "columns": {
@@ -27018,6 +27981,179 @@
                 }
               ]
             },
+            "Registrar": {
+              "columns": {
+                "activeServices": {
+                  "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
+                  "default": {
+                    "kind": "literal",
+                    "value": "0"
+                  },
+                  "nullable": false
+                },
+                "apiStatus": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "authMethod": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true
+                },
+                "capabilities": {
+                  "codecId": "sqlite/json@1",
+                  "dataType": "sqlite/json",
+                  "nullable": true
+                },
+                "connectionStatus": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "createdAt": {
+                  "codecId": "sqlite/datetime-temporal@1",
+                  "dataType": "sqlite/datetime",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "defaultPackage": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true
+                },
+                "defaultServer": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true
+                },
+                "documentsRequired": {
+                  "codecId": "sqlite/json@1",
+                  "dataType": "sqlite/json",
+                  "nullable": true
+                },
+                "endpoint": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true
+                },
+                "externalId": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true
+                },
+                "id": {
+                  "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "isDzManual": {
+                  "codecId": "sqlite/boolean@1",
+                  "dataType": "sqlite/boolean",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nullable": false
+                },
+                "lastSync": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true
+                },
+                "location": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true
+                },
+                "maintenanceMode": {
+                  "codecId": "sqlite/boolean@1",
+                  "dataType": "sqlite/boolean",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nullable": false
+                },
+                "maskedSecret": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true
+                },
+                "name": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "providerKind": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true
+                },
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "updatedAt": {
+                  "codecId": "sqlite/datetime@1",
+                  "dataType": "sqlite/datetime",
+                  "nullable": false
+                },
+                "website": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [
+                {
+                  "columns": [
+                    "connectionStatus"
+                  ],
+                  "name": "Registrar_connectionStatus_idx_776a4b6e",
+                  "prefix": "Registrar_connectionStatus_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "isDzManual"
+                  ],
+                  "name": "Registrar_isDzManual_idx_6062b80a",
+                  "prefix": "Registrar_isDzManual_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "type"
+                  ],
+                  "name": "Registrar_type_idx_b6b604ea",
+                  "prefix": "Registrar_type_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "externalId"
+                  ]
+                }
+              ]
+            },
             "RenewalJob": {
               "columns": {
                 "attempts": {
@@ -30650,7 +31786,8 @@
                 "Active",
                 "Expiring_Soon",
                 "Pending",
-                "Expired"
+                "Expired",
+                "Cancelled"
               ]
             },
             "EmailStatus": {
@@ -31032,10 +32169,10 @@
         "id": "__unbound__"
       }
     },
-    "storageHash": "ad6c5ef69f8e3ce70b753f0b19787b365b620b0318e1940c3219a1b63ddfdf68"
+    "storageHash": "20051e20521446c3ccebd8c591c48d65e2972433a6f5b125ade66d1816e06567"
   },
   "execution": {
-    "executionHash": "ea83f0e2cb6045ce1b9d6db10bcb3c66de08392a8c989c90651219f7e14f9955",
+    "executionHash": "d052e7f80733bb58357e662c273797829d71651d611e8b1529bf0632997e6979",
     "mutations": {
       "defaults": [
         {
@@ -31561,6 +32698,17 @@
           "ref": {
             "entry": "Domain",
             "field": "uuid",
+            "namespace": "__unbound__"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "DomainExpirationNotice",
+            "field": "id",
             "namespace": "__unbound__"
           }
         },
@@ -32237,6 +33385,21 @@
           "ref": {
             "entry": "RefundRequest",
             "field": "uuid",
+            "namespace": "__unbound__"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "Registrar",
+            "field": "updatedAt",
             "namespace": "__unbound__"
           }
         },

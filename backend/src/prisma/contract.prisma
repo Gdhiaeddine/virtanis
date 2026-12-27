@@ -28,6 +28,7 @@ enum DomainStatus {
   Expiring_Soon
   Pending
   Expired
+  Cancelled
 }
 
 enum InvoiceStatus {
@@ -593,6 +594,7 @@ model Domain {
   name              String
   tld               String
   registrar         String
+  registrarDomainId String?
   registeredAt DatetimeTemporal
   expiresAt DatetimeTemporal
   autoRenew         Boolean      @default(true)
@@ -603,6 +605,24 @@ model Domain {
   nameservers       Json
   usingVirtanisNs   Boolean      @default(true)
   contacts          Json         // registrant, admin, tech contacts
+  // Registrar-provided response (sanitized, secrets redacted)
+  registrarResponse Json?
+  errorMessage        String?
+  // Manual processing flag (e.g. .dz without automated API)
+  manualProcessing  Boolean      @default(false)
+  // Documents required for manual processing
+  documentsRequired Json?
+  // Whether the customer has submitted required documents
+  documentsSubmitted Boolean    @default(false)
+  // Idempotency key to prevent duplicate registration submissions
+  idempotencyKey    String?      @unique
+  // Transfer authorization code (for transfer-in)
+  transferAuthCode  String?
+  // Transfer-in status
+  transferStatus    String?      // pending, completed, failed
+  transferRequestedAt DatetimeTemporal?
+  cancelledAt       DatetimeTemporal?
+  cancellationReason String?
   isDemo            Boolean      @default(false)
   createdAt DatetimeTemporal     @default(now())
   updatedAt         temporal.UpdatedAt
@@ -618,6 +638,7 @@ model Domain {
   @@index([userId, status])
   @@index([status, expiresAt])
   @@index([userId, status, expiresAt])
+  @@index([idempotencyKey])
 }
 
 model DnsRecord {
@@ -643,6 +664,52 @@ model DnsRecord {
   @@index([zoneId])
   @@index([userId])
   @@unique([domainId, type, name])
+}
+
+// ============================================================================
+// DNS RECORD HISTORY
+// ============================================================================
+
+model DnsRecordHistory {
+  id            Int       @id @default(autoincrement())
+  domainId      Int
+  domain        Domain    @relation(fields: [domainId], references: [id], onDelete: Cascade)
+  recordId      Int?
+  userId        Int
+  action        String    // create, update, delete
+  type          DnsRecordType
+  name          String
+  oldValue      String?
+  newValue      String?
+  oldTtl        Int?
+  newTtl        Int?
+  oldPriority   Int?
+  newPriority   Int?
+  changedBy     String    // admin or customer email / id
+  changedAt DatetimeTemporal  @default(now())
+
+  @@index([domainId])
+  @@index([recordId])
+  @@index([userId])
+  @@index([changedAt])
+}
+
+// ============================================================================
+// DOMAIN EXPIRATION NOTICES
+// ============================================================================
+
+model DomainExpirationNotice {
+  id          String   @id @onCreate(uuid())
+  domainId    Int
+  domain      Domain   @relation(fields: [domainId], references: [id], onDelete: Cascade)
+  noticeType  String   // 30_days, 15_days, 7_days, 1_day, expired
+  sentAt DatetimeTemporal @default(now())
+  acknowledgedAt DatetimeTemporal?
+  emailSent   Boolean  @default(false)
+
+  @@index([domainId])
+  @@index([noticeType])
+  @@index([sentAt])
 }
 
 // ============================================================================
@@ -1623,6 +1690,35 @@ model HostingProvider {
 
   @@index([type])
   @@index([connectionStatus])
+}
+
+model Registrar {
+  id                  Int      @id @default(autoincrement())
+  externalId          String?  @unique
+  name                String
+  type                String    // Domain Registrar
+  location            String?
+  website             String?
+  endpoint            String?
+  authMethod          String?
+  maskedSecret        String?
+  connectionStatus    String    // Online, Warning, Offline
+  apiStatus           String    // Healthy, Degraded
+  activeServices      Int       @default(0)
+  lastSync            String?
+  providerKind        String?
+  defaultServer       String?
+  defaultPackage      String?
+  maintenanceMode     Boolean   @default(false)
+  capabilities        Json?
+  isDzManual          Boolean   @default(false)
+  documentsRequired   Json?     // string[] of required documents for manual TLDs
+  createdAt DatetimeTemporal  @default(now())
+  updatedAt           temporal.UpdatedAt
+
+  @@index([type])
+  @@index([connectionStatus])
+  @@index([isDzManual])
 }
 
 model ProviderServer {

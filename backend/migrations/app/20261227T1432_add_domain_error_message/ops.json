@@ -1,0 +1,54 @@
+[
+  {
+    "id": "column.Domain.errorMessage",
+    "label": "Add column errorMessage on Domain",
+    "summary": "Adds column errorMessage on Domain",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "column",
+        "name": "errorMessage",
+        "table": "Domain"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"errorMessage\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "Domain",
+          "errorMessage"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"errorMessage\" on \"Domain\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"errorMessage\"",
+        "sql": "ALTER TABLE \"Domain\" ADD COLUMN \"errorMessage\" TEXT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"errorMessage\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM pragma_table_info(?1) WHERE \"name\" = ?2",
+        "params": [
+          "Domain",
+          "errorMessage"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"errorMessage\" on \"Domain\""
+        }
+      },
+      {
+        "description": "verify column \"errorMessage\" on \"Domain\" has type TEXT and is optional",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('Domain') WHERE name = 'errorMessage' AND LOWER(type) = 'text' AND \"notnull\" = 0"
+      }
+    ]
+  }
+]

@@ -16,9 +16,9 @@ import type {
 } from '@prisma/orm-sqlite/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'ad6c5ef69f8e3ce70b753f0b19787b365b620b0318e1940c3219a1b63ddfdf68'>;
+  StorageHashBase<'20051e20521446c3ccebd8c591c48d65e2972433a6f5b125ade66d1816e06567'>;
 export type ExecutionHash =
-  ExecutionHashBase<'ea83f0e2cb6045ce1b9d6db10bcb3c66de08392a8c989c90651219f7e14f9955'>;
+  ExecutionHashBase<'d052e7f80733bb58357e662c273797829d71651d611e8b1529bf0632997e6979'>;
 export type ProfileHash =
   ProfileHashBase<'357fbac0a0cecb0c2788ca86b5b7cbba92d4ecb7ea5d11531a4492675188cd2b'>;
 
@@ -200,10 +200,16 @@ type FieldTypeOverrides = {
           readonly input: 'A' | 'AAAA' | 'CNAME' | 'MX' | 'TXT' | 'SRV' | 'CAA';
         };
       };
+      readonly DnsRecordHistory: {
+        readonly type: {
+          readonly output: 'A' | 'AAAA' | 'CNAME' | 'MX' | 'TXT' | 'SRV' | 'CAA';
+          readonly input: 'A' | 'AAAA' | 'CNAME' | 'MX' | 'TXT' | 'SRV' | 'CAA';
+        };
+      };
       readonly Domain: {
         readonly status: {
-          readonly output: 'Active' | 'Expiring_Soon' | 'Pending' | 'Expired';
-          readonly input: 'Active' | 'Expiring_Soon' | 'Pending' | 'Expired';
+          readonly output: 'Active' | 'Expiring_Soon' | 'Pending' | 'Expired' | 'Cancelled';
+          readonly input: 'Active' | 'Expiring_Soon' | 'Pending' | 'Expired' | 'Cancelled';
         };
       };
       readonly EmailLog: {
@@ -651,10 +657,16 @@ type ColumnTypeOverrides = {
         readonly input: 'A' | 'AAAA' | 'CNAME' | 'MX' | 'TXT' | 'SRV' | 'CAA';
       };
     };
+    readonly DnsRecordHistory: {
+      readonly type: {
+        readonly output: 'A' | 'AAAA' | 'CNAME' | 'MX' | 'TXT' | 'SRV' | 'CAA';
+        readonly input: 'A' | 'AAAA' | 'CNAME' | 'MX' | 'TXT' | 'SRV' | 'CAA';
+      };
+    };
     readonly Domain: {
       readonly status: {
-        readonly output: 'Active' | 'Expiring_Soon' | 'Pending' | 'Expired';
-        readonly input: 'Active' | 'Expiring_Soon' | 'Pending' | 'Expired';
+        readonly output: 'Active' | 'Expiring_Soon' | 'Pending' | 'Expired' | 'Cancelled';
+        readonly input: 'Active' | 'Expiring_Soon' | 'Pending' | 'Expired' | 'Cancelled';
       };
     };
     readonly EmailLog: {
@@ -1626,24 +1638,55 @@ export namespace Models {
     zone: DNSZone | null;
     readonly [RelationKeys]?: 'domain' | 'zone';
   };
+  export type DnsRecordHistory = {
+    action: FieldOutputTypes['__unbound__']['DnsRecordHistory']['action'];
+    changedAt: FieldOutputTypes['__unbound__']['DnsRecordHistory']['changedAt'];
+    changedBy: FieldOutputTypes['__unbound__']['DnsRecordHistory']['changedBy'];
+    domainId: FieldOutputTypes['__unbound__']['DnsRecordHistory']['domainId'];
+    id: FieldOutputTypes['__unbound__']['DnsRecordHistory']['id'];
+    name: FieldOutputTypes['__unbound__']['DnsRecordHistory']['name'];
+    newPriority: FieldOutputTypes['__unbound__']['DnsRecordHistory']['newPriority'];
+    newTtl: FieldOutputTypes['__unbound__']['DnsRecordHistory']['newTtl'];
+    newValue: FieldOutputTypes['__unbound__']['DnsRecordHistory']['newValue'];
+    oldPriority: FieldOutputTypes['__unbound__']['DnsRecordHistory']['oldPriority'];
+    oldTtl: FieldOutputTypes['__unbound__']['DnsRecordHistory']['oldTtl'];
+    oldValue: FieldOutputTypes['__unbound__']['DnsRecordHistory']['oldValue'];
+    recordId: FieldOutputTypes['__unbound__']['DnsRecordHistory']['recordId'];
+    type: FieldOutputTypes['__unbound__']['DnsRecordHistory']['type'];
+    userId: FieldOutputTypes['__unbound__']['DnsRecordHistory']['userId'];
+    domain: Domain;
+    readonly [RelationKeys]?: 'domain';
+  };
   export type Domain = {
     autoRenew: FieldOutputTypes['__unbound__']['Domain']['autoRenew'];
+    cancellationReason: FieldOutputTypes['__unbound__']['Domain']['cancellationReason'];
+    cancelledAt: FieldOutputTypes['__unbound__']['Domain']['cancelledAt'];
     contacts: FieldOutputTypes['__unbound__']['Domain']['contacts'];
     createdAt: FieldOutputTypes['__unbound__']['Domain']['createdAt'];
     currency: FieldOutputTypes['__unbound__']['Domain']['currency'];
     deletedAt: FieldOutputTypes['__unbound__']['Domain']['deletedAt'];
     deletedBy: FieldOutputTypes['__unbound__']['Domain']['deletedBy'];
+    documentsRequired: FieldOutputTypes['__unbound__']['Domain']['documentsRequired'];
+    documentsSubmitted: FieldOutputTypes['__unbound__']['Domain']['documentsSubmitted'];
+    errorMessage: FieldOutputTypes['__unbound__']['Domain']['errorMessage'];
     expiresAt: FieldOutputTypes['__unbound__']['Domain']['expiresAt'];
     id: FieldOutputTypes['__unbound__']['Domain']['id'];
+    idempotencyKey: FieldOutputTypes['__unbound__']['Domain']['idempotencyKey'];
     isDemo: FieldOutputTypes['__unbound__']['Domain']['isDemo'];
+    manualProcessing: FieldOutputTypes['__unbound__']['Domain']['manualProcessing'];
     name: FieldOutputTypes['__unbound__']['Domain']['name'];
     nameservers: FieldOutputTypes['__unbound__']['Domain']['nameservers'];
     registeredAt: FieldOutputTypes['__unbound__']['Domain']['registeredAt'];
     registrar: FieldOutputTypes['__unbound__']['Domain']['registrar'];
+    registrarDomainId: FieldOutputTypes['__unbound__']['Domain']['registrarDomainId'];
+    registrarResponse: FieldOutputTypes['__unbound__']['Domain']['registrarResponse'];
     renewalPriceDzd: FieldOutputTypes['__unbound__']['Domain']['renewalPriceDzd'];
     status: FieldOutputTypes['__unbound__']['Domain']['status'];
     tld: FieldOutputTypes['__unbound__']['Domain']['tld'];
+    transferAuthCode: FieldOutputTypes['__unbound__']['Domain']['transferAuthCode'];
     transferLock: FieldOutputTypes['__unbound__']['Domain']['transferLock'];
+    transferRequestedAt: FieldOutputTypes['__unbound__']['Domain']['transferRequestedAt'];
+    transferStatus: FieldOutputTypes['__unbound__']['Domain']['transferStatus'];
     updatedAt: FieldOutputTypes['__unbound__']['Domain']['updatedAt'];
     userId: FieldOutputTypes['__unbound__']['Domain']['userId'];
     usingVirtanisNs: FieldOutputTypes['__unbound__']['Domain']['usingVirtanisNs'];
@@ -1651,6 +1694,16 @@ export namespace Models {
     dnsRecords: DnsRecord[];
     user: User;
     readonly [RelationKeys]?: 'dnsRecords' | 'user';
+  };
+  export type DomainExpirationNotice = {
+    acknowledgedAt: FieldOutputTypes['__unbound__']['DomainExpirationNotice']['acknowledgedAt'];
+    domainId: FieldOutputTypes['__unbound__']['DomainExpirationNotice']['domainId'];
+    emailSent: FieldOutputTypes['__unbound__']['DomainExpirationNotice']['emailSent'];
+    id: FieldOutputTypes['__unbound__']['DomainExpirationNotice']['id'];
+    noticeType: FieldOutputTypes['__unbound__']['DomainExpirationNotice']['noticeType'];
+    sentAt: FieldOutputTypes['__unbound__']['DomainExpirationNotice']['sentAt'];
+    domain: Domain;
+    readonly [RelationKeys]?: 'domain';
   };
   export type DomainPricing = {
     createdAt: FieldOutputTypes['__unbound__']['DomainPricing']['createdAt'];
@@ -2349,6 +2402,31 @@ export namespace Models {
     transaction: Transaction | null;
     readonly [RelationKeys]?: 'transaction';
   };
+  export type Registrar = {
+    activeServices: FieldOutputTypes['__unbound__']['Registrar']['activeServices'];
+    apiStatus: FieldOutputTypes['__unbound__']['Registrar']['apiStatus'];
+    authMethod: FieldOutputTypes['__unbound__']['Registrar']['authMethod'];
+    capabilities: FieldOutputTypes['__unbound__']['Registrar']['capabilities'];
+    connectionStatus: FieldOutputTypes['__unbound__']['Registrar']['connectionStatus'];
+    createdAt: FieldOutputTypes['__unbound__']['Registrar']['createdAt'];
+    defaultPackage: FieldOutputTypes['__unbound__']['Registrar']['defaultPackage'];
+    defaultServer: FieldOutputTypes['__unbound__']['Registrar']['defaultServer'];
+    documentsRequired: FieldOutputTypes['__unbound__']['Registrar']['documentsRequired'];
+    endpoint: FieldOutputTypes['__unbound__']['Registrar']['endpoint'];
+    externalId: FieldOutputTypes['__unbound__']['Registrar']['externalId'];
+    id: FieldOutputTypes['__unbound__']['Registrar']['id'];
+    isDzManual: FieldOutputTypes['__unbound__']['Registrar']['isDzManual'];
+    lastSync: FieldOutputTypes['__unbound__']['Registrar']['lastSync'];
+    location: FieldOutputTypes['__unbound__']['Registrar']['location'];
+    maintenanceMode: FieldOutputTypes['__unbound__']['Registrar']['maintenanceMode'];
+    maskedSecret: FieldOutputTypes['__unbound__']['Registrar']['maskedSecret'];
+    name: FieldOutputTypes['__unbound__']['Registrar']['name'];
+    providerKind: FieldOutputTypes['__unbound__']['Registrar']['providerKind'];
+    type: FieldOutputTypes['__unbound__']['Registrar']['type'];
+    updatedAt: FieldOutputTypes['__unbound__']['Registrar']['updatedAt'];
+    website: FieldOutputTypes['__unbound__']['Registrar']['website'];
+    readonly [RelationKeys]?: never;
+  };
   export type RenewalJob = {
     attempts: FieldOutputTypes['__unbound__']['RenewalJob']['attempts'];
     completedAt: FieldOutputTypes['__unbound__']['RenewalJob']['completedAt'];
@@ -2811,7 +2889,9 @@ export declare const models: {
   CustomerProfile: Models.CustomerProfile;
   DNSZone: Models.DNSZone;
   DnsRecord: Models.DnsRecord;
+  DnsRecordHistory: Models.DnsRecordHistory;
   Domain: Models.Domain;
+  DomainExpirationNotice: Models.DomainExpirationNotice;
   DomainPricing: Models.DomainPricing;
   EmailLog: Models.EmailLog;
   EmailMailbox: Models.EmailMailbox;
@@ -2851,6 +2931,7 @@ export declare const models: {
   ProvisioningAttempt: Models.ProvisioningAttempt;
   ProvisioningJob: Models.ProvisioningJob;
   RefundRequest: Models.RefundRequest;
+  Registrar: Models.Registrar;
   RenewalJob: Models.RenewalJob;
   Role: Models.Role;
   RolePermission: Models.RolePermission;
@@ -6735,6 +6816,147 @@ type ContractBase = Omit<
                 },
               ];
             };
+            readonly DnsRecordHistory: {
+              columns: {
+                readonly action: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly changedAt: {
+                  readonly dataType: 'sqlite/datetime';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly many: false;
+                };
+                readonly changedBy: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly domainId: {
+                  readonly dataType: 'sqlite/integer';
+                  readonly codecId: 'sqlite/integer@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'sqlite/integer';
+                  readonly codecId: 'sqlite/integer@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly name: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly newPriority: {
+                  readonly dataType: 'sqlite/integer';
+                  readonly codecId: 'sqlite/integer@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly newTtl: {
+                  readonly dataType: 'sqlite/integer';
+                  readonly codecId: 'sqlite/integer@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly newValue: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly oldPriority: {
+                  readonly dataType: 'sqlite/integer';
+                  readonly codecId: 'sqlite/integer@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly oldTtl: {
+                  readonly dataType: 'sqlite/integer';
+                  readonly codecId: 'sqlite/integer@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly oldValue: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly recordId: {
+                  readonly dataType: 'sqlite/integer';
+                  readonly codecId: 'sqlite/integer@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly type: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly userId: {
+                  readonly dataType: 'sqlite/integer';
+                  readonly codecId: 'sqlite/integer@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'DnsRecordHistory_changedAt_idx_627a12db';
+                  readonly prefix: 'DnsRecordHistory_changedAt_idx';
+                  readonly columns: readonly ['changedAt'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'DnsRecordHistory_domainId_idx_20643a34';
+                  readonly prefix: 'DnsRecordHistory_domainId_idx';
+                  readonly columns: readonly ['domainId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'DnsRecordHistory_recordId_idx_6f7ec67b';
+                  readonly prefix: 'DnsRecordHistory_recordId_idx';
+                  readonly columns: readonly ['recordId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'DnsRecordHistory_userId_idx_a489d58a';
+                  readonly prefix: 'DnsRecordHistory_userId_idx';
+                  readonly columns: readonly ['userId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'DnsRecordHistory';
+                    readonly columns: readonly ['domainId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'Domain';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly Domain: {
               columns: {
                 readonly autoRenew: {
@@ -6745,6 +6967,18 @@ type ContractBase = Omit<
                     readonly kind: 'literal';
                     readonly value: DefaultLiteralValue<'sqlite/boolean@1', true>;
                   };
+                  readonly many: false;
+                };
+                readonly cancellationReason: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly cancelledAt: {
+                  readonly dataType: 'sqlite/datetime';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly contacts: {
@@ -6782,6 +7016,28 @@ type ContractBase = Omit<
                   readonly nullable: true;
                   readonly many: false;
                 };
+                readonly documentsRequired: {
+                  readonly dataType: 'sqlite/json';
+                  readonly codecId: 'sqlite/json@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly documentsSubmitted: {
+                  readonly dataType: 'sqlite/boolean';
+                  readonly codecId: 'sqlite/boolean@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/boolean@1', false>;
+                  };
+                  readonly many: false;
+                };
+                readonly errorMessage: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly expiresAt: {
                   readonly dataType: 'sqlite/datetime';
                   readonly codecId: 'sqlite/datetime-temporal@1';
@@ -6798,7 +7054,23 @@ type ContractBase = Omit<
                   };
                   readonly many: false;
                 };
+                readonly idempotencyKey: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly isDemo: {
+                  readonly dataType: 'sqlite/boolean';
+                  readonly codecId: 'sqlite/boolean@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/boolean@1', false>;
+                  };
+                  readonly many: false;
+                };
+                readonly manualProcessing: {
                   readonly dataType: 'sqlite/boolean';
                   readonly codecId: 'sqlite/boolean@1';
                   readonly nullable: false;
@@ -6832,6 +7104,18 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly registrarDomainId: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly registrarResponse: {
+                  readonly dataType: 'sqlite/json';
+                  readonly codecId: 'sqlite/json@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly renewalPriceDzd: {
                   readonly dataType: 'sqlite/decimal';
                   readonly codecId: 'sqlite/decimal@1';
@@ -6854,6 +7138,12 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly transferAuthCode: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly transferLock: {
                   readonly dataType: 'sqlite/boolean';
                   readonly codecId: 'sqlite/boolean@1';
@@ -6862,6 +7152,18 @@ type ContractBase = Omit<
                     readonly kind: 'literal';
                     readonly value: DefaultLiteralValue<'sqlite/boolean@1', true>;
                   };
+                  readonly many: false;
+                };
+                readonly transferRequestedAt: {
+                  readonly dataType: 'sqlite/datetime';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly transferStatus: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly updatedAt: {
@@ -6895,6 +7197,7 @@ type ContractBase = Omit<
               };
               primaryKey: { readonly columns: readonly ['id'] };
               uniques: readonly [
+                { readonly columns: readonly ['idempotencyKey'] },
                 { readonly columns: readonly ['name', 'tld'] },
                 { readonly columns: readonly ['uuid'] },
               ];
@@ -6946,6 +7249,87 @@ type ContractBase = Omit<
                   readonly target: {
                     readonly namespaceId: '__unbound__' & NamespaceId;
                     readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly DomainExpirationNotice: {
+              columns: {
+                readonly acknowledgedAt: {
+                  readonly dataType: 'sqlite/datetime';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly domainId: {
+                  readonly dataType: 'sqlite/integer';
+                  readonly codecId: 'sqlite/integer@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly emailSent: {
+                  readonly dataType: 'sqlite/boolean';
+                  readonly codecId: 'sqlite/boolean@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/boolean@1', false>;
+                  };
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly noticeType: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly sentAt: {
+                  readonly dataType: 'sqlite/datetime';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'DomainExpirationNotice_domainId_idx_20643a34';
+                  readonly prefix: 'DomainExpirationNotice_domainId_idx';
+                  readonly columns: readonly ['domainId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'DomainExpirationNotice_noticeType_idx_52976845';
+                  readonly prefix: 'DomainExpirationNotice_noticeType_idx';
+                  readonly columns: readonly ['noticeType'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'DomainExpirationNotice_sentAt_idx_143b1b4c';
+                  readonly prefix: 'DomainExpirationNotice_sentAt_idx';
+                  readonly columns: readonly ['sentAt'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'DomainExpirationNotice';
+                    readonly columns: readonly ['domainId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'Domain';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -11817,6 +12201,182 @@ type ContractBase = Omit<
                 },
               ];
             };
+            readonly Registrar: {
+              columns: {
+                readonly activeServices: {
+                  readonly dataType: 'sqlite/integer';
+                  readonly codecId: 'sqlite/integer@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/integer@1', '0'>;
+                  };
+                  readonly many: false;
+                };
+                readonly apiStatus: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly authMethod: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly capabilities: {
+                  readonly dataType: 'sqlite/json';
+                  readonly codecId: 'sqlite/json@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly connectionStatus: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'sqlite/datetime';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly many: false;
+                };
+                readonly defaultPackage: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly defaultServer: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly documentsRequired: {
+                  readonly dataType: 'sqlite/json';
+                  readonly codecId: 'sqlite/json@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly endpoint: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly externalId: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'sqlite/integer';
+                  readonly codecId: 'sqlite/integer@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly isDzManual: {
+                  readonly dataType: 'sqlite/boolean';
+                  readonly codecId: 'sqlite/boolean@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/boolean@1', false>;
+                  };
+                  readonly many: false;
+                };
+                readonly lastSync: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly location: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly maintenanceMode: {
+                  readonly dataType: 'sqlite/boolean';
+                  readonly codecId: 'sqlite/boolean@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/boolean@1', false>;
+                  };
+                  readonly many: false;
+                };
+                readonly maskedSecret: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly name: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly providerKind: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly type: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'sqlite/datetime';
+                  readonly codecId: 'sqlite/datetime@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly website: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['externalId'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'Registrar_connectionStatus_idx_776a4b6e';
+                  readonly prefix: 'Registrar_connectionStatus_idx';
+                  readonly columns: readonly ['connectionStatus'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'Registrar_isDzManual_idx_6062b80a';
+                  readonly prefix: 'Registrar_isDzManual_idx';
+                  readonly columns: readonly ['isDzManual'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'Registrar_type_idx_b6b604ea';
+                  readonly prefix: 'Registrar_type_idx';
+                  readonly columns: readonly ['type'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [];
+            };
             readonly RenewalJob: {
               columns: {
                 readonly attempts: {
@@ -14952,7 +15512,13 @@ type ContractBase = Omit<
             };
             readonly DomainStatus: {
               readonly kind: 'valueSet';
-              readonly values: readonly ['Active', 'Expiring_Soon', 'Pending', 'Expired'];
+              readonly values: readonly [
+                'Active',
+                'Expiring_Soon',
+                'Pending',
+                'Expired',
+                'Cancelled',
+              ];
             };
             readonly EmailStatus: {
               readonly kind: 'valueSet';
@@ -15364,7 +15930,15 @@ type ContractBase = Omit<
       readonly namespace: '__unbound__' & NamespaceId;
       readonly model: 'DnsRecord';
     };
+    readonly DnsRecordHistory: {
+      readonly namespace: '__unbound__' & NamespaceId;
+      readonly model: 'DnsRecordHistory';
+    };
     readonly Domain: { readonly namespace: '__unbound__' & NamespaceId; readonly model: 'Domain' };
+    readonly DomainExpirationNotice: {
+      readonly namespace: '__unbound__' & NamespaceId;
+      readonly model: 'DomainExpirationNotice';
+    };
     readonly DomainPricing: {
       readonly namespace: '__unbound__' & NamespaceId;
       readonly model: 'DomainPricing';
@@ -15517,6 +16091,10 @@ type ContractBase = Omit<
     readonly RefundRequest: {
       readonly namespace: '__unbound__' & NamespaceId;
       readonly model: 'RefundRequest';
+    };
+    readonly Registrar: {
+      readonly namespace: '__unbound__' & NamespaceId;
+      readonly model: 'Registrar';
     };
     readonly RenewalJob: {
       readonly namespace: '__unbound__' & NamespaceId;
@@ -18510,11 +19088,124 @@ type ContractBase = Omit<
               };
             };
           };
+          readonly DnsRecordHistory: {
+            readonly fields: {
+              readonly action: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly changedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
+              };
+              readonly changedBy: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly domainId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+              };
+              readonly name: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly newPriority: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+              };
+              readonly newTtl: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+              };
+              readonly newValue: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly oldPriority: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+              };
+              readonly oldTtl: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+              };
+              readonly oldValue: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly recordId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+              };
+              readonly type: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly userId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+              };
+            };
+            readonly relations: {
+              readonly domain: {
+                readonly to: {
+                  readonly namespace: '__unbound__' & NamespaceId;
+                  readonly model: 'Domain';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['domainId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'DnsRecordHistory';
+              readonly namespaceId: '__unbound__';
+              readonly fields: {
+                readonly action: { readonly column: 'action' };
+                readonly changedAt: { readonly column: 'changedAt' };
+                readonly changedBy: { readonly column: 'changedBy' };
+                readonly domainId: { readonly column: 'domainId' };
+                readonly id: { readonly column: 'id' };
+                readonly name: { readonly column: 'name' };
+                readonly newPriority: { readonly column: 'newPriority' };
+                readonly newTtl: { readonly column: 'newTtl' };
+                readonly newValue: { readonly column: 'newValue' };
+                readonly oldPriority: { readonly column: 'oldPriority' };
+                readonly oldTtl: { readonly column: 'oldTtl' };
+                readonly oldValue: { readonly column: 'oldValue' };
+                readonly recordId: { readonly column: 'recordId' };
+                readonly type: { readonly column: 'type' };
+                readonly userId: { readonly column: 'userId' };
+              };
+            };
+          };
           readonly Domain: {
             readonly fields: {
               readonly autoRenew: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/boolean@1' };
+              };
+              readonly cancellationReason: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly cancelledAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
               };
               readonly contacts: {
                 readonly nullable: false;
@@ -18542,6 +19233,18 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
               };
+              readonly documentsRequired: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/json@1' };
+              };
+              readonly documentsSubmitted: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/boolean@1' };
+              };
+              readonly errorMessage: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
               readonly expiresAt: {
                 readonly nullable: false;
                 readonly type: {
@@ -18553,7 +19256,15 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
               };
+              readonly idempotencyKey: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
               readonly isDemo: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/boolean@1' };
+              };
+              readonly manualProcessing: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/boolean@1' };
               };
@@ -18576,6 +19287,14 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
+              readonly registrarDomainId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly registrarResponse: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/json@1' };
+              };
               readonly renewalPriceDzd: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/decimal@1' };
@@ -18588,9 +19307,24 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
+              readonly transferAuthCode: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
               readonly transferLock: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/boolean@1' };
+              };
+              readonly transferRequestedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
+              };
+              readonly transferStatus: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
               };
               readonly updatedAt: {
                 readonly nullable: false;
@@ -18639,26 +19373,98 @@ type ContractBase = Omit<
               readonly namespaceId: '__unbound__';
               readonly fields: {
                 readonly autoRenew: { readonly column: 'autoRenew' };
+                readonly cancellationReason: { readonly column: 'cancellationReason' };
+                readonly cancelledAt: { readonly column: 'cancelledAt' };
                 readonly contacts: { readonly column: 'contacts' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly currency: { readonly column: 'currency' };
                 readonly deletedAt: { readonly column: 'deletedAt' };
                 readonly deletedBy: { readonly column: 'deletedBy' };
+                readonly documentsRequired: { readonly column: 'documentsRequired' };
+                readonly documentsSubmitted: { readonly column: 'documentsSubmitted' };
+                readonly errorMessage: { readonly column: 'errorMessage' };
                 readonly expiresAt: { readonly column: 'expiresAt' };
                 readonly id: { readonly column: 'id' };
+                readonly idempotencyKey: { readonly column: 'idempotencyKey' };
                 readonly isDemo: { readonly column: 'isDemo' };
+                readonly manualProcessing: { readonly column: 'manualProcessing' };
                 readonly name: { readonly column: 'name' };
                 readonly nameservers: { readonly column: 'nameservers' };
                 readonly registeredAt: { readonly column: 'registeredAt' };
                 readonly registrar: { readonly column: 'registrar' };
+                readonly registrarDomainId: { readonly column: 'registrarDomainId' };
+                readonly registrarResponse: { readonly column: 'registrarResponse' };
                 readonly renewalPriceDzd: { readonly column: 'renewalPriceDzd' };
                 readonly status: { readonly column: 'status' };
                 readonly tld: { readonly column: 'tld' };
+                readonly transferAuthCode: { readonly column: 'transferAuthCode' };
                 readonly transferLock: { readonly column: 'transferLock' };
+                readonly transferRequestedAt: { readonly column: 'transferRequestedAt' };
+                readonly transferStatus: { readonly column: 'transferStatus' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
                 readonly userId: { readonly column: 'userId' };
                 readonly usingVirtanisNs: { readonly column: 'usingVirtanisNs' };
                 readonly uuid: { readonly column: 'uuid' };
+              };
+            };
+          };
+          readonly DomainExpirationNotice: {
+            readonly fields: {
+              readonly acknowledgedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
+              };
+              readonly domainId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+              };
+              readonly emailSent: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/boolean@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly noticeType: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly sentAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
+              };
+            };
+            readonly relations: {
+              readonly domain: {
+                readonly to: {
+                  readonly namespace: '__unbound__' & NamespaceId;
+                  readonly model: 'Domain';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['domainId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'DomainExpirationNotice';
+              readonly namespaceId: '__unbound__';
+              readonly fields: {
+                readonly acknowledgedAt: { readonly column: 'acknowledgedAt' };
+                readonly domainId: { readonly column: 'domainId' };
+                readonly emailSent: { readonly column: 'emailSent' };
+                readonly id: { readonly column: 'id' };
+                readonly noticeType: { readonly column: 'noticeType' };
+                readonly sentAt: { readonly column: 'sentAt' };
               };
             };
           };
@@ -22519,6 +23325,130 @@ type ContractBase = Omit<
               };
             };
           };
+          readonly Registrar: {
+            readonly fields: {
+              readonly activeServices: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+              };
+              readonly apiStatus: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly authMethod: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly capabilities: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/json@1' };
+              };
+              readonly connectionStatus: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
+              };
+              readonly defaultPackage: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly defaultServer: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly documentsRequired: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/json@1' };
+              };
+              readonly endpoint: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly externalId: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+              };
+              readonly isDzManual: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/boolean@1' };
+              };
+              readonly lastSync: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly location: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly maintenanceMode: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/boolean@1' };
+              };
+              readonly maskedSecret: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly name: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly providerKind: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly type: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+              };
+              readonly website: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly table: 'Registrar';
+              readonly namespaceId: '__unbound__';
+              readonly fields: {
+                readonly activeServices: { readonly column: 'activeServices' };
+                readonly apiStatus: { readonly column: 'apiStatus' };
+                readonly authMethod: { readonly column: 'authMethod' };
+                readonly capabilities: { readonly column: 'capabilities' };
+                readonly connectionStatus: { readonly column: 'connectionStatus' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly defaultPackage: { readonly column: 'defaultPackage' };
+                readonly defaultServer: { readonly column: 'defaultServer' };
+                readonly documentsRequired: { readonly column: 'documentsRequired' };
+                readonly endpoint: { readonly column: 'endpoint' };
+                readonly externalId: { readonly column: 'externalId' };
+                readonly id: { readonly column: 'id' };
+                readonly isDzManual: { readonly column: 'isDzManual' };
+                readonly lastSync: { readonly column: 'lastSync' };
+                readonly location: { readonly column: 'location' };
+                readonly maintenanceMode: { readonly column: 'maintenanceMode' };
+                readonly maskedSecret: { readonly column: 'maskedSecret' };
+                readonly name: { readonly column: 'name' };
+                readonly providerKind: { readonly column: 'providerKind' };
+                readonly type: { readonly column: 'type' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+                readonly website: { readonly column: 'website' };
+              };
+            };
+          };
           readonly RenewalJob: {
             readonly fields: {
               readonly attempts: {
@@ -25065,6 +25995,7 @@ type ContractBase = Omit<
               { readonly name: 'Expiring_Soon'; readonly value: 'Expiring_Soon' },
               { readonly name: 'Pending'; readonly value: 'Pending' },
               { readonly name: 'Expired'; readonly value: 'Expired' },
+              { readonly name: 'Cancelled'; readonly value: 'Cancelled' },
             ];
           };
           readonly EmailStatus: {
@@ -25479,6 +26410,7 @@ type ContractBase = Omit<
             { readonly name: 'Expiring_Soon'; readonly value: 'Expiring_Soon' },
             { readonly name: 'Pending'; readonly value: 'Pending' },
             { readonly name: 'Expired'; readonly value: 'Expired' },
+            { readonly name: 'Cancelled'; readonly value: 'Cancelled' },
           ];
           readonly EmailStatus: readonly [
             { readonly name: 'Queued'; readonly value: 'Queued' },
@@ -26120,6 +27052,14 @@ type ContractBase = Omit<
         {
           readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
           readonly ref: {
+            readonly entry: 'DomainExpirationNotice';
+            readonly field: 'id';
+            readonly namespace: '__unbound__';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
             readonly entry: 'DomainPricing';
             readonly field: 'id';
             readonly namespace: '__unbound__';
@@ -26556,6 +27496,15 @@ type ContractBase = Omit<
           readonly ref: {
             readonly entry: 'RefundRequest';
             readonly field: 'uuid';
+            readonly namespace: '__unbound__';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
+          readonly onUpdate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'Registrar';
+            readonly field: 'updatedAt';
             readonly namespace: '__unbound__';
           };
         },

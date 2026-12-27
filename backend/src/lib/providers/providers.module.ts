@@ -29,11 +29,15 @@ import {
 
 import { syncDnsRecordToProvider } from './dns-provider.js';
 
+import { RegistrarsModule, REGISTRAR } from './registrars.module.js';
+
 
 /** Token symbols for DI */
 export const DNS_PROVIDER = Symbol('DNS_PROVIDER');
 export const HOSTING_PANEL = Symbol('HOSTING_PANEL');
 export const VPS_HYPERVISOR = Symbol('VPS_HYPERVISOR');
+
+export { REGISTRAR };
 
 /** Factory to create DNS provider - now uses credential service */
 export const DnsProviderFactory: Provider = {
@@ -110,6 +114,7 @@ export const VpsHypervisorFactory: Provider = {
 
 /** Module that provides all provider adapters */
 @Module({
+  imports: [RegistrarsModule],
   providers: [
     ProviderCredentialService,
     ProviderRuntimeService,
@@ -125,9 +130,11 @@ export const VpsHypervisorFactory: Provider = {
     DNS_PROVIDER,
     HOSTING_PANEL,
     VPS_HYPERVISOR,
+    REGISTRAR,
     ProviderRuntimeService,
     ProviderOperationService,
     ProviderSelectionService,
+    ProviderCredentialService,
   ],
 })
 export class ProvidersModule {}
