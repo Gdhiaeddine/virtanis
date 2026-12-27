@@ -4,6 +4,7 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { QueueProducerService } from '../queue/queue.producers.js';
 import type { SuspendServiceJob, ServiceRenewalJob } from '../queue/queue.types.js';
 import { Temporal } from 'temporal-polyfill';
+import { DomainExpirationService } from '../domains/domain-expiration.service.js';
 
 @Injectable()
 export class CronService {
@@ -11,6 +12,7 @@ export class CronService {
     private readonly portalRepository: PortalRepository,
     private readonly queueProducer: QueueProducerService,
     private readonly prisma: PrismaService,
+    private readonly domainExpiration: DomainExpirationService,
   ) {}
 
   async runLifecycle() {
@@ -118,6 +120,9 @@ export class CronService {
       await this.queueProducer.scheduleSuspend(job);
     }
 
+    // Domain expiration sweep: send notices for domains approaching expiration
+    const domainExpiration = await this.domainExpiration.sweepExpirationNotices();
+
     return {
       ok: true,
       checkedAt: today,
@@ -125,6 +130,7 @@ export class CronService {
       remindersSent: renewalJobs.length,
       suspendedJobs: suspendJobs,
       renewalJobs,
+      domainExpiration,
     };
   }
 }

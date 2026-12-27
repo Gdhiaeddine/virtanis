@@ -311,6 +311,62 @@ export async function sendRenewalReminderEmail(input: {
   });
 }
 
+export async function sendDomainExpirationNotice(input: {
+  to: string;
+  customerName: string;
+  domainName: string;
+  expiresAt: string;
+  daysRemaining: number;
+  renewalPriceDzd: number;
+  noticeType: '30_days' | '15_days' | '7_days' | '1_day';
+}): Promise<void> {
+  const urgency =
+    input.daysRemaining <= 7
+      ? 'Your domain expires very soon. Please renew immediately to avoid service interruption.'
+      : 'Your domain is approaching its expiration date. Please renew to maintain uninterrupted service.';
+  await sendEmailSafe({
+    to: input.to,
+    subject: `[Virtanis Domain] ${input.domainName} expires in ${input.daysRemaining} day(s)`,
+    html: renderEmailLayout(
+      'Domain Expiration Notice',
+      `Domain Expiration: ${escapeHtml(input.domainName)}`,
+      `
+        <p style="color:#d4d4d8;font-size:14px;">Hello ${escapeHtml(input.customerName)},</p>
+        <p style="color:#d4d4d8;font-size:14px;">Your domain <strong>${escapeHtml(input.domainName)}</strong> expires on <strong>${escapeHtml(input.expiresAt)}</strong> — in <strong>${input.daysRemaining}</strong> day(s).</p>
+        <p style="color:#d4d4d8;font-size:14px;"><strong>Renewal Amount:</strong> ${input.renewalPriceDzd.toLocaleString('en-US')} DA</p>
+        <p style="color:#d4d4d8;font-size:14px;"><strong>${urgency}</strong></p>
+        <p style="color:#d4d4d8;font-size:14px;">Renew now in your dashboard to keep your domain active. If the domain expires, it may become available for registration by others.</p>
+        <p style="color:#a1a1aa;font-size:12px;margin-top:16px;">If you have already renewed, please ignore this email.</p>
+      `,
+    ),
+  });
+}
+
+export async function sendDomainExpiredNotice(input: {
+  to: string;
+  customerName: string;
+  domainName: string;
+  expiredAt: string;
+  renewalPriceDzd: number;
+}): Promise<void> {
+  await sendEmailSafe({
+    to: input.to,
+    subject: `[Virtanis Domain] ${input.domainName} has expired`,
+    html: renderEmailLayout(
+      'Domain Expired',
+      `Domain Expired: ${escapeHtml(input.domainName)}`,
+      `
+        <p style="color:#d4d4d8;font-size:14px;">Hello ${escapeHtml(input.customerName)},</p>
+        <p style="color:#d4d4d8;font-size:14px;">Your domain <strong>${escapeHtml(input.domainName)}</strong> expired on <strong>${escapeHtml(input.expiredAt)}</strong>.</p>
+        <p style="color:#d4d4d8;font-size:14px;"><strong>Renewal Amount:</strong> ${input.renewalPriceDzd.toLocaleString('en-US')} DA</p>
+        <p style="color:#d4d4d8;font-size:14px;">Your domain may be suspended or become available for registration by others if not renewed promptly.</p>
+        <p style="color:#d4d4d8;font-size:14px;">Renew now in your dashboard or contact support to recover your domain.</p>
+        <p style="color:#a1a1aa;font-size:12px;margin-top:16px;">If you have already renewed, please ignore this email.</p>
+      `,
+    ),
+  });
+}
+
 export async function sendEmailVerificationEmail(input: {
   to: string;
   customerName: string;

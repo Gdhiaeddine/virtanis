@@ -45,6 +45,9 @@ export const SENSITIVE_ADMIN_ACTIONS: ReadonlySet<string> = new Set([
   // Phase 10 provisioning job management
   'job.cancel',
   'provisioning.reconcile',
+  // Phase 8 domain expiration
+  'domain.expiration_sweep',
+  'domain.expiration_notices',
 ]);
 
 /**

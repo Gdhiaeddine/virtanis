@@ -223,6 +223,19 @@ export type EmailNotificationJob =
         reason: string;
         attempts: number;
       };
+    }
+  | {
+      template: 'domain_expiration';
+      to: string;
+      dedupeKey: string;
+      data: {
+        customerName: string;
+        domainName: string;
+        expiresAt: string;
+        daysRemaining: number;
+        renewalPriceDzd: number;
+        noticeType: '30_days' | '15_days' | '7_days' | '1_day' | 'expired';
+      };
     };
 
 /** DLQ job payload - wraps original job with failure metadata */

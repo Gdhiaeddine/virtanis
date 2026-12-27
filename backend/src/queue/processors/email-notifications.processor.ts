@@ -6,6 +6,8 @@ import {
   sendProvisionedWelcomeEmail,
   sendRenewalReminderEmail,
   sendProvisioningFailureEmail,
+  sendDomainExpirationNotice,
+  sendDomainExpiredNotice,
 } from '../../lib/mailer.js';
 import { createRedisConnection } from '../redis.connection.js';
 import {
@@ -45,6 +47,26 @@ export class EmailNotificationsProcessor {
             reason: data.data.reason,
             attempts: data.data.attempts,
           });
+        } else if (data.template === 'domain_expiration') {
+          if (data.data.noticeType === 'expired') {
+            await sendDomainExpiredNotice({
+              to: data.to,
+              customerName: data.data.customerName,
+              domainName: data.data.domainName,
+              expiredAt: data.data.expiresAt,
+              renewalPriceDzd: data.data.renewalPriceDzd,
+            });
+          } else {
+            await sendDomainExpirationNotice({
+              to: data.to,
+              customerName: data.data.customerName,
+              domainName: data.data.domainName,
+              expiresAt: data.data.expiresAt,
+              daysRemaining: data.data.daysRemaining,
+              renewalPriceDzd: data.data.renewalPriceDzd,
+              noticeType: data.data.noticeType,
+            });
+          }
         } else {
           await sendRenewalReminderEmail({
             to: data.to,

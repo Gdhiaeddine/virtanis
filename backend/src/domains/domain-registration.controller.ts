@@ -29,6 +29,7 @@ import type { Request } from 'express';
 import { REGISTRAR } from '../lib/providers/registrars.module.js';
 import { Inject } from '@nestjs/common';
 import type { IRegistrar } from '../lib/providers/registrar.interface.js';
+import { DomainExpirationService } from './domain-expiration.service.js';
 
 /**
  * Domain registration controller.
@@ -42,6 +43,7 @@ export class DomainRegistrationController {
     private readonly registration: DomainRegistrationService,
     private readonly domains: DomainsService,
     @Inject(REGISTRAR) private readonly registrar: IRegistrar,
+    private readonly expiration: DomainExpirationService,
   ) {}
 
   private requireActor(session: SessionPayload, action?: string): void {
@@ -205,5 +207,36 @@ export class DomainRegistrationController {
     // Return all domains (admin view)
     const prisma = (this.registration as any).prisma;
     return prisma.orm.Domain.where({}).all();
+  }
+
+  // Admin-only: trigger domain expiration sweep
+  @Post('admin/expiration-sweep')
+  @HttpCode(200)
+  async adminExpirationSweep(@CurrentUser() session: SessionPayload) {
+    if (!isAdminRole(session.role)) {
+      throw new ForbiddenException('Forbidden: Admin role required');
+    }
+    this.requireActor(session, 'domain.expiration_sweep');
+    return this.expiration.sweepExpirationNotices();
+  }
+
+  // Admin-only: list domain expiration notices
+  @Get('admin/expiration-notices')
+  async adminExpirationNotices(@CurrentUser() session: SessionPayload) {
+    if (!isAdminRole(session.role)) {
+      throw new ForbiddenException('Forbidden: Admin role required');
+    }
+    this.requireActor(session, 'domain.expiration_notices');
+    const prisma = (this.registration as any).prisma;
+    return prisma.orm.DomainExpirationNotice.where({}).all();
+  }
+
+  // Customer: view expiration notices for a specific domain
+  @Get(':domainId/expiration-notices')
+  async getDomainExpirationNotices(
+    @CurrentUser() session: SessionPayload,
+    @Param('domainId') domainId: string,
+  ) {
+    return this.expiration.getDomainNotices(domainId, session.userId);
   }
 }
