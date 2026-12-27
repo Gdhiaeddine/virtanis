@@ -1311,6 +1311,31 @@ export class PortalService {
                 'DNS record added',
                 message,
               );
+              // Record DNS history for audit
+              try {
+                const prismaDomain = await this.prisma.orm.Domain.where({
+                  uuid: dom.id,
+                }).first();
+                if (prismaDomain) {
+                  await this.prisma.orm.DnsRecordHistory.create({
+                    domainId: prismaDomain.id,
+                    recordId: null,
+                    userId: Number(session.userId),
+                    action: 'create',
+                    type: body.type,
+                    name: body.name.trim(),
+                    oldValue: null,
+                    newValue: body.value.trim(),
+                    oldTtl: null,
+                    newTtl: Number(body.ttl),
+                    oldPriority: null,
+                    newPriority: body.priority ?? null,
+                    changedBy: session.email ?? session.userId,
+                  } as any);
+                }
+              } catch {
+                // History write must never mask the DNS result.
+              }
               return snap;
             }
 
@@ -1333,6 +1358,36 @@ export class PortalService {
                 'DNS record updated',
                 message,
               );
+              // Record DNS history for audit
+              try {
+                const dotIndex = rec.domainName.lastIndexOf('.');
+                const domainName =
+                  dotIndex > 0 ? rec.domainName.slice(0, dotIndex) : rec.domainName;
+                const tld = dotIndex > 0 ? rec.domainName.slice(dotIndex) : '';
+                const prismaDomain = await this.prisma.orm.Domain.where({
+                  name: domainName,
+                  tld,
+                }).first();
+                if (prismaDomain) {
+                  await this.prisma.orm.DnsRecordHistory.create({
+                    domainId: prismaDomain.id,
+                    recordId: Number(rec.id.replace('dns_', '')) || null,
+                    userId: Number(session.userId),
+                    action: 'update',
+                    type: rec.type,
+                    name: rec.name,
+                    oldValue: rec.value,
+                    newValue: body.value.trim(),
+                    oldTtl: rec.ttl,
+                    newTtl: Number(body.ttl),
+                    oldPriority: rec.priority ?? null,
+                    newPriority: body.priority ?? null,
+                    changedBy: session.email ?? session.userId,
+                  } as any);
+                }
+              } catch {
+                // History write must never mask the DNS result.
+              }
               return snap;
             }
 
@@ -1359,6 +1414,35 @@ export class PortalService {
                 'DNS record deleted',
                 message,
               );
+              // Record DNS history for audit
+              try {
+                const dotIndex = rec.domainName.lastIndexOf('.');
+                const domainName = dotIndex > 0 ? rec.domainName.slice(0, dotIndex) : rec.domainName;
+                const tld = dotIndex > 0 ? rec.domainName.slice(dotIndex) : '';
+                const prismaDomain = await this.prisma.orm.Domain.where({
+                  name: domainName,
+                  tld,
+                }).first();
+                if (prismaDomain) {
+                  await this.prisma.orm.DnsRecordHistory.create({
+                    domainId: prismaDomain.id,
+                    recordId: Number(rec.id.replace('dns_', '')) || null,
+                    userId: Number(session.userId),
+                    action: 'delete',
+                    type: rec.type,
+                    name: rec.name,
+                    oldValue: rec.value,
+                    newValue: null,
+                    oldTtl: rec.ttl,
+                    newTtl: null,
+                    oldPriority: rec.priority ?? null,
+                    newPriority: null,
+                    changedBy: session.email ?? session.userId,
+                  } as any);
+                }
+              } catch {
+                // History write must never mask the DNS result.
+              }
               return snap;
             }
 

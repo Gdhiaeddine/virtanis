@@ -29,6 +29,10 @@ import type { Request } from 'express';
 import { REGISTRAR } from '../lib/providers/registrars.module.js';
 import { Inject } from '@nestjs/common';
 import type { IRegistrar } from '../lib/providers/registrar.interface.js';
+import {
+  checkDnsPropagation,
+  propagationGuidance,
+} from '../lib/providers/dns-propagation.js';
 import { DomainExpirationService } from './domain-expiration.service.js';
 
 /**
@@ -238,5 +242,77 @@ export class DomainRegistrationController {
     @Param('domainId') domainId: string,
   ) {
     return this.expiration.getDomainNotices(domainId, session.userId);
+  }
+
+  // Customer: check DNS propagation for a specific record
+  @Get(':domainId/dns/propagation')
+  async checkPropagation(
+    @CurrentUser() session: SessionPayload,
+    @Param('domainId') domainId: string,
+    @Query()
+    query: {
+      type?: string;
+      name?: string;
+      value?: string;
+    },
+  ) {
+    // Verify domain ownership
+    const numericUserId = typeof session.userId === 'string' ? Number(session.userId) : session.userId;
+    const numericDomainId = Number(domainId.replace('d_', '') || domainId);
+    const domain = await this.registration.getDomain(numericUserId, domainId);
+    if (!domain) {
+      throw new NotFoundException('Domain not found');
+    }
+
+    const type = query.type || 'A';
+    const name = query.name || '@';
+    const value = query.value || '';
+
+    const result = await checkDnsPropagation(
+      `${domain.name}${domain.tld}`,
+      type,
+      name,
+      value,
+    );
+
+    return {
+      ...result,
+      guidance: propagationGuidance(type, result.propagationPercent),
+    };
+  }
+
+  // Customer: view DNS record history for a domain
+  @Get(':domainId/dns/history')
+  async getDnsHistory(
+    @CurrentUser() session: SessionPayload,
+    @Param('domainId') domainId: string,
+    @Query()
+    query: {
+      limit?: string;
+      offset?: string;
+    },
+  ) {
+    const numericUserId = typeof session.userId === 'string' ? Number(session.userId) : session.userId;
+    const numericDomainId = Number(domainId.replace('d_', '') || domainId);
+    const domain = await this.registration.getDomain(numericUserId, domainId);
+    if (!domain) {
+      throw new NotFoundException('Domain not found');
+    }
+
+    const limit = Math.min(Math.max(query.limit ? parseInt(query.limit, 10) : 50, 1), 200);
+    const offset = Math.max(query.offset ? parseInt(query.offset, 10) : 0, 0);
+
+    const prisma = (this.registration as any).prisma;
+    const all = await prisma.orm.DnsRecordHistory.where({
+      domainId: numericDomainId,
+    }).all();
+    all.sort(
+      (a: any, b: any) =>
+        new Date(b.changedAt ?? 0).getTime() - new Date(a.changedAt ?? 0).getTime(),
+    );
+    const total = all.length;
+    const history = all.slice(offset, offset + limit);
+
+    return { history, total };
   }
 }
