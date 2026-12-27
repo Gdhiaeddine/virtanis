@@ -16,6 +16,9 @@ import {
   QUEUE_REGISTRY,
   type QueueRegistry,
 } from '../queue.registry.js';
+import { PrismaService } from '../../prisma/prisma.service.js';
+import { QueueProducerService } from '../queue.producers.js';
+import { sendProvisioningFailureEmail } from '../../lib/mailer.js';
 
 /** Maps each primary queue to its DLQ, derived from the canonical catalog. */
 const PRIMARY_TO_DLQ: ReadonlyArray<{
@@ -34,6 +37,8 @@ export class DeadLetterProcessor {
   constructor(
     @Inject(QUEUE_REGISTRY)
     private readonly queues: QueueRegistry,
+    private readonly prisma: PrismaService,
+    private readonly queueProducer: QueueProducerService,
   ) {}
 
   /**
@@ -111,6 +116,11 @@ export class DeadLetterProcessor {
       this.logger.warn(
         `Moved failed job ${failedJob.id} from ${primaryQueueName} to DLQ ${config.dlqName} (attempts: ${failedJob.attemptsMade})`,
       );
+
+      // Record a service event and notify administrators of the permanent
+      // failure. Provisioning jobs carry orderId/provisioningJobId in their
+      // payload; other queues only get the event record.
+      await this.recordPermanentFailure(primaryQueueName, failedJob, error);
     } catch (dlqError) {
       this.logger.error(
         `Failed to move job ${failedJob.id} to DLQ: ${errorMessageForLog(dlqError)}`,
@@ -201,6 +211,70 @@ export class DeadLetterProcessor {
 
     await job.remove();
     this.logger.log(`Retried DLQ job ${dlqJobId} back to ${primaryQueueName}`);
+  }
+
+  /**
+   * Records a permanent failure as a `ServiceEvent` and notifies
+   * administrators. For provisioning jobs this includes the order context
+   * so support can investigate and retry manually.
+   */
+  private async recordPermanentFailure(
+    primaryQueueName: PrimaryQueueName,
+    failedJob: Job<unknown>,
+    error: Error,
+  ): Promise<void> {
+    const data = failedJob.data as Record<string, unknown> | undefined;
+    const orderId = data?.orderId ? String(data.orderId) : undefined;
+    const provisioningJobId = data?.provisioningJobId
+      ? Number(data.provisioningJobId)
+      : undefined;
+
+    try {
+      await this.prisma.orm.ServiceEvent.create({
+        eventType: 'PROVISIONING_FAILED',
+        title: `Provisioning failed: ${primaryQueueName}`,
+        description: `Job ${failedJob.id} from ${primaryQueueName} failed permanently after ${failedJob.attemptsMade} attempts.`,
+        severity: 'Error',
+        source: 'System',
+        providerRef: orderId ?? undefined,
+        metadata: {
+          queue: primaryQueueName,
+          jobId: failedJob.id,
+          attemptsMade: failedJob.attemptsMade,
+          failureReason: errorMessageForLog(error).slice(0, 1000),
+          orderId,
+          provisioningJobId,
+          originalData: data,
+        } as any,
+        userId: undefined,
+      } as any);
+    } catch (eventError) {
+      this.logger.error(
+        `Failed to record service event for dead-lettered job ${failedJob.id}: ${errorMessageForLog(eventError)}`,
+      );
+    }
+
+    // Notify administrators of provisioning failures via the email queue.
+    if (orderId && provisioningJobId !== undefined) {
+      try {
+        await this.queueProducer.enqueueEmail({
+          template: 'provisioning_failed',
+          to: process.env.SUPPORT_NOTIFICATION_EMAIL ?? 'guettafdhiaeddine@gmail.com',
+          dedupeKey: `provisioning-failed-${orderId}`,
+          data: {
+            customerName: 'Customer',
+            orderId,
+            domainName: String(data?.domainName ?? ''),
+            reason: errorMessageForLog(error).slice(0, 500),
+            attempts: failedJob.attemptsMade,
+          },
+        });
+      } catch (emailError) {
+        this.logger.error(
+          `Failed to enqueue failure notification for job ${failedJob.id}: ${errorMessageForLog(emailError)}`,
+        );
+      }
+    }
   }
 
   async onModuleDestroy(): Promise<void> {

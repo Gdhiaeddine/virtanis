@@ -40,6 +40,9 @@ export const SENSITIVE_ADMIN_ACTIONS: ReadonlySet<string> = new Set([
   'ssl.renew',
   'order.reconcile',
   'refund.create',
+  // Phase 10 provisioning job management
+  'job.cancel',
+  'provisioning.reconcile',
 ]);
 
 /**

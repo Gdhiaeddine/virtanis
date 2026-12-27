@@ -50,6 +50,18 @@ export class ProvisioningProcessor {
           `Provisioning job ${job.data.provisioningJobId} for order ${job.data.orderId} ` +
             `(dispatch ${job.data.dispatchCount})`,
         );
+
+        // A cancelled job must not touch the provider or mutate the order.
+        const stored = await this.provisionService.getJobStatus(
+          job.data.provisioningJobId,
+        );
+        if (stored === 'Cancelled') {
+          this.logger.log(
+            `Provisioning job ${job.data.provisioningJobId} is cancelled; skipping.`,
+          );
+          return { skipped: true, reason: 'cancelled' };
+        }
+
         const result = await this.provisionService.processProvisioningJob(
           job.data,
         );

@@ -5,6 +5,7 @@ import { errorMessageForLog } from '../../common/log-sanitizer.js';
 import {
   sendProvisionedWelcomeEmail,
   sendRenewalReminderEmail,
+  sendProvisioningFailureEmail,
 } from '../../lib/mailer.js';
 import { createRedisConnection } from '../redis.connection.js';
 import {
@@ -34,6 +35,15 @@ export class EmailNotificationsProcessor {
             domainOrHost: data.data.domainOrHost,
             ipAddress: data.data.ipAddress,
             nameservers: data.data.nameservers,
+          });
+        } else if (data.template === 'provisioning_failed') {
+          await sendProvisioningFailureEmail({
+            to: data.to,
+            customerName: data.data.customerName,
+            orderId: data.data.orderId,
+            domainName: data.data.domainName,
+            reason: data.data.reason,
+            attempts: data.data.attempts,
           });
         } else {
           await sendRenewalReminderEmail({

@@ -211,6 +211,18 @@ export type EmailNotificationJob =
         renewsAt: string;
         amountDzd: number;
       };
+    }
+  | {
+      template: 'provisioning_failed';
+      to: string;
+      dedupeKey: string;
+      data: {
+        customerName: string;
+        orderId: string;
+        domainName: string;
+        reason: string;
+        attempts: number;
+      };
     };
 
 /** DLQ job payload - wraps original job with failure metadata */

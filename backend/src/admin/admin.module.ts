@@ -7,10 +7,11 @@ import { AdminController } from './admin.controller.js';
 import { AdminRepository } from './admin.repository.js';
 import { AdminService } from './admin.service.js';
 import { HostingAdminService } from './hosting-admin.service.js';
+import { ProvisioningController } from './provisioning.controller.js';
 
 @Module({
   imports: [ProvisionModule, QueueModule, ProvidersModule, CatalogModule],
-  controllers: [AdminController],
+  controllers: [AdminController, ProvisioningController],
   providers: [AdminService, AdminRepository, HostingAdminService],
   exports: [AdminRepository],
 })

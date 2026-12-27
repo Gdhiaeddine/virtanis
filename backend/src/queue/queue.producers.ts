@@ -28,6 +28,30 @@ export function provisioningJobId(
 }
 
 /**
+ * Default BullMQ job options applied to every administrative/provisioning job.
+ *
+ * - `attempts` + `backoff`: retry temporary provider failures with exponential
+ *   backoff instead of failing immediately.
+ * - `timeout`: hard per-attempt timeout so a stuck worker never holds a job
+ *   forever; BullMQ treats a timeout as a failure and will retry.
+ * - `removeOnComplete`/`removeOnFail`: prevent unbounded job history growth.
+ */
+export const QUEUE_JOB_DEFAULTS = {
+  attempts: 5,
+  backoff: { type: 'exponential' as const, delay: 10_000 },
+  timeout: 5 * 60_000,
+  removeOnComplete: 100,
+  removeOnFail: 500,
+} as const;
+
+/** Shorter timeout for lightweight email / health-check jobs. */
+export const LIGHT_JOB_DEFAULTS = {
+  ...QUEUE_JOB_DEFAULTS,
+  timeout: 2 * 60_000,
+  removeOnComplete: 500,
+} as const;
+
+/**
  * Producer-side access to every BullMQ queue.
  *
  * Only this service (and the queues it owns) is available to the API process;
@@ -84,9 +108,8 @@ export class QueueProducerService {
       dispatchCount: input.dispatchCount,
     };
     const options = {
+      ...QUEUE_JOB_DEFAULTS,
       jobId: provisioningJobId(input.orderId, input.dispatchCount),
-      attempts: 5,
-      backoff: { type: 'exponential' as const, delay: 10_000 },
     };
     if (input.category === 'vps') {
       await this.vpsProvisioning.add('provision-vps', data, options);
@@ -97,9 +120,8 @@ export class QueueProducerService {
 
   async enqueueEmail(data: EmailNotificationJob): Promise<void> {
     await this.emailNotifications.add(`email-${data.template}`, data, {
+      ...LIGHT_JOB_DEFAULTS,
       jobId: `email-${safeJobIdPart(data.dedupeKey)}`,
-      attempts: 5,
-      backoff: { type: 'exponential', delay: 15_000 },
     });
   }
 
@@ -108,9 +130,9 @@ export class QueueProducerService {
     delayMs?: number,
   ): Promise<void> {
     await this.serviceRenewals.add('send-reminder', data, {
+      ...LIGHT_JOB_DEFAULTS,
       delay: delayMs ?? 0,
       jobId: `renewal-${safeJobIdPart(data.serviceId)}-${safeJobIdPart(data.renewsAt)}`,
-      attempts: 5,
     });
   }
 
@@ -123,8 +145,8 @@ export class QueueProducerService {
         name: 'send-reminder',
         data: reminder,
         opts: {
+          ...LIGHT_JOB_DEFAULTS,
           jobId: `renewal-${safeJobIdPart(reminder.serviceId)}-${safeJobIdPart(reminder.renewsAt)}`,
-          attempts: 5,
         },
       })),
     );
@@ -132,9 +154,8 @@ export class QueueProducerService {
 
   async scheduleSuspend(data: SuspendServiceJob): Promise<void> {
     await this.suspension.add('suspend-service', data, {
+      ...QUEUE_JOB_DEFAULTS,
       jobId: `suspend-${data.serviceType}-${safeJobIdPart(data.username)}`,
-      attempts: 5,
-      backoff: { type: 'exponential', delay: 15_000 },
     });
   }
 
@@ -144,9 +165,8 @@ export class QueueProducerService {
         ? `${data.domainName}-${data.type}-${data.name}`
         : data.domainName;
     await this.domainOperations.add(data.action, data, {
+      ...QUEUE_JOB_DEFAULTS,
       jobId: `domain-${data.action}-${safeJobIdPart(scope)}`,
-      attempts: 5,
-      backoff: { type: 'exponential', delay: 10_000 },
     });
   }
 
@@ -154,8 +174,8 @@ export class QueueProducerService {
     data: BackupVerificationJob,
   ): Promise<void> {
     await this.backupSynchronization.add('verify-backup', data, {
+      ...QUEUE_JOB_DEFAULTS,
       jobId: `backup-verify-${safeJobIdPart(data.backupId)}`,
-      attempts: 5,
     });
   }
 
@@ -167,8 +187,8 @@ export class QueueProducerService {
         ? `reconcile-${safeJobIdPart(data.orderId)}-${safeJobIdPart(data.checkoutId)}`
         : undefined;
     await this.paymentReconciliation.add(data.kind, data, {
+      ...QUEUE_JOB_DEFAULTS,
       ...(jobId ? { jobId } : {}),
-      attempts: 5,
     });
   }
 
@@ -180,10 +200,10 @@ export class QueueProducerService {
       data,
       data.kind === 'sync_service'
         ? {
+            ...QUEUE_JOB_DEFAULTS,
             jobId: `usage-sync-${safeJobIdPart(data.serviceId)}-${Math.floor(Date.now() / 60_000)}`,
-            attempts: 3,
           }
-        : { attempts: 3 },
+        : { ...QUEUE_JOB_DEFAULTS },
     );
   }
 
@@ -191,14 +211,16 @@ export class QueueProducerService {
     await this.expirationHandling.add(
       'sweep',
       { kind: 'sweep' },
-      { attempts: 3 },
+      { ...QUEUE_JOB_DEFAULTS },
     );
   }
 
   async enqueueProviderHealthCheck(
     data: { kind: 'check_all' } | { kind: 'check_provider'; providerId: number },
   ): Promise<void> {
-    await this.providerHealthChecks.add(data.kind, data, { attempts: 3 });
+    await this.providerHealthChecks.add(data.kind, data, {
+      ...LIGHT_JOB_DEFAULTS,
+    });
   }
 
   /**

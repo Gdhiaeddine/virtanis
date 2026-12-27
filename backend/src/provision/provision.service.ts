@@ -145,6 +145,16 @@ export class ProvisionService {
     private readonly enqueuer: ProvisioningEnqueuer,
   ) {}
 
+  /**
+   * Reads the current status of a provisioning job from the database.
+   * Used by the processor and admin layer to short-circuit cancelled jobs
+   * before any provider side effect occurs.
+   */
+  async getJobStatus(jobId: number): Promise<string | null> {
+    const job = await this.prisma.orm.ProvisioningJob.where({ id: jobId }).first();
+    return job?.status ?? null;
+  }
+
   async run(body: ProvisionBody, session: SessionPayload | null) {
     if (!body.orderId || !body.planId) {
       throw new BadRequestException('orderId and planId are required');
@@ -198,6 +208,9 @@ export class ProvisionService {
     }
     if (job.status === 'Completed') {
       return { skipped: true, reason: 'already_completed' };
+    }
+    if (job.status === 'Cancelled') {
+      return { skipped: true, reason: 'cancelled' };
     }
     if (Number(job.dispatchCount ?? 0) !== Number(data.dispatchCount)) {
       return { skipped: true, reason: 'stale_dispatch' };

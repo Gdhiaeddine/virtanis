@@ -262,6 +262,31 @@ export async function sendTicketNotificationEmail(input: {
   });
 }
 
+export async function sendProvisioningFailureEmail(input: {
+  to: string;
+  customerName: string;
+  orderId: string;
+  domainName: string;
+  reason: string;
+  attempts: number;
+}): Promise<void> {
+  await sendEmailSafe({
+    to: input.to,
+    subject: `[Virtanis Alert] Provisioning failed for order ${input.orderId}`,
+    html: renderEmailLayout(
+      'Provisioning Failure',
+      `Service provisioning failed for ${escapeHtml(input.domainName)}`,
+      `
+        <p style="color:#d4d4d8;font-size:14px;">Hello ${escapeHtml(input.customerName)},</p>
+        <p style="color:#d4d4d8;font-size:14px;">Provisioning for order <strong>${escapeHtml(input.orderId)}</strong> (${escapeHtml(input.domainName)}) has failed after <strong>${input.attempts}</strong> attempt(s).</p>
+        <p style="color:#d4d4d8;font-size:14px;"><strong>Reason:</strong> ${escapeHtml(input.reason)}</p>
+        <p style="color:#d4d4d8;font-size:14px;">Your order remains paid and the service has not been activated. Our team has been notified and will review the failure.</p>
+        <p style="color:#a1a1aa;font-size:12px;margin-top:16px;">No additional charges have been applied.</p>
+      `,
+    ),
+  });
+}
+
 export async function sendRenewalReminderEmail(input: {
   to: string;
   customerName: string;
