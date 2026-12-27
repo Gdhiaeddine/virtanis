@@ -276,4 +276,42 @@ describe('ProvisioningAdminService', () => {
       'Cannot cancel a job in status Completed.',
     );
   });
+
+  it('idempotency key prevents duplicate retry', async () => {
+    const { service, queueProducer, tables } = makeHarness();
+
+    // First retry with idempotency key
+    const result1 = await service.retryJob(1, 'admin@test.dz', '127.0.0.1', 'idem-key-1');
+
+    expect(result1).toMatchObject({
+      jobId: 1,
+      status: 'Queued',
+      dispatchCount: 2,
+    });
+    expect(queueProducer.enqueueProvisioning).toHaveBeenCalledTimes(1);
+
+    // Second retry with same idempotency key - should not re-arm
+    const result2 = await service.retryJob(1, 'admin@test.dz', '127.0.0.1', 'idem-key-1');
+
+    expect(result2).toMatchObject({
+      jobId: 1,
+      status: 'Queued',
+      dispatchCount: 2,
+    });
+    // enqueueProvisioning should NOT be called again
+    expect(queueProducer.enqueueProvisioning).toHaveBeenCalledTimes(1);
+
+    // Job dispatch count should not have increased
+    const job = tables.ProvisioningJob.rows.find((r) => r.id === 1);
+    expect(job.dispatchCount).toBe(2);
+  });
+
+  it('idempotency key is stored on the job when retrying', async () => {
+    const { service, tables } = makeHarness();
+
+    await service.retryJob(1, 'admin@test.dz', '127.0.0.1', 'idem-key-2');
+
+    const job = tables.ProvisioningJob.rows.find((r) => r.id === 1);
+    expect(job.idempotencyKey).toBe('idem-key-2');
+  });
 });

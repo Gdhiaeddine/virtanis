@@ -16,7 +16,7 @@ import type {
 } from '@prisma/orm-sqlite/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'f344a7a3f32fbb26f1a613ddf6d24e6b24c18024b9a1466d9345470d95113b48'>;
+  StorageHashBase<'ad6c5ef69f8e3ce70b753f0b19787b365b620b0318e1940c3219a1b63ddfdf68'>;
 export type ExecutionHash =
   ExecutionHashBase<'ea83f0e2cb6045ce1b9d6db10bcb3c66de08392a8c989c90651219f7e14f9955'>;
 export type ProfileHash =
@@ -2312,6 +2312,7 @@ export namespace Models {
     errorMessage: FieldOutputTypes['__unbound__']['ProvisioningJob']['errorMessage'];
     externalId: FieldOutputTypes['__unbound__']['ProvisioningJob']['externalId'];
     id: FieldOutputTypes['__unbound__']['ProvisioningJob']['id'];
+    idempotencyKey: FieldOutputTypes['__unbound__']['ProvisioningJob']['idempotencyKey'];
     lastDispatchAt: FieldOutputTypes['__unbound__']['ProvisioningJob']['lastDispatchAt'];
     operation: FieldOutputTypes['__unbound__']['ProvisioningJob']['operation'];
     orderId: FieldOutputTypes['__unbound__']['ProvisioningJob']['orderId'];
@@ -11534,6 +11535,12 @@ type ContractBase = Omit<
                   };
                   readonly many: false;
                 };
+                readonly idempotencyKey: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly lastDispatchAt: {
                   readonly dataType: 'sqlite/datetime';
                   readonly codecId: 'sqlite/datetime-temporal@1';
@@ -11632,7 +11639,10 @@ type ContractBase = Omit<
                 };
               };
               primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [{ readonly columns: readonly ['externalId'] }];
+              uniques: readonly [
+                { readonly columns: readonly ['externalId'] },
+                { readonly columns: readonly ['idempotencyKey'] },
+              ];
               indexes: readonly [
                 {
                   readonly name: 'ProvisioningJob_orderId_idx_d284871b';
@@ -22296,6 +22306,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
               };
+              readonly idempotencyKey: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
               readonly lastDispatchAt: {
                 readonly nullable: true;
                 readonly type: {
@@ -22374,6 +22388,7 @@ type ContractBase = Omit<
                 readonly errorMessage: { readonly column: 'errorMessage' };
                 readonly externalId: { readonly column: 'externalId' };
                 readonly id: { readonly column: 'id' };
+                readonly idempotencyKey: { readonly column: 'idempotencyKey' };
                 readonly lastDispatchAt: { readonly column: 'lastDispatchAt' };
                 readonly operation: { readonly column: 'operation' };
                 readonly orderId: { readonly column: 'orderId' };

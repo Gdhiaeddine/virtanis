@@ -12930,6 +12930,13 @@
                   "kind": "scalar"
                 }
               },
+              "idempotencyKey": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
               "lastDispatchAt": {
                 "nullable": true,
                 "type": {
@@ -13070,6 +13077,9 @@
                 },
                 "id": {
                   "column": "id"
+                },
+                "idempotencyKey": {
+                  "column": "idempotencyKey"
                 },
                 "lastDispatchAt": {
                   "column": "lastDispatchAt"
@@ -26709,6 +26719,11 @@
                   },
                   "nullable": false
                 },
+                "idempotencyKey": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true
+                },
                 "lastDispatchAt": {
                   "codecId": "sqlite/datetime-temporal@1",
                   "dataType": "sqlite/datetime",
@@ -26829,6 +26844,11 @@
                 {
                   "columns": [
                     "externalId"
+                  ]
+                },
+                {
+                  "columns": [
+                    "idempotencyKey"
                   ]
                 }
               ]
@@ -31012,7 +31032,7 @@
         "id": "__unbound__"
       }
     },
-    "storageHash": "f344a7a3f32fbb26f1a613ddf6d24e6b24c18024b9a1466d9345470d95113b48"
+    "storageHash": "ad6c5ef69f8e3ce70b753f0b19787b365b620b0318e1940c3219a1b63ddfdf68"
   },
   "execution": {
     "executionHash": "ea83f0e2cb6045ce1b9d6db10bcb3c66de08392a8c989c90651219f7e14f9955",

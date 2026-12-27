@@ -1,0 +1,121 @@
+[
+  {
+    "id": "recreateTable.ProvisioningJob",
+    "label": "Recreate table ProvisioningJob",
+    "summary": "Recreates table ProvisioningJob to apply schema changes: database/ProvisioningJob/unique:idempotencyKey; database/ProvisioningJob/column:idempotencyKey",
+    "operationClass": "widening",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "ProvisioningJob"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"ProvisioningJob\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "ProvisioningJob"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"ProvisioningJob\""
+        }
+      },
+      {
+        "description": "ensure temp table \"_prisma_new_ProvisioningJob\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "_prisma_new_ProvisioningJob"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "temp table \"_prisma_new_ProvisioningJob\""
+        }
+      },
+      {
+        "description": "ensure table \"ProvisioningJob\" has exactly the columns the rebuild copies or leaves out (amountDzd, attempts, category, completedAt, createdAt, currentStep, customerName, dispatchCount, domainName, email, errorMessage, externalId, id, lastDispatchAt, operation, orderId, paymentMethod, planId, planName, providerData, providerId, providerName, providerRef, providerResponse, serviceName, status, updatedAt)",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('ProvisioningJob')) = 27 AND (SELECT COUNT(*) FROM pragma_table_info('ProvisioningJob') WHERE name IN ('amountDzd', 'attempts', 'category', 'completedAt', 'createdAt', 'currentStep', 'customerName', 'dispatchCount', 'domainName', 'email', 'errorMessage', 'externalId', 'id', 'lastDispatchAt', 'operation', 'orderId', 'paymentMethod', 'planId', 'planName', 'providerData', 'providerId', 'providerName', 'providerRef', 'providerResponse', 'serviceName', 'status', 'updatedAt')) = 27"
+      }
+    ],
+    "execute": [
+      {
+        "description": "create new table \"_prisma_new_ProvisioningJob\" with desired schema",
+        "sql": "CREATE TABLE \"_prisma_new_ProvisioningJob\" (\n  \"amountDzd\" TEXT DEFAULT '0' NOT NULL,\n  \"attempts\" INTEGER DEFAULT 0 NOT NULL,\n  \"category\" TEXT DEFAULT 'web' NOT NULL,\n  \"completedAt\" TEXT,\n  \"createdAt\" TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')) NOT NULL,\n  \"currentStep\" TEXT DEFAULT 'pending' NOT NULL,\n  \"customerName\" TEXT NOT NULL,\n  \"dispatchCount\" INTEGER DEFAULT 0 NOT NULL,\n  \"domainName\" TEXT DEFAULT '' NOT NULL,\n  \"email\" TEXT DEFAULT '' NOT NULL,\n  \"errorMessage\" TEXT,\n  \"externalId\" TEXT,\n  \"id\" INTEGER PRIMARY KEY AUTOINCREMENT,\n  \"idempotencyKey\" TEXT,\n  \"lastDispatchAt\" TEXT,\n  \"operation\" TEXT NOT NULL,\n  \"orderId\" TEXT NOT NULL,\n  \"paymentMethod\" TEXT DEFAULT 'chargily' NOT NULL,\n  \"planId\" TEXT DEFAULT '' NOT NULL,\n  \"planName\" TEXT DEFAULT '' NOT NULL,\n  \"providerData\" TEXT,\n  \"providerId\" INTEGER,\n  \"providerName\" TEXT NOT NULL,\n  \"providerRef\" TEXT,\n  \"providerResponse\" TEXT,\n  \"serviceName\" TEXT NOT NULL,\n  \"status\" TEXT NOT NULL,\n  \"updatedAt\" TEXT NOT NULL,\n  UNIQUE (\"externalId\"),\n  UNIQUE (\"idempotencyKey\")\n)"
+      },
+      {
+        "description": "copy data from \"ProvisioningJob\" to \"_prisma_new_ProvisioningJob\"",
+        "sql": "INSERT INTO \"_prisma_new_ProvisioningJob\" (\"amountDzd\", \"attempts\", \"category\", \"completedAt\", \"createdAt\", \"currentStep\", \"customerName\", \"dispatchCount\", \"domainName\", \"email\", \"errorMessage\", \"externalId\", \"id\", \"lastDispatchAt\", \"operation\", \"orderId\", \"paymentMethod\", \"planId\", \"planName\", \"providerData\", \"providerId\", \"providerName\", \"providerRef\", \"providerResponse\", \"serviceName\", \"status\", \"updatedAt\") SELECT \"amountDzd\", \"attempts\", \"category\", \"completedAt\", \"createdAt\", \"currentStep\", \"customerName\", \"dispatchCount\", \"domainName\", \"email\", \"errorMessage\", \"externalId\", \"id\", \"lastDispatchAt\", \"operation\", \"orderId\", \"paymentMethod\", \"planId\", \"planName\", \"providerData\", \"providerId\", \"providerName\", \"providerRef\", \"providerResponse\", \"serviceName\", \"status\", \"updatedAt\" FROM \"ProvisioningJob\""
+      },
+      {
+        "description": "drop old table \"ProvisioningJob\"",
+        "sql": "DROP TABLE \"ProvisioningJob\""
+      },
+      {
+        "description": "rename \"_prisma_new_ProvisioningJob\" to \"ProvisioningJob\"",
+        "sql": "ALTER TABLE \"_prisma_new_ProvisioningJob\" RENAME TO \"ProvisioningJob\""
+      },
+      {
+        "description": "recreate index \"ProvisioningJob_orderId_idx_d284871b\" on \"ProvisioningJob\"",
+        "sql": "CREATE INDEX \"ProvisioningJob_orderId_idx_d284871b\" ON \"ProvisioningJob\" (\"orderId\")"
+      },
+      {
+        "description": "recreate index \"ProvisioningJob_status_idx_e98638ab\" on \"ProvisioningJob\"",
+        "sql": "CREATE INDEX \"ProvisioningJob_status_idx_e98638ab\" ON \"ProvisioningJob\" (\"status\")"
+      },
+      {
+        "description": "recreate index \"ProvisioningJob_status_updatedAt_idx_29f913bb\" on \"ProvisioningJob\"",
+        "sql": "CREATE INDEX \"ProvisioningJob_status_updatedAt_idx_29f913bb\" ON \"ProvisioningJob\" (\"status\", \"updatedAt\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"ProvisioningJob\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "ProvisioningJob"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"ProvisioningJob\""
+        }
+      },
+      {
+        "description": "verify temp table \"_prisma_new_ProvisioningJob\" is gone",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "_prisma_new_ProvisioningJob"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "temp table \"_prisma_new_ProvisioningJob\""
+        }
+      },
+      {
+        "description": "verify \"ProvisioningJob\" is stored as the rebuilt table",
+        "sql": "SELECT (SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'ProvisioningJob') = 'CREATE TABLE \"ProvisioningJob\" (\n  \"amountDzd\" TEXT DEFAULT ''0'' NOT NULL,\n  \"attempts\" INTEGER DEFAULT 0 NOT NULL,\n  \"category\" TEXT DEFAULT ''web'' NOT NULL,\n  \"completedAt\" TEXT,\n  \"createdAt\" TEXT DEFAULT (strftime(''%Y-%m-%dT%H:%M:%fZ'',''now'')) NOT NULL,\n  \"currentStep\" TEXT DEFAULT ''pending'' NOT NULL,\n  \"customerName\" TEXT NOT NULL,\n  \"dispatchCount\" INTEGER DEFAULT 0 NOT NULL,\n  \"domainName\" TEXT DEFAULT '''' NOT NULL,\n  \"email\" TEXT DEFAULT '''' NOT NULL,\n  \"errorMessage\" TEXT,\n  \"externalId\" TEXT,\n  \"id\" INTEGER PRIMARY KEY AUTOINCREMENT,\n  \"idempotencyKey\" TEXT,\n  \"lastDispatchAt\" TEXT,\n  \"operation\" TEXT NOT NULL,\n  \"orderId\" TEXT NOT NULL,\n  \"paymentMethod\" TEXT DEFAULT ''chargily'' NOT NULL,\n  \"planId\" TEXT DEFAULT '''' NOT NULL,\n  \"planName\" TEXT DEFAULT '''' NOT NULL,\n  \"providerData\" TEXT,\n  \"providerId\" INTEGER,\n  \"providerName\" TEXT NOT NULL,\n  \"providerRef\" TEXT,\n  \"providerResponse\" TEXT,\n  \"serviceName\" TEXT NOT NULL,\n  \"status\" TEXT NOT NULL,\n  \"updatedAt\" TEXT NOT NULL,\n  UNIQUE (\"externalId\"),\n  UNIQUE (\"idempotencyKey\")\n)'"
+      },
+      {
+        "description": "verify \"idempotencyKey\" nullability on \"ProvisioningJob\"",
+        "sql": "SELECT COUNT(*) > 0 FROM pragma_table_info('ProvisioningJob') WHERE name = 'idempotencyKey' AND \"notnull\" = 0"
+      },
+      {
+        "description": "verify unique constraint (externalId) on \"ProvisioningJob\"",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('ProvisioningJob') l WHERE l.\"unique\" = 1 AND (SELECT COUNT(*) FROM pragma_index_info(l.name)) = 1 AND (SELECT COUNT(*) FROM pragma_index_info(l.name) WHERE name IN ('externalId')) = 1)"
+      },
+      {
+        "description": "verify unique constraint (idempotencyKey) on \"ProvisioningJob\"",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('ProvisioningJob') l WHERE l.\"unique\" = 1 AND (SELECT COUNT(*) FROM pragma_index_info(l.name)) = 1 AND (SELECT COUNT(*) FROM pragma_index_info(l.name) WHERE name IN ('idempotencyKey')) = 1)"
+      },
+      {
+        "description": "verify \"ProvisioningJob\" has no unique constraint besides the expected ones",
+        "sql": "SELECT NOT EXISTS (SELECT 1 FROM pragma_index_list('ProvisioningJob') l WHERE l.origin = 'u' AND NOT (((SELECT COUNT(*) FROM pragma_index_info(l.name)) = 1 AND (SELECT COUNT(*) FROM pragma_index_info(l.name) WHERE name IN ('externalId')) = 1) OR ((SELECT COUNT(*) FROM pragma_index_info(l.name)) = 1 AND (SELECT COUNT(*) FROM pragma_index_info(l.name) WHERE name IN ('idempotencyKey')) = 1)))"
+      }
+    ]
+  }
+]

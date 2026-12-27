@@ -88,6 +88,7 @@ export class ProvisioningController {
   async retryJob(
     @CurrentUser() session: SessionPayload,
     @Param('id') id: string,
+    @Body() body: { idempotencyKey?: string } = {},
     @Req() req?: Request,
   ) {
     this.requireAdmin(session, 'job.retry');
@@ -103,6 +104,7 @@ export class ProvisioningController {
       jobId,
       session.email ?? session.userId?.toString() ?? 'unknown',
       ipAddress,
+      body.idempotencyKey,
     );
   }
 

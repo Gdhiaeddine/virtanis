@@ -170,7 +170,23 @@ export class ProvisioningAdminService {
     jobId: number,
     actor: string,
     ipAddress: string,
+    idempotencyKey?: string,
   ): Promise<{ jobId: number; status: string; dispatchCount: number }> {
+    // Caller-supplied idempotency key: if a job was already re-armed with this
+    // key, return the existing result instead of re-arming again.
+    if (idempotencyKey) {
+      const existing = await this.prisma.orm.ProvisioningJob.where({
+        idempotencyKey,
+      }).first();
+      if (existing) {
+        return {
+          jobId: existing.id,
+          status: existing.status,
+          dispatchCount: Number(existing.dispatchCount ?? 0),
+        };
+      }
+    }
+
     const job = await this.prisma.orm.ProvisioningJob.where({ id: jobId }).first();
     if (!job) {
       throw new NotFoundException(`Provisioning job ${jobId} not found`);
@@ -192,6 +208,7 @@ export class ProvisioningAdminService {
       errorMessage: null,
       currentStep: 'pending',
       lastDispatchAt: toInstant(new Date()),
+      ...(idempotencyKey ? { idempotencyKey } : {}),
     });
 
     await this.queueProducer.enqueueProvisioning({

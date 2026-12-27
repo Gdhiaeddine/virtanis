@@ -1888,6 +1888,7 @@ enum EventSource {
 model ProvisioningJob {
   id                  Int      @id @default(autoincrement())
   externalId          String?  @unique
+  idempotencyKey      String?  @unique
   customerName        String
   orderId             String
   serviceName         String

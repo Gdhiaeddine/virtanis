@@ -18,6 +18,7 @@ export interface ProvisioningEnqueueInput {
   domainName: string;
   paymentMethod: string;
   amountDzd: number;
+  idempotencyKey?: string;
 }
 
 export interface PreparedProvisioning {
@@ -66,6 +67,7 @@ export function provisioningInputFromOrder(
       order.paymentMethod ?? fallback.paymentMethod ?? 'Chargily',
     ),
     amountDzd: Number(order.totalAmountDzd ?? fallback.amountDzd ?? 0),
+    idempotencyKey: fallback.idempotencyKey,
   };
 }
 
@@ -106,8 +108,25 @@ export class ProvisioningEnqueuer {
       domainName: input.domainName,
       paymentMethod: input.paymentMethod,
       amountDzd: String(input.amountDzd),
+      idempotencyKey: input.idempotencyKey ?? null,
       updatedAt: new Date(),
     };
+
+    // Caller-supplied idempotency key: if a job was already created with this
+    // key, return the existing prepared result instead of re-arming.
+    if (input.idempotencyKey) {
+      const existingByKey = await tx.orm.ProvisioningJob.where({
+        idempotencyKey: input.idempotencyKey,
+      }).first();
+      if (existingByKey) {
+        return {
+          provisioningJobId: existingByKey.id,
+          orderId: input.orderId,
+          category: input.category === 'vps' ? 'vps' : 'hosting',
+          dispatchCount: Number(existingByKey.dispatchCount ?? 0),
+        };
+      }
+    }
 
     const existing = await tx.orm.ProvisioningJob.where({ externalId }).first();
     if (existing) {
