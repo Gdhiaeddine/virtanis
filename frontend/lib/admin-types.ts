@@ -186,8 +186,15 @@ export interface AdminInvoice {
   subtotalDzd: number;
   taxDzd: number;
   amountDzd: number;
-  status: "Paid" | "Unpaid" | "Overdue" | "Cancelled";
+  status: "Paid" | "Unpaid" | "Overdue" | "Cancelled" | "Refunded";
   paymentEvidence?: string;
+  // Algerian tax compliance fields
+  tvaNumber?: string | null;
+  nifNumber?: string | null;
+  rcNumber?: string | null;
+  taxRate?: number | null;
+  taxExempt?: boolean | null;
+  taxNote?: string | null;
 }
 
 export interface PaymentVerificationItem {

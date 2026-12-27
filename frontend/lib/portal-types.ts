@@ -244,9 +244,17 @@ export interface InvoiceRecord {
   subtotalDzd: number;
   taxDzd: number;
   totalDzd: number;
+  currency?: string;
   status: InvoiceStatus;
   paymentMethod?: string;
   isDemo?: boolean;
+  // Algerian tax compliance fields
+  tvaNumber?: string | null;
+  nifNumber?: string | null;
+  rcNumber?: string | null;
+  taxRate?: number | null;
+  taxExempt?: boolean | null;
+  taxNote?: string | null;
 }
 
 export interface TransactionRecord {

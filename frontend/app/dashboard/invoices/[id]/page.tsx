@@ -18,6 +18,7 @@ export default function InvoiceDetailsPage() {
     "CIB" | "Edahabia" | "Bank Transfer" | "BaridiMob"
   >("CIB");
   const [reference, setReference] = useState("");
+  const [downloading, setDownloading] = useState(false);
 
   if (loading) return <DashboardLoadingState />;
   const inv = data?.invoices.find((i) => i.id === params.id);
@@ -35,6 +36,30 @@ export default function InvoiceDetailsPage() {
       </div>
     );
   }
+
+  const downloadPdf = async () => {
+    setDownloading(true);
+    try {
+      const res = await fetch(
+        `/api/invoices/${inv.invoiceNumber}/pdf`,
+        { method: 'GET' },
+      );
+      if (!res.ok) throw new Error('Failed to download PDF');
+      const blob = await res.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `invoice-${inv.invoiceNumber}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+    } catch (err) {
+      console.error('PDF download failed:', err);
+    } finally {
+      setDownloading(false);
+    }
+  };
 
   return (
     <div className="space-y-6">
@@ -54,10 +79,23 @@ export default function InvoiceDetailsPage() {
             <StatusBadge status={inv.status} />
             <button
               type="button"
-              onClick={() => window.print()}
-              className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg border border-[#EAEAEA] bg-white text-xs font-medium hover:bg-[#FAFAFA] cursor-pointer"
+              onClick={downloadPdf}
+              disabled={downloading}
+              className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg border border-[#EAEAEA] bg-white text-xs font-medium hover:bg-[#FAFAFA] cursor-pointer disabled:opacity-60"
             >
-              <Printer className="w-3.5 h-3.5" /> Print / PDF
+              {downloading ? (
+                <span className="flex items-center gap-1">
+                  <svg className="w-3 h-3 animate-spin" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938V7.291A7.962 7.962 0 017.938 2.496z"></path>
+                  </svg>
+                  Downloading...
+                </span>
+              ) : (
+                <>
+                  <Printer className="w-3.5 h-3.5" /> Download PDF
+                </>
+              )}
             </button>
           </div>
         }
@@ -124,6 +162,51 @@ export default function InvoiceDetailsPage() {
           </table>
         </div>
 
+        {/* Algerian Tax Info */}
+        {(inv.tvaNumber || inv.nifNumber || inv.rcNumber || inv.taxExempt) && (
+          <div className="bg-[#f8fafc] rounded-lg border border-[#EAEAEA] p-4 mt-6">
+            <h4 className="text-xs font-semibold uppercase tracking-wider text-[#666666] mb-3">
+              Tax Information
+            </h4>
+            <div className="flex flex-col sm:flex-row gap-4 text-sm">
+              {inv.tvaNumber && (
+                <span className="flex items-center gap-1">
+                  <span className="font-semibold text-[#666666]">TVA:</span>
+                  <span className="font-mono">{inv.tvaNumber}</span>
+                </span>
+              )}
+              {inv.nifNumber && (
+                <span className="flex items-center gap-1">
+                  <span className="font-semibold text-[#666666]">NIF:</span>
+                  <span className="font-mono">{inv.nifNumber}</span>
+                </span>
+              )}
+              {inv.rcNumber && (
+                <span className="flex items-center gap-1">
+                  <span className="font-semibold text-[#666666]">RC:</span>
+                  <span className="font-mono">{inv.rcNumber}</span>
+                </span>
+              )}
+              {inv.taxExempt && (
+                <span className="flex items-center gap-1">
+                  <span className="font-semibold text-[#666666]">Tax Exempt:</span>
+                  <span className="text-green-600">Yes</span>
+                </span>
+              )}
+              {!inv.taxExempt && inv.taxRate && (
+                <span className="flex items-center gap-1">
+                  <span className="font-semibold text-[#666666]">TVA Rate:</span>
+                  <span>{inv.taxRate}%</span>
+                </span>
+              )}
+            </div>
+            {inv.taxNote && (
+              <p className="text-[10px] text-[#666666] mt-2 italic">
+                {inv.taxNote}
+              </p>
+            )}
+          </div>
+        )}
         {/* Totals */}
         <div className="flex justify-end pt-4 border-t border-[#EAEAEA]">
           <div className="w-full max-w-xs space-y-2 text-sm">

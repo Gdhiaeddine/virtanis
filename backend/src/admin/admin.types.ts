@@ -187,8 +187,21 @@ export interface AdminInvoice {
   subtotalDzd: number;
   taxDzd: number;
   amountDzd: number;
-  status: 'Paid' | 'Unpaid' | 'Overdue' | 'Cancelled';
+  status:
+    | 'Paid'
+    | 'Unpaid'
+    | 'Overdue'
+    | 'Cancelled'
+    | 'Refunded';
   paymentEvidence?: string;
+  // Algerian tax compliance fields
+  tvaNumber?: string | null;
+  nifNumber?: string | null;
+  rcNumber?: string | null;
+  taxRate?: number | null;
+  taxExempt?: boolean | null;
+  taxNote?: string | null;
+  currency?: string;
 }
 
 export interface PaymentVerificationItem {
@@ -523,6 +536,19 @@ export interface SystemSettings {
   backupRetentionDays: number;
 }
 
+export interface AdminCreditNote {
+  id: string;
+  creditNoteNumber: string;
+  invoiceId: string;
+  userId: string;
+  amountDzd: number;
+  currency: string;
+  reason: string;
+  status: 'Draft' | 'Issued' | 'Applied' | 'Cancelled';
+  issuedAt: string | null;
+  appliedAt: string | null;
+}
+
 export interface AdminSnapshot {
   currentAdmin: {
     id: string;
@@ -543,6 +569,7 @@ export interface AdminSnapshot {
   backups: AdminBackup[];
   orders: AdminOrder[];
   invoices: AdminInvoice[];
+  creditNotes: AdminCreditNote[];
   verifications: PaymentVerificationItem[];
   transactions: AdminTransaction[];
   refunds: RefundRequest[];

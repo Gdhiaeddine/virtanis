@@ -789,6 +789,14 @@ model Invoice {
   updatedAt       temporal.UpdatedAt
   protected       Boolean       @default(true)
 
+  // Algerian tax compliance fields
+  tvaNumber       String?       // Numéro TVA (VAT registration)
+  nifNumber       String?       // Numéro d'identification fiscale
+  rcNumber        String?       // Registre de Commerce
+  taxRate         Decimal       @default(19)   // TVA rate in percent (19% standard, 9% reduced)
+  taxExempt       Boolean      @default(false) // Tax exempt flag
+  taxNote         String?       // Additional tax note
+
   itemsNormalized InvoiceItem[]
   payments        Payment[]
   creditNotes     CreditNote[]

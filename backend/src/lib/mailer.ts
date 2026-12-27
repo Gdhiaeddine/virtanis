@@ -43,6 +43,11 @@ export async function sendEmailSafe(params: {
   subject: string;
   html: string;
   replyTo?: string;
+  attachments?: Array<{
+    filename: string;
+    content: Buffer;
+    contentType?: string;
+  }>;
 }): Promise<void> {
   const apiKey = process.env.BREVO_API_KEY;
   if (!apiKey) {
@@ -54,6 +59,12 @@ export async function sendEmailSafe(params: {
   console.log('[Brevo] Using sender:', FROM_EMAIL);
 
   try {
+    const attachments = params.attachments?.map((a) => ({
+      filename: a.filename,
+      content: a.content.toString('base64'),
+      contentType: a.contentType ?? 'application/octet-stream',
+    }));
+
     const response = await fetch(BREVO_API_URL, {
       method: 'POST',
       headers: {
@@ -67,6 +78,7 @@ export async function sendEmailSafe(params: {
         replyTo: params.replyTo ? { email: params.replyTo } : undefined,
         subject: params.subject,
         htmlContent: params.html,
+        ...(attachments && attachments.length > 0 ? { attachment: attachments } : {}),
       }),
     });
 
@@ -97,6 +109,39 @@ export async function sendEmailSafe(params: {
   } catch (err) {
     console.error('Brevo delivery error:', formatErrorForLog(err));
   }
+}
+
+/**
+ * Sends an invoice PDF to the customer by email.
+ */
+export async function sendInvoiceEmail(params: {
+  to: string;
+  customerName: string;
+  invoiceNumber: string;
+  amountDzd: number;
+  pdfBuffer: Buffer;
+}): Promise<void> {
+  await sendEmailSafe({
+    to: params.to,
+    subject: `[Virtanis Billing] Invoice ${params.invoiceNumber}`,
+    html: renderEmailLayout(
+      'Invoice',
+      `Invoice ${params.invoiceNumber}`,
+      `
+        <p style="color:#d4d4d8;font-size:14px;">Hello ${escapeHtml(params.customerName)},</p>
+        <p>Your invoice <strong>${escapeHtml(params.invoiceNumber)}</strong> is ready for payment.</p>
+        <p><strong>Amount:</strong> ${params.amountDzd.toLocaleString('en-US')} DA</p>
+        <p style="color:#a1a1aa;font-size:12px;margin-top:16px;">The PDF invoice is attached to this email.</p>
+      `,
+    ),
+    attachments: [
+      {
+        filename: `invoice-${params.invoiceNumber}.pdf`,
+        content: params.pdfBuffer,
+        contentType: 'application/pdf',
+      },
+    ],
+  });
 }
 
 export async function sendProvisionedWelcomeEmail(input: {

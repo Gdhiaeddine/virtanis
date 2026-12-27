@@ -52,6 +52,7 @@ export class AdminRepository {
       providerOperations,
       hostingPackages,
       packageChanges,
+      creditNotes,
     ] = await Promise.all([
       this.prisma.orm.AdminCustomer.where({}).all(),
       this.prisma.orm.CustomerGroup.where({}).all(),
@@ -85,6 +86,7 @@ export class AdminRepository {
       this.prisma.orm.ProviderOperation.where({}).all(),
       this.prisma.orm.HostingPackage.where({}).all(),
       this.prisma.orm.PackageChange.where({}).all(),
+      this.prisma.orm.CreditNote.where({}).all(),
     ]);
 
     const staffRecord = staff[0] ?? { id: 1, name: 'Admin', email: 'admin@virtanis.net', role: 'super_admin', roleLabel: 'Super Administrator' };
@@ -107,6 +109,7 @@ export class AdminRepository {
     const couponsArray = this.buildCouponsArray(coupons);
     const providersArray = this.buildProvidersArray(providers);
     const packageChangesArray = this.buildPackageChangesArray(packageChanges);
+    const creditNotesArray = this.buildCreditNotesArray(creditNotes);
     const hostingServicesArray = this.buildHostingServicesArray(hostingServices, providers);
     const providerOperationsArray = this.buildProviderOperationsArray(providerOperations, providers);
     const serversArray = this.buildServersArray(servers);
@@ -186,6 +189,7 @@ export class AdminRepository {
       coupons: couponsArray,
       providers: providersArray,
       packageChanges: packageChangesArray,
+      creditNotes: creditNotesArray,
       hostingServices: hostingServicesArray,
       providerOperations: providerOperationsArray,
       servers: serversArray,
@@ -629,6 +633,25 @@ export class AdminRepository {
         changedAt: iso(c.changedAt),
         changedBy: c.changedBy ?? null,
         operationId: c.operationId ?? null,
+      });
+    }
+    return result;
+  }
+
+  private buildCreditNotesArray(notes: any[]) {
+    const result = [];
+    for (const c of notes) {
+      result.push({
+        id: c.id,
+        creditNoteNumber: c.creditNoteNumber,
+        invoiceId: String(c.invoiceId),
+        userId: String(c.userId),
+        amountDzd: numberOf(c.amountDzd),
+        currency: c.currency,
+        reason: c.reason,
+        status: c.status,
+        issuedAt: c.issuedAt ? iso(c.issuedAt) : null,
+        appliedAt: c.appliedAt ? iso(c.appliedAt) : null,
       });
     }
     return result;

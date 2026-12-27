@@ -2,7 +2,9 @@ import { Injectable } from '@nestjs/common';
 import { PortalRepository } from '../portal/portal.repository.js';
 import { RenewalReminderProcessor } from '../queue/processors/renewal-reminder.processor.js';
 import { SuspendServiceProcessor } from '../queue/processors/suspend-service.processor.js';
+import { PrismaService } from '../prisma/prisma.service.js';
 import type { RenewalReminderJob, SuspendServiceJob } from '../queue/queue.types.js';
+import { Temporal } from 'temporal-polyfill';
 
 @Injectable()
 export class CronService {
@@ -10,6 +12,7 @@ export class CronService {
     private readonly portalRepository: PortalRepository,
     private readonly renewalProcessor: RenewalReminderProcessor,
     private readonly suspendProcessor: SuspendServiceProcessor,
+    private readonly prisma: PrismaService,
   ) {}
 
   async runLifecycle() {
@@ -21,6 +24,20 @@ export class CronService {
 
     const renewalJobs: RenewalReminderJob[] = [];
     const suspendJobs: SuspendServiceJob[] = [];
+
+    // Auto-transition unpaid invoices past due date to Overdue
+    const unpaidInvoices = await this.prisma.orm.Invoice.where({
+      status: 'Unpaid',
+    }).all();
+    const nowInstant = Temporal.Now.instant();
+    for (const inv of unpaidInvoices) {
+      const dueDate = inv.dueDate;
+      if (dueDate && Temporal.Instant.compare(dueDate, nowInstant) < 0) {
+        await this.prisma.orm.Invoice.where({ id: inv.id }).update({
+          status: 'Overdue',
+        });
+      }
+    }
 
     await this.portalRepository.mutateSnapshot(
       'usr_demo_virtanis',

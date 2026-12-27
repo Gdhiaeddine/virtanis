@@ -16,6 +16,7 @@ import { CronModule } from './cron/cron.module.js';
 import { DashboardModule } from './dashboard/dashboard.module.js';
 import { DomainsModule } from './domains/domains.module.js';
 import { HealthModule } from './health/health.module.js';
+import { InvoicesModule } from './invoices/invoices.module.js';
 import { PortalModule } from './portal/portal.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { ProvidersModule } from './lib/providers/providers.module.js';
@@ -73,6 +74,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     PaymentsModule,
     QueueModule,
     HealthModule,
+    InvoicesModule,
     StatusModule,
     TicketsModule,
     WebhooksModule,

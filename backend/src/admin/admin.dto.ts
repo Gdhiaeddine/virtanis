@@ -71,6 +71,8 @@ type AdminActionPayload =
       amountDzd: number;
     }
   | { action: 'invoice.markPaid'; invoiceId: string; evidence: string }
+  | { action: 'invoice.creditNote'; invoiceId: string; amountDzd: number; reason: string }
+  | { action: 'invoice.email'; invoiceId: string }
   | {
       action: 'refund.process';
       refundId: string;

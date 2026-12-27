@@ -15,6 +15,7 @@ import { getAuthSecret, type SessionPayload } from '../auth/session.js';
 import { decryptTotpSecret, verifyTotpCode } from '../auth/totp.js';
 import { CatalogService } from '../catalog/catalog.service.js';
 import {
+  sendInvoiceEmail,
   sendPaymentDecisionEmail,
   sendPaymentReceiptEmail,
   sendTicketNotificationEmail,
@@ -37,6 +38,7 @@ import {
   refundChargilyCheckout,
   mapChargilyStatusToOrderStatus,
 } from '../lib/chargily-client.js';
+import { generateInvoicePdf } from '../lib/invoice-pdf.service.js';
 import { AdminRepository } from './admin.repository.js';
 import { HostingAdminService } from './hosting-admin.service.js';
 import { WebhooksService } from '../webhooks/webhooks.service.js';
@@ -1391,6 +1393,116 @@ export class AdminService {
             { paymentEvidence: body.evidence, amountDzd: inv.amountDzd },
           );
           message = `${inv.invoiceNumber} marked as Paid`;
+          break;
+        }
+
+        case 'invoice.creditNote': {
+          const inv = snap.invoices.find((i) => i.id === body.invoiceId);
+          if (!inv) throw new Error('Invoice not found');
+          if (inv.status !== 'Paid' && inv.status !== 'Unpaid') {
+            throw new Error(
+              `Cannot create credit note for invoice in ${inv.status} status.`,
+            );
+          }
+          const creditNoteAmount = Math.max(0, Number(body.amountDzd));
+          if (creditNoteAmount > inv.amountDzd) {
+            throw new Error('Credit note amount exceeds invoice total.');
+          }
+          const creditNoteNumber = `CN-${inv.invoiceNumber}-${Math.floor(
+            1000 + Math.random() * 8999,
+          )}`;
+          snap.creditNotes.unshift({
+            id: `CN-${crypto.randomBytes(3).toString('hex').toUpperCase()}`,
+            creditNoteNumber,
+            invoiceId: inv.id,
+            userId: inv.customerId,
+            amountDzd: creditNoteAmount,
+            currency: inv.currency ?? 'DZD',
+            reason: body.reason.trim(),
+            status: 'Issued',
+            issuedAt: new Date().toISOString().slice(0, 10),
+            appliedAt: null,
+          });
+          // Reduce invoice total by credit note amount
+          inv.amountDzd = inv.amountDzd - creditNoteAmount;
+          snap.auditLogs = appendAudit(
+            snap,
+            staffId,
+            actor,
+            'Created credit note',
+            creditNoteNumber,
+            ipAddress,
+            'Success',
+            {
+              invoiceId: inv.invoiceNumber,
+              creditNoteNumber,
+              amountDzd: creditNoteAmount,
+              reason: body.reason,
+            },
+          );
+          message = `Credit note ${creditNoteNumber} created for ${creditNoteAmount} DA`;
+          break;
+        }
+
+        case 'invoice.email': {
+          const inv = snap.invoices.find((i) => i.id === body.invoiceId);
+          if (!inv) throw new Error('Invoice not found');
+
+          // Generate PDF
+          const items: Array<{
+            label: string;
+            quantity: number;
+            unitPriceDzd: number;
+            taxDzd: number;
+            totalDzd: number;
+          }> = [];
+          const pdfBuffer = generateInvoicePdf({
+            invoiceNumber: inv.invoiceNumber,
+            issueDate: inv.issueDate,
+            dueDate: inv.dueDate,
+            description: inv.description,
+            subtotalDzd: Number(inv.subtotalDzd),
+            taxDzd: Number(inv.taxDzd),
+            totalDzd: Number(inv.amountDzd),
+            currency: inv.currency ?? 'DZD',
+            status: inv.status,
+            customerName: inv.customerName,
+            customerId: inv.customerId,
+            tvaNumber: inv.tvaNumber ?? undefined,
+            nifNumber: inv.nifNumber ?? undefined,
+            rcNumber: inv.rcNumber ?? undefined,
+            taxRate: Number(inv.taxRate ?? 19),
+            taxExempt: inv.taxExempt ?? false,
+            taxNote: inv.taxNote ?? undefined,
+            items: items,
+          });
+
+          const cust = snap.customers.find((c) => c.id === inv.customerId);
+          if (cust?.email) {
+            try {
+              await sendInvoiceEmail({
+                to: cust.email,
+                customerName: inv.customerName,
+                invoiceNumber: inv.invoiceNumber,
+                amountDzd: Number(inv.amountDzd),
+                pdfBuffer,
+              });
+            } catch {
+              // Don't fail if email fails
+            }
+          }
+
+          snap.auditLogs = appendAudit(
+            snap,
+            staffId,
+            actor,
+            'Emailed invoice',
+            inv.invoiceNumber,
+            ipAddress,
+            'Success',
+            { invoiceId: inv.invoiceNumber, customerId: inv.customerId },
+          );
+          message = `Invoice ${inv.invoiceNumber} emailed to ${cust?.email ?? 'customer'}`;
           break;
         }
 
