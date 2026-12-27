@@ -58,6 +58,17 @@ export type DomainCancellationInput = z.infer<
   typeof DomainCancellationSchema
 >;
 
+/** Input for domain transfer-out. */
+export const DomainTransferOutSchema = z.object({
+  domainId: z.string().uuid(),
+  authCode: z.string().min(1),
+  reason: z.string().optional(),
+});
+
+export type DomainTransferOutInput = z.infer<
+  typeof DomainTransferOutSchema
+>;
+
 /** Input for updating domain nameservers. */
 export const DomainNameserverUpdateSchema = z.object({
   domainId: z.string().uuid(),

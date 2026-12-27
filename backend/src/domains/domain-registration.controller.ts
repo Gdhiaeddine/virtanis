@@ -19,6 +19,7 @@ import {
   DomainRegistrationSchema,
   DomainRenewalSchema,
   DomainTransferInSchema,
+  DomainTransferOutSchema,
   DomainCancellationSchema,
   DomainNameserverUpdateSchema,
   DomainContactsUpdateSchema,
@@ -93,6 +94,34 @@ export class DomainRegistrationController {
     const input = DomainCancellationSchema.parse(body);
     this.requireActor(session, 'domain.cancel');
     return this.registration.cancel(session.userId, input, this.getIp(req));
+  }
+
+  @Post('transfer-in')
+  @HttpCode(200)
+  async transferIn(
+    @CurrentUser() session: SessionPayload,
+    @Body() body: unknown,
+    @Req() req?: Request,
+  ) {
+    const input = DomainTransferInSchema.parse(body);
+    this.requireActor(session, 'domain.transfer_in');
+    return this.registration.transferIn(session.userId, input, this.getIp(req));
+  }
+
+  @Post('transfer-out')
+  @HttpCode(200)
+  async transferOut(
+    @CurrentUser() session: SessionPayload,
+    @Body() body: unknown,
+    @Req() req?: Request,
+  ) {
+    const input = DomainTransferOutSchema.parse(body);
+    this.requireActor(session, 'domain.transfer_out');
+    return this.registration.transferOut(
+      session.userId,
+      input,
+      this.getIp(req),
+    );
   }
 
   @Post('nameservers')

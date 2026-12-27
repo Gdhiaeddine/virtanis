@@ -25,6 +25,8 @@ export const SENSITIVE_ADMIN_ACTIONS: ReadonlySet<string> = new Set([
   'email.toggleStatus',
   'domain.toggleLock',
   'domain.renew',
+  'domain.transfer_in',
+  'domain.transfer_out',
   'vps.power',
   'backup.restore',
   'server.toggleMaintenance',
