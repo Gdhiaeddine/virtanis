@@ -52,7 +52,6 @@ const queueTokens = ALL_QUEUE_NAMES.map((name) => getQueueToken(name));
   ],
   exports: [
     BullModule,
-    ...queueTokens,
     QUEUE_REGISTRY,
     QueueErrorLogger,
     DeadLetterProcessor,
