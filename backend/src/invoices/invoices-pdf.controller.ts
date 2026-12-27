@@ -2,9 +2,8 @@ import {
   Controller,
   Get,
   Query,
-  Req,
   Res,
-  UseGuards,
+  Req,
   NotFoundException,
   BadRequestException,
 } from '@nestjs/common';
@@ -13,7 +12,6 @@ import type { Request } from 'express';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { generateInvoicePdf } from '../lib/invoice-pdf.service.js';
 import { Public } from '../auth/public.decorator.js';
-import { Cookies } from '@nestjs/common';
 
 /**
  * Invoice PDF generation and download endpoints.
@@ -87,13 +85,9 @@ export class InvoicesPdfController {
 
   /**
    * Get invoice details as JSON (for frontend preview).
-   * Requires authentication.
+   * Requires authentication via global APP_GUARD.
    */
   @Get(':invoiceNumber')
-  @UseGuards(
-    // Reuse existing auth guards - session cookie required
-    class {},
-  )
   async getInvoice(
     @Query('invoiceNumber') invoiceNumber: string,
     @Req() req: Request,
