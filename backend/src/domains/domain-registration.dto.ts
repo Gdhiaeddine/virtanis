@@ -21,6 +21,7 @@ export const DomainRegistrationSchema = z.object({
   adminEmail: z.string().email().optional(),
   techEmail: z.string().email().optional(),
   nameservers: z.array(z.string()).optional(),
+  usingVirtanisNs: z.boolean().default(true),
   idempotencyKey: z.string().optional(),
 });
 

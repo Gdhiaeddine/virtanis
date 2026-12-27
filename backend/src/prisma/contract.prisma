@@ -1721,6 +1721,25 @@ model Registrar {
   @@index([isDzManual])
 }
 
+model NameserverGlue {
+  id              Int      @id @default(autoincrement())
+  registrarId     Int
+  registrar       Registrar @relation(fields: [registrarId], references: [id], onDelete: Cascade)
+  hostname        String    // ns1.virtanis.net, ns2.virtanis.net
+  ipAddress       String    // glue record IP
+  isActive        Boolean   @default(true)
+  verifiedAt DatetimeTemporal?
+  verificationStatus String  // pending, verified, failed
+  lastVerificationError String?
+  createdAt DatetimeTemporal  @default(now())
+  updatedAt       temporal.UpdatedAt
+
+  @@index([registrarId])
+  @@index([hostname])
+  @@index([verificationStatus])
+  @@unique([registrarId, hostname])
+}
+
 model ProviderServer {
   id                  Int      @id @default(autoincrement())
   externalId          String?  @unique

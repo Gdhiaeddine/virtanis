@@ -16,9 +16,9 @@ import type {
 } from '@prisma/orm-sqlite/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'20051e20521446c3ccebd8c591c48d65e2972433a6f5b125ade66d1816e06567'>;
+  StorageHashBase<'1f833d1d6a40d866bf82daa3aee51c09d73895d586db103e65283705d7c2c639'>;
 export type ExecutionHash =
-  ExecutionHashBase<'d052e7f80733bb58357e662c273797829d71651d611e8b1529bf0632997e6979'>;
+  ExecutionHashBase<'09d722cd49c640fef688922d3add11dca0463234cf2aabb1bcb8a8409dfdab41'>;
 export type ProfileHash =
   ProfileHashBase<'357fbac0a0cecb0c2788ca86b5b7cbba92d4ecb7ea5d11531a4492675188cd2b'>;
 
@@ -1961,6 +1961,20 @@ export namespace Models {
     user: User | null;
     readonly [RelationKeys]?: 'user';
   };
+  export type NameserverGlue = {
+    createdAt: FieldOutputTypes['__unbound__']['NameserverGlue']['createdAt'];
+    hostname: FieldOutputTypes['__unbound__']['NameserverGlue']['hostname'];
+    id: FieldOutputTypes['__unbound__']['NameserverGlue']['id'];
+    ipAddress: FieldOutputTypes['__unbound__']['NameserverGlue']['ipAddress'];
+    isActive: FieldOutputTypes['__unbound__']['NameserverGlue']['isActive'];
+    lastVerificationError: FieldOutputTypes['__unbound__']['NameserverGlue']['lastVerificationError'];
+    registrarId: FieldOutputTypes['__unbound__']['NameserverGlue']['registrarId'];
+    updatedAt: FieldOutputTypes['__unbound__']['NameserverGlue']['updatedAt'];
+    verificationStatus: FieldOutputTypes['__unbound__']['NameserverGlue']['verificationStatus'];
+    verifiedAt: FieldOutputTypes['__unbound__']['NameserverGlue']['verifiedAt'];
+    registrar: Registrar;
+    readonly [RelationKeys]?: 'registrar';
+  };
   export type Notification = {
     createdAt: FieldOutputTypes['__unbound__']['Notification']['createdAt'];
     data: FieldOutputTypes['__unbound__']['Notification']['data'];
@@ -2907,6 +2921,7 @@ export declare const models: {
   InvoiceItem: Models.InvoiceItem;
   KnowledgeArticle: Models.KnowledgeArticle;
   LoginAttempt: Models.LoginAttempt;
+  NameserverGlue: Models.NameserverGlue;
   Notification: Models.Notification;
   NotificationTemplate: Models.NotificationTemplate;
   Order: Models.Order;
@@ -9193,6 +9208,115 @@ type ContractBase = Omit<
                   readonly target: {
                     readonly namespaceId: '__unbound__' & NamespaceId;
                     readonly tableName: 'User';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly NameserverGlue: {
+              columns: {
+                readonly createdAt: {
+                  readonly dataType: 'sqlite/datetime';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly many: false;
+                };
+                readonly hostname: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'sqlite/integer';
+                  readonly codecId: 'sqlite/integer@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly ipAddress: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly isActive: {
+                  readonly dataType: 'sqlite/boolean';
+                  readonly codecId: 'sqlite/boolean@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'sqlite/boolean@1', true>;
+                  };
+                  readonly many: false;
+                };
+                readonly lastVerificationError: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly registrarId: {
+                  readonly dataType: 'sqlite/integer';
+                  readonly codecId: 'sqlite/integer@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'sqlite/datetime';
+                  readonly codecId: 'sqlite/datetime@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly verificationStatus: {
+                  readonly dataType: 'sqlite/text';
+                  readonly codecId: 'sqlite/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly verifiedAt: {
+                  readonly dataType: 'sqlite/datetime';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['registrarId', 'hostname'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'NameserverGlue_hostname_idx_05533ba9';
+                  readonly prefix: 'NameserverGlue_hostname_idx';
+                  readonly columns: readonly ['hostname'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'NameserverGlue_registrarId_idx_b4520f7d';
+                  readonly prefix: 'NameserverGlue_registrarId_idx';
+                  readonly columns: readonly ['registrarId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'NameserverGlue_verificationStatus_idx_d9c050e0';
+                  readonly prefix: 'NameserverGlue_verificationStatus_idx';
+                  readonly columns: readonly ['verificationStatus'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'NameserverGlue';
+                    readonly columns: readonly ['registrarId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: '__unbound__' & NamespaceId;
+                    readonly tableName: 'Registrar';
                     readonly columns: readonly ['id'];
                   };
                 },
@@ -15999,6 +16123,10 @@ type ContractBase = Omit<
       readonly namespace: '__unbound__' & NamespaceId;
       readonly model: 'LoginAttempt';
     };
+    readonly NameserverGlue: {
+      readonly namespace: '__unbound__' & NamespaceId;
+      readonly model: 'NameserverGlue';
+    };
     readonly Notification: {
       readonly namespace: '__unbound__' & NamespaceId;
       readonly model: 'Notification';
@@ -20891,6 +21019,86 @@ type ContractBase = Omit<
                 readonly twoFactorUsed: { readonly column: 'twoFactorUsed' };
                 readonly userAgent: { readonly column: 'userAgent' };
                 readonly userId: { readonly column: 'userId' };
+              };
+            };
+          };
+          readonly NameserverGlue: {
+            readonly fields: {
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
+              };
+              readonly hostname: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+              };
+              readonly ipAddress: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly isActive: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/boolean@1' };
+              };
+              readonly lastVerificationError: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly registrarId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/integer@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/datetime@1' };
+              };
+              readonly verificationStatus: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'sqlite/text@1' };
+              };
+              readonly verifiedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'sqlite/datetime-temporal@1';
+                };
+              };
+            };
+            readonly relations: {
+              readonly registrar: {
+                readonly to: {
+                  readonly namespace: '__unbound__' & NamespaceId;
+                  readonly model: 'Registrar';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['registrarId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'NameserverGlue';
+              readonly namespaceId: '__unbound__';
+              readonly fields: {
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly hostname: { readonly column: 'hostname' };
+                readonly id: { readonly column: 'id' };
+                readonly ipAddress: { readonly column: 'ipAddress' };
+                readonly isActive: { readonly column: 'isActive' };
+                readonly lastVerificationError: { readonly column: 'lastVerificationError' };
+                readonly registrarId: { readonly column: 'registrarId' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+                readonly verificationStatus: { readonly column: 'verificationStatus' };
+                readonly verifiedAt: { readonly column: 'verifiedAt' };
               };
             };
           };
@@ -27217,6 +27425,15 @@ type ContractBase = Omit<
           readonly ref: {
             readonly entry: 'LoginAttempt';
             readonly field: 'id';
+            readonly namespace: '__unbound__';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
+          readonly onUpdate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'NameserverGlue';
+            readonly field: 'updatedAt';
             readonly namespace: '__unbound__';
           };
         },

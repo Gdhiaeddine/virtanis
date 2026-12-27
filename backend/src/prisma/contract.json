@@ -192,6 +192,10 @@
       "model": "LoginAttempt",
       "namespace": "__unbound__"
     },
+    "NameserverGlue": {
+      "model": "NameserverGlue",
+      "namespace": "__unbound__"
+    },
     "Notification": {
       "model": "Notification",
       "namespace": "__unbound__"
@@ -9615,6 +9619,134 @@
               },
               "namespaceId": "__unbound__",
               "table": "LoginAttempt"
+            }
+          },
+          "NameserverGlue": {
+            "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/datetime-temporal@1",
+                  "kind": "scalar"
+                }
+              },
+              "hostname": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/integer@1",
+                  "kind": "scalar"
+                }
+              },
+              "ipAddress": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "isActive": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/boolean@1",
+                  "kind": "scalar"
+                }
+              },
+              "lastVerificationError": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "registrarId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/integer@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/datetime@1",
+                  "kind": "scalar"
+                }
+              },
+              "verificationStatus": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sqlite/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "verifiedAt": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sqlite/datetime-temporal@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "registrar": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "registrarId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Registrar",
+                  "namespace": "__unbound__"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "hostname": {
+                  "column": "hostname"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "ipAddress": {
+                  "column": "ipAddress"
+                },
+                "isActive": {
+                  "column": "isActive"
+                },
+                "lastVerificationError": {
+                  "column": "lastVerificationError"
+                },
+                "registrarId": {
+                  "column": "registrarId"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                },
+                "verificationStatus": {
+                  "column": "verificationStatus"
+                },
+                "verifiedAt": {
+                  "column": "verifiedAt"
+                }
+              },
+              "namespaceId": "__unbound__",
+              "table": "NameserverGlue"
             }
           },
           "Notification": {
@@ -24742,6 +24874,133 @@
               },
               "uniques": []
             },
+            "NameserverGlue": {
+              "columns": {
+                "createdAt": {
+                  "codecId": "sqlite/datetime-temporal@1",
+                  "dataType": "sqlite/datetime",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "hostname": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "ipAddress": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "isActive": {
+                  "codecId": "sqlite/boolean@1",
+                  "dataType": "sqlite/boolean",
+                  "default": {
+                    "kind": "literal",
+                    "value": true
+                  },
+                  "nullable": false
+                },
+                "lastVerificationError": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": true
+                },
+                "registrarId": {
+                  "codecId": "sqlite/integer@1",
+                  "dataType": "sqlite/integer",
+                  "nullable": false
+                },
+                "updatedAt": {
+                  "codecId": "sqlite/datetime@1",
+                  "dataType": "sqlite/datetime",
+                  "nullable": false
+                },
+                "verificationStatus": {
+                  "codecId": "sqlite/text@1",
+                  "dataType": "sqlite/text",
+                  "nullable": false
+                },
+                "verifiedAt": {
+                  "codecId": "sqlite/datetime-temporal@1",
+                  "dataType": "sqlite/datetime",
+                  "nullable": true
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "NameserverGlue_registrarId_idx_b4520f7d"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "registrarId"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "NameserverGlue"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "__unbound__",
+                    "tableName": "Registrar"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "hostname"
+                  ],
+                  "name": "NameserverGlue_hostname_idx_05533ba9",
+                  "prefix": "NameserverGlue_hostname_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "registrarId"
+                  ],
+                  "name": "NameserverGlue_registrarId_idx_b4520f7d",
+                  "prefix": "NameserverGlue_registrarId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "verificationStatus"
+                  ],
+                  "name": "NameserverGlue_verificationStatus_idx_d9c050e0",
+                  "prefix": "NameserverGlue_verificationStatus_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "registrarId",
+                    "hostname"
+                  ]
+                }
+              ]
+            },
             "Notification": {
               "columns": {
                 "createdAt": {
@@ -32169,10 +32428,10 @@
         "id": "__unbound__"
       }
     },
-    "storageHash": "20051e20521446c3ccebd8c591c48d65e2972433a6f5b125ade66d1816e06567"
+    "storageHash": "1f833d1d6a40d866bf82daa3aee51c09d73895d586db103e65283705d7c2c639"
   },
   "execution": {
-    "executionHash": "d052e7f80733bb58357e662c273797829d71651d611e8b1529bf0632997e6979",
+    "executionHash": "09d722cd49c640fef688922d3add11dca0463234cf2aabb1bcb8a8409dfdab41",
     "mutations": {
       "defaults": [
         {
@@ -32962,6 +33221,21 @@
           "ref": {
             "entry": "LoginAttempt",
             "field": "id",
+            "namespace": "__unbound__"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "NameserverGlue",
+            "field": "updatedAt",
             "namespace": "__unbound__"
           }
         },

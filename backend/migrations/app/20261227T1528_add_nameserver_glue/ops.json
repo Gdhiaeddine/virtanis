@@ -1,0 +1,210 @@
+[
+  {
+    "id": "table.NameserverGlue",
+    "label": "Create table NameserverGlue",
+    "summary": "Creates table NameserverGlue with required columns",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "table",
+        "name": "NameserverGlue"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"NameserverGlue\" does not exist",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "NameserverGlue"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"NameserverGlue\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"NameserverGlue\"",
+        "sql": "CREATE TABLE \"NameserverGlue\" (\n  \"createdAt\" TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now')),\n  \"hostname\" TEXT NOT NULL,\n  \"id\" INTEGER PRIMARY KEY AUTOINCREMENT,\n  \"ipAddress\" TEXT NOT NULL,\n  \"isActive\" INTEGER NOT NULL DEFAULT 1,\n  \"lastVerificationError\" TEXT,\n  \"registrarId\" INTEGER NOT NULL,\n  \"updatedAt\" TEXT NOT NULL,\n  \"verificationStatus\" TEXT NOT NULL,\n  \"verifiedAt\" TEXT,\n  UNIQUE (\"registrarId\", \"hostname\"),\n  FOREIGN KEY (\"registrarId\") REFERENCES \"Registrar\" (\"id\") ON DELETE CASCADE\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"NameserverGlue\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "table",
+          "NameserverGlue"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"NameserverGlue\""
+        }
+      },
+      {
+        "description": "verify table \"NameserverGlue\" has exactly its columns",
+        "sql": "SELECT (SELECT COUNT(*) FROM pragma_table_info('NameserverGlue')) = 10 AND (SELECT COUNT(*) FROM pragma_table_info('NameserverGlue') WHERE (name, LOWER(type), \"notnull\", pk) IN (VALUES ('createdAt', 'text', 1, 0), ('hostname', 'text', 1, 0), ('id', 'integer', 0, 1), ('ipAddress', 'text', 1, 0), ('isActive', 'integer', 1, 0), ('lastVerificationError', 'text', 0, 0), ('registrarId', 'integer', 1, 0), ('updatedAt', 'text', 1, 0), ('verificationStatus', 'text', 1, 0), ('verifiedAt', 'text', 0, 0))) = 10"
+      }
+    ]
+  },
+  {
+    "id": "index.NameserverGlue.NameserverGlue_hostname_idx_05533ba9",
+    "label": "Create index NameserverGlue_hostname_idx_05533ba9 on NameserverGlue",
+    "summary": "Creates index NameserverGlue_hostname_idx_05533ba9 on NameserverGlue",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "NameserverGlue_hostname_idx_05533ba9",
+        "table": "NameserverGlue"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"NameserverGlue_hostname_idx_05533ba9\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "NameserverGlue_hostname_idx_05533ba9"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"NameserverGlue_hostname_idx_05533ba9\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"NameserverGlue_hostname_idx_05533ba9\"",
+        "sql": "CREATE INDEX \"NameserverGlue_hostname_idx_05533ba9\" ON \"NameserverGlue\" (\"hostname\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"NameserverGlue_hostname_idx_05533ba9\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "NameserverGlue_hostname_idx_05533ba9"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"NameserverGlue_hostname_idx_05533ba9\""
+        }
+      },
+      {
+        "description": "verify index \"NameserverGlue_hostname_idx_05533ba9\" on \"NameserverGlue\" covers (hostname)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('NameserverGlue') WHERE name = 'NameserverGlue_hostname_idx_05533ba9' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('NameserverGlue_hostname_idx_05533ba9')) = 1 AND (SELECT COUNT(*) FROM pragma_index_info('NameserverGlue_hostname_idx_05533ba9') WHERE (seqno, name) IN (VALUES (0, 'hostname'))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.NameserverGlue.NameserverGlue_registrarId_idx_b4520f7d",
+    "label": "Create index NameserverGlue_registrarId_idx_b4520f7d on NameserverGlue",
+    "summary": "Creates index NameserverGlue_registrarId_idx_b4520f7d on NameserverGlue",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "NameserverGlue_registrarId_idx_b4520f7d",
+        "table": "NameserverGlue"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"NameserverGlue_registrarId_idx_b4520f7d\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "NameserverGlue_registrarId_idx_b4520f7d"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"NameserverGlue_registrarId_idx_b4520f7d\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"NameserverGlue_registrarId_idx_b4520f7d\"",
+        "sql": "CREATE INDEX \"NameserverGlue_registrarId_idx_b4520f7d\" ON \"NameserverGlue\" (\"registrarId\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"NameserverGlue_registrarId_idx_b4520f7d\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "NameserverGlue_registrarId_idx_b4520f7d"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"NameserverGlue_registrarId_idx_b4520f7d\""
+        }
+      },
+      {
+        "description": "verify index \"NameserverGlue_registrarId_idx_b4520f7d\" on \"NameserverGlue\" covers (registrarId)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('NameserverGlue') WHERE name = 'NameserverGlue_registrarId_idx_b4520f7d' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('NameserverGlue_registrarId_idx_b4520f7d')) = 1 AND (SELECT COUNT(*) FROM pragma_index_info('NameserverGlue_registrarId_idx_b4520f7d') WHERE (seqno, name) IN (VALUES (0, 'registrarId'))) = 1"
+      }
+    ]
+  },
+  {
+    "id": "index.NameserverGlue.NameserverGlue_verificationStatus_idx_d9c050e0",
+    "label": "Create index NameserverGlue_verificationStatus_idx_d9c050e0 on NameserverGlue",
+    "summary": "Creates index NameserverGlue_verificationStatus_idx_d9c050e0 on NameserverGlue",
+    "operationClass": "additive",
+    "target": {
+      "id": "sqlite",
+      "details": {
+        "objectType": "index",
+        "name": "NameserverGlue_verificationStatus_idx_d9c050e0",
+        "table": "NameserverGlue"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"NameserverGlue_verificationStatus_idx_d9c050e0\" is missing",
+        "sql": "SELECT COUNT(*) = 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "NameserverGlue_verificationStatus_idx_d9c050e0"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"NameserverGlue_verificationStatus_idx_d9c050e0\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"NameserverGlue_verificationStatus_idx_d9c050e0\"",
+        "sql": "CREATE INDEX \"NameserverGlue_verificationStatus_idx_d9c050e0\" ON \"NameserverGlue\" (\"verificationStatus\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"NameserverGlue_verificationStatus_idx_d9c050e0\" exists",
+        "sql": "SELECT COUNT(*) > 0 AS \"result\" FROM \"sqlite_master\" WHERE (\"type\" = ?1 AND \"name\" = ?2)",
+        "params": [
+          "index",
+          "NameserverGlue_verificationStatus_idx_d9c050e0"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "index \"NameserverGlue_verificationStatus_idx_d9c050e0\""
+        }
+      },
+      {
+        "description": "verify index \"NameserverGlue_verificationStatus_idx_d9c050e0\" on \"NameserverGlue\" covers (verificationStatus)",
+        "sql": "SELECT EXISTS (SELECT 1 FROM pragma_index_list('NameserverGlue') WHERE name = 'NameserverGlue_verificationStatus_idx_d9c050e0' AND \"unique\" = 0) AND (SELECT COUNT(*) FROM pragma_index_info('NameserverGlue_verificationStatus_idx_d9c050e0')) = 1 AND (SELECT COUNT(*) FROM pragma_index_info('NameserverGlue_verificationStatus_idx_d9c050e0') WHERE (seqno, name) IN (VALUES (0, 'verificationStatus'))) = 1"
+      }
+    ]
+  }
+]

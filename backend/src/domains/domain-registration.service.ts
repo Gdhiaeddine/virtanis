@@ -26,6 +26,7 @@ import { formatErrorForLog } from '../common/log-sanitizer.js';
 import { QueueName } from '../queue/queue.types.js';
 import { checkAvailabilityViaRegistrar } from '../lib/domain-check.js';
 import { SUPPORTED_TLDS, getDomainTld, getDomainPriceDzd } from '../lib/hosting-plans.js';
+import { NameserverService } from './nameserver.service.js';
 
 function instantToDate(value: Temporal.Instant | Date | null | undefined): Date | null {
   if (!value) return null;
@@ -57,6 +58,7 @@ export class DomainRegistrationService {
     @Inject(REGISTRAR) private readonly registrar: IRegistrar,
     private readonly registrarSelection: RegistrarSelectionService,
     private readonly queueProducer: QueueProducerService,
+    private readonly nameserverService: NameserverService,
   ) {}
 
   /**
@@ -261,6 +263,24 @@ export class DomainRegistrationService {
           attempts: 1,
         },
       });
+    }
+
+    // 13. If using Virtanis nameservers and registration succeeded, configure
+    //     glue records and verify resolution at the registrar level.
+    if (
+      registrationResult.accepted &&
+      input.usingVirtanisNs !== false &&
+      registrationResult.registrarDomainId
+    ) {
+      try {
+        await this.nameserverService.configurePrivateNameservers();
+      } catch (error) {
+        // Nameserver configuration failure must not fail the registration.
+        // The admin can configure glue records manually via the admin panel.
+        console.error(
+          `Nameserver glue configuration failed for order ${created.id}: ${formatErrorForLog(error)}`,
+        );
+      }
     }
 
     return {

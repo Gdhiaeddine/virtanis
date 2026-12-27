@@ -48,6 +48,9 @@ export const SENSITIVE_ADMIN_ACTIONS: ReadonlySet<string> = new Set([
   // Phase 8 domain expiration
   'domain.expiration_sweep',
   'domain.expiration_notices',
+  // Phase 8-G nameserver management
+  'nameserver.configure',
+  'nameserver.verify',
 ]);
 
 /**
