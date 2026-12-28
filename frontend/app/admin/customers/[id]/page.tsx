@@ -99,19 +99,37 @@ export default function AdminCustomerDetailsPage() {
 
       {tab === "services" && (
         <div className="rounded-lg border border-[#EAEAEA] bg-white p-5 space-y-3 text-xs">
-          <h3 className="font-semibold">Hosting &amp; VPS ({services.length}) + Domains ({domains.length})</h3>
+          <h3 className="font-semibold">
+            Hosting &amp; VPS ({services.length + data.vps.filter((v) => v.customerId === customer.id).length}) + Domains ({domains.length}) + Email ({data.emails.filter((e) => e.customerId === customer.id).length})
+          </h3>
           {services.map((s) => (
             <div key={s.id} className="flex justify-between py-2 border-b border-[#EAEAEA]">
               <span>{s.name} ({s.domainOrHost})</span>
               <AdminBadge status={s.status} />
             </div>
           ))}
+          {data.vps
+            .filter((v) => v.customerId === customer.id)
+            .map((v) => (
+              <div key={v.id} className="flex justify-between py-2 border-b border-[#EAEAEA]">
+                <span>VPS: {v.hostname} ({v.ipAddress})</span>
+                <AdminBadge status={v.status} />
+              </div>
+            ))}
           {domains.map((d) => (
             <div key={d.id} className="flex justify-between py-2 border-b border-[#EAEAEA]">
               <span className="font-mono">{d.domain}</span>
               <AdminBadge status={d.status} />
             </div>
           ))}
+          {data.emails
+            .filter((e) => e.customerId === customer.id)
+            .map((e) => (
+              <div key={e.id} className="flex justify-between py-2 border-b border-[#EAEAEA]">
+                <span className="font-mono">{e.domain} ({e.mailboxCount} mailboxes)</span>
+                <AdminBadge status={e.status} />
+              </div>
+            ))}
         </div>
       )}
 
@@ -161,12 +179,29 @@ export default function AdminCustomerDetailsPage() {
 
       {tab === "activity" && (
         <div className="rounded-lg border border-[#EAEAEA] bg-white p-5 text-xs space-y-2">
-          {data.auditLogs.slice(0, 6).map((l) => (
-            <div key={l.id} className="flex justify-between py-2 border-b border-[#EAEAEA]">
-              <span>{l.action} ({l.resource})</span>
-              <span className="text-[#777777]">{l.timestamp.slice(0, 10)}</span>
-            </div>
-          ))}
+          {(() => {
+            const customerLogs = data.auditLogs.filter((l) => {
+              const haystack = `${l.resource} ${l.action} ${JSON.stringify(l.details ?? {})}`.toLowerCase();
+              return (
+                haystack.includes(customer.id.toLowerCase()) ||
+                haystack.includes(customer.email.toLowerCase()) ||
+                haystack.includes(customer.name.toLowerCase())
+              );
+            });
+            if (customerLogs.length === 0) {
+              return (
+                <p className="text-[#666666]">
+                  No administrative activity recorded for this customer.
+                </p>
+              );
+            }
+            return customerLogs.slice(0, 10).map((l) => (
+              <div key={l.id} className="flex justify-between py-2 border-b border-[#EAEAEA]">
+                <span>{l.action} — {l.resource}</span>
+                <span className="text-[#666666]">{l.timestamp.slice(0, 16)}</span>
+              </div>
+            ));
+          })()}
         </div>
       )}
 

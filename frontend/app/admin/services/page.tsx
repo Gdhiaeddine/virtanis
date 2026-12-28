@@ -24,12 +24,34 @@ export default function AdminServicesPage() {
   if (!data) return null;
 
   const canToggleService = can("service.toggleStatus");
+  const providerNames = Array.from(
+    new Set(data.services.map((s) => s.providerName).filter(Boolean))
+  );
+  const [providerFilter, setProviderFilter] = React.useState("All");
+  const filteredServices =
+    providerFilter === "All"
+      ? data.services
+      : data.services.filter((s) => s.providerName === providerFilter);
 
   return (
     <div className="space-y-5">
       <AdminPageHeader
         title="All Services"
         subtitle="Centralized management of Virtanis services mapped to external provider resource IDs."
+        actions={
+          <select
+            value={providerFilter}
+            onChange={(e) => setProviderFilter(e.target.value)}
+            className="h-8 px-2.5 rounded-md border border-[#EAEAEA] bg-white text-xs font-medium"
+          >
+            <option value="All">All Providers</option>
+            {providerNames.map((p) => (
+              <option key={p} value={p}>
+                {p}
+              </option>
+            ))}
+          </select>
+        }
       />
 
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-3.5">
@@ -41,7 +63,7 @@ export default function AdminServicesPage() {
       </div>
 
       <AdminDataTable<AdminService>
-        rows={data.services}
+        rows={filteredServices}
         rowKey={(s) => s.id}
         searchPlaceholder="Search by Virtanis ID, provider ID, customer, or domain..."
         searchFilter={(s, q) =>
@@ -94,6 +116,14 @@ export default function AdminServicesPage() {
             className: "text-right",
             render: (s) => (
               <div className="inline-flex items-center gap-2">
+                {s.type === "Web Hosting" && (
+                  <Link
+                    href={`/admin/hosting/${s.id}`}
+                    className="text-xs text-[#111111] hover:underline"
+                  >
+                    Details
+                  </Link>
+                )}
                 {canToggleService && s.status === "Active" ? (
                   <button type="button" onClick={() => setConfirmSvc(s)} className="text-xs text-[#dc2626] hover:underline cursor-pointer">
                     Suspend

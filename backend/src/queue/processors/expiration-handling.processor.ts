@@ -1,8 +1,10 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger, Optional } from '@nestjs/common';
 import { Job, Worker } from 'bullmq';
+import { Temporal } from 'temporal-polyfill';
 
 import { errorMessageForLog } from '../../common/log-sanitizer.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
+import { QueueProducerService } from '../queue.producers.js';
 import { createRedisConnection } from '../redis.connection.js';
 import {
   QUEUE_NAMES,
@@ -27,6 +29,7 @@ export class ExpirationHandlingProcessor {
   constructor(
     private readonly prisma: PrismaService,
     private readonly deadLetterProcessor: DeadLetterProcessor,
+    @Optional() private readonly queueProducer?: QueueProducerService,
   ) {}
 
   createWorker(): Worker<ExpirationHandlingJob> {
@@ -72,9 +75,39 @@ export class ExpirationHandlingProcessor {
     const subscriptions = await this.prisma.orm.Subscription.where({
       status: 'Active',
     }).all();
+    const nowMs = Date.now();
     let subscriptionsExpired = 0;
     for (const subscription of subscriptions) {
-      if (this.millisOf(subscription.renewsAt) >= cutoff) continue;
+      const renewsMs = this.millisOf(subscription.renewsAt);
+      if (!Number.isFinite(renewsMs)) continue;
+
+      // Within grace period: notify customer before suspension
+      if (renewsMs < nowMs && renewsMs >= cutoff) {
+        if (this.queueProducer && subscription.userId) {
+          const user = await this.prisma.orm.User.where({
+            id: subscription.userId,
+          }).first();
+          if (user) {
+            await this.queueProducer.enqueueEmail({
+              template: 'renewal_reminder',
+              to: user.email,
+              dedupeKey: `pre-suspend-${subscription.uuid}-${new Date(renewsMs).toISOString().slice(0, 10)}`,
+              data: {
+                customerName: user.fullName ?? user.email,
+                serviceName: `${subscription.planName} (Grace Period Warning)`,
+                domainOrHost: subscription.domain,
+                renewsAt: new Date(renewsMs).toISOString().slice(0, 10),
+                amountDzd: Number(subscription.priceDzd ?? 0),
+              },
+            });
+          }
+        }
+        continue;
+      }
+
+      if (renewsMs >= cutoff) continue;
+
+      // Past grace period: mark Expired (never auto-terminate) and queue suspension
       await this.prisma.orm.Subscription.where({ id: subscription.id }).update({
         status: 'Expired',
         updatedAt: new Date(),
@@ -87,6 +120,22 @@ export class ExpirationHandlingProcessor {
         await this.prisma.orm.HostingService.where({ id: service.id }).update({
           status: 'Expired',
         });
+        if (this.queueProducer && service.providerRef) {
+          const suspJob = await this.prisma.orm.SuspensionJob.create({
+            subscriptionId: subscription.id,
+            serviceType: 'HOSTING',
+            reason: 'Expired',
+            scheduledAt: Temporal.Now.instant(),
+            status: 'Pending',
+          });
+          await this.queueProducer.scheduleSuspend({
+            suspensionJobId: suspJob.id,
+            subscriptionId: subscription.id,
+            username: service.providerRef,
+            serviceType: 'hosting',
+            reason: `Grace period (${graceDays}d) elapsed after expiration`,
+          });
+        }
       }
       subscriptionsExpired += 1;
     }

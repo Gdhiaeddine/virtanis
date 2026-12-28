@@ -72,10 +72,56 @@ export default function AdminStaffPage() {
         columns={[
           { key: "name", header: "Staff Member", render: (s) => <span className="font-medium">{s.name}</span> },
           { key: "email", header: "Email", render: (s) => <span className="text-[#666666]">{s.email}</span> },
-          { key: "roleLabel", header: "Role", render: (s) => <span className="font-medium">{s.roleLabel}</span> },
+          {
+            key: "roleLabel",
+            header: "Role",
+            render: (s) => (
+              <select
+                value={s.role}
+                onChange={(e) => {
+                  const nextRole = e.target.value as Exclude<UserRole, "customer">;
+                  void runAction({
+                    action: "staff.updateRole",
+                    staffId: s.id,
+                    role: nextRole,
+                    roleLabel: ROLE_LABELS[nextRole],
+                  });
+                }}
+                className="h-7 px-2 rounded border border-[#EAEAEA] text-xs bg-white"
+              >
+                {Object.entries(ROLE_LABELS).map(([k, lbl]) => (
+                  <option key={k} value={k}>
+                    {lbl}
+                  </option>
+                ))}
+              </select>
+            ),
+          },
           { key: "mfaEnabled", header: "MFA", render: (s) => <AdminBadge status={s.mfaEnabled ? "Active" : "Warning"} /> },
-          { key: "lastLogin", header: "Last Login", render: (s) => <span className="text-[#666666]">{s.lastLogin.slice(0, 16).replace("T", " ")}</span> },
+          { key: "lastLogin", header: "Last Login", render: (s) => <span className="text-[#666666]">{s.lastLogin ? s.lastLogin.slice(0, 16).replace("T", " ") : "Never"}</span> },
           { key: "status", header: "Status", render: (s) => <AdminBadge status={s.status} /> },
+          {
+            key: "actions",
+            header: "Actions",
+            className: "text-right",
+            render: (s) => (
+              <button
+                type="button"
+                onClick={() =>
+                  runAction({
+                    action: "staff.toggleStatus",
+                    staffId: s.id,
+                    status: s.status === "Active" ? "Suspended" : "Active",
+                  })
+                }
+                className={`text-xs hover:underline cursor-pointer ${
+                  s.status === "Active" ? "text-[#dc2626]" : "text-emerald-700"
+                }`}
+              >
+                {s.status === "Active" ? "Disable" : "Enable"}
+              </button>
+            ),
+          },
         ]}
       />
     </div>

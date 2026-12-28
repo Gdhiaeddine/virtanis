@@ -62,6 +62,29 @@ export default function AdminPromotionsPage() {
           { key: "productScope", header: "Scope", render: (c) => <span>{c.productScope}</span> },
           { key: "validUntil", header: "Valid Until", render: (c) => <span>{c.validUntil}</span> },
           { key: "active", header: "Status", render: (c) => <AdminBadge status={c.active ? "Active" : "Inactive"} /> },
+          {
+            key: "actions",
+            header: "Actions",
+            className: "text-right",
+            render: (c) => (
+              <div className="inline-flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => runAction({ action: "coupon.toggle", couponId: c.id })}
+                  className="text-xs text-[#111111] hover:underline cursor-pointer"
+                >
+                  {c.active ? "Disable" : "Enable"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => runAction({ action: "coupon.delete", couponId: c.id })}
+                  className="text-xs text-[#dc2626] hover:underline cursor-pointer"
+                >
+                  Delete
+                </button>
+              </div>
+            ),
+          },
         ]}
       />
     </div>

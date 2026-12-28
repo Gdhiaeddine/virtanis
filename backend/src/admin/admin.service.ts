@@ -12,7 +12,11 @@ import {
   STAFF_ROLES,
   roleAtLeast,
 } from '@virtanis/shared/rbac';
-import { getAuthSecret, type SessionPayload } from '../auth/session.js';
+import {
+  getAuthSecret,
+  hashPassword,
+  type SessionPayload,
+} from '../auth/session.js';
 import { decryptTotpSecret, verifyTotpCode } from '../auth/totp.js';
 import { CatalogService } from '../catalog/catalog.service.js';
 import {
@@ -27,6 +31,7 @@ import {
   provisioningInputFromOrder,
   type ProvisioningEnqueueInput,
 } from '../provision/provisioning-enqueuer.service.js';
+import { QueueProducerService } from '../queue/queue.producers.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import {
   appendAudit,
@@ -47,6 +52,7 @@ import { generateInvoicePdf } from '../lib/invoice-pdf.service.js';
 import { AdminRepository } from './admin.repository.js';
 import { HostingAdminService } from './hosting-admin.service.js';
 import { WebhooksService } from '../webhooks/webhooks.service.js';
+import { ProvisioningAdminService } from '../provision/provisioning-admin.service.js';
 import type { AdminAction } from './admin.dto.js';
 
 /**
@@ -129,6 +135,8 @@ export class AdminService {
     @Optional() private readonly hostingAdmin?: HostingAdminService,
     @Optional() private readonly catalog?: CatalogService,
     @Optional() private readonly webhooks?: WebhooksService,
+    @Optional() private readonly provisioningAdmin?: ProvisioningAdminService,
+    @Optional() private readonly queueProducer?: QueueProducerService,
   ) {}
 
   async getSnapshot(session: SessionPayload) {
@@ -957,7 +965,24 @@ export class AdminService {
           const cust =
             snap.customers.find((c) => c.id === body.customerId) ??
             snap.customers[0];
+          if (!cust) throw new Error('Customer not found');
           const orderId = `VRT-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}-${crypto.randomBytes(2).toString('hex').toUpperCase()}`;
+          await this.prisma.orm.Order.create({
+            orderId,
+            fullName: cust.name,
+            email: cust.email,
+            phone: cust.phone ?? '',
+            category: 'web',
+            planId: 'custom',
+            planName: body.product.trim(),
+            domainOption: 'existing',
+            domainName: body.domain.trim(),
+            paymentMethod: 'Bank_Transfer',
+            productLabel: body.product.trim(),
+            totalAmountDzd: String(Number(body.amountDzd)),
+            currency: 'DZD',
+            status: 'Pending_Payment',
+          });
           snap.orders.unshift({
             orderId,
             customerId: cust.id,
@@ -1721,13 +1746,111 @@ export class AdminService {
           break;
         }
 
+        case 'coupon.toggle': {
+          const c = snap.coupons.find((x) => x.id === body.couponId);
+          if (!c) throw new Error('Coupon not found');
+          c.active = !c.active;
+          snap.auditLogs = appendAudit(
+            snap,
+            staffId,
+            actor,
+            `Coupon ${c.active ? 'activated' : 'deactivated'}`,
+            c.code,
+            ipAddress,
+            'Success',
+            { active: c.active },
+          );
+          message = `Coupon ${c.code} ${c.active ? 'activated' : 'deactivated'}`;
+          break;
+        }
+
+        case 'coupon.delete': {
+          const c = snap.coupons.find((x) => x.id === body.couponId);
+          if (!c) throw new Error('Coupon not found');
+          const numericId = Number(c.id);
+          if (Number.isInteger(numericId)) {
+            await this.prisma.orm.CouponPromotion.where({ id: numericId }).update({
+              deletedAt: Temporal.Now.instant(),
+              active: false,
+            });
+          }
+          snap.coupons = snap.coupons.filter((x) => x.id !== body.couponId);
+          snap.auditLogs = appendAudit(
+            snap,
+            staffId,
+            actor,
+            'Deleted promo coupon',
+            c.code,
+            ipAddress,
+            'Success',
+            {},
+          );
+          message = `Coupon ${c.code} deleted`;
+          break;
+        }
+
+        case 'provider.create': {
+          const externalId = `PRV-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
+          const created = await this.prisma.orm.HostingProvider.create({
+            externalId,
+            name: body.name.trim(),
+            type: body.type.trim(),
+            location: body.location.trim(),
+            website: body.website?.trim() || null,
+            endpoint: body.endpoint.trim(),
+            authMethod: body.authMethod.trim(),
+            maskedSecret: '••••••••',
+            connectionStatus: 'Configured',
+            apiStatus: 'Pending Test',
+            activeServices: 0,
+            providerKind: body.providerKind?.trim() || 'plus_datacenter',
+            maintenanceMode: false,
+            capabilities: {} as any,
+          });
+          snap.providers.push({
+            id: externalId,
+            numericId: created.id,
+            name: created.name,
+            type: created.type,
+            location: created.location,
+            website: created.website ?? '',
+            endpoint: created.endpoint,
+            authMethod: created.authMethod,
+            maskedSecret: created.maskedSecret,
+            connectionStatus: created.connectionStatus,
+            apiStatus: created.apiStatus,
+            activeServices: 0,
+            lastSync: null,
+            providerKind: created.providerKind ?? null,
+            defaultServer: null,
+            defaultPackage: null,
+            maintenanceMode: false,
+            capabilities: {},
+          });
+          snap.auditLogs = appendAudit(
+            snap,
+            staffId,
+            actor,
+            'Added hosting provider',
+            created.name,
+            ipAddress,
+            'Success',
+            { type: created.type, endpoint: created.endpoint },
+          );
+          message = `Provider ${created.name} added`;
+          break;
+        }
+
         case 'job.retry': {
           const job = snap.provisioningJobs.find((x) => x.id === body.jobId);
           if (!job) throw new Error('Provisioning job not found');
-          job.status = 'Completed';
-          job.attempts += 1;
-          job.errorMessage = null;
-          job.providerResponse = '200 OK â€” Provisioned on manual retry';
+          if (this.provisioningAdmin && Number.isInteger(Number(body.jobId))) {
+            await this.provisioningAdmin.retryJob(Number(body.jobId), String(staffId), actor, ipAddress);
+          } else {
+            job.status = 'Queued';
+            job.attempts += 1;
+            job.errorMessage = null;
+          }
           snap.auditLogs = appendAudit(
             snap,
             staffId,
@@ -1853,7 +1976,11 @@ export class AdminService {
         case 'task.runNow': {
           const t = snap.tasks.find((x) => x.id === body.taskId);
           if (!t) throw new Error('Task not found');
+          const dispatched = this.queueProducer
+            ? await this.queueProducer.triggerTaskNow(t.name)
+            : 'inline';
           t.lastExecution = new Date().toISOString();
+          t.status = 'Active';
           snap.auditLogs = appendAudit(
             snap,
             staffId,
@@ -1862,9 +1989,105 @@ export class AdminService {
             t.name,
             ipAddress,
             'Success',
-            {},
+            { dispatched },
           );
-          message = `Executed ${t.name}`;
+          message = `Executed ${t.name} (${dispatched})`;
+          break;
+        }
+
+        case 'automation.sendRenewalReminder': {
+          const svc = snap.services.find((s) => s.id === body.serviceId);
+          if (!svc) throw new Error('Service not found');
+          const cust = snap.customers.find((c) => c.id === svc.customerId);
+          if (!cust) throw new Error('Customer not found');
+          if (this.queueProducer) {
+            await this.queueProducer.scheduleRenewalReminder({
+              userId: cust.id,
+              email: cust.email,
+              fullName: cust.name,
+              serviceId: svc.id,
+              serviceName: svc.name,
+              domainOrHost: svc.domainOrHost,
+              renewsAt: svc.nextDueDate,
+              amountDzd: svc.sellingPriceDzd,
+            });
+          }
+          snap.auditLogs = appendAudit(
+            snap,
+            staffId,
+            actor,
+            'Queued renewal reminder',
+            `${svc.domainOrHost} (${cust.email})`,
+            ipAddress,
+            'Success',
+            { serviceId: svc.id },
+          );
+          message = `Renewal reminder queued for ${cust.email} (${svc.domainOrHost})`;
+          break;
+        }
+
+        case 'automation.generateRenewalInvoice': {
+          const svc = snap.services.find((s) => s.id === body.serviceId);
+          if (!svc) throw new Error('Service not found');
+          const cust = snap.customers.find((c) => c.id === svc.customerId);
+          if (!cust) throw new Error('Customer not found');
+          const invNum = `${snap.settings.invoicePrefix || 'INV-2026-'}${Math.floor(1000 + Math.random() * 8999)}`;
+          const todayStr = new Date().toISOString().slice(0, 10);
+          snap.invoices.unshift({
+            id: `inv_${crypto.randomBytes(4).toString('hex')}`,
+            invoiceNumber: invNum,
+            customerId: cust.id,
+            customerName: cust.name,
+            subtotalDzd: svc.sellingPriceDzd,
+            taxDzd: 0,
+            amountDzd: svc.sellingPriceDzd,
+            status: 'Unpaid',
+            issueDate: todayStr,
+            dueDate: svc.nextDueDate || todayStr,
+            description: `Renewal: ${svc.name} (${svc.domainOrHost})`,
+          });
+          snap.auditLogs = appendAudit(
+            snap,
+            staffId,
+            actor,
+            'Generated renewal invoice',
+            `${invNum} (${svc.domainOrHost})`,
+            ipAddress,
+            'Success',
+            { serviceId: svc.id, amountDzd: svc.sellingPriceDzd },
+          );
+          message = `Renewal invoice ${invNum} generated for ${cust.name}`;
+          break;
+        }
+
+        case 'automation.sendTestTemplate': {
+          const tpl = snap.templates.find((t) => t.id === body.templateId);
+          if (!tpl) throw new Error('Template not found');
+          if (this.queueProducer) {
+            await this.queueProducer.enqueueEmail({
+              template: 'renewal_reminder',
+              to: session.email,
+              dedupeKey: `test-tpl-${tpl.id}-${Date.now()}`,
+              data: {
+                customerName: actor,
+                serviceName: tpl.name,
+                domainOrHost: 'test.virtanis.net',
+                renewsAt: new Date().toISOString().slice(0, 10),
+                amountDzd: 2500,
+              },
+            });
+          }
+          snap.auditLogs = appendAudit(
+            snap,
+            staffId,
+            actor,
+            'Sent test notification template',
+            `${tpl.name} -> ${session.email}`,
+            ipAddress,
+            'Success',
+            { templateId: tpl.id },
+          );
+          message = `Test email for "${tpl.name}" queued to ${session.email}`;
           break;
         }
 
@@ -1879,23 +2102,31 @@ export class AdminService {
               'Cannot create a staff member with a role higher than your own',
             );
           }
+          const cleanEmail = body.email.trim().toLowerCase();
+          if (snap.staff.some((s) => s.email.toLowerCase() === cleanEmail)) {
+            throw new Error('A staff account with this email already exists');
+          }
           const roleLabel = ROLE_LABELS[body.role];
+          const initialPassword =
+            body.password?.trim() || crypto.randomBytes(12).toString('base64url');
+          const passwordHash = hashPassword(initialPassword);
           snap.staff.push({
             id: `stf_${crypto.randomBytes(3).toString('hex')}`,
             name: body.name.trim(),
-            email: body.email.trim().toLowerCase(),
+            email: cleanEmail,
             role: body.role,
             roleLabel,
             mfaEnabled: true,
             lastLogin: 'Pending',
             status: 'Active',
-          });
+            passwordHash,
+          } as any);
           snap.auditLogs = appendAudit(
             snap,
             staffId,
             actor,
             'Added staff member',
-            `${body.email} (${roleLabel})`,
+            `${cleanEmail} (${roleLabel})`,
             ipAddress,
             'Success',
             { role: body.role, roleLabel },
@@ -1904,11 +2135,85 @@ export class AdminService {
           break;
         }
 
+        case 'staff.updateRole': {
+          if (!STAFF_ROLES.includes(body.role)) {
+            throw new Error('Invalid staff role');
+          }
+          if (!session.role || !roleAtLeast(session.role, body.role)) {
+            throw new Error(
+              'Cannot assign a role higher than your own',
+            );
+          }
+          const member = snap.staff.find((s) => s.id === body.staffId);
+          if (!member) throw new Error('Staff member not found');
+          member.role = body.role;
+          member.roleLabel = body.roleLabel || ROLE_LABELS[body.role];
+          snap.auditLogs = appendAudit(
+            snap,
+            staffId,
+            actor,
+            'Updated staff role',
+            `${member.email} -> ${member.roleLabel}`,
+            ipAddress,
+            'Success',
+            { role: member.role, roleLabel: member.roleLabel },
+          );
+          message = `Role updated for ${member.name} (${member.roleLabel})`;
+          break;
+        }
+
+        case 'staff.toggleStatus': {
+          const member = snap.staff.find((s) => s.id === body.staffId);
+          if (!member) throw new Error('Staff member not found');
+          if (member.email.toLowerCase() === session.email.toLowerCase()) {
+            throw new Error('You cannot suspend your own account');
+          }
+          member.status = body.status;
+          snap.auditLogs = appendAudit(
+            snap,
+            staffId,
+            actor,
+            `Staff status -> ${body.status}`,
+            member.email,
+            ipAddress,
+            'Success',
+            { status: body.status },
+          );
+          message = `${member.name} set to ${body.status}`;
+          break;
+        }
+
         case 'settings.save': {
           snap.settings.companyName = body.companyName.trim();
+          if (body.websiteUrl !== undefined)
+            snap.settings.websiteUrl = body.websiteUrl.trim();
           snap.settings.supportEmail = body.supportEmail.trim();
+          if (body.businessAddress !== undefined)
+            snap.settings.businessAddress = body.businessAddress.trim();
+          if (body.defaultLanguage !== undefined)
+            snap.settings.defaultLanguage = body.defaultLanguage.trim();
+          if (body.currency !== undefined)
+            snap.settings.currency = body.currency.trim();
+          if (body.dateFormat !== undefined)
+            snap.settings.dateFormat = body.dateFormat.trim();
+          if (body.timeZone !== undefined)
+            snap.settings.timeZone = body.timeZone.trim();
+          if (body.invoicePrefix !== undefined)
+            snap.settings.invoicePrefix = body.invoicePrefix.trim();
           snap.settings.gracePeriodDays = Number(body.gracePeriodDays) || 7;
+          if (body.requireAdminMfa !== undefined)
+            snap.settings.requireAdminMfa = Boolean(body.requireAdminMfa);
+          if (body.sessionTimeoutHours !== undefined)
+            snap.settings.sessionTimeoutHours =
+              Number(body.sessionTimeoutHours) || 12;
           snap.settings.maintenanceMode = Boolean(body.maintenanceMode);
+          if (body.maintenanceMessage !== undefined)
+            snap.settings.maintenanceMessage = body.maintenanceMessage.trim();
+          if (body.backupSchedule !== undefined)
+            snap.settings.backupSchedule = body.backupSchedule.trim();
+          if (body.backupRetentionDays !== undefined)
+            snap.settings.backupRetentionDays =
+              Number(body.backupRetentionDays) || 30;
           snap.auditLogs = appendAudit(
             snap,
             staffId,

@@ -29,6 +29,16 @@ export class BackupSynchronizationProcessor {
     const worker = new Worker<BackupVerificationJob>(
       QUEUE_NAMES.BACKUP_SYNCHRONIZATION,
       async (job: Job<BackupVerificationJob>) => {
+        if (job.name === 'sweep' || !job.data?.backupId) {
+          const pending = await this.prisma.orm.BackupRecord.where({
+            status: 'Restoring',
+          }).all();
+          this.logger.log(
+            `Backup synchronization sweep checked ${pending.length} active restore/sync record(s)`,
+          );
+          return { swept: true, checked: pending.length };
+        }
+
         const { backupId, serviceName } = job.data;
         this.logger.log(`Verifying backup ${backupId} for ${serviceName}`);
 

@@ -6,7 +6,7 @@ import { AdminBadge, AdminDataTable, AdminLoadingState, AdminPageHeader } from "
 import type { AdminService } from "@/lib/admin-types";
 
 export default function AdminRenewalsPage() {
-  const { data, loading, showToast } = useAdmin();
+  const { data, loading, runAction } = useAdmin();
   if (loading) return <AdminLoadingState />;
   if (!data) return null;
 
@@ -33,10 +33,28 @@ export default function AdminRenewalsPage() {
             className: "text-right",
             render: (s) => (
               <div className="inline-flex gap-2">
-                <button type="button" onClick={() => showToast(`Renewal reminder sent to ${s.customerName}`)} className="text-xs font-medium hover:underline cursor-pointer">
+                <button
+                  type="button"
+                  onClick={() =>
+                    runAction({
+                      action: "automation.sendRenewalReminder",
+                      serviceId: s.id,
+                    })
+                  }
+                  className="text-xs font-medium hover:underline cursor-pointer"
+                >
                   Send Reminder
                 </button>
-                <button type="button" onClick={() => showToast(`Generated renewal invoice for ${s.domainOrHost}`)} className="text-xs text-[#dc2626] hover:underline cursor-pointer">
+                <button
+                  type="button"
+                  onClick={() =>
+                    runAction({
+                      action: "automation.generateRenewalInvoice",
+                      serviceId: s.id,
+                    })
+                  }
+                  className="text-xs text-[#dc2626] hover:underline cursor-pointer"
+                >
                   Generate Invoice
                 </button>
               </div>

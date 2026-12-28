@@ -55,6 +55,18 @@ export class SuspensionProcessor {
               errorMessage: null,
             });
           }
+          await this.prisma.orm.ServiceEvent.create({
+            eventType: 'STATUS_CHANGED',
+            title: `Service suspended (${data.serviceType})`,
+            description: data.reason,
+            severity: 'Warning',
+            source: 'System',
+            providerRef: data.username,
+            metadata: {
+              subscriptionId: data.subscriptionId ?? null,
+              reason: data.reason,
+            } as any,
+          });
         } catch (error) {
           if (data.suspensionJobId) {
             try {
@@ -62,11 +74,29 @@ export class SuspensionProcessor {
                 id: data.suspensionJobId,
               }).update({
                 status: 'Failed',
+                attempts: job.attemptsMade + 1,
+                lastAttemptAt: Temporal.Now.instant(),
                 errorMessage: errorMessageForLog(error).slice(0, 500),
               });
             } catch {
               // Preserve the original provider error.
             }
+          }
+          try {
+            await this.prisma.orm.ServiceEvent.create({
+              eventType: 'PROVISIONING_FAILED',
+              title: `Provider suspension failed (${data.serviceType})`,
+              description: errorMessageForLog(error).slice(0, 200),
+              severity: 'Error',
+              source: 'System',
+              providerRef: data.username,
+              metadata: {
+                subscriptionId: data.subscriptionId ?? null,
+                reason: data.reason,
+              } as any,
+            });
+          } catch {
+            // Never mask original error
           }
           throw error;
         }

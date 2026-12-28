@@ -162,6 +162,8 @@ export class AdminRepository {
           backupRetentionDays: 30,
         };
 
+    const revenueSeries = this.buildRevenueSeries(ordersArray, transactionsArray);
+
     return {
       currentAdmin: {
         id: String(staffRecord.id),
@@ -204,7 +206,73 @@ export class AdminRepository {
       auditLogs: auditLogsArray,
       integrations: integrationsArray,
       settings: settingsObj,
+      revenueSeries,
     };
+  }
+
+  private buildRevenueSeries(orders: any[], transactions: any[]) {
+    const paidPoints: { date: Date; amount: number }[] = [];
+    for (const t of transactions) {
+      if (t.status === 'Succeeded' && t.date) {
+        const d = new Date(t.date);
+        if (!Number.isNaN(d.getTime())) {
+          paidPoints.push({ date: d, amount: Number(t.amountDzd ?? 0) });
+        }
+      }
+    }
+    if (paidPoints.length === 0) {
+      for (const o of orders) {
+        if (o.paymentStatus === 'Paid' && o.createdAt) {
+          const d = new Date(o.createdAt);
+          if (!Number.isNaN(d.getTime())) {
+            paidPoints.push({ date: d, amount: Number(o.amountDzd ?? 0) });
+          }
+        }
+      }
+    }
+
+    const now = new Date();
+    const sumWindow = (daysBackStart: number, daysBackEnd: number) => {
+      const startMs = now.getTime() - daysBackStart * 86400000;
+      const endMs = now.getTime() - daysBackEnd * 86400000;
+      return paidPoints
+        .filter((p) => p.date.getTime() >= startMs && p.date.getTime() < endMs)
+        .reduce((s, p) => s + p.amount, 0);
+    };
+
+    const s7d = Array.from({ length: 7 }, (_, i) => {
+      const dayOffset = 6 - i;
+      const d = new Date(now.getTime() - dayOffset * 86400000);
+      return {
+        label: d.toLocaleDateString('en-US', { weekday: 'short' }),
+        amountDzd: sumWindow(dayOffset + 1, dayOffset),
+      };
+    });
+
+    const s30d = Array.from({ length: 4 }, (_, i) => ({
+      label: `W${i + 1}`,
+      amountDzd: sumWindow((4 - i) * 7, (3 - i) * 7),
+    }));
+
+    const s90d = Array.from({ length: 3 }, (_, i) => ({
+      label: `M${i + 1}`,
+      amountDzd: sumWindow((3 - i) * 30, (2 - i) * 30),
+    }));
+
+    const s12m = Array.from({ length: 12 }, (_, i) => {
+      const monthsAgo = 11 - i;
+      const ref = new Date(now.getFullYear(), now.getMonth() - monthsAgo, 1);
+      const nextRef = new Date(now.getFullYear(), now.getMonth() - monthsAgo + 1, 1);
+      const amt = paidPoints
+        .filter((p) => p.date >= ref && p.date < nextRef)
+        .reduce((s, p) => s + p.amount, 0);
+      return {
+        label: ref.toLocaleDateString('en-US', { month: 'short' }),
+        amountDzd: amt,
+      };
+    });
+
+    return { '7d': s7d, '30d': s30d, '90d': s90d, '12m': s12m };
   }
 
   // Private helper methods to build each array (avoids IIFE syntax issues in object literals)
@@ -594,6 +662,7 @@ export class AdminRepository {
     for (const p of providers) {
       result.push({
         id: p.externalId ?? String(p.id),
+        numericId: p.id,
         name: p.name,
         type: p.type,
         location: p.location,
@@ -944,9 +1013,84 @@ export class AdminRepository {
   }
 
   // Sync methods (simplified - using upsertBy pattern from snapshot-sync)
-  private async syncCustomers(tx: any, records: any[]) { /* ... */ }
-  private async syncGroups(tx: any, records: any[]) { /* ... */ }
-  private async syncServices(tx: any, records: any[]) { /* ... */ }
+  private async syncCustomers(tx: any, records: any[]) {
+    for (const r of records) {
+      const existing = await tx.orm.AdminCustomer.where({ externalId: r.id }).first();
+      if (existing) {
+        await tx.orm.AdminCustomer.where({ id: existing.id }).update({
+          name: r.name,
+          email: r.email,
+          phone: r.phone ?? '',
+          company: r.company ?? '',
+          country: r.country ?? 'Algeria',
+          address: r.address ?? '',
+          groupId: r.groupId ?? '',
+          groupName: r.groupName ?? '',
+          lastLogin: r.lastLogin ?? 'Never',
+          activeServices: Number(r.activeServices ?? 0),
+          totalSpendingDzd: String(r.totalSpendingDzd ?? 0),
+          status: r.status ?? 'Active',
+          riskFlag: r.riskFlag ?? 'None',
+          internalNotes: (r.internalNotes ?? []) as any,
+        });
+      } else {
+        await tx.orm.AdminCustomer.create({
+          externalId: r.id,
+          name: r.name,
+          email: r.email,
+          phone: r.phone ?? '',
+          company: r.company ?? '',
+          country: r.country ?? 'Algeria',
+          address: r.address ?? '',
+          groupId: r.groupId ?? '',
+          groupName: r.groupName ?? '',
+          registeredAt: instantOf(r.registeredAt),
+          lastLogin: r.lastLogin ?? 'Never',
+          activeServices: Number(r.activeServices ?? 0),
+          totalSpendingDzd: String(r.totalSpendingDzd ?? 0),
+          currency: 'DZD',
+          status: r.status ?? 'Active',
+          riskFlag: r.riskFlag ?? 'None',
+          internalNotes: (r.internalNotes ?? []) as any,
+        });
+      }
+    }
+  }
+  private async syncGroups(tx: any, records: any[]) {
+    for (const r of records) {
+      const existing = await tx.orm.CustomerGroup.where({ externalId: r.id }).first();
+      if (existing) {
+        await tx.orm.CustomerGroup.where({ id: existing.id }).update({
+          name: r.name,
+          description: r.description ?? '',
+          discountPercent: Number(r.discountPercent ?? 0),
+          customerCount: Number(r.customerCount ?? 0),
+        });
+      } else {
+        await tx.orm.CustomerGroup.create({
+          externalId: r.id,
+          name: r.name,
+          description: r.description ?? '',
+          discountPercent: Number(r.discountPercent ?? 0),
+          customerCount: Number(r.customerCount ?? 0),
+        });
+      }
+    }
+  }
+  private async syncServices(tx: any, records: any[]) {
+    for (const r of records) {
+      const existing = await tx.orm.AdminService.where({ externalId: r.id }).first();
+      if (existing) {
+        await tx.orm.AdminService.where({ id: existing.id }).update({
+          name: r.name,
+          status: r.status,
+          nextDueDate: r.nextDueDate,
+          sellingPriceDzd: String(r.sellingPriceDzd ?? 0),
+          supplierCostDzd: String(r.supplierCostDzd ?? 0),
+        });
+      }
+    }
+  }
   private async syncDomains(tx: any, records: any[]) { /* ... */ }
   private async syncVps(tx: any, records: any[]) { /* ... */ }
   private async syncEmails(tx: any, records: any[]) { /* ... */ }
@@ -958,17 +1102,121 @@ export class AdminRepository {
   private async syncTransactions(tx: any, records: any[]) { /* ... */ }
   private async syncRefunds(tx: any, records: any[]) { /* ... */ }
   private async syncProducts(tx: any, records: any[]) { /* ... */ }
-  private async syncCoupons(tx: any, records: any[]) { /* ... */ }
+  private async syncCoupons(tx: any, records: any[]) {
+    for (const r of records) {
+      const numericId = Number(r.id);
+      const existing = Number.isInteger(numericId)
+        ? await tx.orm.CouponPromotion.where({ id: numericId }).first()
+        : await tx.orm.CouponPromotion.where({ code: r.code }).first();
+      if (existing) {
+        await tx.orm.CouponPromotion.where({ id: existing.id }).update({
+          code: r.code,
+          discountType: r.discountType,
+          discountValue: String(r.discountValue ?? 0),
+          validUntil: instantOf(r.validUntil),
+          maxUses: Number(r.maxUses ?? 100),
+          usedCount: Number(r.usedCount ?? 0),
+          productScope: r.productScope ?? 'All Packages',
+          groupScope: r.groupScope ?? 'All Groups',
+          minOrderDzd: String(r.minOrderDzd ?? 0),
+          active: Boolean(r.active),
+        });
+      } else {
+        await tx.orm.CouponPromotion.create({
+          code: r.code,
+          discountType: r.discountType,
+          discountValue: String(r.discountValue ?? 0),
+          validUntil: instantOf(r.validUntil),
+          maxUses: Number(r.maxUses ?? 100),
+          usedCount: Number(r.usedCount ?? 0),
+          productScope: r.productScope ?? 'All Packages',
+          groupScope: r.groupScope ?? 'All Groups',
+          minOrderDzd: String(r.minOrderDzd ?? 0),
+          currency: 'DZD',
+          active: Boolean(r.active),
+        });
+      }
+    }
+  }
   private async syncProviders(tx: any, records: any[]) { /* ... */ }
-  private async syncServers(tx: any, records: any[]) { /* ... */ }
+  private async syncServers(tx: any, records: any[]) {
+    for (const r of records) {
+      const existing = await tx.orm.ProviderServer.where({ externalId: r.id }).first();
+      if (existing) {
+        await tx.orm.ProviderServer.where({ id: existing.id }).update({
+          status: r.status,
+          acceptingOrders: Boolean(r.acceptingOrders),
+          lastCheck: r.lastCheck ?? null,
+        });
+      }
+    }
+  }
   private async syncProvisioningJobs(tx: any, records: any[]) { /* ... */ }
   private async syncDnsZones(tx: any, records: any[]) { /* ... */ }
   private async syncTickets(tx: any, records: any[]) { /* ... */ }
   private async syncDepartments(tx: any, records: any[]) { /* ... */ }
   private async syncArticles(tx: any, records: any[]) { /* ... */ }
-  private async syncTasks(tx: any, records: any[]) { /* ... */ }
-  private async syncTemplates(tx: any, records: any[]) { /* ... */ }
-  private async syncStaff(tx: any, records: any[]) { /* ... */ }
+  private async syncTasks(tx: any, records: any[]) {
+    for (const r of records) {
+      const existing = await tx.orm.AutomatedTask.where({ id: r.id }).first();
+      if (existing) {
+        const existingPayload =
+          existing.payload && typeof existing.payload === 'object'
+            ? (existing.payload as Record<string, unknown>)
+            : {};
+        await tx.orm.AutomatedTask.where({ id: existing.id }).update({
+          isActive: Boolean(r.enabled),
+          status: r.status ?? 'Active',
+          payload: {
+            ...existingPayload,
+            frequency: r.frequency ?? existingPayload.frequency ?? '',
+            lastExecution: r.lastExecution ?? existingPayload.lastExecution ?? '',
+            nextExecution: r.nextExecution ?? existingPayload.nextExecution ?? '',
+          } as any,
+        });
+      }
+    }
+  }
+  private async syncTemplates(tx: any, records: any[]) {
+    for (const r of records) {
+      const numericId = Number(r.id);
+      if (Number.isInteger(numericId)) {
+        const existing = await tx.orm.NotificationTemplate.where({ id: numericId }).first();
+        if (existing) {
+          await tx.orm.NotificationTemplate.where({ id: existing.id }).update({
+            name: r.name,
+            subject: r.subject,
+            body: r.body,
+            variables: (r.variables ?? []) as any,
+          });
+        }
+      }
+    }
+  }
+  private async syncStaff(tx: any, records: any[]) {
+    for (const r of records) {
+      const existing = await tx.orm.StaffMember.where({ email: r.email }).first();
+      if (existing) {
+        await tx.orm.StaffMember.where({ id: existing.id }).update({
+          name: r.name,
+          role: r.role,
+          roleLabel: r.roleLabel,
+          mfaEnabled: Boolean(r.mfaEnabled),
+          status: r.status ?? 'Active',
+        });
+      } else if (r.passwordHash) {
+        await tx.orm.StaffMember.create({
+          name: r.name,
+          email: r.email,
+          role: r.role,
+          roleLabel: r.roleLabel,
+          passwordHash: r.passwordHash,
+          mfaEnabled: Boolean(r.mfaEnabled ?? true),
+          status: r.status ?? 'Active',
+        });
+      }
+    }
+  }
   private async syncAuditLogs(tx: any, records: any[]) {
     // Audit logs are append-only; we only create new entries that don't exist yet
     for (const r of records) {
@@ -995,6 +1243,47 @@ export class AdminRepository {
       }
     }
   }
-  private async syncIntegrations(tx: any, records: any[]) { /* ... */ }
-  private async syncSettings(tx: any, settings: any) { /* ... */ }
+  private async syncIntegrations(tx: any, records: any[]) {
+    for (const r of records) {
+      const numericId = Number(r.id);
+      if (Number.isInteger(numericId)) {
+        const existing = await tx.orm.SystemIntegration.where({ id: numericId }).first();
+        if (existing) {
+          await tx.orm.SystemIntegration.where({ id: existing.id }).update({
+            status: r.status,
+            lastSync: r.lastSync ?? null,
+          });
+        }
+      }
+    }
+  }
+  private async syncSettings(tx: any, settings: any) {
+    if (!settings) return;
+    const existing = await tx.orm.AdminSetting.where({ id: 1 }).first();
+    const payload = {
+      companyName: String(settings.companyName ?? 'Virtanis Hosting SARL'),
+      websiteUrl: String(settings.websiteUrl ?? 'https://virtanis.net'),
+      supportEmail: String(settings.supportEmail ?? 'support@virtanis.net'),
+      businessAddress: String(settings.businessAddress ?? 'Algiers, Algeria'),
+      defaultLanguage: String(settings.defaultLanguage ?? 'EN'),
+      currency: String(settings.currency ?? 'DZD'),
+      dateFormat: String(settings.dateFormat ?? 'YYYY-MM-DD'),
+      timeZone: String(settings.timeZone ?? 'Africa/Algiers (UTC+1)'),
+      invoicePrefix: String(settings.invoicePrefix ?? 'INV-2026-'),
+      gracePeriodDays: Number(settings.gracePeriodDays ?? 7),
+      requireAdminMfa: Boolean(settings.requireAdminMfa ?? true),
+      sessionTimeoutHours: Number(settings.sessionTimeoutHours ?? 12),
+      maintenanceMode: Boolean(settings.maintenanceMode ?? false),
+      maintenanceMessage: String(
+        settings.maintenanceMessage ?? 'Scheduled network maintenance in progress.',
+      ),
+      backupSchedule: String(settings.backupSchedule ?? 'Daily 03:00 UTC'),
+      backupRetentionDays: Number(settings.backupRetentionDays ?? 30),
+    };
+    if (existing) {
+      await tx.orm.AdminSetting.where({ id: 1 }).update(payload);
+    } else {
+      await tx.orm.AdminSetting.create({ id: 1, ...payload });
+    }
+  }
 }

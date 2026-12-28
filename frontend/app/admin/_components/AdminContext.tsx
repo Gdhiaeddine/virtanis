@@ -35,6 +35,9 @@ interface AdminContextValue {
   error: string | null;
   refresh: () => Promise<void>;
   runAction: (payload: Record<string, unknown>) => Promise<boolean>;
+  runActionWithData: (
+    payload: Record<string, unknown>
+  ) => Promise<{ ok: boolean; data?: unknown }>;
   showToast: (message: string, type?: "success" | "error") => void;
 }
 
@@ -109,20 +112,23 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
     [showToast]
   );
 
-  const runAction = useCallback(
-    async (payload: Record<string, unknown>): Promise<boolean> => {
+  const runActionWithData = useCallback(
+    async (
+      payload: Record<string, unknown>
+    ): Promise<{ ok: boolean; data?: unknown }> => {
       try {
-        const data = await api.admin.action(payload);
-        const errorMsg = applyActionResult(data as Record<string, unknown>);
+        const res = await api.admin.action(payload);
+        const typed = res as Record<string, unknown>;
+        const errorMsg = applyActionResult(typed);
         if (errorMsg) {
           showToast(errorMsg || "Operation failed", "error");
-          return false;
+          return { ok: false };
         }
-        return true;
+        return { ok: true, data: typed.data };
       } catch (err) {
         if (err instanceof ApiError) {
           if (err.code === "mfa_required" || err.code === "invalid_mfa_code") {
-            return new Promise<boolean>((resolve) => {
+            const ok = await new Promise<boolean>((resolve) => {
               setMfaCode("");
               setMfaPrompt({
                 payload,
@@ -130,19 +136,28 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
                 resolve,
               });
             });
+            return { ok };
           }
           if (err.code === "mfa_setup_required") {
             showToast(err.message, "error");
-            return false;
+            return { ok: false };
           }
           showToast(err.message, "error");
-          return false;
+          return { ok: false };
         }
         showToast(err instanceof Error ? err.message : "Network error", "error");
-        return false;
+        return { ok: false };
       }
     },
     [applyActionResult, showToast]
+  );
+
+  const runAction = useCallback(
+    async (payload: Record<string, unknown>): Promise<boolean> => {
+      const res = await runActionWithData(payload);
+      return res.ok;
+    },
+    [runActionWithData]
   );
 
   const handleMfaCancel = useCallback(() => {
@@ -195,7 +210,15 @@ export function AdminProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <AdminContext.Provider
-      value={{ data, loading, error, refresh, runAction, showToast }}
+      value={{
+        data,
+        loading,
+        error,
+        refresh,
+        runAction,
+        runActionWithData,
+        showToast,
+      }}
     >
       {children}
       {mfaPrompt && (

@@ -40,6 +40,8 @@ export default function AdminServerMonitoringPage() {
               <th className="px-4 py-3">CPU</th>
               <th className="px-4 py-3">RAM</th>
               <th className="px-4 py-3">Storage</th>
+              <th className="px-4 py-3">I/O</th>
+              <th className="px-4 py-3">Entry Processes</th>
               <th className="px-4 py-3">Last Check</th>
             </tr>
           </thead>
@@ -52,7 +54,9 @@ export default function AdminServerMonitoringPage() {
                 <td className="px-4 py-3">{s.cpuPercent !== null ? `${s.cpuPercent}%` : "Not available"}</td>
                 <td className="px-4 py-3">{s.ramPercent !== null ? `${s.ramPercent}%` : "Not available"}</td>
                 <td className="px-4 py-3">{s.storagePercent !== null ? `${s.storagePercent}%` : "Not available"}</td>
-                <td className="px-4 py-3 text-[#666666]">{s.lastCheck.slice(0, 16).replace("T", " ")}</td>
+                <td className="px-4 py-3 text-[#777777]">Not available</td>
+                <td className="px-4 py-3 text-[#777777]">Not available</td>
+                <td className="px-4 py-3 text-[#666666]">{s.lastCheck ? s.lastCheck.slice(0, 16).replace("T", " ") : "Never"}</td>
               </tr>
             ))}
           </tbody>

@@ -5,7 +5,7 @@ import { useAdmin } from "../../_components/AdminContext";
 import { AdminLoadingState, AdminPageHeader } from "../../_components/ui";
 
 export default function AdminNotificationTemplatesPage() {
-  const { data, loading, showToast } = useAdmin();
+  const { data, loading, runAction } = useAdmin();
   if (loading) return <AdminLoadingState />;
   if (!data) return null;
 
@@ -17,7 +17,16 @@ export default function AdminNotificationTemplatesPage() {
           <div key={t.id} className="rounded-lg border border-[#EAEAEA] bg-white p-5 space-y-3 text-xs">
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-semibold">{t.name}</h3>
-              <button type="button" onClick={() => showToast(`Sent test email for "${t.name}" to admin@virtanis.net`)} className="h-7 px-2.5 rounded border border-[#EAEAEA] hover:bg-[#FAFAFA] cursor-pointer">
+              <button
+                type="button"
+                onClick={() =>
+                  runAction({
+                    action: "automation.sendTestTemplate",
+                    templateId: t.id,
+                  })
+                }
+                className="h-7 px-2.5 rounded border border-[#EAEAEA] hover:bg-[#FAFAFA] cursor-pointer"
+              >
                 Send Test
               </button>
             </div>

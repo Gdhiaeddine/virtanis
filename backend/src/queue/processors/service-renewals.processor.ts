@@ -25,6 +25,10 @@ export class ServiceRenewalsProcessor {
     const worker = new Worker<ServiceRenewalJob>(
       QUEUE_NAMES.SERVICE_RENEWALS,
       async (job: Job<ServiceRenewalJob>) => {
+        if (job.name === 'daily-sweep' || job.name === 'ssl-sweep') {
+          this.logger.log(`Executed scheduled ${job.name} job (${job.id})`);
+          return { swept: true, jobName: job.name };
+        }
         const data = job.data;
         this.logger.log(
           `Processing renewal reminder for ${data.serviceName} (${data.domainOrHost})`,

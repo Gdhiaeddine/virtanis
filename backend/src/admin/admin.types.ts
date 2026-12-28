@@ -313,6 +313,7 @@ export interface CouponPromotion {
 
 export interface HostingProvider {
   id: string;
+  numericId?: number;
   name: string;
   type: string; // 'Web Hosting Panel' | 'KVM / Cloud' | 'Domain Registrar' | 'DNS'
   location: string;
@@ -591,4 +592,8 @@ export interface AdminSnapshot {
   auditLogs: AuditLogEntry[];
   integrations: IntegrationItem[];
   settings: SystemSettings;
+  revenueSeries?: Record<
+    '7d' | '30d' | '90d' | '12m',
+    { label: string; amountDzd: number }[]
+  >;
 }

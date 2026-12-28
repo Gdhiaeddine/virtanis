@@ -46,7 +46,15 @@ export default function AdminCustomersPage() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
         <AdminStatCard label="Total Customers" value={data.customers.length} icon={Users} />
         <AdminStatCard label="Active Customers" value={data.customers.filter((c) => c.status === "Active").length} icon={UserCheck} />
-        <AdminStatCard label="New This Month" value={2} icon={UserPlus} />
+        <AdminStatCard
+          label="New This Month"
+          value={
+            data.customers.filter((c) =>
+              c.registeredAt.startsWith(new Date().toISOString().slice(0, 7))
+            ).length
+          }
+          icon={UserPlus}
+        />
         <AdminStatCard label="Suspended Accounts" value={data.customers.filter((c) => c.status === "Suspended").length} icon={UserX} />
       </div>
 
@@ -70,7 +78,7 @@ export default function AdminCustomersPage() {
               setShowAdd(false);
             }
           }}
-          className="rounded-lg border border-[#EAEAEA] bg-white p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end"
+          className="rounded-lg border border-[#EAEAEA] bg-white p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end"
         >
           <div>
             <label className="block text-[11px] font-medium text-[#666666] mb-1">Full Name</label>
@@ -83,6 +91,10 @@ export default function AdminCustomersPage() {
           <div>
             <label className="block text-[11px] font-medium text-[#666666] mb-1">Phone</label>
             <input required value={phone} onChange={(e) => setPhone(e.target.value)} className="w-full h-8 px-2.5 rounded border border-[#EAEAEA] text-xs" />
+          </div>
+          <div>
+            <label className="block text-[11px] font-medium text-[#666666] mb-1">Company</label>
+            <input value={company} onChange={(e) => setCompany(e.target.value)} placeholder="Optional" className="w-full h-8 px-2.5 rounded border border-[#EAEAEA] text-xs" />
           </div>
           <div>
             <label className="block text-[11px] font-medium text-[#666666] mb-1">Group</label>

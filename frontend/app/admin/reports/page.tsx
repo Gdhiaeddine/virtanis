@@ -7,13 +7,40 @@ import { AdminLoadingState, AdminPageHeader, AdminStatCard } from "../_component
 import { BarChart3, Building2, Server, Users } from "lucide-react";
 
 export default function AdminReportsPage() {
-  const { data, loading, showToast } = useAdmin();
+  const { data, loading } = useAdmin();
   if (loading) return <AdminLoadingState />;
   if (!data) return null;
 
-  const grossRevenue = data.services.reduce((s, x) => s + x.sellingPriceDzd, 0);
+  const grossServiceRevenue = data.services.reduce((s, x) => s + x.sellingPriceDzd, 0);
+  const paidOrderRevenue = data.orders
+    .filter((o) => o.paymentStatus === "Paid")
+    .reduce((s, o) => s + o.amountDzd, 0);
+  const grossRevenue = Math.max(grossServiceRevenue, paidOrderRevenue);
   const supplierCosts = data.services.reduce((s, x) => s + x.supplierCostDzd, 0);
-  const estProfit = grossRevenue - supplierCosts;
+  const refundedTotal = data.refunds
+    .filter((r) => r.status === "Approved")
+    .reduce((s, r) => s + r.amountDzd, 0);
+  const estProfit = grossRevenue - supplierCosts - refundedTotal;
+
+  const exportCsv = () => {
+    const rows = [
+      ["Category", "Amount (DZD)"],
+      ["Gross Revenue", String(grossRevenue)],
+      ["Paid Orders Revenue", String(paidOrderRevenue)],
+      ["Supplier Costs", String(supplierCosts)],
+      ["Approved Refunds", String(refundedTotal)],
+      ["Estimated Net Profit", String(estProfit)],
+      ["Active Customers", String(data.customers.filter((c) => c.status === "Active").length)],
+    ];
+    const csv = rows.map((r) => r.map((v) => `"${v.replace(/"/g, '""')}"`).join(",")).join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `virtanis-financial-report-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
 
   return (
     <div className="space-y-5">
@@ -22,7 +49,7 @@ export default function AdminReportsPage() {
         subtitle="Financial performance, supplier costs, profit estimates, and infrastructure utilization."
         actions={
           <div className="flex items-center gap-2">
-            <button type="button" onClick={() => showToast("Exported Financial & Infrastructure CSV")} className="inline-flex items-center gap-1.5 h-8 px-3 rounded border border-[#EAEAEA] bg-white text-xs cursor-pointer">
+            <button type="button" onClick={exportCsv} className="inline-flex items-center gap-1.5 h-8 px-3 rounded border border-[#EAEAEA] bg-white text-xs cursor-pointer">
               <Download className="w-3.5 h-3.5" /> Export CSV
             </button>
             <button type="button" onClick={() => window.print()} className="inline-flex items-center gap-1.5 h-8 px-3 rounded bg-[#111111] text-white text-xs cursor-pointer">

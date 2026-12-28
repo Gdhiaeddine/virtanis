@@ -223,6 +223,40 @@ export class QueueProducerService {
     });
   }
 
+  async triggerTaskNow(taskName: string): Promise<string> {
+    const lower = taskName.toLowerCase();
+    if (lower.includes('renewal')) {
+      await this.serviceRenewals.add('daily-sweep', {} as any, { ...LIGHT_JOB_DEFAULTS });
+      return 'service-renewals:daily-sweep';
+    }
+    if (lower.includes('expir')) {
+      await this.expirationHandling.add('sweep', { kind: 'sweep' }, { ...LIGHT_JOB_DEFAULTS });
+      return 'expiration-handling:sweep';
+    }
+    if (lower.includes('payment') || lower.includes('reconcil')) {
+      await this.paymentReconciliation.add('sweep', { kind: 'sweep' }, { ...LIGHT_JOB_DEFAULTS });
+      return 'payment-reconciliation:sweep';
+    }
+    if (lower.includes('usage')) {
+      await this.usageSynchronization.add('sweep', { kind: 'sweep' }, { ...LIGHT_JOB_DEFAULTS });
+      return 'usage-synchronization:sweep';
+    }
+    if (lower.includes('backup')) {
+      await this.backupSynchronization.add('sweep', {} as any, { ...LIGHT_JOB_DEFAULTS });
+      return 'backup-synchronization:sweep';
+    }
+    if (lower.includes('ssl')) {
+      await this.serviceRenewals.add('ssl-sweep', {} as any, { ...LIGHT_JOB_DEFAULTS });
+      return 'service-renewals:ssl-sweep';
+    }
+    if (lower.includes('account') || lower.includes('provider')) {
+      await this.providerHealthChecks.add('account-sync-sweep', { kind: 'check_all' }, { ...LIGHT_JOB_DEFAULTS });
+      return 'provider-health-checks:account-sync-sweep';
+    }
+    await this.providerHealthChecks.add('check_all', { kind: 'check_all' }, { ...LIGHT_JOB_DEFAULTS });
+    return 'provider-health-checks:check_all';
+  }
+
   /**
    * Registers the repeatable maintenance jobs. Called once by the worker
    * process (`ScheduledJobsService`), never by the API.
@@ -247,6 +281,26 @@ export class QueueProducerService {
       'provider-health-check-sweep',
       { every: 5 * 60_000 },
       { name: 'check_all', data: { kind: 'check_all' } },
+    );
+    await this.serviceRenewals.upsertJobScheduler(
+      'daily-renewal-sweep',
+      { every: 24 * 60 * 60_000 },
+      { name: 'daily-sweep', data: {} as any },
+    );
+    await this.serviceRenewals.upsertJobScheduler(
+      'ssl-expiration-check-sweep',
+      { every: 24 * 60 * 60_000 },
+      { name: 'ssl-sweep', data: {} as any },
+    );
+    await this.providerHealthChecks.upsertJobScheduler(
+      'provider-account-sync-sweep',
+      { every: 6 * 60 * 60_000 },
+      { name: 'account-sync-sweep', data: { kind: 'check_all' } },
+    );
+    await this.backupSynchronization.upsertJobScheduler(
+      'backup-synchronization-sweep',
+      { every: 12 * 60 * 60_000 },
+      { name: 'sweep', data: {} as any },
     );
   }
 }

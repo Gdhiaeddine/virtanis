@@ -28,9 +28,38 @@ export default function AdminOrderDetailsPage() {
         title={`Order ${order.orderId}`}
         subtitle={`${order.customerName} • Created ${order.createdAt}`}
         actions={
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <AdminBadge status={order.status} />
             <AdminBadge status={order.paymentStatus} />
             <AdminBadge status={order.provisioningStatus} />
+            {order.status === "Payment_Review" && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => runAction({ action: "order.approvePayment", orderId: order.orderId })}
+                  className="h-8 px-3 rounded bg-emerald-700 text-white text-xs cursor-pointer"
+                >
+                  Approve Payment
+                </button>
+                <button
+                  type="button"
+                  onClick={() => runAction({ action: "order.rejectPayment", orderId: order.orderId })}
+                  className="h-8 px-3 rounded border border-red-200 bg-red-50 text-[#dc2626] text-xs cursor-pointer"
+                >
+                  Reject Payment
+                </button>
+              </>
+            )}
+            {(order.paymentMethod === "CIB" || order.paymentMethod === "Edahabia") &&
+              order.paymentStatus !== "Paid" && (
+                <button
+                  type="button"
+                  onClick={() => runAction({ action: "order.reconcile", orderId: order.orderId })}
+                  className="h-8 px-3 rounded border border-[#EAEAEA] bg-white text-xs cursor-pointer"
+                >
+                  Reconcile Chargily
+                </button>
+              )}
             {order.paymentStatus === "Paid" && order.provisioningStatus !== "Completed" && (
               <button
                 type="button"

@@ -81,19 +81,33 @@ export default function AdminOrdersPage() {
         rowKey={(o) => o.orderId}
         searchPlaceholder="Search orders..."
         searchFilter={(o, q) => o.orderId.toLowerCase().includes(q) || o.customerName.toLowerCase().includes(q) || o.domain.toLowerCase().includes(q)}
-        filterOptions={["Completed", "Queued", "Processing", "Failed", "Active", "Suspended", "Expired", "Payment_Failed", "Refund_Pending", "Refunded"]}
+        filterOptions={[
+          "Pending_Payment",
+          "Payment_Review",
+          "Paid",
+          "Provisioning",
+          "Completed",
+          "Provisioning_Failed",
+          "Active",
+          "Suspended",
+          "Expired",
+          "Cancelled",
+          "Payment_Failed",
+          "Refund_Pending",
+          "Refunded",
+        ]}
         filterFn={(o, v) => o.status === v}
         exportFileName="virtanis-orders"
         columns={[
-          { key: "orderId", header: "Order ID", render: (o) => <Link href={`/admin/orders/${o.orderId}`} className="font-mono font-semibold hover:text-[#dc2626]">{o.orderId}</Link> },
-          { key: "customerName", header: "Customer", render: (o) => <span>{o.customerName}</span> },
-          { key: "product", header: "Product", render: (o) => <span>{o.product}</span> },
+          { key: "orderId", header: "Order ID", sortValue: (o) => o.orderId, render: (o) => <Link href={`/admin/orders/${o.orderId}`} className="font-mono font-semibold hover:text-[#dc2626]">{o.orderId}</Link> },
+          { key: "customerName", header: "Customer", sortValue: (o) => o.customerName, render: (o) => <span>{o.customerName}</span> },
+          { key: "product", header: "Product", sortValue: (o) => o.product, render: (o) => <span>{o.product}</span> },
           { key: "amountDzd", header: "Amount", sortValue: (o) => o.amountDzd, render: (o) => <span className="font-medium">{o.amountDzd.toLocaleString("en-US")} DA</span> },
-          { key: "paymentMethod", header: "Method", render: (o) => <span>{o.paymentMethod}</span> },
-          { key: "status", header: "Status", render: (o) => <AdminBadge status={o.status} /> },
-          { key: "paymentStatus", header: "Payment", render: (o) => <AdminBadge status={o.paymentStatus} /> },
-          { key: "provisioningStatus", header: "Provisioning", render: (o) => <AdminBadge status={o.provisioningStatus} /> },
-          { key: "createdAt", header: "Created", render: (o) => <span className="text-[#666666]">{o.createdAt}</span> },
+          { key: "paymentMethod", header: "Method", sortValue: (o) => o.paymentMethod, render: (o) => <span>{o.paymentMethod}</span> },
+          { key: "status", header: "Status", sortValue: (o) => o.status, render: (o) => <AdminBadge status={o.status} /> },
+          { key: "paymentStatus", header: "Payment", sortValue: (o) => o.paymentStatus, render: (o) => <AdminBadge status={o.paymentStatus} /> },
+          { key: "provisioningStatus", header: "Provisioning", sortValue: (o) => o.provisioningStatus, render: (o) => <AdminBadge status={o.provisioningStatus} /> },
+          { key: "createdAt", header: "Created", sortValue: (o) => o.createdAt, render: (o) => <span className="text-[#666666]">{o.createdAt}</span> },
           {
             key: "actions",
             header: "Actions",

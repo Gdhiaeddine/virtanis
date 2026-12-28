@@ -165,6 +165,18 @@ type AdminActionPayload =
       discountValue: number;
       maxUses: number;
     }
+  | { action: 'coupon.toggle'; couponId: string }
+  | { action: 'coupon.delete'; couponId: string }
+  | {
+      action: 'provider.create';
+      name: string;
+      type: string;
+      location: string;
+      website?: string;
+      endpoint: string;
+      authMethod: string;
+      providerKind?: string;
+    }
   | {
       action: 'provider.configure';
       providerId: string;
@@ -410,19 +422,46 @@ type AdminActionPayload =
   | { action: 'kb.create'; title: string; category: string; summary: string }
   | { action: 'task.toggle'; taskId: string }
   | { action: 'task.runNow'; taskId: string }
+  | { action: 'automation.sendRenewalReminder'; serviceId: string }
+  | { action: 'automation.generateRenewalInvoice'; serviceId: string }
+  | { action: 'automation.sendTestTemplate'; templateId: string }
   | {
       action: 'staff.create';
       name: string;
       email: string;
       role: UserRole;
       roleLabel: string;
+      password?: string;
+    }
+  | {
+      action: 'staff.updateRole';
+      staffId: string;
+      role: UserRole;
+      roleLabel: string;
+    }
+  | {
+      action: 'staff.toggleStatus';
+      staffId: string;
+      status: 'Active' | 'Suspended';
     }
   | {
       action: 'settings.save';
       companyName: string;
+      websiteUrl?: string;
       supportEmail: string;
+      businessAddress?: string;
+      defaultLanguage?: string;
+      currency?: string;
+      dateFormat?: string;
+      timeZone?: string;
+      invoicePrefix?: string;
       gracePeriodDays: number;
+      requireAdminMfa?: boolean;
+      sessionTimeoutHours?: number;
       maintenanceMode: boolean;
+      maintenanceMessage?: string;
+      backupSchedule?: string;
+      backupRetentionDays?: number;
     };
 
 /**

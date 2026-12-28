@@ -20,37 +20,8 @@ import {
   AdminStatCard,
 } from "../_components/ui";
 
-const REVENUE_SERIES: Record<string, { label: string; current: number; previous: number }[]> = {
-  "7d": [
-    { label: "Mon", current: 18500, previous: 14200 },
-    { label: "Tue", current: 24000, previous: 19800 },
-    { label: "Wed", current: 19900, previous: 21000 },
-    { label: "Thu", current: 31500, previous: 24500 },
-    { label: "Fri", current: 28000, previous: 22000 },
-    { label: "Sat", current: 36000, previous: 29400 },
-    { label: "Sun", current: 42500, previous: 31000 },
-  ],
-  "30d": [
-    { label: "W1", current: 112000, previous: 94000 },
-    { label: "W2", current: 138000, previous: 118000 },
-    { label: "W3", current: 149500, previous: 129000 },
-    { label: "W4", current: 184000, previous: 152000 },
-  ],
-  "90d": [
-    { label: "Month 1", current: 480000, previous: 410000 },
-    { label: "Month 2", current: 545000, previous: 472000 },
-    { label: "Month 3", current: 583500, previous: 493000 },
-  ],
-  "12m": [
-    { label: "Q1", current: 1240000, previous: 980000 },
-    { label: "Q2", current: 1490000, previous: 1180000 },
-    { label: "Q3", current: 1680000, previous: 1350000 },
-    { label: "Q4", current: 1920000, previous: 1540000 },
-  ],
-};
-
 export default function AdminDashboardPage() {
-  const { data, loading, error, showToast } = useAdmin();
+  const { data, loading, error } = useAdmin();
   const [range, setRange] = useState<"7d" | "30d" | "90d" | "12m">("30d");
 
   if (loading) return <AdminLoadingState />;
@@ -62,23 +33,53 @@ export default function AdminDashboardPage() {
     );
   }
 
-  const series = REVENUE_SERIES[range];
+  const rawSeries = data.revenueSeries?.[range] ?? [];
+  const series = rawSeries.map((pt) => ({
+    label: pt.label,
+    current: pt.amountDzd,
+  }));
   const totalRevenue = series.reduce((s, x) => s + x.current, 0);
-  const prevRevenue = series.reduce((s, x) => s + x.previous, 0);
-  const pctChange = prevRevenue > 0 ? Math.round(((totalRevenue - prevRevenue) / prevRevenue) * 100) : 0;
   const maxBar = Math.max(...series.map((s) => s.current), 1);
 
-  const activeHosting = data.services.filter((s) => s.type === "Web Hosting" && s.status === "Active").length;
+  const activeCustomers = data.customers.filter((c) => c.status === "Active").length;
+  const currentMonthPrefix = new Date().toISOString().slice(0, 7);
+  const newThisMonth = data.customers.filter((c) =>
+    c.registeredAt.startsWith(currentMonthPrefix)
+  ).length;
+  const activeHosting =
+    data.services.filter((s) => s.type === "Web Hosting" && s.status === "Active")
+      .length +
+    data.hostingServices.filter((s) => s.status === "Active").length;
   const activeVps = data.vps.filter((v) => v.status === "Active").length;
+  const activeDomains = data.domains.filter((d) => d.status === "Active").length;
   const expiringDomains = data.domains.filter((d) => d.status === "Expiring Soon").length;
-  const pendingOrders = data.orders.filter((o) => o.paymentStatus !== "Paid" || o.provisioningStatus !== "Completed").length;
-  const openTickets = data.tickets.filter((t) => t.status === "Open" || t.status === "Pending").length;
+  const pendingOrders = data.orders.filter(
+    (o) => o.paymentStatus !== "Paid" || o.provisioningStatus !== "Completed"
+  ).length;
+  const openTickets = data.tickets.filter(
+    (t) => t.status === "Open" || t.status === "Pending"
+  ).length;
+  const outstandingInvoicesTotal = data.invoices
+    .filter((i) => i.status === "Unpaid" || i.status === "Overdue")
+    .reduce((sum, i) => sum + i.amountDzd, 0);
+  const expiringServicesCount = data.services.filter((s) => {
+    if (!s.nextDueDate) return false;
+    const diffDays = (new Date(s.nextDueDate).getTime() - Date.now()) / 86400000;
+    return diffDays >= 0 && diffDays <= 30;
+  }).length;
 
+  const hostingCount =
+    data.services.filter((s) => s.type === "Web Hosting").length +
+    data.hostingServices.length;
+  const totalDistCount =
+    hostingCount + data.vps.length + data.domains.length + data.emails.length;
+  const pctOf = (n: number) =>
+    totalDistCount > 0 ? Math.round((n / totalDistCount) * 100) : 0;
   const dist = [
-    { label: "Web Hosting", count: data.services.filter((s) => s.type === "Web Hosting").length, pct: 46 },
-    { label: "VPS", count: data.vps.length, pct: 22 },
-    { label: "Domains", count: data.domains.length, pct: 20 },
-    { label: "Email Services", count: data.emails.length, pct: 12 },
+    { label: "Web Hosting", count: hostingCount, pct: pctOf(hostingCount) },
+    { label: "VPS", count: data.vps.length, pct: pctOf(data.vps.length) },
+    { label: "Domains", count: data.domains.length, pct: pctOf(data.domains.length) },
+    { label: "Email Services", count: data.emails.length, pct: pctOf(data.emails.length) },
   ];
 
   const pendingTasks = [
@@ -87,8 +88,31 @@ export default function AdminDashboardPage() {
     { label: "Domains expiring soon", count: expiringDomains, href: "/admin/domains" },
     { label: "Overdue invoices", count: data.invoices.filter((i) => i.status === "Overdue").length, href: "/admin/invoices" },
     { label: "Support tickets awaiting response", count: openTickets, href: "/admin/support" },
-    { label: "Services requiring renewal", count: 2, href: "/admin/automation/renewals" },
+    { label: "Services requiring renewal (30d)", count: expiringServicesCount, href: "/admin/automation/renewals" },
   ];
+
+  const exportExecutiveCsv = () => {
+    const rows = [
+      ["Metric", "Value"],
+      ["Total Customers", String(data.customers.length)],
+      ["Active Customers", String(activeCustomers)],
+      ["Active Services", String(activeHosting + activeVps)],
+      ["Active Domains", String(activeDomains)],
+      ["Pending Orders", String(pendingOrders)],
+      ["Period Revenue (DZD)", String(totalRevenue)],
+      ["Outstanding Invoices (DZD)", String(outstandingInvoicesTotal)],
+      ["Expiring Services (30d)", String(expiringServicesCount)],
+      ["Provisioning Failures", String(data.provisioningJobs.filter((j) => j.status === "Failed").length)],
+    ];
+    const csv = rows.map((r) => r.map((v) => `"${v.replace(/"/g, '""')}"`).join(",")).join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `virtanis-executive-report-${range}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
 
   return (
     <div className="space-y-6">
@@ -109,7 +133,7 @@ export default function AdminDashboardPage() {
             </select>
             <button
               type="button"
-              onClick={() => showToast("Exported Executive Operations Report (CSV)")}
+              onClick={exportExecutiveCsv}
               className="inline-flex items-center gap-1.5 h-8 px-3 rounded-md border border-[#EAEAEA] bg-white text-xs font-medium hover:bg-[#FAFAFA] cursor-pointer"
             >
               <Download className="w-3.5 h-3.5" /> Export Report
@@ -120,12 +144,12 @@ export default function AdminDashboardPage() {
 
       {/* SECTION A — 6 Business Statistics */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3.5">
-        <AdminStatCard label="Total Customers" value={data.customers.length} secondary="+2 this month" icon={Users} />
+        <AdminStatCard label="Total Customers" value={data.customers.length} secondary={`${activeCustomers} active • +${newThisMonth} this month`} icon={Users} />
         <AdminStatCard label="Active Services" value={activeHosting + activeVps} secondary={`${activeHosting} Web • ${activeVps} VPS`} icon={Server} />
-        <AdminStatCard label="Active Domains" value={data.domains.length} secondary={`${expiringDomains} expiring soon`} icon={Globe} />
-        <AdminStatCard label="Period Revenue" value={`${totalRevenue.toLocaleString("en-US")} DA`} secondary={`+${pctChange}% vs prev`} icon={BarChart3} />
+        <AdminStatCard label="Active Domains" value={activeDomains} secondary={`${expiringDomains} expiring soon`} icon={Globe} />
+        <AdminStatCard label="Period Revenue" value={`${totalRevenue.toLocaleString("en-US")} DA`} secondary={`${outstandingInvoicesTotal.toLocaleString("en-US")} DA unpaid`} icon={BarChart3} />
         <AdminStatCard label="Pending Orders" value={pendingOrders} secondary="Action needed" icon={ShoppingCart} />
-        <AdminStatCard label="Open Tickets" value={openTickets} secondary="SLA < 60m" icon={MessageCircle} />
+        <AdminStatCard label="Open Tickets" value={openTickets} secondary={`${data.tickets.length} total tickets`} icon={MessageCircle} />
       </div>
 
       {/* SECTION B (Revenue 65%) + SECTION C (Service Distribution 35%) */}
@@ -135,7 +159,7 @@ export default function AdminDashboardPage() {
             <div>
               <h2 className="text-sm font-semibold text-[#111111]">Revenue Overview (DZD)</h2>
               <p className="text-xs text-[#666666]">
-                Total: <strong>{totalRevenue.toLocaleString("en-US")} DA</strong> ({pctChange >= 0 ? `+${pctChange}%` : `${pctChange}%`} vs previous period)
+                Total: <strong>{totalRevenue.toLocaleString("en-US")} DA</strong> ({range} window)
               </p>
             </div>
             <div className="inline-flex rounded-md border border-[#EAEAEA] p-0.5 bg-[#FAFAFA] text-xs">
@@ -158,13 +182,8 @@ export default function AdminDashboardPage() {
                 <div className="w-full flex items-end gap-1 h-32 justify-center">
                   <div
                     className="w-full max-w-[28px] bg-[#111111] rounded-t"
-                    style={{ height: `${Math.max(10, Math.round((bar.current / maxBar) * 100))}%` }}
-                    title={`Current: ${bar.current.toLocaleString("en-US")} DA`}
-                  />
-                  <div
-                    className="w-full max-w-[16px] bg-zinc-200 rounded-t"
-                    style={{ height: `${Math.max(8, Math.round((bar.previous / maxBar) * 100))}%` }}
-                    title={`Previous: ${bar.previous.toLocaleString("en-US")} DA`}
+                    style={{ height: `${Math.max(8, Math.round((bar.current / maxBar) * 100))}%` }}
+                    title={`${bar.label}: ${bar.current.toLocaleString("en-US")} DA`}
                   />
                 </div>
                 <span className="text-[11px] text-[#666666]">{bar.label}</span>
