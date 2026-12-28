@@ -29,6 +29,7 @@ export default function DomainDetailsPage() {
   const [customNs2, setCustomNs2] = useState("ns2.custom-dns.net");
   const [confirmUnlock, setConfirmUnlock] = useState(false);
   const [confirmRenew, setConfirmRenew] = useState(false);
+  const [confirmTransferOut, setConfirmTransferOut] = useState(false);
 
   const domain = data?.domains.find((d) => d.id === params.id);
   const [contacts, setContacts] = useState(
@@ -437,7 +438,7 @@ export default function DomainDetailsPage() {
 
           <div className="pt-4 border-t border-[#EAEAEA] space-y-2">
             <h3 className="text-sm font-semibold text-[#111111]">
-              EPP / Authorization Code
+              EPP / Authorization Code &amp; Transfer Out
             </h3>
             {isDz ? (
               <p className="text-xs text-[#666666]">
@@ -445,17 +446,34 @@ export default function DomainDetailsPage() {
                 support ticket for NIC.DZ transfer authorization.
               </p>
             ) : (
-              <button
-                type="button"
-                onClick={() =>
-                  showToast(
-                    `EPP authorization code sent to ${domain.contacts.registrantEmail}`
-                  )
-                }
-                className="h-9 px-4 rounded-lg border border-[#EAEAEA] bg-white text-xs font-medium text-[#111111] hover:bg-[#FAFAFA] cursor-pointer"
-              >
-                Request Authorization Code
-              </button>
+              <div className="space-y-3">
+                <p className="text-xs text-[#666666]">
+                  {domain.transferLock
+                    ? "Disable Registrar Transfer Lock above before requesting a transfer-out."
+                    : "Your domain is unlocked and eligible for registrar transfer-out."}
+                </p>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      showToast(
+                        `EPP authorization code sent to ${domain.contacts.registrantEmail}`
+                      )
+                    }
+                    className="h-9 px-4 rounded-lg border border-[#EAEAEA] bg-white text-xs font-medium text-[#111111] hover:bg-[#FAFAFA] cursor-pointer"
+                  >
+                    Request Authorization Code
+                  </button>
+                  <button
+                    type="button"
+                    disabled={domain.transferLock || domain.status !== "Active"}
+                    onClick={() => setConfirmTransferOut(true)}
+                    className="h-9 px-4 rounded-lg bg-[#111111] text-white text-xs font-medium hover:bg-zinc-800 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                  >
+                    Request Transfer-Out
+                  </button>
+                </div>
+              </div>
             )}
           </div>
         </div>
@@ -486,6 +504,19 @@ export default function DomainDetailsPage() {
         onConfirm={async () => {
           setConfirmRenew(false);
           await runAction({ action: "domain.renew", domainId: domain.id });
+        }}
+      />
+
+      <ConfirmDialog
+        open={confirmTransferOut}
+        title={`Request Transfer-Out for ${domain.name}?`}
+        description="This will generate an EPP authorization code and mark your domain transfer-out request as pending."
+        confirmLabel="Request Transfer-Out"
+        destructive
+        onCancel={() => setConfirmTransferOut(false)}
+        onConfirm={async () => {
+          setConfirmTransferOut(false);
+          await runAction({ action: "domain.transferOut", domainId: domain.id });
         }}
       />
     </div>

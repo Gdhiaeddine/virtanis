@@ -66,6 +66,7 @@ export default function HostingDetailsPage() {
   >(null);
   const [confirmDomainRemove, setConfirmDomainRemove] = useState<{
     domain: string;
+    kind: "Addon" | "Subdomain";
   } | null>(null);
   const [editDocRootDomain, setEditDocRootDomain] = useState<string | null>(
     null,
@@ -208,19 +209,18 @@ export default function HostingDetailsPage() {
 
       <PageHeader
         title={hosting.planName}
-        subtitle={`${hosting.primaryDomain} • ${hosting.serverName}`}
+        subtitle={`${hosting.primaryDomain}${hosting.serverName ? ` • ${hosting.serverName}` : ""}`}
         showDemoBadge={hosting.isDemo}
         actions={
           <div className="flex items-center gap-2">
             <StatusBadge status={hosting.status} />
-            <a
-              href={hosting.controlPanelUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-[#111111] text-white text-xs font-medium hover:bg-zinc-800"
+            <button
+              type="button"
+              onClick={() => void openSso("panel")}
+              className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg bg-[#111111] text-white text-xs font-medium hover:bg-zinc-800 cursor-pointer"
             >
               Control Panel <ExternalLink className="w-3.5 h-3.5" />
-            </a>
+            </button>
           </div>
         }
       />
@@ -510,7 +510,14 @@ export default function HostingDetailsPage() {
                       </button>
                       <button
                         type="button"
-                        onClick={() => setConfirmDomainRemove({ domain: d.domain })}
+                        onClick={() =>
+                          setConfirmDomainRemove({
+                            domain: d.domain,
+                            kind: d.type.toLowerCase().includes("addon")
+                              ? "Addon"
+                              : "Subdomain",
+                          })
+                        }
                         className="text-xs font-medium text-[#dc2626] hover:underline cursor-pointer"
                       >
                         Remove
@@ -1214,13 +1221,13 @@ export default function HostingDetailsPage() {
         onCancel={() => setConfirmDomainRemove(null)}
         onConfirm={async () => {
           if (!confirmDomainRemove) return;
-          const { domain } = confirmDomainRemove;
+          const { domain, kind } = confirmDomainRemove;
           setConfirmDomainRemove(null);
           await runAction({
             action: "hosting.domainRemove",
             hostingId: hosting.id,
             domain,
-            kind: "Subdomain",
+            kind,
           });
           await refreshPhase4();
         }}

@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { Download } from "lucide-react";
 import { usePortal } from "../_components/PortalContext";
+import { API_BASE } from "@/lib/api-client";
 import {
   DashboardLoadingState,
   DataTable,
@@ -103,9 +104,31 @@ export default function InvoicesPage() {
                 </Link>
                 <button
                   type="button"
-                  onClick={() =>
-                    showToast(`Downloaded ${i.invoiceNumber}.pdf`)
-                  }
+                  onClick={async () => {
+                    try {
+                      const res = await fetch(
+                        `${API_BASE}/api/invoices/${encodeURIComponent(i.invoiceNumber)}/pdf`,
+                        { method: "GET", credentials: "include" }
+                      );
+                      if (!res.ok) throw new Error("Failed to download PDF");
+                      const blob = await res.blob();
+                      const url = window.URL.createObjectURL(blob);
+                      const a = document.createElement("a");
+                      a.href = url;
+                      a.download = `invoice-${i.invoiceNumber}.pdf`;
+                      document.body.appendChild(a);
+                      a.click();
+                      window.URL.revokeObjectURL(url);
+                      document.body.removeChild(a);
+                    } catch (err) {
+                      showToast(
+                        err instanceof Error
+                          ? err.message
+                          : "PDF download failed",
+                        "error"
+                      );
+                    }
+                  }}
                   className="h-8 px-2.5 rounded-md border border-[#EAEAEA] text-xs font-medium inline-flex items-center gap-1 hover:bg-[#FAFAFA] cursor-pointer"
                 >
                   <Download className="w-3 h-3" /> PDF

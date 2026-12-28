@@ -10,6 +10,7 @@ import {
   PageHeader,
   StatusBadge,
 } from "../_components/ui";
+import { api } from "@/lib/api-client";
 import type { EmailMailbox } from "@/lib/portal-types";
 
 export default function EmailServicesPage() {
@@ -19,6 +20,10 @@ export default function EmailServicesPage() {
   const [quotaMb, setQuotaMb] = useState(1024);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [confirmResetId, setConfirmResetId] = useState<string | null>(null);
+  const [passwordTarget, setPasswordTarget] = useState<EmailMailbox | null>(null);
+  const [newMailboxPassword, setNewMailboxPassword] = useState("");
+  const [quotaTarget, setQuotaTarget] = useState<EmailMailbox | null>(null);
+  const [newMailboxQuota, setNewMailboxQuota] = useState(1024);
 
   if (loading) return <DashboardLoadingState />;
   if (!data) return null;
@@ -26,21 +31,49 @@ export default function EmailServicesPage() {
   const activeHostingId = selectedHostingId || data.hosting[0]?.id || "";
   const activeHosting = data.hosting.find((h) => h.id === activeHostingId);
 
+  const openWebmail = async () => {
+    if (!activeHostingId) {
+      showToast("No active hosting account found for Webmail SSO.", "error");
+      return;
+    }
+    try {
+      const res = (await api.portal.action({
+        action: "hosting.sso",
+        hostingId: activeHostingId,
+        target: "webmail",
+      })) as Record<string, unknown>;
+      const payload = res.data as { redirectUrl?: string } | undefined;
+      if (payload?.redirectUrl) {
+        window.open(payload.redirectUrl, "_blank", "noopener,noreferrer");
+      } else {
+        showToast("Webmail SSO is unavailable for this hosting account.", "error");
+      }
+    } catch (err) {
+      showToast(
+        err instanceof Error ? err.message : "Webmail SSO is unavailable.",
+        "error"
+      );
+    }
+  };
+
   return (
     <div className="space-y-6">
       <PageHeader
         title="Email Services"
-        subtitle="Manage mailboxes, IMAP/SMTP configuration, and webmail access."
+        subtitle={
+          activeHosting
+            ? `Manage mailboxes, quotas, and webmail access. Plan limit: ${activeHosting.mailboxesUsed} / ${activeHosting.mailboxesLimit} mailboxes (${activeHosting.diskLimitGb} GB shared disk).`
+            : "Manage mailboxes, IMAP/SMTP configuration, and webmail access."
+        }
         showDemoBadge={data.mailboxes.some((m) => m.isDemo)}
         actions={
-          <a
-            href="https://webmail.virtanis.net"
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-1.5 h-9 px-4 rounded-lg border border-[#EAEAEA] bg-white text-sm font-medium text-[#111111] hover:bg-[#FAFAFA]"
+          <button
+            type="button"
+            onClick={() => void openWebmail()}
+            className="inline-flex items-center gap-1.5 h-9 px-4 rounded-lg border border-[#EAEAEA] bg-white text-sm font-medium text-[#111111] hover:bg-[#FAFAFA] cursor-pointer"
           >
             Open Webmail <ExternalLink className="w-3.5 h-3.5" />
-          </a>
+          </button>
         }
       />
 
@@ -206,10 +239,23 @@ export default function EmailServicesPage() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => setConfirmResetId(m.id)}
+                  onClick={() => {
+                    setPasswordTarget(m);
+                    setNewMailboxPassword("");
+                  }}
                   className="text-xs font-medium text-[#111111] hover:underline cursor-pointer inline-flex items-center gap-1"
                 >
-                  <KeyRound className="w-3 h-3" /> Reset
+                  <KeyRound className="w-3 h-3" /> Password
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setQuotaTarget(m);
+                    setNewMailboxQuota(m.quotaMb);
+                  }}
+                  className="text-xs text-[#666666] hover:text-[#111111] cursor-pointer"
+                >
+                  Quota
                 </button>
                 <button
                   type="button"
@@ -253,6 +299,64 @@ export default function EmailServicesPage() {
           await runAction({ action: "hosting.resetMailboxPassword", mailboxId: id });
         }}
       />
+
+      <ConfirmDialog
+        open={Boolean(passwordTarget)}
+        title={`Change Password for ${passwordTarget?.address ?? ""}`}
+        description="Enter a strong password (at least 8 characters) for this mailbox."
+        confirmLabel="Update Password"
+        onCancel={() => setPasswordTarget(null)}
+        onConfirm={async () => {
+          if (!passwordTarget || newMailboxPassword.length < 8) {
+            showToast("Password must be at least 8 characters.", "error");
+            return;
+          }
+          const target = passwordTarget;
+          const pwd = newMailboxPassword;
+          setPasswordTarget(null);
+          await runAction({
+            action: "hosting.emailPassword",
+            hostingId: target.hostingId,
+            email: target.address,
+            password: pwd,
+          });
+        }}
+      >
+        <input
+          type="password"
+          value={newMailboxPassword}
+          onChange={(e) => setNewMailboxPassword(e.target.value)}
+          placeholder="New mailbox password"
+          className="w-full h-9 px-3 rounded-lg border border-[#EAEAEA] text-sm mt-2"
+        />
+      </ConfirmDialog>
+
+      <ConfirmDialog
+        open={Boolean(quotaTarget)}
+        title={`Configure Quota for ${quotaTarget?.address ?? ""}`}
+        description="Set the storage quota in MB (0 for unlimited within plan limits)."
+        confirmLabel="Save Quota"
+        onCancel={() => setQuotaTarget(null)}
+        onConfirm={async () => {
+          if (!quotaTarget) return;
+          const target = quotaTarget;
+          setQuotaTarget(null);
+          await runAction({
+            action: "hosting.emailQuota",
+            hostingId: target.hostingId,
+            email: target.address,
+            quotaMb: newMailboxQuota,
+          });
+        }}
+      >
+        <input
+          type="number"
+          min={0}
+          value={newMailboxQuota}
+          onChange={(e) => setNewMailboxQuota(Number(e.target.value) || 0)}
+          className="w-full h-9 px-3 rounded-lg border border-[#EAEAEA] text-sm mt-2"
+        />
+      </ConfirmDialog>
     </div>
   );
 }

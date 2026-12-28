@@ -443,12 +443,23 @@ export interface HostingPhase4Overview {
   };
 }
 
+export interface VpsCapabilities {
+  power: boolean;
+  console: boolean;
+  sshKeys: boolean;
+  osReinstall: boolean;
+  monitoring: boolean;
+  backups: boolean;
+}
+
 export interface PortalSnapshot {
   user: CustomerProfile;
   domains: DomainRecord[];
   dnsRecords: DnsRecord[];
   hosting: HostingServiceRecord[];
   vps: VpsServerRecord[];
+  vpsProviderIntegrated?: boolean;
+  vpsCapabilities?: VpsCapabilities;
   mailboxes: EmailMailbox[];
   databases: HostingDatabase[];
   sslCertificates: SslCertificate[];

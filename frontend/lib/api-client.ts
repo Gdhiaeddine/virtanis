@@ -13,7 +13,7 @@ export interface HostingCatalogResponse {
   source: 'database' | 'defaults';
 }
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001';
+export const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001';
 
 /**
  * Structured API error that preserves HTTP status and machine-readable codes
@@ -265,6 +265,19 @@ export const api = {
   portal: {
     getSnapshot: () =>
       apiFetch('PortalController_getSnapshot', { method: 'GET' }) as Promise<PortalSnapshotResponse>,
+    getKnowledgeBase: () =>
+      apiRequest<{
+        articles: {
+          id: string;
+          category: string;
+          title: string;
+          summary: string;
+          readTime: string;
+          steps: string[];
+          relatedIds: string[];
+        }[];
+        categories: string[];
+      }>('/api/portal/knowledge-base'),
     action: (payload: Record<string, unknown>) =>
       apiFetch('PortalController_action', {
         method: 'POST',

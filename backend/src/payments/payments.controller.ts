@@ -5,7 +5,7 @@ import {
   UseInterceptors,
   Req,
   Get,
-  Query,
+  Param,
 } from '@nestjs/common';
 import { FileUploadInterceptor } from '../common/file-upload.interceptor.js';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -117,7 +117,7 @@ export class PaymentsController {
 
   @Public()
   @Get('receipts/:orderId/status')
-  async getVerificationStatus(@Query('orderId') orderId: string) {
+  async getVerificationStatus(@Param('orderId') orderId: string) {
     if (!orderId) {
       return { status: 'none' };
     }

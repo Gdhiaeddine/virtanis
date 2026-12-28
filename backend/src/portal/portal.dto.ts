@@ -28,6 +28,18 @@ export type ActionPayload =
       };
     }
   | {
+      action: 'domain.transferIn';
+      domain: string;
+      authCode: string;
+      registrantName: string;
+      registrantEmail: string;
+    }
+  | {
+      action: 'domain.transferOut';
+      domainId: string;
+      reason?: string;
+    }
+  | {
       action: 'dns.add';
       domainId: string;
       type: DnsRecordType;
@@ -121,6 +133,17 @@ export type ActionPayload =
       dbName?: string;
     }
   | { action: 'hosting.resetFtpPassword'; hostingId: string }
+  | {
+      action: 'hosting.requestUpgrade';
+      hostingId: string;
+      targetPlanId: string;
+      notes?: string;
+    }
+  | {
+      action: 'hosting.requestCancellation';
+      hostingId: string;
+      reason: string;
+    }
   | {
       action: 'hosting.ftpHomedir';
       hostingId: string;

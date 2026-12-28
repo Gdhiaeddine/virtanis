@@ -65,6 +65,8 @@ export class PortalRepository {
       activities,
       sessions,
       securityEvents,
+      hostingProviders,
+      linkedHostingServices,
     ] = await Promise.all([
       this.prisma.orm.PortalProfile.where({ userId: numUserId }).first(),
       this.prisma.orm.Domain.where({ userId: numUserId }).all(),
@@ -82,7 +84,24 @@ export class PortalRepository {
       this.prisma.orm.ActivityEvent.where({ userId: numUserId }).all(),
       this.prisma.orm.UserSession.where({ userId: numUserId }).all(),
       this.prisma.orm.SecurityEvent.where({ userId: numUserId }).all(),
+      this.prisma.orm.HostingProvider.where({}).all(),
+      this.prisma.orm.HostingService.where({}).all(),
     ]);
+
+    const providerById = new Map(hostingProviders.map((p) => [p.id, p]));
+    const subUuidById = new Map(hostingServices.map((s) => [s.id, s.uuid]));
+    const linkedServiceBySubId = new Map<number, any>();
+    for (const hs of linkedHostingServices) {
+      if (hs.subscriptionId && !linkedServiceBySubId.has(hs.subscriptionId)) {
+        linkedServiceBySubId.set(hs.subscriptionId, hs);
+      }
+    }
+    const onlineVpsProvider = hostingProviders.find(
+      (p) =>
+        p.connectionStatus === 'Online' &&
+        (p.type === 'KVM / Cloud' || p.type === 'VPS'),
+    );
+    const vpsProviderIntegrated = Boolean(onlineVpsProvider);
 
     const user = await this.prisma.orm.User.where({ uuid: userId }).first();
     const fullName = profile?.fullName ?? user?.fullName ?? 'Virtanis Client';
@@ -144,7 +163,7 @@ export class PortalRepository {
       dnsRecords: dnsRecords.map((r) => ({
         id: String(r.id),
         userId,
-        domainId: String(r.domainId),
+        domainId: r.domain?.uuid ?? String(r.domainId),
         domainName: r.domain?.name ?? '',
         type: r.type,
         name: r.name,
@@ -154,37 +173,41 @@ export class PortalRepository {
         protected: r.protected,
         isDemo: r.isDemo,
       })),
-      hosting: hostingServices.map((s) => ({
-        id: s.uuid,
-        userId,
-        planId: s.planId,
-        planName: s.planName,
-        primaryDomain: s.domain,
-        serverName: '',
-        serverLocation: '',
-        ipAddress: '',
-        status: s.status,
-        createdAt: day(s.createdAt),
-        renewsAt: day(s.renewsAt),
-        priceDzd: numberOf(s.priceDzd),
-        billingPeriod: s.billingPeriod,
-        username: s.username ?? '',
-        ftpHost: s.ftpHost ?? '',
-        ftpPort: s.ftpPort ?? 21,
-        controlPanelUrl: s.controlPanelUrl ?? '',
-        nameservers: jsonOf(s.nameservers, []),
-        diskUsedGb: s.diskUsedGb,
-        diskLimitGb: s.diskLimitGb,
-        softQuota: undefined,
-        trafficUsedGb: s.trafficUsedGb,
-        trafficLimitGb: s.trafficLimitGb,
-        mailboxesUsed: s.mailboxesUsed,
-        mailboxesLimit: s.mailboxesLimit,
-        databasesUsed: s.databasesUsed,
-        databasesLimit: s.databasesLimit,
-        websites: jsonOf(s.websites, []),
-        isDemo: false,
-      })),
+      hosting: hostingServices.map((s) => {
+        const hs = linkedServiceBySubId.get(s.id);
+        const prov = hs?.providerId ? providerById.get(hs.providerId) : undefined;
+        return {
+          id: s.uuid,
+          userId,
+          planId: s.planId,
+          planName: s.planName,
+          primaryDomain: s.domain,
+          serverName: prov?.name ?? '',
+          serverLocation: prov?.location ?? '',
+          ipAddress: '',
+          status: s.status,
+          createdAt: day(s.createdAt),
+          renewsAt: day(s.renewsAt),
+          priceDzd: numberOf(s.priceDzd),
+          billingPeriod: s.billingPeriod,
+          username: s.username ?? '',
+          ftpHost: s.ftpHost ?? '',
+          ftpPort: s.ftpPort ?? 21,
+          controlPanelUrl: s.controlPanelUrl ?? '',
+          nameservers: jsonOf(s.nameservers, []),
+          diskUsedGb: s.diskUsedGb,
+          diskLimitGb: s.diskLimitGb,
+          softQuota: undefined,
+          trafficUsedGb: s.trafficUsedGb,
+          trafficLimitGb: s.trafficLimitGb,
+          mailboxesUsed: s.mailboxesUsed,
+          mailboxesLimit: s.mailboxesLimit,
+          databasesUsed: s.databasesUsed,
+          databasesLimit: s.databasesLimit,
+          websites: jsonOf(s.websites, []),
+          isDemo: false,
+        };
+      }),
       vps: vpsServers.map((v) => ({
         id: v.uuid,
         userId,
@@ -213,6 +236,15 @@ export class PortalRepository {
         backupSchedule: v.backupSchedule ?? '',
         createdAt: day(v.createdAt),
       })),
+      vpsProviderIntegrated,
+      vpsCapabilities: {
+        power: vpsProviderIntegrated,
+        console: false,
+        sshKeys: false,
+        osReinstall: false,
+        monitoring: false,
+        backups: false,
+      },
       mailboxes: (() => {
         const subIds = new Set(hostingServices.map((s) => s.id));
         return mailboxes
@@ -220,7 +252,7 @@ export class PortalRepository {
           .map((m) => ({
             id: String(m.id),
             userId,
-            hostingId: String(m.subscriptionId),
+            hostingId: subUuidById.get(m.subscriptionId) ?? String(m.subscriptionId),
             address: m.address,
             domain: m.domain,
             quotaMb: m.quotaMb,
@@ -237,7 +269,7 @@ export class PortalRepository {
           .map((d) => ({
             id: String(d.id),
             userId,
-            hostingId: String(d.subscriptionId),
+            hostingId: subUuidById.get(d.subscriptionId) ?? String(d.subscriptionId),
             name: d.name,
             type: d.type,
             username: d.username,

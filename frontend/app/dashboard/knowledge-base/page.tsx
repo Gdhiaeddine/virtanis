@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, BookOpen, Search, Star } from "lucide-react";
 import { PageHeader } from "../_components/ui";
+import { api } from "@/lib/api-client";
 
 interface KbArticle {
   id: string;
@@ -93,7 +94,7 @@ const ARTICLES: KbArticle[] = [
       "We recommend disabling password authentication in /etc/ssh/sshd_config once your SSH public key is installed.",
       "Use the VPS Power Management tab for safe restarts and OS reinstalls.",
     ],
-    relatedIds: ["kb-security-2fa"],
+    relatedIds: ["kb-ssl-auto"],
   },
   {
     id: "kb-billing-dzd",
@@ -134,12 +135,40 @@ const CATEGORIES = [
 ];
 
 export default function KnowledgeBasePage() {
+  const [articles, setArticles] = useState<KbArticle[]>(ARTICLES);
+  const [categories, setCategories] = useState<string[]>(CATEGORIES);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("All");
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
+  useEffect(() => {
+    let active = true;
+    api.portal
+      .getKnowledgeBase()
+      .then((res) => {
+        if (!active || !res?.articles?.length) return;
+        setArticles(
+          res.articles.map((a) => ({
+            id: a.id,
+            category: a.category,
+            title: a.title,
+            description: a.summary,
+            content: a.steps,
+            relatedIds: a.relatedIds,
+          }))
+        );
+        if (res.categories?.length) setCategories(res.categories);
+      })
+      .catch(() => {
+        // Keep bundled fallback articles if endpoint is unreachable
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   const filtered = useMemo(() => {
-    return ARTICLES.filter((a) => {
+    return articles.filter((a) => {
       const matchCat = category === "All" || a.category === category;
       const q = query.trim().toLowerCase();
       const matchQ =
@@ -149,9 +178,9 @@ export default function KnowledgeBasePage() {
         a.category.toLowerCase().includes(q);
       return matchCat && matchQ;
     });
-  }, [query, category]);
+  }, [articles, query, category]);
 
-  const activeArticle = ARTICLES.find((a) => a.id === selectedId) ?? null;
+  const activeArticle = articles.find((a) => a.id === selectedId) ?? null;
 
   return (
     <div className="space-y-6">
@@ -197,7 +226,7 @@ export default function KnowledgeBasePage() {
               </h3>
               <div className="space-y-2">
                 {activeArticle.relatedIds.map((rid) => {
-                  const rel = ARTICLES.find((a) => a.id === rid);
+                  const rel = articles.find((a) => a.id === rid);
                   if (!rel) return null;
                   return (
                     <button
@@ -230,7 +259,7 @@ export default function KnowledgeBasePage() {
             </div>
 
             <div className="flex items-center gap-1.5 flex-wrap">
-              {CATEGORIES.map((cat) => (
+              {categories.map((cat) => (
                 <button
                   key={cat}
                   type="button"
@@ -254,7 +283,7 @@ export default function KnowledgeBasePage() {
                 <Star className="w-3.5 h-3.5 text-[#dc2626]" /> Popular Articles
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                {ARTICLES.filter((a) => a.popular).map((a) => (
+                {articles.filter((a) => a.popular).map((a) => (
                   <button
                     key={a.id}
                     type="button"

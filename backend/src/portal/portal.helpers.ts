@@ -47,11 +47,32 @@ export function validateDnsRecordInput(input: {
   if (!input.value.trim()) return 'Record value is required.';
   if (input.ttl < 60 || input.ttl > 86400)
     return 'TTL must be between 60 and 86400 seconds.';
+  if (input.type === 'A') {
+    const parts = input.value.trim().split('.');
+    if (
+      parts.length !== 4 ||
+      parts.some((p) => !/^\d{1,3}$/.test(p) || Number(p) > 255)
+    ) {
+      return 'A record value must be a valid IPv4 address.';
+    }
+  }
   if (
-    input.type === 'A' &&
-    !/^(?:\d{1,3}\.){3}\d{1,3}$/.test(input.value.trim())
+    input.type === 'AAAA' &&
+    !/^[0-9a-fA-F:]+$/.test(input.value.trim())
   ) {
-    return 'A record value must be a valid IPv4 address.';
+    return 'AAAA record value must be a valid IPv6 address.';
+  }
+  if (
+    (input.type === 'CNAME' || input.type === 'MX') &&
+    !/^[a-zA-Z0-9._-]+$/.test(input.value.trim())
+  ) {
+    return `${input.type} record value must be a valid hostname.`;
+  }
+  if (
+    input.type === 'CAA' &&
+    !/^\d+\s+(issue|issuewild|iodef)\s+.+$/i.test(input.value.trim())
+  ) {
+    return 'CAA record must follow "<flags> <issue|issuewild|iodef> <value>".';
   }
   if (
     (input.type === 'MX' || input.type === 'SRV') &&

@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
+import * as domainCheck from '../lib/domain-check.js';
 import { DomainsService } from './domains.service.js';
 import type { PrismaService } from '../prisma/prisma.service.js';
 import type { IRegistrar } from '../lib/providers/registrar.interface.js';
@@ -61,12 +62,30 @@ describe('DomainsService.check with registrar', () => {
   });
 
   it('falls back to DNS/RDAP when no registrar is provided', async () => {
-    const service = new DomainsService(makePrisma());
-    const result = await service.check('nonexistent-xyz12345.test', '');
+    const spy = vi
+      .spyOn(domainCheck, 'checkSingleDomain')
+      .mockImplementation(async (domain: string) => ({
+        domain,
+        tld: domain.slice(domain.lastIndexOf('.')),
+        priceDzd: 2500,
+        available: true,
+        status: 'available',
+        method: 'dns',
+        verificationLevel: 'dns_only',
+        manualProcessing: false,
+      }));
 
-    // Without registrar, uses DNS/RDAP only -> dns_only verification level
-    expect(result.primary.verificationLevel).toBe('dns_only');
-    expect(result.primary.method).toBe('dns');
+    try {
+      const service = new DomainsService(makePrisma());
+      const result = await service.check('nonexistent-xyz12345.test', '');
+
+      // Without registrar, uses DNS/RDAP only -> dns_only verification level
+      expect(spy).toHaveBeenCalled();
+      expect(result.primary.verificationLevel).toBe('dns_only');
+      expect(result.primary.method).toBe('dns');
+    } finally {
+      spy.mockRestore();
+    }
   });
 
   it('returns manual_processing for .dz-style domains via registrar', async () => {

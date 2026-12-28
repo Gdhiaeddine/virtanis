@@ -16,6 +16,16 @@ export default function VpsServersPage() {
   if (loading) return <DashboardLoadingState />;
   if (!data) return null;
 
+  const vpsIntegrated = Boolean(data.vpsProviderIntegrated);
+  const caps = data.vpsCapabilities ?? {
+    power: false,
+    console: false,
+    sshKeys: false,
+    osReinstall: false,
+    monitoring: false,
+    backups: false,
+  };
+
   return (
     <div className="space-y-6">
       <PageHeader
@@ -93,30 +103,39 @@ export default function VpsServersPage() {
 
               <div className="flex items-center justify-between gap-2 flex-wrap">
                 <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      runAction({
-                        action: "vps.power",
-                        vpsId: v.id,
-                        command: "restart",
-                      })
-                    }
-                    className="inline-flex items-center gap-1.5 h-8 px-3 rounded-md border border-[#EAEAEA] bg-white text-xs font-medium text-[#111111] hover:bg-[#FAFAFA] cursor-pointer"
-                  >
-                    <RotateCw className="w-3.5 h-3.5" /> Reboot
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      showToast(
-                        `noVNC Console ready for ${v.name} (${v.publicIp})`
-                      )
-                    }
-                    className="inline-flex items-center gap-1.5 h-8 px-3 rounded-md border border-[#EAEAEA] bg-white text-xs font-medium text-[#111111] hover:bg-[#FAFAFA] cursor-pointer"
-                  >
-                    <Terminal className="w-3.5 h-3.5" /> Console
-                  </button>
+                  {vpsIntegrated && caps.power && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        runAction({
+                          action: "vps.power",
+                          vpsId: v.id,
+                          command: "restart",
+                        })
+                      }
+                      className="inline-flex items-center gap-1.5 h-8 px-3 rounded-md border border-[#EAEAEA] bg-white text-xs font-medium text-[#111111] hover:bg-[#FAFAFA] cursor-pointer"
+                    >
+                      <RotateCw className="w-3.5 h-3.5" /> Reboot
+                    </button>
+                  )}
+                  {vpsIntegrated && caps.console && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        showToast(
+                          `noVNC Console ready for ${v.name} (${v.publicIp})`
+                        )
+                      }
+                      className="inline-flex items-center gap-1.5 h-8 px-3 rounded-md border border-[#EAEAEA] bg-white text-xs font-medium text-[#111111] hover:bg-[#FAFAFA] cursor-pointer"
+                    >
+                      <Terminal className="w-3.5 h-3.5" /> Console
+                    </button>
+                  )}
+                  {(!vpsIntegrated || (!caps.power && !caps.console)) && (
+                    <span className="text-[11px] text-[#777777]">
+                      Operational controls unavailable
+                    </span>
+                  )}
                 </div>
 
                 <Link

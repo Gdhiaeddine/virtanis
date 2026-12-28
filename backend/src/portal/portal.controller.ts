@@ -37,6 +37,12 @@ export class PortalController {
     );
   }
 
+  @Get('knowledge-base')
+  getKnowledgeBase(@Cookies(SESSION_COOKIE_NAME) token?: string) {
+    requireSession(token);
+    return this.portal.getKnowledgeBase();
+  }
+
   @Get('hosting/:hostingId/phase4')
   getHostingPhase4(
     @Param('hostingId') hostingId: string,

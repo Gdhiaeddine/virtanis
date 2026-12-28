@@ -4,12 +4,14 @@ import React, { useState } from "react";
 import { Building2, CheckCircle2, CreditCard, Smartphone, Upload } from "lucide-react";
 import { usePortal } from "../../_components/PortalContext";
 import { DashboardLoadingState, PageHeader } from "../../_components/ui";
+import { API_BASE } from "@/lib/api-client";
 
 export default function PaymentMethodsPage() {
-  const { data, loading, runAction, showToast } = usePortal();
+  const { data, loading, refresh, showToast } = usePortal();
   const [selectedInvoiceId, setSelectedInvoiceId] = useState("");
   const [proofRef, setProofRef] = useState("");
-  const [proofFile, setProofFile] = useState("");
+  const [proofFileObj, setProofFileObj] = useState<File | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
   if (loading) return <DashboardLoadingState />;
   if (!data) return null;
@@ -98,15 +100,44 @@ export default function PaymentMethodsPage() {
             showToast("No unpaid invoices to attach proof to.", "error");
             return;
           }
-          const ok = await runAction({
-            action: "invoice.pay",
-            invoiceId: activeInvoiceId,
-            method: "BaridiMob",
-            reference: proofRef || proofFile || "MANUAL-RECEIPT",
-          });
-          if (ok) {
+          if (!proofFileObj) {
+            showToast("Please select a receipt file (PDF, PNG, or JPG).", "error");
+            return;
+          }
+          const inv = unpaid.find((i) => i.id === activeInvoiceId);
+          setSubmitting(true);
+          try {
+            const formData = new FormData();
+            formData.append("file", proofFileObj);
+            formData.append("orderId", inv?.invoiceNumber ?? activeInvoiceId);
+            formData.append("paymentMethod", "BaridiMob");
+            formData.append("reference", proofRef.trim());
+            const res = await fetch(`${API_BASE}/api/payments/receipts`, {
+              method: "POST",
+              credentials: "include",
+              body: formData,
+            });
+            const body = (await res.json().catch(() => ({}))) as {
+              message?: string;
+              error?: string;
+            };
+            if (!res.ok) {
+              throw new Error(body.message || body.error || "Receipt upload failed");
+            }
+            showToast(
+              body.message ||
+                "Payment proof submitted for billing verification."
+            );
             setProofRef("");
-            setProofFile("");
+            setProofFileObj(null);
+            await refresh();
+          } catch (err) {
+            showToast(
+              err instanceof Error ? err.message : "Failed to upload receipt.",
+              "error"
+            );
+          } finally {
+            setSubmitting(false);
           }
         }}
         className="rounded-lg border border-[#EAEAEA] bg-white p-6 max-w-2xl space-y-4"
@@ -156,16 +187,16 @@ export default function PaymentMethodsPage() {
           <input
             type="file"
             accept=".pdf,.png,.jpg,.jpeg"
-            onChange={(e) => setProofFile(e.target.files?.[0]?.name ?? "")}
+            onChange={(e) => setProofFileObj(e.target.files?.[0] ?? null)}
             className="text-xs text-[#666666]"
           />
         </div>
         <button
           type="submit"
-          disabled={unpaid.length === 0}
+          disabled={unpaid.length === 0 || submitting}
           className="h-9 px-4 rounded-lg bg-[#111111] text-white text-xs font-medium hover:bg-zinc-800 disabled:opacity-40 cursor-pointer"
         >
-          Submit Payment Proof
+          {submitting ? "Submitting..." : "Submit Payment Proof"}
         </button>
       </form>
     </div>

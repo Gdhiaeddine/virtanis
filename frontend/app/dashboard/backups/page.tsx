@@ -10,6 +10,7 @@ import {
   PageHeader,
   StatusBadge,
 } from "../_components/ui";
+import { api } from "@/lib/api-client";
 import type { BackupRecord } from "@/lib/portal-types";
 
 export default function BackupsPage() {
@@ -91,23 +92,49 @@ export default function BackupsPage() {
                 {b.downloadSupported && (
                   <button
                     type="button"
-                    onClick={() =>
+                    onClick={async () => {
+                      if (b.serviceType === "Web Hosting" && b.serviceId) {
+                        try {
+                          const res = (await api.portal.action({
+                            action: "hosting.backupDownload",
+                            hostingId: b.serviceId,
+                            backupId: b.id,
+                          })) as Record<string, unknown>;
+                          showToast(
+                            typeof res.message === "string"
+                              ? res.message
+                              : `Download initiated for ${b.targetName}`
+                          );
+                          return;
+                        } catch (err) {
+                          showToast(
+                            err instanceof Error
+                              ? err.message
+                              : "Backup download is unavailable",
+                            "error"
+                          );
+                          return;
+                        }
+                      }
                       showToast(
-                        `Preparing encrypted archive download for ${b.targetName} (${b.sizeGb} GB).`
-                      )
-                    }
+                        "Provider-confirmed backup download is unavailable for this service.",
+                        "error"
+                      );
+                    }}
                     className="inline-flex items-center gap-1 h-8 px-2.5 rounded-md border border-[#EAEAEA] text-xs font-medium hover:bg-[#FAFAFA] cursor-pointer"
                   >
                     <Download className="w-3 h-3" /> Download
                   </button>
                 )}
-                <button
-                  type="button"
-                  onClick={() => setConfirmBackup(b)}
-                  className="inline-flex items-center gap-1 h-8 px-2.5 rounded-md bg-[#111111] text-white text-xs font-medium hover:bg-zinc-800 cursor-pointer"
-                >
-                  <RotateCcw className="w-3 h-3" /> Restore
-                </button>
+                {b.serviceType === "Web Hosting" && (
+                  <button
+                    type="button"
+                    onClick={() => setConfirmBackup(b)}
+                    className="inline-flex items-center gap-1 h-8 px-2.5 rounded-md bg-[#111111] text-white text-xs font-medium hover:bg-zinc-800 cursor-pointer"
+                  >
+                    <RotateCcw className="w-3 h-3" /> Restore
+                  </button>
+                )}
               </div>
             ),
           },
@@ -125,7 +152,16 @@ export default function BackupsPage() {
           const b = confirmBackup;
           setConfirmBackup(null);
           if (!b) return;
-          await runAction({ action: "backup.restore", backupId: b.id });
+          if (b.serviceType === "Web Hosting" && b.serviceId) {
+            await runAction({
+              action: "hosting.backupRestore",
+              hostingId: b.serviceId,
+              backupId: b.id,
+              scope: "full",
+            });
+          } else {
+            await runAction({ action: "backup.restore", backupId: b.id });
+          }
         }}
       />
     </div>

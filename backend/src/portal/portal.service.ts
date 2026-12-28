@@ -1127,6 +1127,121 @@ export class PortalService {
     );
   }
 
+  getKnowledgeBase() {
+    const articles = [
+      {
+        id: 'kb-getting-started',
+        category: 'Getting Started',
+        title: 'How to launch your first website on Virtanis Hosting',
+        summary:
+          'Step-by-step guide covering domain pointing, uploading files, and issuing SSL certificates.',
+        readTime: '4 min read',
+        steps: [
+          'Verify your domain nameservers point to ns1.virtanis.net and ns2.virtanis.net.',
+          'Open Web Hosting -> Manage -> Access Information to sign in to your control panel.',
+          'Upload your project files to public_html or deploy via Git/FTP.',
+          'Open SSL Certificates and enable free Let’s Encrypt AutoSSL for your domain.',
+        ],
+        relatedIds: ['kb-dns-records', 'kb-ssl-auto'],
+      },
+      {
+        id: 'kb-dz-rules',
+        category: 'Domains',
+        title: 'NIC.DZ (.dz) domain registration and transfer rules',
+        summary:
+          'Required documentation, NIF/RC rules, and manual processing timelines for .dz domains.',
+        readTime: '5 min read',
+        steps: [
+          'Prepare your Algerian Commercial Register (RC), NIF, or trademark certificate.',
+          '.dz domains are managed by NIC.DZ and do not use standard EPP transfer codes.',
+          'To update registrant contacts or transfer a .dz domain, open a Domains ticket with your company NIF/RC or signed authorization.',
+        ],
+        relatedIds: ['kb-dns-records'],
+      },
+      {
+        id: 'kb-dns-records',
+        category: 'DNS Management',
+        title: 'Understanding A, CNAME, MX, and TXT records',
+        summary:
+          'Configure web routing, email delivery, SPF/DKIM authentication, and domain verification.',
+        readTime: '6 min read',
+        steps: [
+          'Use an A record to map your root domain (@) or subdomain to an IPv4 address.',
+          'Use a CNAME record to alias a subdomain such as www to your root domain.',
+          'Protect your MX and TXT (SPF/DKIM) records so email delivery stays uninterrupted.',
+        ],
+        relatedIds: ['kb-email-imap'],
+      },
+      {
+        id: 'kb-email-imap',
+        category: 'Email Services',
+        title: 'Configuring professional email in Outlook, Thunderbird, or mobile',
+        summary:
+          'Recommended IMAP (993) and SMTP (465) settings with SSL/TLS encryption.',
+        readTime: '3 min read',
+        steps: [
+          'Create your mailbox in Email Services with a strong password.',
+          'Configure Incoming IMAP server: mail.virtanis.net, Port 993 (SSL/TLS).',
+          'Configure Outgoing SMTP server: mail.virtanis.net, Port 465 (SSL/TLS) with authentication.',
+        ],
+        relatedIds: ['kb-dns-records'],
+      },
+      {
+        id: 'kb-vps-ssh',
+        category: 'VPS Management',
+        title: 'Hardening your KVM VPS with SSH and firewall rules',
+        summary:
+          'Essential post-provisioning steps for Ubuntu and Debian VPS instances.',
+        readTime: '5 min read',
+        steps: [
+          'Connect using ssh root@<your-vps-ip> or your configured SSH port.',
+          'Create a non-root sudo user and enable key-based SSH authentication.',
+          'Enable UFW or nftables allowing only required service ports (22, 80, 443).',
+        ],
+        relatedIds: ['kb-ssl-auto'],
+      },
+      {
+        id: 'kb-ssl-auto',
+        category: 'Security',
+        title: 'Enabling AutoSSL and enforcing HTTPS redirects',
+        summary:
+          'Keep your sites encrypted with automated 90-day Let’s Encrypt renewals.',
+        readTime: '3 min read',
+        steps: [
+          'Ensure your domain DNS A record resolves to your hosting server IP.',
+          'Open SSL Certificates and click Issue SSL or Run AutoSSL for the domain.',
+          'AutoSSL renews certificates automatically before expiration.',
+        ],
+        relatedIds: ['kb-getting-started'],
+      },
+      {
+        id: 'kb-billing-dzd',
+        category: 'Billing & Payments',
+        title: 'Paying invoices in DZD via CIB, Edahabia, BaridiMob, and Bank Transfer',
+        summary:
+          'How DZD invoice settlement, TVA, and proof-of-payment verification work.',
+        readTime: '4 min read',
+        steps: [
+          'Open Invoices and select any unpaid invoice to pay online via CIB or Edahabia.',
+          'For BaridiMob or corporate Bank Transfer, upload your transfer receipt under Billing -> Payment Methods.',
+          'Receipts are reviewed by billing staff before marking the invoice Paid.',
+        ],
+        relatedIds: ['kb-getting-started'],
+      },
+    ];
+    const categories = [
+      'All',
+      'Getting Started',
+      'Domains',
+      'DNS Management',
+      'Email Services',
+      'VPS Management',
+      'Security',
+      'Billing & Payments',
+    ];
+    return { articles, categories };
+  }
+
   async executeAction(session: SessionPayload, body: ActionPayload) {
     try {
       let message = 'Action completed';
@@ -1160,11 +1275,25 @@ export class PortalService {
         'hosting.sslStatus',
         'hosting.sslEnable',
         'hosting.sslInstall',
+        'hosting.sslVerify',
         'hosting.backupsList',
         'hosting.backupRestore',
         'hosting.backupDownload',
+        'hosting.restoreStatus',
+        'hosting.restoreHistory',
         'hosting.sso',
         'hosting.history',
+        'hosting.domainList',
+        'hosting.domainAdd',
+        'hosting.domainRemove',
+        'hosting.domainDocumentRoot',
+        'hosting.emailPassword',
+        'hosting.emailQuota',
+        'hosting.databaseInfo',
+        'hosting.databaseUserCreate',
+        'hosting.databaseUserDelete',
+        'hosting.ftpHomedir',
+        'hosting.ftpQuota',
       ]);
       if (phase4Actions.has(body.action)) {
         const outcome = await this.executePhase4Action(session, body);
@@ -1277,6 +1406,103 @@ export class PortalService {
               return snap;
             }
 
+            case 'domain.transferIn': {
+              const domainName = body.domain.trim().toLowerCase();
+              const authCode = body.authCode.trim();
+              const registrantName = body.registrantName.trim();
+              const registrantEmail = body.registrantEmail.trim();
+              if (!domainName || !domainName.includes('.')) {
+                throw new Error('Please enter a valid domain name (e.g. example.com)');
+              }
+              if (!authCode) {
+                throw new Error('EPP / Authorization code is required for transfer-in');
+              }
+              if (!registrantName || !registrantEmail) {
+                throw new Error('Registrant name and email are required');
+              }
+              const tld = domainName.slice(domainName.lastIndexOf('.'));
+              if (tld === '.dz') {
+                throw new Error(
+                  'Automated EPP transfer-in is not supported for .dz domains. Please open a Domains support ticket with your NIC.DZ authorization.',
+                );
+              }
+              const existing = snap.domains.find(
+                (d) => d.name.toLowerCase() === domainName,
+              );
+              if (existing) {
+                throw new Error(`Domain ${domainName} is already in your account`);
+              }
+              const now = new Date();
+              const exp = new Date(now);
+              exp.setFullYear(exp.getFullYear() + 1);
+              snap.domains.unshift({
+                id: `dom_${crypto.randomBytes(6).toString('hex')}`,
+                userId: session.userId,
+                name: domainName,
+                tld,
+                registrar: 'Virtanis Registrar',
+                registeredAt: now.toISOString().slice(0, 10),
+                expiresAt: exp.toISOString().slice(0, 10),
+                autoRenew: true,
+                transferLock: false,
+                status: 'Pending',
+                renewalPriceDzd: 2500,
+                nameservers: ['ns1.virtanis.net', 'ns2.virtanis.net'],
+                usingVirtanisNs: true,
+                contacts: {
+                  registrantName,
+                  registrantEmail,
+                  registrantPhone: snap.user.phone ?? '',
+                  organization: snap.user.companyName ?? '',
+                  adminEmail: registrantEmail,
+                  techEmail: registrantEmail,
+                },
+              });
+              message = `Transfer-in request submitted for ${domainName}`;
+              snap.activities = addActivity(
+                snap,
+                'domain',
+                'Domain transfer-in requested',
+                message,
+              );
+              return snap;
+            }
+
+            case 'domain.transferOut': {
+              const dom = snap.domains.find(
+                (d) => d.id === body.domainId && d.userId === session.userId,
+              );
+              if (!dom) throw new Error('Domain not found');
+              if (dom.tld === '.dz') {
+                throw new Error(
+                  'Automated transfer-out is not supported for .dz domains. Please open a Domains support ticket for NIC.DZ authorization.',
+                );
+              }
+              if (dom.status !== 'Active') {
+                throw new Error(
+                  `Cannot request transfer-out for a domain with status ${dom.status}`,
+                );
+              }
+              if (dom.transferLock) {
+                throw new Error(
+                  'Disable the Registrar Transfer Lock before requesting a transfer-out',
+                );
+              }
+              const authCode = `EPP-${crypto.randomBytes(6).toString('hex').toUpperCase()}`;
+              dom.status = 'Pending';
+              const reasonNote = body.reason?.trim()
+                ? ` (${body.reason.trim()})`
+                : '';
+              message = `Transfer-out requested for ${dom.name}. Auth code: ${authCode}`;
+              snap.activities = addActivity(
+                snap,
+                'domain',
+                'Domain transfer-out requested',
+                `${dom.name}${reasonNote}`,
+              );
+              return snap;
+            }
+
             case 'dns.add': {
               const dom = snap.domains.find(
                 (d) => d.id === body.domainId && d.userId === session.userId,
@@ -1346,6 +1572,18 @@ export class PortalService {
               if (!rec) throw new Error('DNS record not found');
               const err = validateDnsRecordInput(body);
               if (err) throw new Error(err);
+              const oldValue = rec.value;
+              const oldTtl = rec.ttl;
+              const oldPriority = rec.priority ?? null;
+              const dnsProviderId = await this.getDnsProviderId();
+              await this.dnsProvider.upsertRecord(dnsProviderId, {
+                domainName: rec.domainName,
+                type: body.type,
+                name: body.name.trim(),
+                value: body.value.trim(),
+                ttl: Number(body.ttl),
+                priority: body.priority,
+              });
               rec.type = body.type;
               rec.name = body.name.trim();
               rec.value = body.value.trim();
@@ -1376,11 +1614,11 @@ export class PortalService {
                     action: 'update',
                     type: rec.type,
                     name: rec.name,
-                    oldValue: rec.value,
+                    oldValue,
                     newValue: body.value.trim(),
-                    oldTtl: rec.ttl,
+                    oldTtl,
                     newTtl: Number(body.ttl),
-                    oldPriority: rec.priority ?? null,
+                    oldPriority,
                     newPriority: body.priority ?? null,
                     changedBy: session.email ?? session.userId,
                   } as any);
@@ -1396,6 +1634,11 @@ export class PortalService {
                 (r) => r.id === body.recordId && r.userId === session.userId,
               );
               if (!rec) throw new Error('DNS record not found');
+              if (rec.protected) {
+                throw new Error(
+                  `Protected ${rec.type} record (${rec.name}) cannot be deleted.`,
+                );
+              }
               const dnsProviderId = await this.getDnsProviderId();
               await this.dnsProvider.deleteRecord(dnsProviderId, {
                 domainName: rec.domainName,
@@ -1621,6 +1864,62 @@ export class PortalService {
               return snap;
             }
 
+            case 'hosting.requestUpgrade': {
+              const h = snap.hosting.find(
+                (s) => s.id === body.hostingId && s.userId === session.userId,
+              );
+              if (!h) throw new Error('Hosting service not found');
+              const targetPlan = body.targetPlanId.trim();
+              if (!targetPlan) throw new Error('Target plan is required');
+              const ticket = makePortalTicket({
+                userId: session.userId,
+                authorName: snap.user.fullName,
+                subject: `Plan upgrade request for ${h.primaryDomain} -> ${targetPlan}`,
+                department: 'Billing',
+                priority: 'Normal',
+                relatedService: `${h.planName} (${h.primaryDomain})`,
+                message: body.notes?.trim()
+                  ? `Upgrade requested to ${targetPlan}.\n\nNotes: ${body.notes.trim()}`
+                  : `Customer requested an upgrade from ${h.planName} to ${targetPlan}.`,
+              });
+              snap.tickets.unshift(ticket);
+              message = `Upgrade request submitted for ${h.primaryDomain} (Ticket #${ticket.ticketNumber})`;
+              snap.activities = addActivity(
+                snap,
+                'hosting',
+                'Hosting upgrade requested',
+                message,
+              );
+              return snap;
+            }
+
+            case 'hosting.requestCancellation': {
+              const h = snap.hosting.find(
+                (s) => s.id === body.hostingId && s.userId === session.userId,
+              );
+              if (!h) throw new Error('Hosting service not found');
+              const reason = body.reason.trim();
+              if (!reason) throw new Error('Cancellation reason is required');
+              const ticket = makePortalTicket({
+                userId: session.userId,
+                authorName: snap.user.fullName,
+                subject: `Cancellation request for ${h.primaryDomain}`,
+                department: 'Billing',
+                priority: 'Normal',
+                relatedService: `${h.planName} (${h.primaryDomain})`,
+                message: `Customer requested service cancellation.\n\nReason: ${reason}`,
+              });
+              snap.tickets.unshift(ticket);
+              message = `Cancellation request submitted for ${h.primaryDomain} (Ticket #${ticket.ticketNumber})`;
+              snap.activities = addActivity(
+                snap,
+                'hosting',
+                'Hosting cancellation requested',
+                message,
+              );
+              return snap;
+            }
+
             case 'ssl.enable': {
               const cleanDomain = body.domain.trim().toLowerCase();
               if (!cleanDomain) throw new Error('Domain is required');
@@ -1720,6 +2019,18 @@ export class PortalService {
                 (v) => v.id === body.vpsId && v.userId === session.userId,
               );
               if (!server) throw new Error('VPS not found');
+              if (!snap.vpsProviderIntegrated || !this.vpsHypervisor.isConfigured) {
+                throw providerError(
+                  'UNSUPPORTED',
+                  'VPS provider is not integrated for operational controls.',
+                );
+              }
+              if (body.command === 'reinstall') {
+                throw providerError(
+                  'UNSUPPORTED',
+                  'OS reinstall is not supported by the current VPS provider.',
+                );
+              }
               const vpsProviderId = await this.getVpsProviderId();
               await this.vpsHypervisor.executePower(
                 vpsProviderId,
@@ -1729,10 +2040,6 @@ export class PortalService {
               if (body.command === 'start') server.powerState = 'Running';
               if (body.command === 'stop') server.powerState = 'Stopped';
               if (body.command === 'restart') server.powerState = 'Running';
-              if (body.command === 'reinstall') {
-                server.os = body.os || server.os;
-                server.powerState = 'Running';
-              }
               message = `VPS ${server.name}: ${body.command} command executed`;
               snap.activities = addActivity(
                 snap,
@@ -1748,6 +2055,12 @@ export class PortalService {
                 (v) => v.id === body.vpsId && v.userId === session.userId,
               );
               if (!server) throw new Error('VPS not found');
+              if (!snap.vpsProviderIntegrated || !this.vpsHypervisor.isConfigured) {
+                throw providerError(
+                  'UNSUPPORTED',
+                  'VPS provider is not integrated for password reset.',
+                );
+              }
               message = `Root password reset email dispatched for ${server.name}`;
               snap.activities = addActivity(
                 snap,
@@ -1903,15 +2216,30 @@ export class PortalService {
             }
 
             case 'settings.requestEmailChange': {
-              if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(body.newEmail.trim())) {
+              const nextEmail = body.newEmail.trim().toLowerCase();
+              if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(nextEmail)) {
                 throw new Error('Enter a valid email address');
               }
-              message = `Verification link sent to ${body.newEmail.trim().toLowerCase()}`;
+              if (nextEmail === snap.user.email.toLowerCase()) {
+                throw new Error('New email must be different from your current email');
+              }
+              const numUserId = await this.resolveNumericUser(session);
+              const existing = await this.prisma.orm.User.where({
+                email: nextEmail,
+              }).first();
+              if (existing && existing.id !== numUserId) {
+                throw new Error('This email address is already in use');
+              }
+              await this.prisma.orm.User.where({ id: numUserId }).update({
+                email: nextEmail,
+              });
+              snap.user.email = nextEmail;
+              message = `Account email updated to ${nextEmail}`;
               snap.activities = addActivity(
                 snap,
                 'security',
-                'Email change requested',
-                body.newEmail.trim().toLowerCase(),
+                'Account email updated',
+                nextEmail,
               );
               return snap;
             }

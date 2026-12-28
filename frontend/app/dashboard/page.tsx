@@ -4,7 +4,9 @@ import React from "react";
 import Link from "next/link";
 import {
   Activity,
+  AlertTriangle,
   ArrowUpRight,
+  Bell,
   Globe,
   HardDrive,
   MessageCircle,
@@ -12,6 +14,7 @@ import {
   Plus,
   Receipt,
   Server,
+  ShoppingBag,
 } from "lucide-react";
 import { usePortal } from "./_components/PortalContext";
 import {
@@ -74,6 +77,58 @@ export default function DashboardOverviewPage() {
 
   const emailUsedMb = data.mailboxes.reduce((s, m) => s + m.usedMb, 0);
   const emailLimitMb = data.mailboxes.reduce((s, m) => s + m.quotaMb, 0);
+
+  const relevantNotifications: {
+    id: string;
+    title: string;
+    detail: string;
+    href: string;
+    tone: "warning" | "info";
+  }[] = [
+    ...data.invoices
+      .filter((i) => i.status === "Unpaid" || i.status === "Overdue")
+      .map((i) => ({
+        id: `inv-${i.id}`,
+        title: `${i.status} Invoice ${i.invoiceNumber}`,
+        detail: `${i.totalDzd.toLocaleString("en-US")} DA due ${i.dueDate}`,
+        href: `/dashboard/invoices/${i.id}`,
+        tone: "warning" as const,
+      })),
+    ...data.domains
+      .filter((d) => d.status === "Expiring Soon" || d.status === "Expired")
+      .map((d) => ({
+        id: `dom-${d.id}`,
+        title: `Domain ${d.status}: ${d.name}`,
+        detail: `Expires ${d.expiresAt}`,
+        href: `/dashboard/domains/${d.id}`,
+        tone: "warning" as const,
+      })),
+    ...data.tickets
+      .filter(
+        (t) => t.status === "Waiting for Customer" || t.status === "Open"
+      )
+      .map((t) => ({
+        id: `tkt-${t.id}`,
+        title: `Ticket #${t.ticketNumber}: ${t.status}`,
+        detail: t.subject,
+        href: `/dashboard/support/${t.id}`,
+        tone: "info" as const,
+      })),
+    ...data.orders
+      .filter(
+        (o) =>
+          o.status === "Payment Review" ||
+          o.status === "Pending Payment" ||
+          o.status === "Failed"
+      )
+      .map((o) => ({
+        id: `ord-${o.orderId}`,
+        title: `Order ${o.orderId}: ${o.status}`,
+        detail: o.product,
+        href: `/dashboard/orders/${o.orderId}`,
+        tone: "info" as const,
+      })),
+  ];
 
   return (
     <div className="space-y-6">
@@ -338,7 +393,144 @@ export default function DashboardOverviewPage() {
         </section>
       </div>
 
-      {/* Section E (Recent Activity) + Section F (Quick Actions) */}
+      {/* Section E (Recent Orders + Notifications) */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <section className="lg:col-span-2 rounded-lg border border-[#EAEAEA] bg-white overflow-hidden">
+          <div className="px-5 py-4 border-b border-[#EAEAEA] flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <ShoppingBag className="w-4 h-4 text-[#777777]" />
+              <h2
+                className="text-sm font-semibold text-[#111111]"
+                style={{ fontFamily: "var(--font-space-grotesk), sans-serif" }}
+              >
+                Recent Orders
+              </h2>
+            </div>
+            <Link
+              href="/dashboard/orders"
+              className="text-xs font-medium text-[#111111] hover:text-[#dc2626] inline-flex items-center gap-1"
+            >
+              All orders <ArrowUpRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="border-b border-[#EAEAEA] bg-[#FAFAFA] text-[11px] font-semibold uppercase tracking-wider text-[#666666]">
+                  <th className="px-5 py-3">Order</th>
+                  <th className="px-5 py-3">Product</th>
+                  <th className="px-5 py-3">Date</th>
+                  <th className="px-5 py-3">Amount</th>
+                  <th className="px-5 py-3">Status</th>
+                  <th className="px-5 py-3 text-right">View</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#EAEAEA] text-sm">
+                {data.orders.length === 0 ? (
+                  <tr>
+                    <td
+                      colSpan={6}
+                      className="px-5 py-8 text-center text-xs text-[#666666]"
+                    >
+                      No orders placed yet.{" "}
+                      <Link
+                        href="/checkout"
+                        className="text-[#dc2626] font-medium hover:underline"
+                      >
+                        Place your first order
+                      </Link>
+                      .
+                    </td>
+                  </tr>
+                ) : (
+                  data.orders.slice(0, 5).map((ord) => (
+                    <tr key={ord.orderId} className="hover:bg-[#FAFAFA]">
+                      <td className="px-5 py-3 font-mono text-xs font-medium">
+                        {ord.orderId}
+                      </td>
+                      <td className="px-5 py-3 text-xs text-[#111111] max-w-[240px] truncate">
+                        {ord.product}
+                      </td>
+                      <td className="px-5 py-3 text-xs text-[#666666]">
+                        {ord.createdAt}
+                      </td>
+                      <td className="px-5 py-3 font-medium whitespace-nowrap">
+                        {ord.amountDzd.toLocaleString("en-US")} DA
+                      </td>
+                      <td className="px-5 py-3">
+                        <StatusBadge status={ord.status} />
+                      </td>
+                      <td className="px-5 py-3 text-right">
+                        <Link
+                          href={`/dashboard/orders/${ord.orderId}`}
+                          className="text-xs font-medium text-[#111111] hover:text-[#dc2626]"
+                        >
+                          View
+                        </Link>
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section className="rounded-lg border border-[#EAEAEA] bg-white p-5 flex flex-col justify-between gap-4">
+          <div className="space-y-3">
+            <div className="flex items-center justify-between">
+              <h2
+                className="text-sm font-semibold text-[#111111]"
+                style={{ fontFamily: "var(--font-space-grotesk), sans-serif" }}
+              >
+                Notifications
+              </h2>
+              <Bell className="w-4 h-4 text-[#777777]" />
+            </div>
+
+            {relevantNotifications.length === 0 ? (
+              <p className="text-xs text-[#666666] py-4 text-center">
+                You&apos;re all caught up. No action required.
+              </p>
+            ) : (
+              <div className="space-y-2">
+                {relevantNotifications.slice(0, 4).map((notif) => (
+                  <Link
+                    key={notif.id}
+                    href={notif.href}
+                    className="flex items-start gap-2.5 rounded-md border border-[#EAEAEA] bg-[#FAFAFA] hover:bg-white hover:border-[#111111] px-3 py-2.5 transition-colors"
+                  >
+                    <AlertTriangle
+                      className={`w-3.5 h-3.5 shrink-0 mt-0.5 ${
+                        notif.tone === "warning"
+                          ? "text-[#dc2626]"
+                          : "text-[#666666]"
+                      }`}
+                    />
+                    <div className="min-w-0">
+                      <p className="text-xs font-medium text-[#111111] truncate">
+                        {notif.title}
+                      </p>
+                      <p className="text-[11px] text-[#666666] truncate">
+                        {notif.detail}
+                      </p>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <Link
+            href="/dashboard/settings/notifications"
+            className="text-xs font-medium text-[#111111] hover:text-[#dc2626] inline-flex items-center gap-1 pt-2 border-t border-[#EAEAEA]"
+          >
+            Notification preferences <ArrowUpRight className="w-3.5 h-3.5" />
+          </Link>
+        </section>
+      </div>
+
+      {/* Section F (Recent Activity) + Section G (Quick Actions) */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <section className="lg:col-span-2 rounded-lg border border-[#EAEAEA] bg-white p-5">
           <h2

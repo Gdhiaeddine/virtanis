@@ -9,11 +9,14 @@ import {
   PageHeader,
   StatusBadge,
 } from "../_components/ui";
+import { api } from "@/lib/api-client";
 import type { SslCertificate } from "@/lib/portal-types";
 
 export default function SslCertificatesPage() {
   const { data, loading, runAction, showToast } = usePortal();
   const [domainInput, setDomainInput] = useState("");
+  const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
+  const [syncError, setSyncError] = useState<string | null>(null);
 
   if (loading) return <DashboardLoadingState />;
   if (!data) return null;
@@ -22,9 +25,19 @@ export default function SslCertificatesPage() {
     <div className="space-y-6">
       <PageHeader
         title="SSL Certificates"
-        subtitle="Monitor TLS certificates, auto-renewal status, and issue new Let's Encrypt certificates."
+        subtitle={
+          lastSyncedAt
+            ? `Monitor TLS certificates, auto-renewal status, and issue new Let's Encrypt certificates. Last synced: ${lastSyncedAt}`
+            : "Monitor TLS certificates, auto-renewal status, and issue new Let's Encrypt certificates."
+        }
         showDemoBadge={data.sslCertificates.some((c) => c.isDemo)}
       />
+
+      {syncError && (
+        <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-xs text-[#dc2626]">
+          {syncError}
+        </div>
+      )}
 
       <form
         onSubmit={async (e) => {
@@ -116,18 +129,52 @@ export default function SslCertificatesPage() {
               <div className="inline-flex items-center gap-2">
                 <button
                   type="button"
-                  onClick={() =>
+                  onClick={async () => {
+                    setSyncError(null);
+                    if (c.hostingId) {
+                      try {
+                        const res = (await api.portal.action({
+                          action: "hosting.sslStatus",
+                          hostingId: c.hostingId,
+                          domain: c.domain,
+                        })) as Record<string, unknown>;
+                        setLastSyncedAt(new Date().toLocaleTimeString());
+                        showToast(
+                          typeof res.message === "string"
+                            ? res.message
+                            : `${c.domain}: SSL status synced`
+                        );
+                        return;
+                      } catch (err) {
+                        const msg =
+                          err instanceof Error ? err.message : "SSL check failed";
+                        setSyncError(msg);
+                        showToast(msg, "error");
+                        return;
+                      }
+                    }
+                    setLastSyncedAt(new Date().toLocaleTimeString());
                     showToast(
-                      `${c.domain}: TLS 1.3 valid (${c.issuer}), expires ${c.expiresAt}`
-                    )
-                  }
+                      `${c.domain}: ${c.status} (${c.issuer}), expires ${c.expiresAt}`
+                    );
+                  }}
                   className="text-xs text-[#666666] hover:text-[#111111] cursor-pointer"
                 >
                   Check Status
                 </button>
                 <button
                   type="button"
-                  onClick={() => runAction({ action: "ssl.renew", sslId: c.id })}
+                  onClick={() => {
+                    if (c.hostingId) {
+                      void runAction({
+                        action: "hosting.sslEnable",
+                        hostingId: c.hostingId,
+                        domain: c.domain,
+                      });
+                    } else {
+                      void runAction({ action: "ssl.renew", sslId: c.id });
+                    }
+                  }}
                   className="inline-flex items-center gap-1 h-8 px-2.5 rounded-md border border-[#EAEAEA] text-xs font-medium hover:bg-[#FAFAFA] cursor-pointer"
                 >
                   <RefreshCw className="w-3 h-3" /> Renew

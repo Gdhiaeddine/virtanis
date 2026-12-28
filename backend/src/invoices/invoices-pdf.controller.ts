@@ -1,7 +1,7 @@
 import {
   Controller,
   Get,
-  Query,
+  Param,
   Res,
   Req,
   NotFoundException,
@@ -28,7 +28,7 @@ export class InvoicesPdfController {
   @Public()
   @Get(':invoiceNumber/pdf')
   async downloadPdf(
-    @Query('invoiceNumber') invoiceNumber: string,
+    @Param('invoiceNumber') invoiceNumber: string,
     @Res() res: Response,
   ) {
     if (!invoiceNumber) {
@@ -89,7 +89,7 @@ export class InvoicesPdfController {
    */
   @Get(':invoiceNumber')
   async getInvoice(
-    @Query('invoiceNumber') invoiceNumber: string,
+    @Param('invoiceNumber') invoiceNumber: string,
     @Req() req: Request,
   ) {
     if (!invoiceNumber) {

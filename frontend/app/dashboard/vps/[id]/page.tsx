@@ -57,6 +57,15 @@ export default function VpsDetailsPage() {
   }
 
   const snapshots = data.backups.filter((b) => b.serviceId === server.id);
+  const vpsIntegrated = Boolean(data.vpsProviderIntegrated);
+  const caps = data.vpsCapabilities ?? {
+    power: false,
+    console: false,
+    sshKeys: false,
+    osReinstall: false,
+    monitoring: false,
+    backups: false,
+  };
 
   const tabs: { key: VpsTab; label: string }[] = [
     { key: "overview", label: "Overview" },
@@ -184,60 +193,69 @@ export default function VpsDetailsPage() {
 
       {tab === "power" && (
         <div className="rounded-lg border border-[#EAEAEA] bg-white p-6 max-w-2xl space-y-6">
-          <div className="flex flex-wrap gap-3">
-            <button
-              type="button"
-              onClick={() =>
-                runAction({ action: "vps.power", vpsId: server.id, command: "start" })
-              }
-              className="inline-flex items-center gap-2 h-9 px-4 rounded-lg bg-[#111111] text-white text-xs font-medium hover:bg-zinc-800 cursor-pointer"
-            >
-              <Play className="w-3.5 h-3.5" /> Start
-            </button>
-            <button
-              type="button"
-              onClick={() => setConfirmCmd("restart")}
-              className="inline-flex items-center gap-2 h-9 px-4 rounded-lg border border-[#EAEAEA] bg-white text-xs font-medium hover:bg-[#FAFAFA] cursor-pointer"
-            >
-              <RotateCw className="w-3.5 h-3.5" /> Restart
-            </button>
-            <button
-              type="button"
-              onClick={() => setConfirmCmd("stop")}
-              className="inline-flex items-center gap-2 h-9 px-4 rounded-lg border border-red-200 bg-red-50 text-[#dc2626] text-xs font-medium hover:bg-red-100 cursor-pointer"
-            >
-              <Power className="w-3.5 h-3.5" /> Stop Server
-            </button>
-          </div>
-
-          <div className="pt-5 border-t border-[#EAEAEA] space-y-3">
-            <h3 className="text-sm font-semibold text-[#111111]">
-              Reinstall Operating System
-            </h3>
+          {!vpsIntegrated || !caps.power ? (
             <p className="text-xs text-[#666666]">
-              Reinstalling the OS formats the primary NVMe volume and erases all
-              data on the instance.
+              Power controls are unavailable until a VPS hypervisor provider with
+              power API support is integrated.
             </p>
-            <div className="flex flex-col sm:flex-row gap-3">
-              <select
-                value={reinstallOs}
-                onChange={(e) => setReinstallOs(e.target.value)}
-                className="h-9 px-3 rounded-lg border border-[#EAEAEA] text-sm bg-white"
-              >
-                <option>Ubuntu 24.04 LTS</option>
-                <option>Ubuntu 22.04 LTS</option>
-                <option>Debian 12 Bookworm</option>
-                <option>Rocky Linux 9</option>
-              </select>
+          ) : (
+            <div className="flex flex-wrap gap-3">
               <button
                 type="button"
-                onClick={() => setConfirmCmd("reinstall")}
-                className="inline-flex items-center gap-2 h-9 px-4 rounded-lg bg-[#dc2626] text-white text-xs font-medium hover:bg-[#b91c1c] cursor-pointer"
+                onClick={() =>
+                  runAction({ action: "vps.power", vpsId: server.id, command: "start" })
+                }
+                className="inline-flex items-center gap-2 h-9 px-4 rounded-lg bg-[#111111] text-white text-xs font-medium hover:bg-zinc-800 cursor-pointer"
               >
-                <RefreshCw className="w-3.5 h-3.5" /> Reinstall OS
+                <Play className="w-3.5 h-3.5" /> Start
+              </button>
+              <button
+                type="button"
+                onClick={() => setConfirmCmd("restart")}
+                className="inline-flex items-center gap-2 h-9 px-4 rounded-lg border border-[#EAEAEA] bg-white text-xs font-medium hover:bg-[#FAFAFA] cursor-pointer"
+              >
+                <RotateCw className="w-3.5 h-3.5" /> Restart
+              </button>
+              <button
+                type="button"
+                onClick={() => setConfirmCmd("stop")}
+                className="inline-flex items-center gap-2 h-9 px-4 rounded-lg border border-red-200 bg-red-50 text-[#dc2626] text-xs font-medium hover:bg-red-100 cursor-pointer"
+              >
+                <Power className="w-3.5 h-3.5" /> Stop Server
               </button>
             </div>
-          </div>
+          )}
+
+          {vpsIntegrated && caps.osReinstall && (
+            <div className="pt-5 border-t border-[#EAEAEA] space-y-3">
+              <h3 className="text-sm font-semibold text-[#111111]">
+                Reinstall Operating System
+              </h3>
+              <p className="text-xs text-[#666666]">
+                Reinstalling the OS formats the primary NVMe volume and erases all
+                data on the instance.
+              </p>
+              <div className="flex flex-col sm:flex-row gap-3">
+                <select
+                  value={reinstallOs}
+                  onChange={(e) => setReinstallOs(e.target.value)}
+                  className="h-9 px-3 rounded-lg border border-[#EAEAEA] text-sm bg-white"
+                >
+                  <option>Ubuntu 24.04 LTS</option>
+                  <option>Ubuntu 22.04 LTS</option>
+                  <option>Debian 12 Bookworm</option>
+                  <option>Rocky Linux 9</option>
+                </select>
+                <button
+                  type="button"
+                  onClick={() => setConfirmCmd("reinstall")}
+                  className="inline-flex items-center gap-2 h-9 px-4 rounded-lg bg-[#dc2626] text-white text-xs font-medium hover:bg-[#b91c1c] cursor-pointer"
+                >
+                  <RefreshCw className="w-3.5 h-3.5" /> Reinstall OS
+                </button>
+              </div>
+            </div>
+          )}
         </div>
       )}
 
@@ -312,63 +330,49 @@ export default function VpsDetailsPage() {
             For security, existing root passwords are never stored or displayed in
             plain text.
           </p>
-          <button
-            type="button"
-            onClick={() => setConfirmResetRoot(true)}
-            className="inline-flex items-center gap-2 h-9 px-4 rounded-lg bg-[#111111] text-white text-xs font-medium hover:bg-zinc-800 cursor-pointer"
-          >
-            <KeyRound className="w-3.5 h-3.5" /> Reset Root Password
-          </button>
+          {vpsIntegrated && caps.power && (
+            <button
+              type="button"
+              onClick={() => setConfirmResetRoot(true)}
+              className="inline-flex items-center gap-2 h-9 px-4 rounded-lg bg-[#111111] text-white text-xs font-medium hover:bg-zinc-800 cursor-pointer"
+            >
+              <KeyRound className="w-3.5 h-3.5" /> Reset Root Password
+            </button>
+          )}
         </div>
       )}
 
       {tab === "monitoring" && (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          {[
-            {
-              title: "CPU Usage (24h)",
-              value: `${server.cpuPercent}%`,
-              bars: [18, 22, 25, 31, 28, 24, 34, 29, 26, server.cpuPercent],
-            },
-            {
-              title: "RAM Usage (24h)",
-              value: `${server.ramPercent}%`,
-              bars: [48, 50, 52, 51, 53, 55, 54, 52, 53, server.ramPercent],
-            },
-            {
-              title: "Disk I/O & Capacity",
-              value: `${server.diskUsedGb} / ${server.diskGb} GB`,
-              bars: [30, 31, 31, 32, 32, 33, 33, 33, 34, Math.round((server.diskUsedGb / server.diskGb) * 100)],
-            },
-            {
-              title: "Network Traffic",
-              value: `${server.bandwidthUsedGb} GB`,
-              bars: [12, 18, 26, 20, 35, 29, 41, 38, 33, 44],
-            },
-          ].map((chart) => (
-            <div
-              key={chart.title}
-              className="rounded-lg border border-[#EAEAEA] bg-white p-5 space-y-4"
-            >
-              <div className="flex items-center justify-between">
-                <span className="text-sm font-semibold text-[#111111]">
-                  {chart.title}
-                </span>
-                <span className="text-xs font-mono font-medium text-[#111111]">
-                  {chart.value}
-                </span>
+        <div className="rounded-lg border border-[#EAEAEA] bg-white p-6 space-y-4">
+          {!vpsIntegrated || !caps.monitoring ? (
+            <p className="text-xs text-[#666666]">
+              Live VPS telemetry is unavailable until a hypervisor monitoring
+              provider is integrated. Current snapshot: CPU {server.cpuPercent}%,
+              RAM {server.ramPercent}%, Disk {server.diskUsedGb}/{server.diskGb} GB,
+              Traffic {server.bandwidthUsedGb} GB.
+            </p>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+              <div className="p-4 rounded-lg border border-[#EAEAEA]">
+                <span className="text-xs text-[#666666]">CPU Usage</span>
+                <p className="text-lg font-semibold">{server.cpuPercent}%</p>
               </div>
-              <div className="h-28 flex items-end gap-2 pt-2">
-                {chart.bars.map((val, i) => (
-                  <div
-                    key={i}
-                    className="flex-1 bg-[#111111] rounded-t"
-                    style={{ height: `${Math.max(8, Math.min(100, val))}%` }}
-                  />
-                ))}
+              <div className="p-4 rounded-lg border border-[#EAEAEA]">
+                <span className="text-xs text-[#666666]">RAM Usage</span>
+                <p className="text-lg font-semibold">{server.ramPercent}%</p>
+              </div>
+              <div className="p-4 rounded-lg border border-[#EAEAEA]">
+                <span className="text-xs text-[#666666]">Disk Capacity</span>
+                <p className="text-lg font-semibold">
+                  {server.diskUsedGb} / {server.diskGb} GB
+                </p>
+              </div>
+              <div className="p-4 rounded-lg border border-[#EAEAEA]">
+                <span className="text-xs text-[#666666]">Network Traffic</span>
+                <p className="text-lg font-semibold">{server.bandwidthUsedGb} GB</p>
               </div>
             </div>
-          ))}
+          )}
         </div>
       )}
 

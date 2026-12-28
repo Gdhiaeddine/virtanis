@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { ArrowLeft, CreditCard, Printer } from "lucide-react";
 import { usePortal } from "../../_components/PortalContext";
+import { API_BASE } from "@/lib/api-client";
 import {
   DashboardLoadingState,
   PageHeader,
@@ -41,8 +42,8 @@ export default function InvoiceDetailsPage() {
     setDownloading(true);
     try {
       const res = await fetch(
-        `/api/invoices/${inv.invoiceNumber}/pdf`,
-        { method: 'GET' },
+        `${API_BASE}/api/invoices/${encodeURIComponent(inv.invoiceNumber)}/pdf`,
+        { method: "GET", credentials: "include" },
       );
       if (!res.ok) throw new Error('Failed to download PDF');
       const blob = await res.blob();

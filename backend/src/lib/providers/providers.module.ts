@@ -94,9 +94,14 @@ export const HostingPanelFactory: Provider = {
 export const VpsHypervisorFactory: Provider = {
   provide: VPS_HYPERVISOR,
   useFactory: (credentialService: ProviderCredentialService): IVpsHypervisor => {
+    const hasProxmoxEnv = Boolean(
+      process.env.PROXMOX_API_URL &&
+        process.env.PROXMOX_TOKEN_ID &&
+        process.env.PROXMOX_TOKEN_SECRET,
+    );
     return {
-      providerName: 'proxmox' as const,
-      isConfigured: true,
+      providerName: hasProxmoxEnv ? ('proxmox' as const) : ('sandbox' as const),
+      isConfigured: hasProxmoxEnv,
       async provisionInstance(providerId: number, input: { planId: string; hostname: string; os?: string }) {
         return provisionVpsInstance(credentialService, providerId, input);
       },
