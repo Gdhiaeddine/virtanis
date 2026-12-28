@@ -243,6 +243,8 @@ export type ActionPayload =
   | { action: 'notification.markRead'; notificationId: string }
   | { action: 'notification.markUnread'; notificationId: string }
   | { action: 'notification.markAllRead' }
+  | { action: 'vps.console'; vpsId: string }
+  | { action: 'vps.sync'; vpsId: string }
   | { action: 'settings.setup2fa' }
   | { action: 'settings.toggle2fa'; enabled: boolean; code?: string }
   | { action: 'settings.revokeSession'; sessionId: string }

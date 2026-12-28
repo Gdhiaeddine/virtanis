@@ -202,6 +202,12 @@ export default function Footer({ locale: propLocale }: FooterProps = {}) {
               >
                 {isFr ? "État des Services" : "System Status"}
               </Link>
+              <Link
+                href={isFr ? "/fr/legal" : "/legal"}
+                className={styles.navLink}
+              >
+                {isFr ? "Mentions Légales & CGV" : "Legal & Policies"}
+              </Link>
               <a
                 href={`mailto:${siteData.contact.email}`}
                 className={styles.navLink}

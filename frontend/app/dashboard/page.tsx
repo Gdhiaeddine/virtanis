@@ -135,7 +135,7 @@ export default function DashboardOverviewPage() {
       <PageHeader
         title="Dashboard"
         subtitle="Welcome back. Here's an overview of your services."
-        showDemoBadge={data.user.id === "usr_demo_virtanis"}
+        showDemoBadge={false}
         actions={
           <Link
             href="/checkout"

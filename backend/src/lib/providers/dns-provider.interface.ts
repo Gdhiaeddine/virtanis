@@ -1,4 +1,5 @@
 import type { DnsRecordType } from '../../portal/portal.types.js';
+import { syncCloudflareDnsRecord } from './dns-provider.js';
 
 /** Interface for DNS provider operations */
 export interface IDnsProvider {
@@ -139,16 +140,46 @@ export class PowerDnsProvider implements IDnsProvider {
   }
 }
 
-/** Cloudflare implementation (placeholder for future) */
+/** Cloudflare DNS implementation */
 export class CloudflareDnsProvider implements IDnsProvider {
   readonly providerName = 'cloudflare';
-  readonly isConfigured = false;
+  readonly isConfigured: boolean;
+  private readonly apiToken: string;
+  private readonly accountId?: string;
 
-  async upsertRecord(providerId: number): Promise<void> {
-    throw new Error('Cloudflare DNS provider not yet implemented');
+  constructor(config: { apiToken: string; accountId?: string }) {
+    this.apiToken = config.apiToken;
+    this.accountId = config.accountId;
+    this.isConfigured = Boolean(config.apiToken);
   }
 
-  async deleteRecord(providerId: number): Promise<void> {
-    throw new Error('Cloudflare DNS provider not yet implemented');
+  async upsertRecord(_providerId: number, input: {
+    domainName: string;
+    type: DnsRecordType;
+    name: string;
+    value: string;
+    ttl: number;
+    priority?: number;
+  }): Promise<void> {
+    if (!this.isConfigured) throw new Error('Cloudflare DNS provider not configured');
+    await syncCloudflareDnsRecord(
+      { apiToken: this.apiToken, accountId: this.accountId },
+      { ...input, action: 'upsert' },
+    );
+  }
+
+  async deleteRecord(_providerId: number, input: {
+    domainName: string;
+    type: DnsRecordType;
+    name: string;
+    value: string;
+    ttl: number;
+    priority?: number;
+  }): Promise<void> {
+    if (!this.isConfigured) throw new Error('Cloudflare DNS provider not configured');
+    await syncCloudflareDnsRecord(
+      { apiToken: this.apiToken, accountId: this.accountId },
+      { ...input, action: 'delete' },
+    );
   }
 }

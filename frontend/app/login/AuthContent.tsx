@@ -191,25 +191,6 @@ export default function AuthContent({ locale = "en" }: AuthContentProps) {
     }
   };
 
-  const handleDemoLogin = () => {
-    void submitLogin("demo@virtanis.com", "Virtanis2026!");
-  };
-
-  const handleDemoAdminLogin = async () => {
-    setErrorMsg("");
-    setSubmitting(true);
-    try {
-      const data = await api.login("admin@virtanis.net", "VirtanisAdmin2026!");
-      const loginData = data as Record<string, unknown>;
-      router.push((typeof loginData.redirectTo === 'string' ? loginData.redirectTo : "/admin/dashboard") ?? "/admin/dashboard");
-      router.refresh();
-    } catch {
-      setErrorMsg("Authentication failed. Please try again.");
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
   const homeHref = isFr ? "/fr" : "/";
   const highlights = isFr
     ? [
@@ -809,24 +790,6 @@ export default function AuthContent({ locale = "en" }: AuthContentProps) {
               </form>
 
               <div className="mt-6 pt-5 border-t border-white/10 text-center space-y-2.5">
-                <button
-                  type="button"
-                  disabled={submitting}
-                  onClick={handleDemoLogin}
-                  className="w-full h-10 rounded-full border border-white/20 bg-transparent text-xs font-semibold text-zinc-200 hover:bg-white/10 hover:text-white transition-colors cursor-pointer"
-                >
-                  {t.demoBtn}
-                </button>
-                <button
-                  type="button"
-                  disabled={submitting}
-                  onClick={handleDemoAdminLogin}
-                  className="w-full h-10 rounded-full border border-[#dc2626]/40 bg-[#dc2626]/10 text-xs font-semibold text-[#ef4444] hover:bg-[#dc2626]/20 transition-colors cursor-pointer"
-                >
-                  {isFr ? "Accès Démo Administration" : "Try Demo Admin Portal"}
-                </button>
-                <p className="mt-2 text-[11px] text-zinc-500">{t.demoHint}</p>
-
                 {/* Forgot Password Button */}
                 <button
                   type="button"

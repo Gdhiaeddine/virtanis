@@ -1,9 +1,11 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
 import { Job, Worker } from 'bullmq';
 import { Temporal } from 'temporal-polyfill';
 
 import { errorMessageForLog } from '../../common/log-sanitizer.js';
 import { ProviderRuntimeService } from '../../lib/providers/provider-runtime.service.js';
+import { VPS_HYPERVISOR } from '../../lib/providers/providers.module.js';
+import type { IVpsHypervisor } from '../../lib/providers/vps-hypervisor.interface.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { createRedisConnection } from '../redis.connection.js';
 import {
@@ -26,6 +28,7 @@ export class UsageSynchronizationProcessor {
     private readonly prisma: PrismaService,
     private readonly providerRuntime: ProviderRuntimeService,
     private readonly deadLetterProcessor: DeadLetterProcessor,
+    @Optional() @Inject(VPS_HYPERVISOR) private readonly vpsHypervisor?: IVpsHypervisor,
   ) {}
 
   createWorker(): Worker<UsageSynchronizationJob> {
@@ -160,6 +163,38 @@ export class UsageSynchronizationProcessor {
         );
       }
     }
+    if (this.vpsHypervisor?.isConfigured && this.vpsHypervisor.capabilities.ipSync) {
+      const vpsList = await this.prisma.orm.VpsServer.where({
+        status: 'Active',
+      }).all();
+      for (const vps of vpsList) {
+        checked += 1;
+        try {
+          const vpsSync = await this.vpsHypervisor.syncInstance(1, vps.uuid);
+          const mon = this.vpsHypervisor.capabilities.monitoring
+            ? await this.vpsHypervisor.getMonitoring(1, vps.uuid)
+            : null;
+          await this.prisma.orm.VpsServer.where({ id: vps.id }).update({
+            publicIp: vpsSync.publicIp || vps.publicIp,
+            powerState: vpsSync.powerState,
+            ...(mon?.cpuPercent !== null && mon?.cpuPercent !== undefined
+              ? { cpuPercent: mon.cpuPercent }
+              : {}),
+            ...(mon?.ramPercent !== null && mon?.ramPercent !== undefined
+              ? { ramPercent: mon.ramPercent }
+              : {}),
+            updatedAt: new Date(),
+          });
+          synced += 1;
+        } catch (error) {
+          errors += 1;
+          this.logger.warn(
+            `VPS sync failed for ${vps.uuid}: ${errorMessageForLog(error)}`,
+          );
+        }
+      }
+    }
+
     return { checked, synced, errors };
   }
 }

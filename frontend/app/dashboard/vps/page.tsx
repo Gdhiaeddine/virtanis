@@ -9,6 +9,7 @@ import {
   PageHeader,
   StatusBadge,
 } from "../_components/ui";
+import { api } from "@/lib/api-client";
 
 export default function VpsServersPage() {
   const { data, loading, runAction, showToast } = usePortal();
@@ -121,11 +122,25 @@ export default function VpsServersPage() {
                   {vpsIntegrated && caps.console && (
                     <button
                       type="button"
-                      onClick={() =>
-                        showToast(
-                          `noVNC Console ready for ${v.name} (${v.publicIp})`
-                        )
-                      }
+                      onClick={async () => {
+                        try {
+                          const res = (await api.portal.action({
+                            action: "vps.console",
+                            vpsId: v.id,
+                          })) as Record<string, unknown>;
+                          const payload = res.data as { consoleUrl?: string } | undefined;
+                          if (payload?.consoleUrl) {
+                            window.open(payload.consoleUrl, "_blank", "noopener,noreferrer");
+                          } else {
+                            showToast("Console URL unavailable from provider.", "error");
+                          }
+                        } catch (err) {
+                          showToast(
+                            err instanceof Error ? err.message : "Console unavailable",
+                            "error"
+                          );
+                        }
+                      }}
                       className="inline-flex items-center gap-1.5 h-8 px-3 rounded-md border border-[#EAEAEA] bg-white text-xs font-medium text-[#111111] hover:bg-[#FAFAFA] cursor-pointer"
                     >
                       <Terminal className="w-3.5 h-3.5" /> Console

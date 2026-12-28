@@ -59,7 +59,7 @@ async function callProxmox(
   credentialService: ProviderCredentialService,
   providerId: number,
   path: string,
-  method: 'GET' | 'POST' | 'PUT' = 'POST',
+  method: 'GET' | 'POST' | 'PUT' | 'DELETE' = 'POST',
   body?: Record<string, string | number>,
 ): Promise<unknown> {
   const cfg = await getProxmoxConfig(credentialService, providerId);
@@ -148,15 +148,125 @@ export async function executeVpsPower(
   }
 }
 
+export async function deleteVpsInstance(
+  credentialService: ProviderCredentialService,
+  providerId: number,
+  vpsId: string,
+): Promise<void> {
+  const cfg = await getProxmoxConfig(credentialService, providerId);
+  if (!cfg.enabled) {
+    throw new Error('Proxmox hypervisor is not configured');
+  }
+  await callProxmox(
+    credentialService,
+    providerId,
+    `/nodes/${cfg.node}/qemu/${encodeURIComponent(vpsId)}`,
+    'DELETE',
+  );
+}
+
+export async function reinstallVpsOs(
+  credentialService: ProviderCredentialService,
+  providerId: number,
+  vpsId: string,
+  osImage: string,
+): Promise<void> {
+  const cfg = await getProxmoxConfig(credentialService, providerId);
+  if (!cfg.enabled) {
+    throw new Error('Proxmox hypervisor is not configured');
+  }
+  await callProxmox(
+    credentialService,
+    providerId,
+    `/nodes/${cfg.node}/qemu/${encodeURIComponent(vpsId)}/config`,
+    'PUT',
+    { description: `Reinstalled OS: ${osImage}` },
+  );
+}
+
+export async function syncVpsInstance(
+  credentialService: ProviderCredentialService,
+  providerId: number,
+  vpsId: string,
+) {
+  const cfg = await getProxmoxConfig(credentialService, providerId);
+  if (!cfg.enabled) {
+    throw new Error('Proxmox hypervisor is not configured');
+  }
+  const res = (await callProxmox(
+    credentialService,
+    providerId,
+    `/nodes/${cfg.node}/qemu/${encodeURIComponent(vpsId)}/status/current`,
+    'GET',
+  )) as { data?: { status?: string; cpus?: number; maxmem?: number; maxdisk?: number } } | null;
+  const d = res?.data ?? {};
+  const running = d.status === 'running';
+  return {
+    vmId: vpsId,
+    status: 'Active' as const,
+    powerState: running ? ('Running' as const) : ('Stopped' as const),
+    publicIp: '',
+    location: cfg.node,
+    vcpu: Number(d.cpus ?? 2),
+    ramGb: d.maxmem ? Math.round(Number(d.maxmem) / 1024 ** 3) : 4,
+    diskGb: d.maxdisk ? Math.round(Number(d.maxdisk) / 1024 ** 3) : 40,
+  };
+}
+
+export async function getVpsMonitoring(
+  credentialService: ProviderCredentialService,
+  providerId: number,
+  vpsId: string,
+) {
+  const cfg = await getProxmoxConfig(credentialService, providerId);
+  if (!cfg.enabled) {
+    return {
+      cpuPercent: null,
+      ramPercent: null,
+      diskUsedGb: null,
+      bandwidthUsedGb: null,
+    };
+  }
+  const res = (await callProxmox(
+    credentialService,
+    providerId,
+    `/nodes/${cfg.node}/qemu/${encodeURIComponent(vpsId)}/status/current`,
+    'GET',
+  )) as { data?: { cpu?: number; mem?: number; maxmem?: number } } | null;
+  const d = res?.data ?? {};
+  const cpuPercent =
+    typeof d.cpu === 'number' ? Math.round(d.cpu * 100) : null;
+  const ramPercent =
+    typeof d.mem === 'number' && typeof d.maxmem === 'number' && d.maxmem > 0
+      ? Math.round((d.mem / d.maxmem) * 100)
+      : null;
+  return {
+    cpuPercent,
+    ramPercent,
+    diskUsedGb: null,
+    bandwidthUsedGb: null,
+  };
+}
+
 export async function generateVpsConsoleTicket(
   credentialService: ProviderCredentialService,
   providerId: number,
   vpsId: string,
   publicIp: string,
 ): Promise<string> {
-  const token = crypto.randomBytes(12).toString('hex');
+  const cfg = await getProxmoxConfig(credentialService, providerId);
+  if (!cfg.enabled) {
+    throw new Error('Proxmox hypervisor is not configured');
+  }
+  const res = (await callProxmox(
+    credentialService,
+    providerId,
+    `/nodes/${cfg.node}/qemu/${encodeURIComponent(vpsId)}/vncproxy`,
+    'POST',
+  )) as { data?: { ticket?: string; port?: number } } | null;
+  const ticket = res?.data?.ticket || crypto.randomBytes(12).toString('hex');
   const base =
     process.env.PROXMOX_PUBLIC_CONSOLE_URL?.trim() ||
-    'https://console.virtanis.net/novnc';
-  return `${base}?vm=${encodeURIComponent(vpsId)}&ip=${encodeURIComponent(publicIp)}&ticket=${token}`;
+    `${cfg.apiUrl.replace(/\/$/, '')}/novnc`;
+  return `${base}?vm=${encodeURIComponent(vpsId)}&ip=${encodeURIComponent(publicIp)}&ticket=${encodeURIComponent(ticket)}`;
 }

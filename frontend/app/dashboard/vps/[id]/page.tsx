@@ -119,7 +119,19 @@ export default function VpsDetailsPage() {
       </div>
 
       {tab === "overview" && (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="space-y-4">
+          {vpsIntegrated && (
+            <div className="flex justify-end">
+              <button
+                type="button"
+                onClick={() => void runAction({ action: "vps.sync", vpsId: server.id })}
+                className="inline-flex items-center gap-1.5 h-8 px-3 rounded-md border border-[#EAEAEA] bg-white text-xs font-medium hover:bg-[#FAFAFA] cursor-pointer"
+              >
+                <RefreshCw className="w-3.5 h-3.5" /> Sync Live Resources
+              </button>
+            </div>
+          )}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="rounded-lg border border-[#EAEAEA] bg-white p-5">
             <h2 className="text-sm font-semibold text-[#111111] mb-3">
               Instance Specifications
@@ -188,6 +200,7 @@ export default function VpsDetailsPage() {
               </div>
             ))}
           </div>
+        </div>
         </div>
       )}
 

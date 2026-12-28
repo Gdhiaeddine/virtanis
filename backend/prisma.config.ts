@@ -10,10 +10,6 @@ const isPostgres = /^postgres(ql)?:\/\//.test(url);
  * The target follows `DATABASE_URL`, exactly like `src/prisma/db.ts`, so
  * `contract:emit`, `migration plan` and `db migrate` all act on the database
  * the process will actually use.
- *
- * Postgres emission is currently blocked by the contract itself: `contract.prisma`
- * types every timestamp with the SQLite codec alias `DatetimeTemporal`, which
- * the Postgres target cannot resolve. See MIGRATION.md → "Database target".
  */
 export default definePrismaConfig({
   orm: (isPostgres ? postgresConfig : sqliteConfig)({

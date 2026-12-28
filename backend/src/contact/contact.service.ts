@@ -4,7 +4,10 @@ import { formatErrorForLog } from '../common/log-sanitizer.js';
 import type { ContactHeaders } from './contact.dto.js';
 import { ContactDto } from './contact.dto.js';
 
-const RECIPIENT_EMAIL = 'guettafdhiaeddine@gmail.com';
+const RECIPIENT_EMAIL =
+  process.env.SUPPORT_NOTIFICATION_EMAIL?.trim() ||
+  process.env.ADMIN_NOTIFICATION_EMAIL?.trim() ||
+  '';
 const CONTACT_FORM_HEADER = 'virtanis-contact-form';
 
 function escapeHtml(value: string): string {
@@ -144,8 +147,9 @@ export class ContactService {
     const safeMessage = escapeHtml(body.message).replaceAll('\n', '<br />');
 
     try {
-      await sendEmailSafe({
-        to: RECIPIENT_EMAIL,
+      if (RECIPIENT_EMAIL) {
+        await sendEmailSafe({
+          to: RECIPIENT_EMAIL,
         replyTo: body.email,
         subject: `Portfolio contact: ${body.subject}`,
         html: buildEmailHtml({
@@ -154,7 +158,8 @@ export class ContactService {
           subject: safeSubject,
           message: safeMessage,
         }),
-      });
+        });
+      }
 
       return { ok: true };
     } catch (error) {

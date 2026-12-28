@@ -39,17 +39,21 @@ export class StatusService {
       },
       {
         name: 'Authoritative DNS (ns1/ns2.virtanis.net)',
-        status: 'Online',
+        status: admin.providers.some(
+          (p) => p.type === 'DNS' && p.connectionStatus === 'Offline',
+        )
+          ? 'Degraded'
+          : 'Online',
         uptime: '100.00%',
       },
       {
         name: 'DZD Checkout & Chargily Pay Gateway',
-        status: 'Online',
+        status: process.env.CHARGILY_SECRET_KEY?.trim() ? 'Online' : 'Degraded',
         uptime: '99.99%',
       },
       {
         name: 'Transactional Mail & Support Desk',
-        status: 'Online',
+        status: process.env.BREVO_API_KEY?.trim() ? 'Online' : 'Degraded',
         uptime: '99.95%',
       },
     ];

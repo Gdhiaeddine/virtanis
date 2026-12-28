@@ -188,10 +188,10 @@ model User {
   role          UserRole  @default(customer)
   twoFactorEnabled Boolean @default(false)
   isVerified    Boolean   @default(false)
-  lastLoginAt   DatetimeTemporal?
-  createdAt     DatetimeTemporal  @default(now())
+  lastLoginAt   DateTime(as: temporal)?
+  createdAt     DateTime(as: temporal)  @default(now())
   updatedAt     temporal.UpdatedAt
-  deletedAt     DatetimeTemporal?
+  deletedAt     DateTime(as: temporal)?
   deletedBy     Int?
 
   // Relations
@@ -220,9 +220,9 @@ model CustomerAddress {
   postalCode  String?
   nifOrTaxId  String?
   isDefault   Boolean  @default(false)
-  createdAt   DatetimeTemporal @default(now())
+  createdAt   DateTime(as: temporal) @default(now())
   updatedAt   temporal.UpdatedAt
-  deletedAt   DatetimeTemporal?
+  deletedAt   DateTime(as: temporal)?
   deletedBy   Int?
 
   @@index([userId])
@@ -243,9 +243,9 @@ model PortalProfile {
   nifOrTaxId      String?
   twoFactorEnabled Boolean  @default(false)
   notifications   Json     // notification preferences
-  createdAt DatetimeTemporal @default(now())
+  createdAt DateTime(as: temporal) @default(now())
   updatedAt       temporal.UpdatedAt
-  deletedAt       DatetimeTemporal?
+  deletedAt       DateTime(as: temporal)?
   deletedBy       Int?
 
   @@index([userId])
@@ -266,7 +266,7 @@ model CustomerProfile {
   nifOrTaxId       String?
   twoFactorEnabled Boolean  @default(false)
   notifications    Json     // notification preferences
-  createdAt DatetimeTemporal @default(now())
+  createdAt DateTime(as: temporal) @default(now())
   updatedAt        temporal.UpdatedAt
 
   @@index([userId])
@@ -279,7 +279,7 @@ model CustomerGroup {
   description     String?
   discountPercent Float    @default(0)
   customerCount   Int      @default(0)
-  createdAt DatetimeTemporal @default(now())
+  createdAt DateTime(as: temporal) @default(now())
   updatedAt       temporal.UpdatedAt
 
   memberships     UserGroupMembership[] @relation("UserGroupMemberships")
@@ -291,7 +291,7 @@ model UserGroupMembership {
   user            User     @relation("UserGroupMemberships", fields: [userId], references: [id], onDelete: Cascade)
   groupId         Int
   group           CustomerGroup @relation("UserGroupMemberships", fields: [groupId], references: [id], onDelete: Cascade)
-  joinedAt DatetimeTemporal @default(now())
+  joinedAt DateTime(as: temporal) @default(now())
 
   @@unique([userId, groupId])
   @@index([userId])
@@ -305,10 +305,10 @@ model UserSession {
   device        String
   browser       String
   ipAddress     String
-  lastActivity DatetimeTemporal @default(now())
+  lastActivity DateTime(as: temporal) @default(now())
   current       Boolean  @default(false)
-  createdAt DatetimeTemporal @default(now())
-  expiresAt DatetimeTemporal
+  createdAt DateTime(as: temporal) @default(now())
+  expiresAt DateTime(as: temporal)
 
   @@index([userId])
   @@index([expiresAt])
@@ -319,9 +319,9 @@ model PasswordResetToken {
   userId    Int
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   token     String   @unique
-  expiresAt DatetimeTemporal
+  expiresAt DateTime(as: temporal)
   used      Boolean  @default(false)
-  createdAt DatetimeTemporal @default(now())
+  createdAt DateTime(as: temporal) @default(now())
 
   @@index([userId])
   @@index([token])
@@ -333,9 +333,9 @@ model EmailVerificationToken {
   userId    Int
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   token     String   @unique
-  expiresAt DatetimeTemporal
+  expiresAt DateTime(as: temporal)
   used      Boolean  @default(false)
-  createdAt DatetimeTemporal @default(now())
+  createdAt DateTime(as: temporal) @default(now())
 
   @@index([userId])
   @@index([token])
@@ -352,11 +352,11 @@ model StaffMember {
   mfaEnabled           Boolean   @default(true)
   totpSecretEncrypted  String?   // encrypted active TOTP secret for 2FA
   totpPendingEncrypted String?   // encrypted TOTP secret awaiting verification
-  lastLoginAt          DatetimeTemporal?
+  lastLoginAt          DateTime(as: temporal)?
   status               String    @default("Active") // Active, Suspended
-  createdAt            DatetimeTemporal  @default(now())
+  createdAt            DateTime(as: temporal)  @default(now())
   updatedAt            temporal.UpdatedAt
-  deletedAt            DatetimeTemporal?
+  deletedAt            DateTime(as: temporal)?
   deletedBy            Int?
 
   // Relations
@@ -377,10 +377,10 @@ model StaffSession {
   device        String
   browser       String
   ipAddress     String
-  lastActivity DatetimeTemporal @default(now())
+  lastActivity DateTime(as: temporal) @default(now())
   current       Boolean  @default(false)
-  createdAt DatetimeTemporal @default(now())
-  expiresAt DatetimeTemporal
+  createdAt DateTime(as: temporal) @default(now())
+  expiresAt DateTime(as: temporal)
 
   @@index([staffId])
   @@index([expiresAt])
@@ -393,7 +393,7 @@ model Role {
   description String?
   permissions   Json     // array of permission strings
   isSystem    Boolean  @default(false)
-  createdAt DatetimeTemporal @default(now())
+  createdAt DateTime(as: temporal) @default(now())
   updatedAt   temporal.UpdatedAt
 
   roleAssignments    UserRoleAssignment[] @relation("UserRoleAssignments")
@@ -406,7 +406,7 @@ model UserRoleAssignment {
   user      User     @relation("UserRoleAssignments", fields: [userId], references: [id], onDelete: Cascade)
   roleId    String
   role      Role     @relation("UserRoleAssignments", fields: [roleId], references: [id], onDelete: Cascade)
-  assignedAt DatetimeTemporal @default(now())
+  assignedAt DateTime(as: temporal) @default(now())
 
   @@unique([userId, roleId])
   @@index([userId])
@@ -419,7 +419,7 @@ model Permission {
   resource    String   // e.g., "customers", "orders", "tickets"
   action      String   // e.g., "read", "write", "delete", "manage"
   description String?
-  createdAt DatetimeTemporal @default(now())
+  createdAt DateTime(as: temporal) @default(now())
   updatedAt   temporal.UpdatedAt
 
   roleLinks RolePermission[] @relation("PermissionRoleLinks")
@@ -431,7 +431,7 @@ model RolePermission {
   role       Role     @relation("RolePermissionLinks", fields: [roleId], references: [id], onDelete: Cascade)
   permissionId String
   permission Permission @relation("PermissionRoleLinks", fields: [permissionId], references: [id], onDelete: Cascade)
-  assignedAt DatetimeTemporal @default(now())
+  assignedAt DateTime(as: temporal) @default(now())
 
   @@unique([roleId, permissionId])
   @@index([roleId])
@@ -460,7 +460,7 @@ model Subscription {
   priceDzd        Decimal
   currency        String       @default("DZD")
   billingPeriod   String       // year, month
-  renewsAt DatetimeTemporal
+  renewsAt DateTime(as: temporal)
   username        String?
   ftpHost         String?
   ftpPort         Int?
@@ -475,9 +475,9 @@ model Subscription {
   trafficUsedGb   Float        @default(0)
   trafficLimitGb  Float        @default(0)
   websites        Json?        // HostingWebsite[]
-  createdAt DatetimeTemporal     @default(now())
+  createdAt DateTime(as: temporal)     @default(now())
   updatedAt       temporal.UpdatedAt
-  deletedAt       DatetimeTemporal?
+  deletedAt       DateTime(as: temporal)?
   deletedBy       Int?
 
   websiteRecords  HostingWebsite[]
@@ -501,7 +501,7 @@ model HostingWebsite {
   documentRoot  String
   phpVersion    String
   status        String
-  createdAt DatetimeTemporal @default(now())
+  createdAt DateTime(as: temporal) @default(now())
   updatedAt     temporal.UpdatedAt
 
   @@index([subscriptionId])
@@ -516,7 +516,7 @@ model EmailMailbox {
   quotaMb       Int
   usedMb        Int      @default(0)
   status        String   @default("Active")
-  createdAt DatetimeTemporal @default(now())
+  createdAt DateTime(as: temporal) @default(now())
   updatedAt     temporal.UpdatedAt
 
   @@index([subscriptionId])
@@ -530,7 +530,7 @@ model HostingDatabase {
   name          String
   type          String   // MySQL 8.0, PostgreSQL 16, Redis 7
   username      String
-  createdAt DatetimeTemporal @default(now())
+  createdAt DateTime(as: temporal) @default(now())
   updatedAt     temporal.UpdatedAt
 
   @@index([subscriptionId])
@@ -567,11 +567,11 @@ model VpsServer {
   powerState      String       @default("Running") // Running, Stopped, Restarting
   priceDzd        Decimal
   currency        String       @default("DZD")
-  renewsAt DatetimeTemporal
+  renewsAt DateTime(as: temporal)
   backupSchedule  String?
-  createdAt DatetimeTemporal     @default(now())
+  createdAt DateTime(as: temporal)     @default(now())
   updatedAt       temporal.UpdatedAt
-  deletedAt       DatetimeTemporal?
+  deletedAt       DateTime(as: temporal)?
   deletedBy       Int?
 
   @@index([userId])
@@ -595,8 +595,8 @@ model Domain {
   tld               String
   registrar         String
   registrarDomainId String?
-  registeredAt DatetimeTemporal
-  expiresAt DatetimeTemporal
+  registeredAt DateTime(as: temporal)
+  expiresAt DateTime(as: temporal)
   autoRenew         Boolean      @default(true)
   transferLock      Boolean      @default(true)
   status            DomainStatus @default(Pending)
@@ -620,13 +620,13 @@ model Domain {
   transferAuthCode  String?
   // Transfer-in status
   transferStatus    String?      // pending, completed, failed
-  transferRequestedAt DatetimeTemporal?
-  cancelledAt       DatetimeTemporal?
+  transferRequestedAt DateTime(as: temporal)?
+  cancelledAt       DateTime(as: temporal)?
   cancellationReason String?
   isDemo            Boolean      @default(false)
-  createdAt DatetimeTemporal     @default(now())
+  createdAt DateTime(as: temporal)     @default(now())
   updatedAt         temporal.UpdatedAt
-  deletedAt         DatetimeTemporal?
+  deletedAt         DateTime(as: temporal)?
   deletedBy         Int?
 
   dnsRecords        DnsRecord[]
@@ -655,9 +655,9 @@ model DnsRecord {
   priority      Int?
   protected     Boolean   @default(false)
   isDemo        Boolean   @default(false)
-  createdAt DatetimeTemporal  @default(now())
+  createdAt DateTime(as: temporal)  @default(now())
   updatedAt     temporal.UpdatedAt
-  deletedAt     DatetimeTemporal?
+  deletedAt     DateTime(as: temporal)?
   deletedBy     Int?
 
   @@index([domainId])
@@ -686,7 +686,7 @@ model DnsRecordHistory {
   oldPriority   Int?
   newPriority   Int?
   changedBy     String    // admin or customer email / id
-  changedAt DatetimeTemporal  @default(now())
+  changedAt DateTime(as: temporal)  @default(now())
 
   @@index([domainId])
   @@index([recordId])
@@ -703,8 +703,8 @@ model DomainExpirationNotice {
   domainId    Int
   domain      Domain   @relation(fields: [domainId], references: [id], onDelete: Cascade)
   noticeType  String   // 30_days, 15_days, 7_days, 1_day, expired
-  sentAt DatetimeTemporal @default(now())
-  acknowledgedAt DatetimeTemporal?
+  sentAt DateTime(as: temporal) @default(now())
+  acknowledgedAt DateTime(as: temporal)?
   emailSent   Boolean  @default(false)
 
   @@index([domainId])
@@ -726,12 +726,12 @@ model SslCertificate {
   domain        String
   issuer        String
   type          String
-  issuedAt DatetimeTemporal
-  expiresAt DatetimeTemporal
+  issuedAt DateTime(as: temporal)
+  expiresAt DateTime(as: temporal)
   status        SslStatus  @default(Pending)
   autoRenew     Boolean    @default(true)
   isDemo        Boolean    @default(false)
-  createdAt DatetimeTemporal   @default(now())
+  createdAt DateTime(as: temporal)   @default(now())
   updatedAt     temporal.UpdatedAt
 
   @@index([userId])
@@ -757,11 +757,11 @@ model BackupRecord {
   serviceType     String   // Web Hosting, VPS
   backupType      String   // Automated Daily, Pre-Update Snapshot, Manual
   sizeGb          Float
-  retentionUntil DatetimeTemporal
+  retentionUntil DateTime(as: temporal)
   status          String   // Available, Restoring, Archived
   downloadSupported Boolean @default(false)
   isDemo          Boolean  @default(false)
-  createdAt DatetimeTemporal @default(now())
+  createdAt DateTime(as: temporal) @default(now())
   updatedAt       temporal.UpdatedAt
 
   @@index([userId])
@@ -796,9 +796,9 @@ model Order {
   receiptRef        String?
   status            OrderStatus  @default(Pending_Payment)
   notes             String?
-  createdAt DatetimeTemporal     @default(now())
+  createdAt DateTime(as: temporal)     @default(now())
   updatedAt         temporal.UpdatedAt
-  deletedAt         DatetimeTemporal?
+  deletedAt         DateTime(as: temporal)?
   deletedBy         Int?
 
   invoice           Invoice?
@@ -827,7 +827,7 @@ model OrderItem {
   currency      String   @default("DZD")
   domainName    String?
   config        Json?    // plan-specific config (disk, bandwidth, etc.)
-  createdAt DatetimeTemporal @default(now())
+  createdAt DateTime(as: temporal) @default(now())
 
   @@index([orderId])
   @@index([productId])
@@ -849,10 +849,10 @@ model Invoice {
   status          InvoiceStatus @default(Unpaid)
   paymentMethod   String?
   paymentEvidence String?
-  issueDate DatetimeTemporal
-  dueDate DatetimeTemporal
-  paidAt DatetimeTemporal?
-  createdAt DatetimeTemporal      @default(now())
+  issueDate DateTime(as: temporal)
+  dueDate DateTime(as: temporal)
+  paidAt DateTime(as: temporal)?
+  createdAt DateTime(as: temporal)      @default(now())
   updatedAt       temporal.UpdatedAt
   protected       Boolean       @default(true)
 
@@ -888,7 +888,7 @@ model InvoiceItem {
   totalDzd      Decimal
   currency      String       @default("DZD")
   sortOrder     Int      @default(0)
-  createdAt DatetimeTemporal @default(now())
+  createdAt DateTime(as: temporal) @default(now())
   protected     Boolean       @default(true)
 
   @@index([invoiceId])
@@ -899,7 +899,7 @@ model Transaction {
   id            Int          @id @default(autoincrement())
   uuid          String       @unique @onCreate(uuid())
   userId        Int?
-  date DatetimeTemporal
+  date DateTime(as: temporal)
   invoiceNumber String
   invoiceId     Int?
   invoice       Invoice?     @relation(fields: [invoiceId], references: [id], onDelete: SetNull)
@@ -910,7 +910,7 @@ model Transaction {
   currency      String       @default("DZD")
   status        String       // Succeeded, Pending, Failed
   reference     String
-  createdAt DatetimeTemporal     @default(now())
+  createdAt DateTime(as: temporal)     @default(now())
   protected   Boolean       @default(true)
 
   @@index([userId])
@@ -933,10 +933,10 @@ model Payment {
   reference       String?
   providerRef     String?       // Chargily pay_id, etc.
   metadata        Json?
-  paidAt DatetimeTemporal?
-  failedAt DatetimeTemporal?
+  paidAt DateTime(as: temporal)?
+  failedAt DateTime(as: temporal)?
   failureReason   String?
-  createdAt DatetimeTemporal      @default(now())
+  createdAt DateTime(as: temporal)      @default(now())
   updatedAt       temporal.UpdatedAt
   protected       Boolean       @default(true)
 
@@ -963,8 +963,8 @@ model PaymentAttempt {
   responseCode    String?
   responseMessage String?
   rawResponse     Json?
-  attemptedAt DatetimeTemporal          @default(now())
-  completedAt DatetimeTemporal?
+  attemptedAt DateTime(as: temporal)          @default(now())
+  completedAt DateTime(as: temporal)?
   protected   Boolean       @default(true)
 
   @@index([paymentId])
@@ -982,15 +982,15 @@ model PaymentVerification {
   paymentMethod   String
   amountDzd       Decimal
   currency        String       @default("DZD")
-  submittedAt DatetimeTemporal
+  submittedAt DateTime(as: temporal)
   receiptFile     String
   receiptMime     String?
   reference       String
   status          VerificationStatus    @default(Pending)
   reviewedBy      Int?
-  reviewedAt DatetimeTemporal?
+  reviewedAt DateTime(as: temporal)?
   reviewNotes     String?
-  createdAt DatetimeTemporal              @default(now())
+  createdAt DateTime(as: temporal)              @default(now())
   updatedAt       temporal.UpdatedAt
   protected       Boolean       @default(true)
 
@@ -1010,10 +1010,10 @@ model CreditNote {
   currency        String       @default("DZD")
   reason          String           // Refund, Adjustment, Cancellation, Goodwill
   status          CreditNoteStatus @default(Draft)
-  issuedAt DatetimeTemporal?
-  appliedAt DatetimeTemporal?
+  issuedAt DateTime(as: temporal)?
+  appliedAt DateTime(as: temporal)?
   appliedToInvoiceId Int?
-  createdAt DatetimeTemporal         @default(now())
+  createdAt DateTime(as: temporal)         @default(now())
   updatedAt       temporal.UpdatedAt
   protected       Boolean       @default(true)
 
@@ -1030,15 +1030,15 @@ model RefundRequest {
   userId        Int?
   customerName  String
   transactionId String?
-  transaction   Transaction? @relation(fields: [transactionId], references: [id], onDelete: SetNull)
+  transaction   Transaction? @relation(fields: [transactionId], references: [uuid], onDelete: SetNull)
   amountDzd     Decimal
   currency      String       @default("DZD")
   reason        String
-  requestDate DatetimeTemporal
+  requestDate DateTime(as: temporal)
   status        String    // Pending, Approved, Rejected, Processed
   evidence      String?
-  processedAt DatetimeTemporal?
-  createdAt DatetimeTemporal  @default(now())
+  processedAt DateTime(as: temporal)?
+  createdAt DateTime(as: temporal)  @default(now())
   updatedAt     temporal.UpdatedAt
   protected       Boolean       @default(true)
 
@@ -1061,9 +1061,9 @@ model Ticket {
   relatedService  String?
   priority        TicketPriority  @default(Normal)
   status          TicketStatus    @default(Open)
-  createdAt DatetimeTemporal        @default(now())
+  createdAt DateTime(as: temporal)        @default(now())
   updatedAt       temporal.UpdatedAt
-  deletedAt       DatetimeTemporal?
+  deletedAt       DateTime(as: temporal)?
   deletedBy       Int?
 
   replies         TicketReply[]
@@ -1086,7 +1086,7 @@ model TicketReply {
   authorRole    String    // customer, support
   message       String
   attachmentName String?
-  createdAt DatetimeTemporal  @default(now())
+  createdAt DateTime(as: temporal)  @default(now())
 
   attachments   TicketAttachment[]
 
@@ -1102,7 +1102,7 @@ model TicketAttachment {
   mimeType      String
   storagePath   String
   uploadedBy    Int
-  createdAt DatetimeTemporal @default(now())
+  createdAt DateTime(as: temporal) @default(now())
 
   @@index([replyId])
   @@index([uploadedBy])
@@ -1124,7 +1124,7 @@ model AdminCustomer {
   address             String?
   groupId             String?
   groupName           String?
-  registeredAt DatetimeTemporal
+  registeredAt DateTime(as: temporal)
   lastLogin           String?
   activeServices      Int       @default(0)
   totalSpendingDzd    Decimal   @default(0)
@@ -1132,9 +1132,9 @@ model AdminCustomer {
   status              String    @default("Active") // Active, Inactive, Suspended, Unverified
   riskFlag            String    @default("None")   // None, Low, High
   internalNotes       Json
-  createdAt DatetimeTemporal  @default(now())
+  createdAt DateTime(as: temporal)  @default(now())
   updatedAt           temporal.UpdatedAt
-  deletedAt           DatetimeTemporal?
+  deletedAt           DateTime(as: temporal)?
   deletedBy           Int?
 
   @@index([email])
@@ -1161,9 +1161,9 @@ model AdminService {
   diskLimitGb         Float?
   softQuota           Boolean?
   status              String    // Active, Pending, Suspended, Expired, Provisioning
-  createdAt DatetimeTemporal  @default(now())
+  createdAt DateTime(as: temporal)  @default(now())
   updatedAt           temporal.UpdatedAt
-  deletedAt           DatetimeTemporal?
+  deletedAt           DateTime(as: temporal)?
   deletedBy           Int?
 
   @@index([customerId])
@@ -1190,9 +1190,9 @@ model AdminDomain {
   renewalPriceDzd     Decimal
   currency            String       @default("DZD")
   status              String    // Active, Expiring Soon, Pending, Failed
-  createdAt DatetimeTemporal  @default(now())
+  createdAt DateTime(as: temporal)  @default(now())
   updatedAt           temporal.UpdatedAt
-  deletedAt           DatetimeTemporal?
+  deletedAt           DateTime(as: temporal)?
   deletedBy           Int?
 
   @@index([domain])
@@ -1220,9 +1220,9 @@ model AdminVps {
   sellingPriceDzd     Decimal
   supplierCostDzd     Decimal
   currency            String       @default("DZD")
-  createdAt DatetimeTemporal  @default(now())
+  createdAt DateTime(as: temporal)  @default(now())
   updatedAt           temporal.UpdatedAt
-  deletedAt           DatetimeTemporal?
+  deletedAt           DateTime(as: temporal)?
   deletedBy           Int?
 
   @@index([customerId])
@@ -1244,9 +1244,9 @@ model AdminOrder {
   orderDate             String
   providerResponse      String?
   internalNotes         String?
-  createdAt DatetimeTemporal  @default(now())
+  createdAt DateTime(as: temporal)  @default(now())
   updatedAt             temporal.UpdatedAt
-  deletedAt             DatetimeTemporal?
+  deletedAt             DateTime(as: temporal)?
   deletedBy             Int?
 
   @@index([customerId])
@@ -1269,9 +1269,9 @@ model AdminInvoice {
   currency            String        @default("DZD")
   status              String    // Paid, Unpaid, Overdue, Cancelled
   paymentEvidence     String?
-  createdAt DatetimeTemporal  @default(now())
+  createdAt DateTime(as: temporal)  @default(now())
   updatedAt           temporal.UpdatedAt
-  deletedAt           DatetimeTemporal?
+  deletedAt           DateTime(as: temporal)?
   deletedBy           Int?
   protected           Boolean       @default(true)
 
@@ -1293,7 +1293,7 @@ model PaymentVerificationItem {
   receiptFile       String
   reference         String
   status            String    // Pending, Approved, Rejected, Info Requested
-  createdAt DatetimeTemporal  @default(now())
+  createdAt DateTime(as: temporal)  @default(now())
   updatedAt         temporal.UpdatedAt
   protected       Boolean       @default(true)
 
@@ -1311,9 +1311,9 @@ model AdminTransaction {
   date            String
   status          String    // Paid, Pending, Failed
   reference       String
-  createdAt DatetimeTemporal  @default(now())
+  createdAt DateTime(as: temporal)  @default(now())
   updatedAt       temporal.UpdatedAt
-  deletedAt       DatetimeTemporal?
+  deletedAt       DateTime(as: temporal)?
   deletedBy       Int?
   protected       Boolean       @default(true)
 
@@ -1336,7 +1336,7 @@ model AdminEmailService {
   provider          String
   abuseWarning      String?
   status            String    // Active, Suspended
-  createdAt DatetimeTemporal  @default(now())
+  createdAt DateTime(as: temporal)  @default(now())
   updatedAt         temporal.UpdatedAt
 
   @@index([customerId])
@@ -1354,7 +1354,7 @@ model AdminSslCertificate {
   issueDate         String
   expirationDate    String
   status            String    // Active, Expiring, Expired, Failed
-  createdAt DatetimeTemporal  @default(now())
+  createdAt DateTime(as: temporal)  @default(now())
   updatedAt         temporal.UpdatedAt
 
   @@index([customerId])
@@ -1373,7 +1373,7 @@ model AdminBackup {
   sizeGb            Float
   retentionDate     String
   status            String    // Completed, Failed, Processing
-  createdAt DatetimeTemporal  @default(now())
+  createdAt DateTime(as: temporal)  @default(now())
   updatedAt         temporal.UpdatedAt
 
   @@index([customerId])
@@ -1399,7 +1399,7 @@ model AdminSetting {
   maintenanceMessage    String
   backupSchedule        String
   backupRetentionDays   Int      @default(30)
-  createdAt DatetimeTemporal  @default(now())
+  createdAt DateTime(as: temporal)  @default(now())
   updatedAt             temporal.UpdatedAt
 }
 
@@ -1410,9 +1410,9 @@ model ProductCategory {
   description String?
   sortOrder   Int      @default(0)
   isActive    Boolean  @default(true)
-  createdAt DatetimeTemporal @default(now())
+  createdAt DateTime(as: temporal) @default(now())
   updatedAt   temporal.UpdatedAt
-  deletedAt   DatetimeTemporal?
+  deletedAt   DateTime(as: temporal)?
   deletedBy   Int?
 
   products    Product[]
@@ -1432,15 +1432,15 @@ model Product {
   basePriceDzd    Decimal
   currency        String   @default("DZD")
   promoPriceDzd   Decimal?
-  promoStartsAt   DatetimeTemporal?
-  promoEndsAt     DatetimeTemporal?
+  promoStartsAt   DateTime(as: temporal)?
+  promoEndsAt     DateTime(as: temporal)?
   features        Json     // ProductFeature[]
   specs           Json     // key-value specs
   isActive        Boolean  @default(true)
   sortOrder       Int      @default(0)
-  createdAt DatetimeTemporal @default(now())
+  createdAt DateTime(as: temporal) @default(now())
   updatedAt       temporal.UpdatedAt
-  deletedAt       DatetimeTemporal?
+  deletedAt       DateTime(as: temporal)?
   deletedBy       Int?
 
   featuresList    ProductFeature[]
@@ -1463,7 +1463,7 @@ model ProductFeature {
   value       String
   isHighlight Boolean  @default(false)
   sortOrder   Int      @default(0)
-  createdAt DatetimeTemporal @default(now())
+  createdAt DateTime(as: temporal) @default(now())
 
   @@index([productId])
 }
@@ -1488,7 +1488,7 @@ model HostingPackage {
   redisIncluded     Boolean  @default(true)
   sslIncluded       Boolean  @default(true)
   backupIncluded    Boolean  @default(true)
-  createdAt DatetimeTemporal @default(now())
+  createdAt DateTime(as: temporal) @default(now())
   updatedAt         temporal.UpdatedAt
 
   @@index([productId])
@@ -1507,7 +1507,7 @@ model PackageChange {
   maxDatabases    Int
   maxFtp          Int
   previousValues  Json?    // JSON snapshot of values before change
-  changedAt       DatetimeTemporal @default(now())
+  changedAt       DateTime(as: temporal) @default(now())
   changedBy       Int?     // staff id
   operationId     String?  // linked ProviderOperation id
 
@@ -1531,7 +1531,7 @@ model VPSPackage {
   controlPanel    String?  // cPanel, Plesk, None
   managed         Boolean  @default(false)
   backupOption    String?  // None, Daily, Weekly
-  createdAt DatetimeTemporal @default(now())
+  createdAt DateTime(as: temporal) @default(now())
   updatedAt       temporal.UpdatedAt
 
   @@index([productId])
@@ -1551,7 +1551,7 @@ model DomainPricing {
   whoisPrivacy    Boolean  @default(true)
   dnsManagement   Boolean  @default(true)
   emailForwarding Boolean  @default(false)
-  createdAt DatetimeTemporal @default(now())
+  createdAt DateTime(as: temporal) @default(now())
   updatedAt       temporal.UpdatedAt
 
   @@unique([productId, tld])
@@ -1570,7 +1570,7 @@ model AddonProduct {
   billingPeriod   String   // month, year, onetime
   isRequired      Boolean  @default(false)
   maxQuantity     Int?
-  createdAt DatetimeTemporal @default(now())
+  createdAt DateTime(as: temporal) @default(now())
   updatedAt       temporal.UpdatedAt
 
   @@index([productId])
@@ -1585,8 +1585,8 @@ model Coupon {
   description     String?
   discountType    String   // Percentage, Fixed DZD
   discountValue   Decimal
-  validFrom DatetimeTemporal
-  validUntil DatetimeTemporal
+  validFrom DateTime(as: temporal)
+  validUntil DateTime(as: temporal)
   maxUses         Int?
   usedCount       Int      @default(0)
   minOrderDzd     Decimal      @default(0)
@@ -1595,9 +1595,9 @@ model Coupon {
   applicableCategories Json? // ProductCategory[] or null for all
   customerGroups  Json?    // CustomerGroup[] or null for all
   isActive        Boolean  @default(true)
-  createdAt DatetimeTemporal @default(now())
+  createdAt DateTime(as: temporal) @default(now())
   updatedAt       temporal.UpdatedAt
-  deletedAt       DatetimeTemporal?
+  deletedAt       DateTime(as: temporal)?
   deletedBy       Int?
 
   @@index([code])
@@ -1613,15 +1613,15 @@ model Promotion {
   discountType    String   // Percentage, Fixed DZD, FreeMonth, FreeSetup
   discountValue   Decimal
   currency        String       @default("DZD")
-  validFrom DatetimeTemporal
-  validUntil DatetimeTemporal
+  validFrom DateTime(as: temporal)
+  validUntil DateTime(as: temporal)
   applicableProducts Json?  // Product[] or null for all
   applicableCategories Json? // ProductCategory[] or null for all
   customerGroups  Json?    // CustomerGroup[] or null for all
   isActive        Boolean  @default(true)
-  createdAt DatetimeTemporal @default(now())
+  createdAt DateTime(as: temporal) @default(now())
   updatedAt       temporal.UpdatedAt
-  deletedAt       DatetimeTemporal?
+  deletedAt       DateTime(as: temporal)?
   deletedBy       Int?
 
   @@index([isActive])
@@ -1635,7 +1635,7 @@ model PriceHistory {
   oldPriceDzd Decimal
   newPriceDzd Decimal
   currency    String       @default("DZD")
-  changedAt DatetimeTemporal @default(now())
+  changedAt DateTime(as: temporal) @default(now())
   changedBy   String?  // admin user id or system
   reason      String?
 
@@ -1649,7 +1649,7 @@ model CouponPromotion {
   code            String   @unique
   discountType    String    // Percentage, Fixed DZD
   discountValue   Decimal
-  validUntil DatetimeTemporal
+  validUntil DateTime(as: temporal)
   maxUses         Int
   usedCount       Int       @default(0)
   productScope    String
@@ -1657,9 +1657,9 @@ model CouponPromotion {
   minOrderDzd     Decimal
   currency        String       @default("DZD")
   active          Boolean   @default(true)
-  createdAt DatetimeTemporal  @default(now())
+  createdAt DateTime(as: temporal)  @default(now())
   updatedAt       temporal.UpdatedAt
-  deletedAt       DatetimeTemporal?
+  deletedAt       DateTime(as: temporal)?
   deletedBy       Int?
 
   @@index([code])
@@ -1685,7 +1685,7 @@ model HostingProvider {
   defaultPackage      String?
   maintenanceMode     Boolean   @default(false)
   capabilities        Json?
-  createdAt DatetimeTemporal  @default(now())
+  createdAt DateTime(as: temporal)  @default(now())
   updatedAt           temporal.UpdatedAt
 
   @@index([type])
@@ -1713,7 +1713,7 @@ model Registrar {
   capabilities        Json?
   isDzManual          Boolean   @default(false)
   documentsRequired   Json?     // string[] of required documents for manual TLDs
-  createdAt DatetimeTemporal  @default(now())
+  createdAt DateTime(as: temporal)  @default(now())
   updatedAt           temporal.UpdatedAt
 
   @@index([type])
@@ -1728,10 +1728,10 @@ model NameserverGlue {
   hostname        String    // ns1.virtanis.net, ns2.virtanis.net
   ipAddress       String    // glue record IP
   isActive        Boolean   @default(true)
-  verifiedAt DatetimeTemporal?
+  verifiedAt DateTime(as: temporal)?
   verificationStatus String  // pending, verified, failed
   lastVerificationError String?
-  createdAt DatetimeTemporal  @default(now())
+  createdAt DateTime(as: temporal)  @default(now())
   updatedAt       temporal.UpdatedAt
 
   @@index([registrarId])
@@ -1756,7 +1756,7 @@ model ProviderServer {
   acceptingOrders     Boolean   @default(true)
   status              String    // Online, Warning, Offline, Maintenance
   lastCheck           String?
-  createdAt DatetimeTemporal  @default(now())
+  createdAt DateTime(as: temporal)  @default(now())
   updatedAt           temporal.UpdatedAt
 
   @@index([providerId])
@@ -1771,8 +1771,8 @@ model ProviderCredential {
   valueEncrypted  String
   description     String?
   isActive        Boolean  @default(true)
-  expiresAt DatetimeTemporal?
-  createdAt DatetimeTemporal @default(now())
+  expiresAt DateTime(as: temporal)?
+  createdAt DateTime(as: temporal) @default(now())
   updatedAt       temporal.UpdatedAt
 
   @@index([providerId])
@@ -1796,10 +1796,10 @@ model ProviderOperation {
   responseSummary     Json?
   errorCode           String?
   errorMessage        String?
-  startedAt           DatetimeTemporal  @default(now())
-  completedAt         DatetimeTemporal?
+  startedAt           DateTime(as: temporal)  @default(now())
+  completedAt         DateTime(as: temporal)?
   durationMs          Int?
-  createdAt           DatetimeTemporal  @default(now())
+  createdAt           DateTime(as: temporal)  @default(now())
   updatedAt           temporal.UpdatedAt
 
   @@index([providerId])
@@ -1817,9 +1817,9 @@ model ProviderSsoTicket {
   providerId          Int
   accountRef          String
   target              String
-  expiresAt           DatetimeTemporal
-  usedAt              DatetimeTemporal?
-  createdAt           DatetimeTemporal  @default(now())
+  expiresAt           DateTime(as: temporal)
+  usedAt              DateTime(as: temporal)?
+  createdAt           DateTime(as: temporal)  @default(now())
 
   @@index([userId])
   @@index([hostingServiceId])
@@ -1840,8 +1840,8 @@ model BackupRestoreRequest {
   errorCode           String?
   errorMessage        String?
   providerResponse    Json?
-  createdAt           DatetimeTemporal  @default(now())
-  completedAt         DatetimeTemporal?
+  createdAt           DateTime(as: temporal)  @default(now())
+  completedAt         DateTime(as: temporal)?
   updatedAt           temporal.UpdatedAt
 
   @@index([providerId])
@@ -1862,10 +1862,10 @@ model DNSZone {
   dnssecKeys      Json?
   soaSerial       Int      @default(1)
   status          ZoneStatus @default(Active)
-  lastSyncedAt DatetimeTemporal?
-  createdAt DatetimeTemporal @default(now())
+  lastSyncedAt DateTime(as: temporal)?
+  createdAt DateTime(as: temporal) @default(now())
   updatedAt       temporal.UpdatedAt
-  deletedAt       DatetimeTemporal?
+  deletedAt       DateTime(as: temporal)?
   deletedBy       Int?
 
   records         DnsRecord[]
@@ -1895,9 +1895,9 @@ model HostingService {
   internalServiceId String?     @unique
   config          Json          // type-specific config
   metadata        Json?
-  createdAt DatetimeTemporal      @default(now())
+  createdAt DateTime(as: temporal)      @default(now())
   updatedAt       temporal.UpdatedAt
-  deletedAt       DatetimeTemporal?
+  deletedAt       DateTime(as: temporal)?
   deletedBy       Int?
 
   usageRecords    ServiceUsage[]
@@ -1932,7 +1932,7 @@ model ServiceUsage {
   available       Boolean       @default(true)
   unavailableReason String?
   source          String?
-  recordedAt DatetimeTemporal      @default(now())
+  recordedAt DateTime(as: temporal)      @default(now())
 
   @@index([serviceId])
   @@index([metric])
@@ -1952,7 +1952,7 @@ model ServiceEvent {
   source          EventSource      @default(System)
   providerRef     String?
   metadata        Json?
-  createdAt DatetimeTemporal         @default(now())
+  createdAt DateTime(as: temporal)         @default(now())
 
   @@index([serviceId])
   @@index([userId])
@@ -2011,7 +2011,7 @@ model ProvisioningJob {
   operation           String    // create_account, provision_vps, issue_ssl, register_domain
   status              String    // Queued, Processing, Completed, Failed, Retrying, Cancelled
   attempts            Int       @default(0)
-  createdAt DatetimeTemporal  @default(now())
+  createdAt DateTime(as: temporal)  @default(now())
   errorMessage        String?
   providerResponse    String?
   // Provisioning workflow payload snapshot. `Order` remains the source of
@@ -2029,8 +2029,8 @@ model ProvisioningJob {
   providerId          Int?
   providerRef         String?
   providerData        Json?
-  lastDispatchAt DatetimeTemporal?
-  completedAt DatetimeTemporal?
+  lastDispatchAt DateTime(as: temporal)?
+  completedAt DateTime(as: temporal)?
   updatedAt           temporal.UpdatedAt
 
   @@index([orderId])
@@ -2044,8 +2044,8 @@ model ProvisioningAttempt {
   job             ProvisioningJob   @relation(fields: [jobId], references: [id], onDelete: Cascade)
   attemptNumber   Int
   status          AttemptStatus
-  startedAt DatetimeTemporal          @default(now())
-  completedAt DatetimeTemporal?
+  startedAt DateTime(as: temporal)          @default(now())
+  completedAt DateTime(as: temporal)?
   errorMessage    String?
   providerRequest Json?
   providerResponse Json?
@@ -2061,18 +2061,18 @@ model RenewalJob {
   subscriptionId  Int
   subscription    Subscription     @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
   serviceType     RenewalServiceType
-  scheduledAt DatetimeTemporal
+  scheduledAt DateTime(as: temporal)
   status          RenewalJobStatus @default(Pending)
   attempts        Int              @default(0)
   maxAttempts     Int              @default(3)
-  lastAttemptAt DatetimeTemporal?
-  nextAttemptAt DatetimeTemporal?
+  lastAttemptAt DateTime(as: temporal)?
+  nextAttemptAt DateTime(as: temporal)?
   errorMessage    String?
   providerRef     String?
   invoiceId       Int?
   invoice         Invoice?         @relation(fields: [invoiceId], references: [id], onDelete: SetNull)
-  completedAt DatetimeTemporal?
-  createdAt DatetimeTemporal         @default(now())
+  completedAt DateTime(as: temporal)?
+  createdAt DateTime(as: temporal)         @default(now())
   updatedAt       temporal.UpdatedAt
 
   @@index([subscriptionId])
@@ -2087,16 +2087,16 @@ model SuspensionJob {
   subscription    Subscription       @relation(fields: [subscriptionId], references: [id], onDelete: Cascade)
   serviceType     SuspensionServiceType
   reason          String             // Non-payment, TOS violation, Abuse, Expired, Manual
-  scheduledAt DatetimeTemporal
+  scheduledAt DateTime(as: temporal)
   status          SuspensionJobStatus @default(Pending)
   attempts        Int                @default(0)
   maxAttempts     Int                @default(3)
-  lastAttemptAt DatetimeTemporal?
-  nextAttemptAt DatetimeTemporal?
+  lastAttemptAt DateTime(as: temporal)?
+  nextAttemptAt DateTime(as: temporal)?
   errorMessage    String?
   providerRef     String?
-  executedAt DatetimeTemporal?
-  createdAt DatetimeTemporal           @default(now())
+  executedAt DateTime(as: temporal)?
+  createdAt DateTime(as: temporal)           @default(now())
   updatedAt       temporal.UpdatedAt
 
   @@index([subscriptionId])
@@ -2117,11 +2117,11 @@ model ScheduledTask {
   priority        Int              @default(0)
   maxRetries      Int              @default(3)
   retryCount      Int              @default(0)
-  lastRunAt DatetimeTemporal?
-  nextRunAt DatetimeTemporal?
+  lastRunAt DateTime(as: temporal)?
+  nextRunAt DateTime(as: temporal)?
   lastError       String?
   isActive        Boolean          @default(true)
-  createdAt DatetimeTemporal         @default(now())
+  createdAt DateTime(as: temporal)         @default(now())
   updatedAt       temporal.UpdatedAt
 
   @@index([taskType])
@@ -2202,7 +2202,7 @@ model AdminDnsZone {
   dnssecStatus        String    // Enabled, Disabled
   zoneStatus          String    // Active, Syncing
   lastSync            String?
-  createdAt DatetimeTemporal  @default(now())
+  createdAt DateTime(as: temporal)  @default(now())
   updatedAt           temporal.UpdatedAt
 
   @@index([provider])
@@ -2226,7 +2226,7 @@ model AdminTicket {
   messages            Json
   ticketId            Int?     @unique
   ticket              Ticket?  @relation("AdminTicketCustomer", fields: [ticketId], references: [id], onDelete: SetNull)
-  createdAt DatetimeTemporal  @default(now())
+  createdAt DateTime(as: temporal)  @default(now())
   updatedAt           temporal.UpdatedAt
 
   @@index([customerId])
@@ -2241,7 +2241,7 @@ model SupportDepartment {
   recipientEmail      String
   targetResponseMins  Int
   assignedStaffCount  Int
-  createdAt DatetimeTemporal @default(now())
+  createdAt DateTime(as: temporal) @default(now())
   updatedAt           temporal.UpdatedAt
 }
 
@@ -2251,7 +2251,7 @@ model KnowledgeArticle {
   category    String
   published   Boolean  @default(false)
   summary     String
-  createdAt DatetimeTemporal @default(now())
+  createdAt DateTime(as: temporal) @default(now())
   updatedAt   temporal.UpdatedAt
 
   @@index([category])
@@ -2266,7 +2266,7 @@ model AutomatedTask {
   nextExecution       String?
   enabled             Boolean  @default(true)
   status              String   // Active, Failed, Processing
-  createdAt DatetimeTemporal @default(now())
+  createdAt DateTime(as: temporal) @default(now())
   updatedAt           temporal.UpdatedAt
 
   @@index([enabled])
@@ -2279,13 +2279,13 @@ model NotificationTemplate {
   subject     String
   body        String
   variables   Json
-  createdAt DatetimeTemporal @default(now())
+  createdAt DateTime(as: temporal) @default(now())
   updatedAt   temporal.UpdatedAt
 }
 
 model AuditLogEntry {
   id          Int         @id @default(autoincrement())
-  timestamp   DatetimeTemporal    @default(now())
+  timestamp   DateTime(as: temporal)    @default(now())
   staffName   String
   staffId     Int?
   staff       StaffMember? @relation("StaffAuditLogs", fields: [staffId], references: [id], onDelete: SetNull)
@@ -2294,7 +2294,7 @@ model AuditLogEntry {
   ipAddress   String
   result      String   // Success, Denied, Failed
   details     Json?
-  createdAt   DatetimeTemporal   @default(now())
+  createdAt   DateTime(as: temporal)   @default(now())
   prevHash    String?
   hash        String?
 
@@ -2316,7 +2316,7 @@ model LoginAttempt {
   twoFactorUsed   Boolean         @default(false)
   countryCode     String?
   city            String?
-  createdAt DatetimeTemporal        @default(now())
+  createdAt DateTime(as: temporal)        @default(now())
 
   @@index([userId])
   @@index([email])
@@ -2339,8 +2339,8 @@ model SecurityEvent {
   metadata        Json?
   acknowledged    Boolean            @default(false)
   acknowledgedBy  Int?
-  acknowledgedAt DatetimeTemporal?
-  createdAt DatetimeTemporal           @default(now())
+  acknowledgedAt DateTime(as: temporal)?
+  createdAt DateTime(as: temporal)           @default(now())
 
   @@index([userId])
   @@index([staffId])
@@ -2360,13 +2360,13 @@ model ApiKey {
   keyHash         String       @unique
   keyPrefix       String       // first 8 chars for identification
   scopes          Json         // string[] of permissions
-  expiresAt DatetimeTemporal?
-  lastUsedAt DatetimeTemporal?
+  expiresAt DateTime(as: temporal)?
+  lastUsedAt DateTime(as: temporal)?
   lastUsedIp      String?
   isActive        Boolean      @default(true)
-  revokedAt DatetimeTemporal?
+  revokedAt DateTime(as: temporal)?
   revokedBy       Int?
-  createdAt DatetimeTemporal     @default(now())
+  createdAt DateTime(as: temporal)     @default(now())
   updatedAt       temporal.UpdatedAt
 
   @@index([userId])
@@ -2390,7 +2390,7 @@ model AdminAction {
   beforeState     Json?
   afterState      Json?
   metadata        Json?
-  createdAt DatetimeTemporal      @default(now())
+  createdAt DateTime(as: temporal)      @default(now())
 
   @@index([staffId])
   @@index([action])
@@ -2454,7 +2454,7 @@ model IntegrationItem {
   status    String   // Connected, Configured, Disconnected
   lastSync  String?
   config    Json?
-  createdAt DatetimeTemporal @default(now())
+  createdAt DateTime(as: temporal) @default(now())
   updatedAt temporal.UpdatedAt
 }
 
@@ -2465,8 +2465,8 @@ model WebhookEvent {
   payload     Json
   processed   Boolean  @default(false)
   error       String?
-  createdAt DatetimeTemporal @default(now())
-  processedAt DatetimeTemporal?
+  createdAt DateTime(as: temporal) @default(now())
+  processedAt DateTime(as: temporal)?
 
   @@index([source])
   @@index([eventType])
@@ -2481,8 +2481,8 @@ model IdempotencyRecord {
   key       String
   orderId   String?
   response  Json?
-  createdAt DatetimeTemporal @default(now())
-  expiresAt DatetimeTemporal
+  createdAt DateTime(as: temporal) @default(now())
+  expiresAt DateTime(as: temporal)
 
   @@unique([scope, key])
   @@index([expiresAt])
@@ -2498,7 +2498,7 @@ model ActivityEvent {
   type      String   // domain, hosting, invoice, dns, ticket, security
   title     String
   detail    String
-  createdAt DatetimeTemporal @default(now())
+  createdAt DateTime(as: temporal) @default(now())
 
   @@index([userId])
   @@index([type])
@@ -2513,7 +2513,7 @@ model Notification {
   message   String
   read      Boolean  @default(false)
   data      Json?
-  createdAt DatetimeTemporal @default(now())
+  createdAt DateTime(as: temporal) @default(now())
 
   @@index([userId])
   @@index([read])
@@ -2536,15 +2536,15 @@ model EmailLog {
   provider      String?       // sendgrid, mailgun, smtp
   providerId    String?       // message ID from provider
   errorMessage  String?
-  sentAt DatetimeTemporal?
-  deliveredAt DatetimeTemporal?
-  openedAt DatetimeTemporal?
-  clickedAt DatetimeTemporal?
-  bouncedAt DatetimeTemporal?
-  complainedAt DatetimeTemporal?
+  sentAt DateTime(as: temporal)?
+  deliveredAt DateTime(as: temporal)?
+  openedAt DateTime(as: temporal)?
+  clickedAt DateTime(as: temporal)?
+  bouncedAt DateTime(as: temporal)?
+  complainedAt DateTime(as: temporal)?
   headers       Json?
   metadata      Json?
-  createdAt DatetimeTemporal      @default(now())
+  createdAt DateTime(as: temporal)      @default(now())
   updatedAt     temporal.UpdatedAt
 
   @@index([userId])

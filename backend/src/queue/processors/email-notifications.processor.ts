@@ -2,7 +2,7 @@ import { Injectable, Logger, Optional } from '@nestjs/common';
 import { Job, Worker } from 'bullmq';
 import { Temporal } from 'temporal-polyfill';
 
-import { errorMessageForLog } from '../../common/log-sanitizer.js';
+import { errorMessageForLog, maskEmail } from '../../common/log-sanitizer.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import {
   sendProvisionedWelcomeEmail,
@@ -104,7 +104,7 @@ export class EmailNotificationsProcessor {
             });
           }
           this.logger.log(
-            `Sent ${data.template} notification to ${data.to} (key ${data.dedupeKey})`,
+            `Sent ${data.template} notification to ${maskEmail(data.to)} (key ${data.dedupeKey})`,
           );
           return { sent: true, template: data.template, to: data.to };
         } catch (err) {

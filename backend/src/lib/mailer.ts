@@ -16,7 +16,8 @@ const FROM_EMAIL =
 const FROM_NAME = 'Virtanis Hosting';
 const SUPPORT_EMAIL =
   process.env.SUPPORT_NOTIFICATION_EMAIL?.trim() ||
-  'guettafdhiaeddine@gmail.com';
+  process.env.ADMIN_NOTIFICATION_EMAIL?.trim() ||
+  '';
 
 function escapeHtml(value: string): string {
   return value

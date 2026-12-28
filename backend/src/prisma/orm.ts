@@ -5,7 +5,9 @@ import { db } from './db.js';
  * because both targets generate the same models, fields and codecs; only the
  * addressing differs.
  */
-export type OrmNamespace = typeof db.orm;
+export type OrmNamespace = typeof db.orm extends { public: infer P }
+  ? P
+  : typeof db.orm;
 
 /**
  * SQLite exposes the contract's models directly on `db.orm`; Postgres nests

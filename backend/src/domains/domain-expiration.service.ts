@@ -103,19 +103,25 @@ export class DomainExpirationService {
       } as any);
 
       // Enqueue expiration notice email
-      await this.queueProducer.enqueueEmail({
-        template: 'domain_expiration',
-        to: getRegistrantEmail(domain) || (process.env.SUPPORT_NOTIFICATION_EMAIL ?? 'guettafdhiaeddine@gmail.com'),
-        dedupeKey: `domain-expiration-${domain.id}-${noticeType}`,
-        data: {
-          customerName: getRegistrantName(domain) || 'Customer',
-          domainName: `${domain.name}${domain.tld}`,
-          expiresAt: expiresAt.toISOString().slice(0, 10),
-          daysRemaining,
-          renewalPriceDzd: Number(domain.renewalPriceDzd ?? 0),
-          noticeType,
-        },
-      });
+      const noticeEmail =
+        getRegistrantEmail(domain) ||
+        process.env.SUPPORT_NOTIFICATION_EMAIL?.trim() ||
+        '';
+      if (noticeEmail) {
+        await this.queueProducer.enqueueEmail({
+          template: 'domain_expiration',
+          to: noticeEmail,
+          dedupeKey: `domain-expiration-${domain.id}-${noticeType}`,
+          data: {
+            customerName: getRegistrantName(domain) || 'Customer',
+            domainName: `${domain.name}${domain.tld}`,
+            expiresAt: expiresAt.toISOString().slice(0, 10),
+            daysRemaining,
+            renewalPriceDzd: Number(domain.renewalPriceDzd ?? 0),
+            noticeType,
+          },
+        });
+      }
 
       await this.prisma.orm.DomainExpirationNotice.where({
         domainId: domain.id,
@@ -160,19 +166,25 @@ export class DomainExpirationService {
         : domain.expiresAt,
     );
 
-    await this.queueProducer.enqueueEmail({
-      template: 'domain_expiration',
-      to: getRegistrantEmail(domain) || (process.env.SUPPORT_NOTIFICATION_EMAIL ?? 'guettafdhiaeddine@gmail.com'),
-      dedupeKey: `domain-expired-${domain.id}`,
-      data: {
-        customerName: getRegistrantName(domain) || 'Customer',
-        domainName: `${domain.name}${domain.tld}`,
-        expiresAt: expiresAt.toISOString().slice(0, 10),
-        daysRemaining: 0,
-        renewalPriceDzd: Number(domain.renewalPriceDzd ?? 0),
-        noticeType: 'expired',
-      },
-    });
+    const expiredNoticeEmail =
+      getRegistrantEmail(domain) ||
+      process.env.SUPPORT_NOTIFICATION_EMAIL?.trim() ||
+      '';
+    if (expiredNoticeEmail) {
+      await this.queueProducer.enqueueEmail({
+        template: 'domain_expiration',
+        to: expiredNoticeEmail,
+        dedupeKey: `domain-expired-${domain.id}`,
+        data: {
+          customerName: getRegistrantName(domain) || 'Customer',
+          domainName: `${domain.name}${domain.tld}`,
+          expiresAt: expiresAt.toISOString().slice(0, 10),
+          daysRemaining: 0,
+          renewalPriceDzd: Number(domain.renewalPriceDzd ?? 0),
+          noticeType: 'expired',
+        },
+      });
+    }
 
     await this.prisma.orm.DomainExpirationNotice.where({
       domainId: domain.id,

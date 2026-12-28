@@ -1,0 +1,82 @@
+{
+  "version": "1.0",
+  "monitors": [
+    {
+      "name": "Virtanis Public Website",
+      "type": "http",
+      "url": "https://virtanis.net/",
+      "interval": 60,
+      "accepted_statuscodes": ["200-299"]
+    },
+    {
+      "name": "Virtanis Client Portal",
+      "type": "http",
+      "url": "https://virtanis.net/dashboard",
+      "interval": 60,
+      "accepted_statuscodes": ["200-399"]
+    },
+    {
+      "name": "Virtanis Admin Portal",
+      "type": "http",
+      "url": "https://virtanis.net/admin",
+      "interval": 60,
+      "accepted_statuscodes": ["200-399"]
+    },
+    {
+      "name": "Virtanis API Health (Full)",
+      "type": "json-query",
+      "url": "https://api.virtanis.net/api/health",
+      "interval": 60,
+      "jsonPath": "$.status",
+      "expectedValue": "ok"
+    },
+    {
+      "name": "Virtanis Database Connectivity",
+      "type": "json-query",
+      "url": "https://api.virtanis.net/api/health/ready",
+      "interval": 60,
+      "jsonPath": "$.details.database.status",
+      "expectedValue": "up"
+    },
+    {
+      "name": "Virtanis Redis Connectivity",
+      "type": "json-query",
+      "url": "https://api.virtanis.net/api/health/ready",
+      "interval": 60,
+      "jsonPath": "$.details.redis.status",
+      "expectedValue": "up"
+    },
+    {
+      "name": "Virtanis Background Worker Heartbeat",
+      "type": "json-query",
+      "url": "https://api.virtanis.net/api/health/ready",
+      "interval": 60,
+      "jsonPath": "$.details.worker.workerProcessAlive",
+      "expectedValue": "true"
+    },
+    {
+      "name": "Virtanis Chargily Payment Webhook Readiness",
+      "type": "json-query",
+      "url": "https://api.virtanis.net/api/health",
+      "interval": 60,
+      "jsonPath": "$.details.webhook.status",
+      "expectedValue": "up"
+    },
+    {
+      "name": "Virtanis Transactional Email Provider (Brevo)",
+      "type": "json-query",
+      "url": "https://api.virtanis.net/api/health",
+      "interval": 120,
+      "jsonPath": "$.details.email.status",
+      "expectedValue": "up"
+    },
+    {
+      "name": "Virtanis Provider API Connectivity",
+      "type": "json-query",
+      "url": "https://api.virtanis.net/api/health",
+      "interval": 120,
+      "jsonPath": "$.details.providers.status",
+      "expectedValue": "up"
+    }
+  ]
+}

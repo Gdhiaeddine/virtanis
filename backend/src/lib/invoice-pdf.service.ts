@@ -12,18 +12,20 @@ export const VAT_RATES = {
 } as const;
 
 /**
- * Algerian business information for invoices
+ * Company billing metadata resolved from environment variables.
  */
-const COMPANY_INFO = {
-  name: 'VIRTANIS HOSTING SARL',
-  address: 'Algiers, Algeria',
-  email: 'billing@virtanis.net',
-  phone: '+213 560 84 83 22',
-  website: 'https://virtanis.net',
-  rcc: 'RC Alger 2026B0001234', // Registre de Commerce (placeholder - must be validated)
-  nif: '123456789012345',       // Numéro d'identification fiscale (placeholder)
-  tva: 'TVA-1234567890',        // Numéro TVA (placeholder - must be validated)
-} as const;
+function getCompanyInfo() {
+  return {
+    name: process.env.COMPANY_NAME?.trim() || 'VIRTANIS HOSTING SARL',
+    address: process.env.COMPANY_ADDRESS?.trim() || 'Algiers, Algeria',
+    email: process.env.COMPANY_EMAIL?.trim() || process.env.SUPPORT_NOTIFICATION_EMAIL?.trim() || 'billing@virtanis.net',
+    phone: process.env.COMPANY_PHONE?.trim() || '',
+    website: process.env.COMPANY_WEBSITE?.trim() || process.env.APP_URL?.trim() || 'https://virtanis.net',
+    rcc: process.env.COMPANY_RC?.trim() || '',
+    nif: process.env.COMPANY_NIF?.trim() || '',
+    tva: process.env.COMPANY_TVA?.trim() || '',
+  };
+}
 
 /**
  * Formats a DZD amount for display
@@ -68,35 +70,43 @@ export function generateInvoicePdf(
       totalDzd: number;
     }>;
   },
-): Buffer {
-  const doc = new PDFDocument({
-    size: 'A4',
-    margin: 50,
-    info: {
-      Title: `Invoice ${invoice.invoiceNumber}`,
-      Author: COMPANY_INFO.name,
-      Subject: `Invoice ${invoice.invoiceNumber}`,
-      CreationDate: new Date(),
-    },
-  });
+): Promise<Buffer> {
+  const companyInfo = getCompanyInfo();
+  return new Promise((resolve, reject) => {
+    const doc = new PDFDocument({
+      size: 'A4',
+      margin: 50,
+      info: {
+        Title: `Invoice ${invoice.invoiceNumber}`,
+        Author: companyInfo.name,
+        Subject: `Invoice ${invoice.invoiceNumber}`,
+        CreationDate: new Date(),
+      },
+    });
 
-  const buffers: Buffer[] = [];
-  doc.on('data', (chunk: Buffer) => buffers.push(chunk));
+    const buffers: Buffer[] = [];
+    doc.on('data', (chunk: Buffer) => buffers.push(chunk));
+    doc.on('end', () => resolve(Buffer.concat(buffers)));
+    doc.on('error', reject);
 
   // === Header ===
   doc.fontSize(20).font('Helvetica-Bold').fillColor('#111111');
-  doc.text(COMPANY_INFO.name, 50, 45);
+  doc.text(companyInfo.name, 50, 45);
 
   doc.fontSize(10).font('Helvetica').fillColor('#666666');
-  doc.text(COMPANY_INFO.address, 50, 70);
-  doc.text(`${COMPANY_INFO.email} • ${COMPANY_INFO.phone}`, 50, 82);
-  doc.text(`${COMPANY_INFO.website}`, 50, 94);
+  doc.text(companyInfo.address, 50, 70);
+  doc.text(
+    [companyInfo.email, companyInfo.phone].filter(Boolean).join(' • '),
+    50,
+    82,
+  );
+  doc.text(companyInfo.website, 50, 94);
 
   // Company registration info (right side)
   doc.fontSize(8).font('Helvetica').fillColor('#888888');
-  doc.text(`RC: ${COMPANY_INFO.rcc}`, 400, 70, { align: 'right' });
-  doc.text(`NIF: ${COMPANY_INFO.nif}`, 400, 82, { align: 'right' });
-  doc.text(`TVA: ${COMPANY_INFO.tva}`, 400, 94, { align: 'right' });
+  if (companyInfo.rcc) doc.text(`RC: ${companyInfo.rcc}`, 400, 70, { align: 'right' });
+  if (companyInfo.nif) doc.text(`NIF: ${companyInfo.nif}`, 400, 82, { align: 'right' });
+  if (companyInfo.tva) doc.text(`TVA: ${companyInfo.tva}`, 400, 94, { align: 'right' });
 
   // Divider
   doc.moveTo(50, 110).lineTo(550, 110).strokeColor('#cccccc').stroke();
@@ -170,7 +180,7 @@ export function generateInvoicePdf(
   doc.moveTo(50, rowY).lineTo(550, rowY).strokeColor('#cccccc').stroke();
 
   // === Totals ===
-  const taxRate = invoice.taxRate ?? COMPANY_INFO.tva === 'TVA-1234567890' ? 19 : 19;
+  const taxRate = invoice.taxRate ?? VAT_RATES.STANDARD;
   const subtotal = invoice.subtotalDzd;
   const tax = invoice.taxDzd;
   const total = invoice.totalDzd;
@@ -200,19 +210,22 @@ export function generateInvoicePdf(
   const pageHeight = doc.page.height;
   doc.fontSize(8).font('Helvetica').fillColor('#888888');
   doc.text(
-    `VIRTANIS HOSTING SARL • ${COMPANY_INFO.address} • ${COMPANY_INFO.email} • ${COMPANY_INFO.phone}`,
+    [companyInfo.name, companyInfo.address, companyInfo.email, companyInfo.phone]
+      .filter(Boolean)
+      .join(' • '),
     50,
     pageHeight - 40,
     { align: 'center', width: 500 },
   );
-  doc.text(
-    `Facture générée le ${new Date().toISOString().slice(0, 10)} • ${COMPANY_INFO.rcc} • ${COMPANY_INFO.nif}`,
-    50,
-    pageHeight - 30,
-    { align: 'center', width: 500 },
-  );
+  const regLine = [
+    `Facture générée le ${new Date().toISOString().slice(0, 10)}`,
+    companyInfo.rcc ? `RC: ${companyInfo.rcc}` : '',
+    companyInfo.nif ? `NIF: ${companyInfo.nif}` : '',
+  ]
+    .filter(Boolean)
+    .join(' • ');
+  doc.text(regLine, 50, pageHeight - 30, { align: 'center', width: 500 });
 
   doc.end();
-
-  return Buffer.concat(buffers);
+  });
 }

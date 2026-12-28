@@ -10,6 +10,8 @@ import { DatabaseHealthIndicator } from './indicators/database.health.js';
 import { RedisHealthIndicator } from './indicators/redis.health.js';
 import { WorkerHealthIndicator } from './indicators/worker.health.js';
 import { ProvidersHealthIndicator } from './indicators/providers.health.js';
+import { EmailHealthIndicator } from './indicators/email.health.js';
+import { WebhookHealthIndicator } from './indicators/webhook.health.js';
 
 /**
  * Probes never carry a session cookie, so every route here is public; the
@@ -25,6 +27,8 @@ export class HealthController {
     private readonly redis: RedisHealthIndicator,
     private readonly worker: WorkerHealthIndicator,
     private readonly providers: ProvidersHealthIndicator,
+    private readonly email: EmailHealthIndicator,
+    private readonly webhook: WebhookHealthIndicator,
   ) {}
 
   /**
@@ -75,6 +79,8 @@ export class HealthController {
       () => this.redis.isHealthy('redis'),
       () => this.worker.isHealthy('worker'),
       () => this.providers.isHealthy('providers'),
+      () => this.email.isHealthy('email'),
+      () => this.webhook.isHealthy('webhook'),
     ]);
   }
 

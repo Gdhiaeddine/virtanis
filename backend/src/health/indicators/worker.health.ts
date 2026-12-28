@@ -6,6 +6,8 @@ import {
   type QueueRegistry,
 } from '../../queue/queue.registry.js';
 import { PRIMARY_QUEUES } from '../../queue/queue.types.js';
+import { createRedisConnection } from '../../queue/redis.connection.js';
+import { attachErrorHandler } from '../../common/error-events.js';
 
 @Injectable()
 export class WorkerHealthIndicator {
@@ -55,7 +57,22 @@ export class WorkerHealthIndicator {
           }
         }
 
-        return { queues: results };
+        let workerHeartbeat: string | null = null;
+        const client = createRedisConnection();
+        attachErrorHandler(client, 'worker-health', () => {});
+        try {
+          workerHeartbeat = await client.get('virtanis:worker:heartbeat');
+        } catch {
+          workerHeartbeat = null;
+        } finally {
+          await client.quit().catch(() => {});
+        }
+
+        return {
+          workerProcessAlive: Boolean(workerHeartbeat),
+          workerHeartbeat,
+          queues: results,
+        };
       })
       // Explicit success data: Terminus deprecates using the value the attempt
       // function returns.

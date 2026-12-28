@@ -11,6 +11,19 @@
 
 export const REDACTED = '[REDACTED]';
 
+export function maskEmail(email: string): string {
+  const trimmed = email.trim();
+  const at = trimmed.indexOf('@');
+  if (at <= 1) return '***';
+  return `${trimmed[0]}***${trimmed.slice(at)}`;
+}
+
+export function maskPhone(phone: string): string {
+  const digits = phone.replace(/\s+/g, '');
+  if (digits.length <= 4) return '****';
+  return `***${digits.slice(-4)}`;
+}
+
 const SENSITIVE_KEYS = new Set([
   'authorization',
   'proxyauthorization',
@@ -52,9 +65,11 @@ const SECRET_ENV_KEYS = [
   'PROXMOX_TOKEN_SECRET',
   'WHM_API_TOKEN',
   'CHARGILY_API_KEY',
+  'CHARGILY_SECRET_KEY',
   'CHARGILY_WEBHOOK_SECRET',
   'BREVO_API_KEY',
   'RESEND_API_KEY',
+  'BACKUP_ENCRYPTION_KEY',
   'APP_SECRET',
   'SESSION_SECRET',
   'AUTH_SECRET',

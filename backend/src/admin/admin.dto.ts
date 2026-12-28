@@ -427,6 +427,8 @@ type AdminActionPayload =
   | { action: 'automation.sendTestTemplate'; templateId: string }
   | { action: 'email.retry'; emailLogId: string }
   | { action: 'email.verifyDns'; domain?: string }
+  | { action: 'vps.sync'; vpsId: string }
+  | { action: 'vps.delete'; vpsId: string }
   | {
       action: 'staff.create';
       name: string;

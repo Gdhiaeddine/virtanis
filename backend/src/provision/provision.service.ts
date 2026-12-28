@@ -31,6 +31,7 @@ import {
 import type { ProvisionBody, ProvisionOrderInput } from './provision.dto.js';
 import { ProvisioningEnqueuer, provisioningExternalId } from './provisioning-enqueuer.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { pickOrm } from '../prisma/orm.js';
 import { QueueProducerService } from '../queue/queue.producers.js';
 import type { ProvisioningWorkflowJob } from '../queue/queue.types.js';
 
@@ -163,7 +164,7 @@ export class ProvisionService {
     const result = await this.provisionPaidOrder({
       orderId: body.orderId,
       userId: session?.userId,
-      email: session?.email ?? 'demo@virtanis.com',
+      email: session?.email ?? '',
       fullName: 'Virtanis Client',
       planId: body.planId,
       planName: body.planName ?? body.planId,
@@ -311,8 +312,8 @@ export class ProvisionService {
     const externalId = provisioningExternalId(input.orderId);
     let job = await this.prisma.orm.ProvisioningJob.where({ externalId }).first();
     if (!job) {
-      const prepared = await this.prisma.db.transaction((tx) =>
-        this.enqueuer.prepareInTransaction(tx, {
+      const prepared = await this.prisma.db.transaction((rawTx) =>
+        this.enqueuer.prepareInTransaction({ orm: pickOrm(rawTx.orm) }, {
           orderId: input.orderId,
           customerName: order.fullName ?? input.fullName,
           serviceName: order.domainName ?? input.domainName,
@@ -824,7 +825,8 @@ export class ProvisionService {
     const now = Temporal.Now.instant();
 
     return this.prisma.db.transaction(
-      async (tx) => {
+      async (rawTx) => {
+        const tx = { orm: pickOrm(rawTx.orm) };
         // Re-read status inside the transaction: a concurrent cancellation
         // must not be overwritten by a late provisioning completion.
         const freshOrder = await tx.orm.Order.where({ orderId: order.orderId }).first();

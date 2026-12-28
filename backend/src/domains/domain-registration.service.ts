@@ -249,11 +249,13 @@ export class DomainRegistrationService {
     });
 
     // 12. If manual processing (.dz), notify admins
-    if (registrationResult.manualProcessing || !registrationResult.accepted) {
+    const adminNotifyEmail =
+      process.env.SUPPORT_NOTIFICATION_EMAIL?.trim() ||
+      process.env.ADMIN_NOTIFICATION_EMAIL?.trim();
+    if ((registrationResult.manualProcessing || !registrationResult.accepted) && adminNotifyEmail) {
       await this.queueProducer.enqueueEmail({
         template: 'provisioning_failed',
-        to: process.env.SUPPORT_NOTIFICATION_EMAIL ??
-          'guettafdhiaeddine@gmail.com',
+        to: adminNotifyEmail,
         dedupeKey: `dz-manual-registration-${created.id}`,
         data: {
           customerName: input.registrantName,
@@ -625,11 +627,13 @@ export class DomainRegistrationService {
       updatedAt: new Date(),
     });
 
-    if (result.manualProcessing || !result.accepted) {
+    const adminNotifyEmail =
+      process.env.SUPPORT_NOTIFICATION_EMAIL?.trim() ||
+      process.env.ADMIN_NOTIFICATION_EMAIL?.trim();
+    if ((result.manualProcessing || !result.accepted) && adminNotifyEmail) {
       await this.queueProducer.enqueueEmail({
         template: 'provisioning_failed',
-        to: process.env.SUPPORT_NOTIFICATION_EMAIL ??
-          'guettafdhiaeddine@gmail.com',
+        to: adminNotifyEmail,
         dedupeKey: `dz-manual-transfer-in-${created.id}`,
         data: {
           customerName: input.registrantName,

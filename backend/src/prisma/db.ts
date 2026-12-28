@@ -1,6 +1,6 @@
 import 'dotenv/config';
 import { Temporal } from 'temporal-polyfill';
-import sqlite, { type SqliteClient } from '@prisma/orm-sqlite/runtime';
+import sqlite from '@prisma/orm-sqlite/runtime';
 import postgres from '@prisma/orm-postgres/runtime';
 import { contractFromJson as sqliteContractFromJson } from '@prisma/orm-sqlite/static';
 import { contractFromJson as postgresContractFromJson } from '@prisma/orm-postgres/static';
@@ -36,6 +36,8 @@ export const contract: Contract = isPostgres
  * The annotation keeps declaration emit portable: the factory's inferred type
  * names an internal collection-class type that is not exported.
  */
-export const db: SqliteClient<Contract> = isPostgres
-  ? (postgres({ contract, url }) as unknown as SqliteClient<Contract>)
-  : sqlite({ contract, path: url });
+export type DbClient = ReturnType<typeof postgres<Contract>>;
+
+export const db: DbClient = isPostgres
+  ? postgres({ contract, url })
+  : (sqlite({ contract, path: url }) as unknown as DbClient);

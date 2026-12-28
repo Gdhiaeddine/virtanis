@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { Temporal } from 'temporal-polyfill';
 
 import { PrismaService } from '../prisma/prisma.service.js';
-import type { TransactionContext } from '../prisma/orm.js';
+import { pickOrm, type TransactionContext } from '../prisma/orm.js';
 import { QueueProducerService } from '../queue/queue.producers.js';
 
 export interface ProvisioningEnqueueInput {
@@ -188,8 +188,8 @@ export class ProvisioningEnqueuer {
 
   /** Convenience: prepare in its own transaction then enqueue. */
   async enqueue(input: ProvisioningEnqueueInput): Promise<PreparedProvisioning> {
-    const prepared = await this.prisma.db.transaction((tx) =>
-      this.prepareInTransaction(tx, input),
+    const prepared = await this.prisma.db.transaction((rawTx) =>
+      this.prepareInTransaction({ orm: pickOrm(rawTx.orm) }, input),
     );
     return this.enqueuePrepared(prepared);
   }

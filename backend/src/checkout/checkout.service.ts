@@ -23,7 +23,10 @@ import { sendEmailSafe } from '../lib/mailer.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import path from 'node:path';
 
-const RECIPIENT_EMAIL = 'guettafdhiaeddine@gmail.com';
+const RECIPIENT_EMAIL =
+  process.env.SUPPORT_NOTIFICATION_EMAIL?.trim() ||
+  process.env.ADMIN_NOTIFICATION_EMAIL?.trim() ||
+  '';
 
 function escapeHtml(value: string) {
   return value
@@ -322,8 +325,9 @@ export class CheckoutService {
 
 // Send order notification via Brevo when configured
     try {
-      await sendEmailSafe({
-        to: RECIPIENT_EMAIL,
+      if (RECIPIENT_EMAIL) {
+        await sendEmailSafe({
+          to: RECIPIENT_EMAIL,
         replyTo: email,
         subject: `[Virtanis Order ${orderId}] ${plan.name} (${totalAmountDzd.toLocaleString('en-US')} DA)`,
         html: `
@@ -344,7 +348,8 @@ export class CheckoutService {
             ${notes ? `<p><strong>Notes:</strong> ${escapeHtml(notes)}</p>` : ''}
           </div>
         `,
-      });
+        });
+      }
     } catch (err) {
       console.error('Failed to send order email:', formatErrorForLog(err));
     }

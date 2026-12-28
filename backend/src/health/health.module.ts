@@ -5,6 +5,8 @@ import { DatabaseHealthIndicator } from './indicators/database.health.js';
 import { RedisHealthIndicator } from './indicators/redis.health.js';
 import { WorkerHealthIndicator } from './indicators/worker.health.js';
 import { ProvidersHealthIndicator } from './indicators/providers.health.js';
+import { EmailHealthIndicator } from './indicators/email.health.js';
+import { WebhookHealthIndicator } from './indicators/webhook.health.js';
 import { PrismaModule } from '../prisma/prisma.module.js';
 import { QueueModule } from '../queue/queue.module.js';
 import { ProvidersModule } from '../lib/providers/providers.module.js';
@@ -22,6 +24,8 @@ import { ProvidersModule } from '../lib/providers/providers.module.js';
     RedisHealthIndicator,
     WorkerHealthIndicator,
     ProvidersHealthIndicator,
+    EmailHealthIndicator,
+    WebhookHealthIndicator,
   ],
 })
 export class HealthModule {}

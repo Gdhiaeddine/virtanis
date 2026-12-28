@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import { Temporal } from 'temporal-polyfill';
 import { HttpException, Injectable } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { pickOrm } from '../prisma/orm.js';
 import { sendEmailSafe } from '../lib/mailer.js';
 import {
   getChargilyCheckout,
@@ -139,7 +140,7 @@ export class WebhooksService {
           fallback: {
             orderId,
             customerName,
-            email: customerEmail || 'demo@virtanis.com',
+            email: customerEmail || '',
             planId,
             planName,
             category: planId.includes('vps') ? 'vps' : 'web',
@@ -259,7 +260,8 @@ export class WebhooksService {
     fallback?: Partial<import('../provision/provisioning-enqueuer.service.js').ProvisioningEnqueueInput>;
   }): Promise<PreparedProvisioning | null> {
     return this.prisma.db.transaction(
-      async (tx) => {
+      async (rawTx) => {
+        const tx = { orm: pickOrm(rawTx.orm) };
         const webhookEvent = await tx.orm.WebhookEvent.create({
           source: 'chargily',
           eventType: input.eventType,
@@ -372,7 +374,8 @@ export class WebhooksService {
     rawPayload: string;
   }): Promise<void> {
     await this.prisma.db.transaction(
-      async (tx) => {
+      async (rawTx) => {
+        const tx = { orm: pickOrm(rawTx.orm) };
         const webhookEvent = await tx.orm.WebhookEvent.create({
           source: 'chargily',
           eventType: input.eventType,
@@ -475,7 +478,8 @@ export class WebhooksService {
     const targetOrderStatus = mapChargilyStatusToOrderStatus(checkout.status);
 
     const result = await this.prisma.db.transaction(
-      async (tx) => {
+      async (rawTx) => {
+        const tx = { orm: pickOrm(rawTx.orm) };
         const order = await tx.orm.Order.where({
           orderId,
         }).first();

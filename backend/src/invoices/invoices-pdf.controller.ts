@@ -47,7 +47,7 @@ export class InvoicesPdfController {
       invoiceId: invoice.id,
     }).all();
 
-    const pdfBuffer = generateInvoicePdf({
+    const pdfBuffer = await generateInvoicePdf({
       invoiceNumber: invoice.invoiceNumber,
       issueDate: invoice.issueDate.toString().slice(0, 10),
       dueDate: invoice.dueDate.toString().slice(0, 10),

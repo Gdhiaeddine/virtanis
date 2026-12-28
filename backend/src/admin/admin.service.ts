@@ -4,9 +4,12 @@ import {
   ForbiddenException,
   HttpException,
   HttpStatus,
+  Inject,
   Injectable,
   Optional,
 } from '@nestjs/common';
+import { VPS_HYPERVISOR } from '../lib/providers/providers.module.js';
+import type { IVpsHypervisor } from '../lib/providers/vps-hypervisor.interface.js';
 import {
   ROLE_LABELS,
   STAFF_ROLES,
@@ -35,6 +38,7 @@ import {
 } from '../provision/provisioning-enqueuer.service.js';
 import { QueueProducerService } from '../queue/queue.producers.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { pickOrm } from '../prisma/orm.js';
 import {
   appendAudit,
   canPerformAdminAction,
@@ -139,6 +143,7 @@ export class AdminService {
     @Optional() private readonly webhooks?: WebhooksService,
     @Optional() private readonly provisioningAdmin?: ProvisioningAdminService,
     @Optional() private readonly queueProducer?: QueueProducerService,
+    @Optional() @Inject(VPS_HYPERVISOR) private readonly vpsHypervisor?: IVpsHypervisor,
   ) {}
 
   async getSnapshot(session: SessionPayload) {
@@ -328,7 +333,8 @@ export class AdminService {
       throw new Error('Provisioning enqueue service is not available.');
     }
 
-    const prepared = await this.prisma.db.transaction(async (tx) => {
+    const prepared = await this.prisma.db.transaction(async (rawTx) => {
+      const tx = { orm: pickOrm(rawTx.orm) };
       const order = await tx.orm.Order.where({
         orderId: options.orderId,
       }).first();
@@ -743,6 +749,15 @@ export class AdminService {
         case 'vps.power': {
           const v = snap.vps.find((x) => x.id === body.vpsId);
           if (!v) throw new Error('VPS not found');
+          if (this.vpsHypervisor?.isConfigured && this.vpsHypervisor.capabilities.power) {
+            const cmd =
+              body.command === 'Offline'
+                ? 'stop'
+                : body.command === 'Restart'
+                  ? 'restart'
+                  : 'start';
+            await this.vpsHypervisor.executePower(1, v.providerResourceId || v.id, cmd);
+          }
           v.powerState = body.command === 'Offline' ? 'Offline' : 'Online';
           snap.auditLogs = appendAudit(
             snap,
@@ -755,6 +770,57 @@ export class AdminService {
             { command: body.command, newPowerState: v.powerState },
           );
           message = `${v.hostname}: ${body.command} executed`;
+          break;
+        }
+
+        case 'vps.sync': {
+          const v = snap.vps.find((x) => x.id === body.vpsId);
+          if (!v) throw new Error('VPS not found');
+          if (!this.vpsHypervisor?.isConfigured || !this.vpsHypervisor.capabilities.ipSync) {
+            throw new Error('VPS provider is not configured for resource sync');
+          }
+          const synced = await this.vpsHypervisor.syncInstance(
+            1,
+            v.providerResourceId || v.id,
+          );
+          v.ipAddress = synced.publicIp || v.ipAddress;
+          v.location = synced.location || v.location;
+          v.powerState = synced.powerState === 'Running' ? 'Online' : 'Offline';
+          v.cpu = synced.vcpu;
+          v.ramGb = synced.ramGb;
+          v.storageGb = synced.diskGb;
+          snap.auditLogs = appendAudit(
+            snap,
+            staffId,
+            actor,
+            'Synced VPS from provider',
+            v.hostname,
+            ipAddress,
+            'Success',
+            { publicIp: v.ipAddress, powerState: v.powerState },
+          );
+          message = `Synced ${v.hostname} (${v.ipAddress})`;
+          break;
+        }
+
+        case 'vps.delete': {
+          const v = snap.vps.find((x) => x.id === body.vpsId);
+          if (!v) throw new Error('VPS not found');
+          if (this.vpsHypervisor?.isConfigured && this.vpsHypervisor.capabilities.delete) {
+            await this.vpsHypervisor.deleteInstance(1, v.providerResourceId || v.id);
+          }
+          snap.vps = snap.vps.filter((x) => x.id !== body.vpsId);
+          snap.auditLogs = appendAudit(
+            snap,
+            staffId,
+            actor,
+            'Deleted VPS instance',
+            v.hostname,
+            ipAddress,
+            'Success',
+            { vpsId: v.id },
+          );
+          message = `VPS ${v.hostname} deleted`;
           break;
         }
 
@@ -1611,7 +1677,7 @@ export class AdminService {
             taxDzd: number;
             totalDzd: number;
           }> = [];
-          const pdfBuffer = generateInvoicePdf({
+          const pdfBuffer = await generateInvoicePdf({
             invoiceNumber: inv.invoiceNumber,
             issueDate: inv.issueDate,
             dueDate: inv.dueDate,

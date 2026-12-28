@@ -13,9 +13,14 @@ import { IVpsHypervisor } from './vps-hypervisor.interface.js';
 
 import {
   provisionVpsInstance,
+  deleteVpsInstance,
   executeVpsPower,
+  reinstallVpsOs,
+  syncVpsInstance,
+  getVpsMonitoring,
   generateVpsConsoleTicket,
 } from './vps-hypervisor.js';
+import { HetznerVpsAdapter } from './hetzner-vps.adapter.js';
 
 import {
   createHostingAccount,
@@ -43,13 +48,14 @@ export { REGISTRAR };
 export const DnsProviderFactory: Provider = {
   provide: DNS_PROVIDER,
   useFactory: (credentialService: ProviderCredentialService): IDnsProvider => {
+    const providerName = (process.env.DNS_PROVIDER ?? 'powerdns').toLowerCase();
     return {
-      providerName: 'powerdns' as const,
-      isConfigured: true,
-      async upsertRecord(providerId: number, input: { action: 'upsert' | 'delete'; domainName: string; type: import('../../portal/portal.types.js').DnsRecordType; name: string; value: string; ttl: number; priority?: number }) {
-        return syncDnsRecordToProvider(credentialService, providerId, input);
+      providerName,
+      isConfigured: providerName !== 'sandbox',
+      async upsertRecord(providerId: number, input: { domainName: string; type: import('../../portal/portal.types.js').DnsRecordType; name: string; value: string; ttl: number; priority?: number }) {
+        return syncDnsRecordToProvider(credentialService, providerId, { ...input, action: 'upsert' });
       },
-      async deleteRecord(providerId: number, input: { action: 'upsert' | 'delete'; domainName: string; type: import('../../portal/portal.types.js').DnsRecordType; name: string; value: string; ttl: number; priority?: number }) {
+      async deleteRecord(providerId: number, input: { domainName: string; type: import('../../portal/portal.types.js').DnsRecordType; name: string; value: string; ttl: number; priority?: number }) {
         return syncDnsRecordToProvider(credentialService, providerId, { ...input, action: 'delete' });
       },
     } as IDnsProvider;
@@ -94,6 +100,12 @@ export const HostingPanelFactory: Provider = {
 export const VpsHypervisorFactory: Provider = {
   provide: VPS_HYPERVISOR,
   useFactory: (credentialService: ProviderCredentialService): IVpsHypervisor => {
+    const hetznerToken = process.env.HETZNER_API_TOKEN?.trim() ?? '';
+    const vpsProviderEnv = process.env.VPS_PROVIDER?.trim().toLowerCase();
+    if (hetznerToken && (vpsProviderEnv === 'hetzner' || !process.env.PROXMOX_API_URL)) {
+      return new HetznerVpsAdapter(hetznerToken);
+    }
+
     const hasProxmoxEnv = Boolean(
       process.env.PROXMOX_API_URL &&
         process.env.PROXMOX_TOKEN_ID &&
@@ -102,11 +114,35 @@ export const VpsHypervisorFactory: Provider = {
     return {
       providerName: hasProxmoxEnv ? ('proxmox' as const) : ('sandbox' as const),
       isConfigured: hasProxmoxEnv,
+      capabilities: {
+        create: hasProxmoxEnv,
+        delete: hasProxmoxEnv,
+        power: hasProxmoxEnv,
+        reboot: hasProxmoxEnv,
+        osReinstall: hasProxmoxEnv,
+        console: hasProxmoxEnv,
+        sshKeys: false,
+        ipSync: hasProxmoxEnv,
+        monitoring: hasProxmoxEnv,
+        backups: hasProxmoxEnv,
+      },
       async provisionInstance(providerId: number, input: { planId: string; hostname: string; os?: string }) {
         return provisionVpsInstance(credentialService, providerId, input);
       },
+      async deleteInstance(providerId: number, vpsId: string) {
+        return deleteVpsInstance(credentialService, providerId, vpsId);
+      },
       async executePower(providerId: number, vpsId: string, command: 'start' | 'stop' | 'restart' | 'reinstall') {
         return executeVpsPower(credentialService, providerId, vpsId, command);
+      },
+      async reinstallOs(providerId: number, vpsId: string, osImage: string) {
+        return reinstallVpsOs(credentialService, providerId, vpsId, osImage);
+      },
+      async syncInstance(providerId: number, vpsId: string) {
+        return syncVpsInstance(credentialService, providerId, vpsId);
+      },
+      async getMonitoring(providerId: number, vpsId: string) {
+        return getVpsMonitoring(credentialService, providerId, vpsId);
       },
       async generateConsoleUrl(providerId: number, vpsId: string, publicIp: string) {
         return generateVpsConsoleTicket(credentialService, providerId, vpsId, publicIp);

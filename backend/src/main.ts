@@ -3,12 +3,17 @@ import { NestFactory } from '@nestjs/core';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import { AppModule, ObserveInstrument } from './app.module.js';
 import { configureApp } from './configure-app.js';
+import { PinoLogger } from './common/pino-logger.js';
+import { HttpLoggingInterceptor } from './common/http-logging.interceptor.js';
 
 async function bootstrap() {
+  const pinoLogger = new PinoLogger();
   const app = await NestFactory.create(AppModule, {
     instrument: ObserveInstrument,
     rawBody: true, // keeps req.rawBody for the Chargily webhook signature
+    logger: pinoLogger,
   });
+  app.useGlobalInterceptors(new HttpLoggingInterceptor(pinoLogger));
 
   // OpenAPI / Swagger documentation (setup before global prefix)
   const config = new DocumentBuilder()

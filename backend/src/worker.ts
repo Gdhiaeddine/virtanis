@@ -1,8 +1,10 @@
 import { NestFactory } from '@nestjs/core';
 import type { Worker } from 'bullmq';
 
+import { createRedisConnection } from './queue/redis.connection.js';
 import { attachErrorHandler } from './common/error-events.js';
 import { formatErrorForLog } from './common/log-sanitizer.js';
+import { PinoLogger } from './common/pino-logger.js';
 import { QueueProcessorsModule } from './queue/queue-processors.module.js';
 import { DeadLetterProcessor } from './queue/processors/dead-letter.processor.js';
 import { DomainOperationsProcessor } from './queue/processors/domain-operations.processor.js';
@@ -19,9 +21,12 @@ import { BackupSynchronizationProcessor } from './queue/processors/backup-synchr
 import { QueueProducerService } from './queue/queue.producers.js';
 
 const SWEEPER_INTERVAL_MS = 60_000;
+const WORKER_HEARTBEAT_KEY = 'virtanis:worker:heartbeat';
 
 async function bootstrap() {
-  const app = await NestFactory.create(QueueProcessorsModule);
+  const app = await NestFactory.create(QueueProcessorsModule, {
+    logger: new PinoLogger(),
+  });
 
   // Start all primary queue consumers.
   const workers: Worker[] = [
@@ -70,10 +75,25 @@ async function bootstrap() {
   }, SWEEPER_INTERVAL_MS);
   sweeperTimer.unref?.();
 
+  // Periodic Redis heartbeat for API /health readiness inspection
+  const heartbeatRedis = createRedisConnection();
+  attachErrorHandler(heartbeatRedis, 'worker-heartbeat', (line) =>
+    console.error(`[Worker] heartbeat: ${line}`),
+  );
+  const writeHeartbeat = () =>
+    heartbeatRedis
+      .set(WORKER_HEARTBEAT_KEY, new Date().toISOString(), 'EX', 90)
+      .catch(() => {});
+  void writeHeartbeat();
+  const heartbeatTimer = setInterval(() => void writeHeartbeat(), 30_000);
+  heartbeatTimer.unref?.();
+
   // Graceful shutdown
   const shutdown = async (signal: string) => {
     console.log(`\n[Worker] Received ${signal}, shutting down workers...`);
     clearInterval(sweeperTimer);
+    clearInterval(heartbeatTimer);
+    await heartbeatRedis.quit().catch(() => {});
     await Promise.all(workers.map((w) => w.close()));
     await deadLetterProcessor.onModuleDestroy();
     await app.close();

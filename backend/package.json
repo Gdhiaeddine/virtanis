@@ -29,11 +29,15 @@
     "migrate:apply": "prisma db migrate",
     "migrate:status": "prisma migration status",
     "migrate:sign": "prisma db sign --contract-hash",
+    "db:seed": "node scripts/seed.mjs",
     "db:backup": "node scripts/db-backup.mjs backup",
     "db:restore": "node scripts/db-backup.mjs restore",
     "db:list": "node scripts/db-backup.mjs list",
     "db:verify": "node scripts/db-backup.mjs verify",
-    "db:scheduled": "node scripts/scheduled-backup.mjs"
+    "db:scheduled": "node scripts/scheduled-backup.mjs",
+    "db:pg:backup": "node scripts/pg-backup.mjs backup",
+    "db:pg:verify": "node scripts/pg-backup.mjs verify",
+    "db:pg:restore": "node scripts/pg-backup.mjs restore"
   },
   "dependencies": {
     "@nestjs/bullmq": "^12.0.2",

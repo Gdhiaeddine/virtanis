@@ -3,7 +3,8 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { ArrowLeft, Play, Power, RotateCw } from "lucide-react";
+import { ArrowLeft, Play, Power, RefreshCw, RotateCw, Trash2 } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useAdmin } from "../../_components/AdminContext";
 import {
   AdminBadge,
@@ -14,9 +15,11 @@ import {
 
 export default function AdminVpsDetailsPage() {
   const params = useParams<{ id: string }>();
+  const router = useRouter();
   const { data, loading, runAction } = useAdmin();
   const [confirmOff, setConfirmOff] = useState(false);
   const [confirmReboot, setConfirmReboot] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
 
   if (loading) return <AdminLoadingState />;
   const v = data?.vps.find((x) => x.id === params.id);
@@ -34,8 +37,11 @@ export default function AdminVpsDetailsPage() {
         title={`${v.id} — ${v.hostname}`}
         subtitle={`${v.customerName} • ${v.provider} (${v.location}) • ${v.ipAddress}`}
         actions={
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <AdminBadge status={v.powerState} />
+            <button type="button" onClick={() => runAction({ action: "vps.sync", vpsId: v.id })} className="inline-flex items-center gap-1 h-8 px-3 rounded border border-[#EAEAEA] bg-white text-xs cursor-pointer">
+              <RefreshCw className="w-3 h-3" /> Sync
+            </button>
             <button type="button" onClick={() => runAction({ action: "vps.power", vpsId: v.id, command: "Online" })} className="inline-flex items-center gap-1 h-8 px-3 rounded bg-[#111111] text-white text-xs cursor-pointer">
               <Play className="w-3 h-3" /> Start
             </button>
@@ -44,6 +50,9 @@ export default function AdminVpsDetailsPage() {
             </button>
             <button type="button" onClick={() => setConfirmOff(true)} className="inline-flex items-center gap-1 h-8 px-3 rounded border border-red-200 bg-red-50 text-[#dc2626] text-xs cursor-pointer">
               <Power className="w-3 h-3" /> Power Off
+            </button>
+            <button type="button" onClick={() => setConfirmDelete(true)} className="inline-flex items-center gap-1 h-8 px-3 rounded bg-[#dc2626] text-white text-xs cursor-pointer">
+              <Trash2 className="w-3 h-3" /> Delete
             </button>
           </div>
         }
@@ -93,6 +102,20 @@ export default function AdminVpsDetailsPage() {
         onConfirm={async () => {
           setConfirmReboot(false);
           await runAction({ action: "vps.power", vpsId: v.id, command: "Restart" });
+        }}
+      />
+
+      <AdminConfirmDialog
+        open={confirmDelete}
+        title={`Destroy ${v.hostname}?`}
+        description="Deleting this VPS permanently destroys the instance and its storage volume on the provider."
+        confirmLabel="Destroy VPS"
+        destructive
+        onCancel={() => setConfirmDelete(false)}
+        onConfirm={async () => {
+          setConfirmDelete(false);
+          const ok = await runAction({ action: "vps.delete", vpsId: v.id });
+          if (ok) router.push("/admin/vps");
         }}
       />
     </div>

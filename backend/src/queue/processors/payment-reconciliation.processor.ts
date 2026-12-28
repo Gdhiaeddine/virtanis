@@ -3,6 +3,7 @@ import { Job, Worker } from 'bullmq';
 
 import { errorMessageForLog } from '../../common/log-sanitizer.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
+import { pickOrm } from '../../prisma/orm.js';
 import {
   ProvisioningEnqueuer,
   provisioningInputFromOrder,
@@ -129,8 +130,8 @@ export class PaymentReconciliationProcessor {
       return;
     }
 
-    const prepared = await this.prisma.db.transaction((tx) =>
-      this.enqueuer.prepareInTransaction(tx, provisioningInputFromOrder(order)),
+    const prepared = await this.prisma.db.transaction((rawTx) =>
+      this.enqueuer.prepareInTransaction({ orm: pickOrm(rawTx.orm) }, provisioningInputFromOrder(order)),
     );
     await this.enqueuer.enqueuePrepared(prepared);
   }

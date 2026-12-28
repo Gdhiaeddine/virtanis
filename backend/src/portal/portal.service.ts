@@ -1121,12 +1121,26 @@ export class PortalService {
     return dnsProviders[0]?.id ?? 1;
   }
 
-  getSnapshot(session: SessionPayload) {
-    return this.portalRepository.getSnapshot(
+  async getSnapshot(session: SessionPayload) {
+    const snap = await this.portalRepository.getSnapshot(
       session.userId,
       session.email,
       session.sessionId,
     );
+    const configured = this.vpsHypervisor.isConfigured;
+    const caps = this.vpsHypervisor.capabilities;
+    return {
+      ...snap,
+      vpsProviderIntegrated: configured && snap.vpsProviderIntegrated !== false,
+      vpsCapabilities: {
+        power: configured && caps.power,
+        console: configured && caps.console,
+        sshKeys: configured && caps.sshKeys,
+        osReinstall: configured && caps.osReinstall,
+        monitoring: configured && caps.monitoring,
+        backups: configured && caps.backups,
+      },
+    };
   }
 
   getKnowledgeBase() {
@@ -1248,6 +1262,74 @@ export class PortalService {
     try {
       let message = 'Action completed';
       let twoFactorSetup: { secret: string; otpauthUrl: string } | undefined;
+
+      if (body.action === 'vps.console') {
+        const snap = await this.getSnapshot(session);
+        const server = snap.vps.find(
+          (v) => v.id === body.vpsId && v.userId === session.userId,
+        );
+        if (!server) throw new Error('VPS not found');
+        if (!this.vpsHypervisor.isConfigured || !this.vpsHypervisor.capabilities.console) {
+          throw providerError(
+            'UNSUPPORTED',
+            'VPS console access is not supported by the current provider.',
+          );
+        }
+        const vpsProviderId = await this.getVpsProviderId();
+        const consoleUrl = await this.vpsHypervisor.generateConsoleUrl(
+          vpsProviderId,
+          server.id,
+          server.publicIp,
+        );
+        return {
+          ok: true,
+          message: `Console session ready for ${server.name}`,
+          data: { consoleUrl },
+          snapshot: snap,
+        };
+      }
+
+      if (body.action === 'vps.sync') {
+        const snap = await this.getSnapshot(session);
+        const server = snap.vps.find(
+          (v) => v.id === body.vpsId && v.userId === session.userId,
+        );
+        if (!server) throw new Error('VPS not found');
+        if (!this.vpsHypervisor.isConfigured || !this.vpsHypervisor.capabilities.ipSync) {
+          throw providerError(
+            'UNSUPPORTED',
+            'VPS resource sync is not supported by the current provider.',
+          );
+        }
+        const vpsProviderId = await this.getVpsProviderId();
+        const synced = await this.vpsHypervisor.syncInstance(vpsProviderId, server.id);
+        const mon = this.vpsHypervisor.capabilities.monitoring
+          ? await this.vpsHypervisor.getMonitoring(vpsProviderId, server.id)
+          : null;
+        await this.prisma.orm.VpsServer.where({ uuid: server.id }).update({
+          publicIp: synced.publicIp || server.publicIp,
+          location: synced.location || server.location,
+          powerState: synced.powerState,
+          status: synced.status,
+          vcpu: synced.vcpu,
+          ramGb: synced.ramGb,
+          diskGb: synced.diskGb,
+          ...(mon?.cpuPercent !== null && mon?.cpuPercent !== undefined
+            ? { cpuPercent: mon.cpuPercent }
+            : {}),
+          ...(mon?.ramPercent !== null && mon?.ramPercent !== undefined
+            ? { ramPercent: mon.ramPercent }
+            : {}),
+          updatedAt: new Date(),
+        });
+        const updatedSnap = await this.getSnapshot(session);
+        return {
+          ok: true,
+          message: `Synced live resources for ${server.name}`,
+          data: { synced, monitoring: mon },
+          snapshot: updatedSnap,
+        };
+      }
 
       if (
         body.action === 'notification.markRead' ||
@@ -2051,27 +2133,38 @@ export class PortalService {
                 (v) => v.id === body.vpsId && v.userId === session.userId,
               );
               if (!server) throw new Error('VPS not found');
-              if (!snap.vpsProviderIntegrated || !this.vpsHypervisor.isConfigured) {
+              if (!this.vpsHypervisor.isConfigured || !this.vpsHypervisor.capabilities.power) {
                 throw providerError(
                   'UNSUPPORTED',
                   'VPS provider is not integrated for operational controls.',
                 );
               }
-              if (body.command === 'reinstall') {
-                throw providerError(
-                  'UNSUPPORTED',
-                  'OS reinstall is not supported by the current VPS provider.',
-                );
-              }
               const vpsProviderId = await this.getVpsProviderId();
-              await this.vpsHypervisor.executePower(
-                vpsProviderId,
-                server.id,
-                body.command,
-              );
-              if (body.command === 'start') server.powerState = 'Running';
-              if (body.command === 'stop') server.powerState = 'Stopped';
-              if (body.command === 'restart') server.powerState = 'Running';
+              if (body.command === 'reinstall') {
+                if (!this.vpsHypervisor.capabilities.osReinstall) {
+                  throw providerError(
+                    'UNSUPPORTED',
+                    'OS reinstall is not supported by the current VPS provider.',
+                  );
+                }
+                const targetOs = body.os || server.os || 'Ubuntu 24.04 LTS';
+                await this.vpsHypervisor.reinstallOs(
+                  vpsProviderId,
+                  server.id,
+                  targetOs,
+                );
+                server.os = targetOs;
+                server.powerState = 'Running';
+              } else {
+                await this.vpsHypervisor.executePower(
+                  vpsProviderId,
+                  server.id,
+                  body.command,
+                );
+                if (body.command === 'start') server.powerState = 'Running';
+                if (body.command === 'stop') server.powerState = 'Stopped';
+                if (body.command === 'restart') server.powerState = 'Running';
+              }
               message = `VPS ${server.name}: ${body.command} command executed`;
               snap.activities = addActivity(
                 snap,
