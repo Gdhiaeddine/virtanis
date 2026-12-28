@@ -24,7 +24,9 @@ import {
   sendPaymentDecisionEmail,
   sendPaymentReceiptEmail,
   sendTicketNotificationEmail,
+  sendBilingualTemplateEmail,
 } from '../lib/mailer.js';
+import { verifyEmailDnsRecords } from '../lib/email-dns.js';
 import { formatErrorForLog } from '../common/log-sanitizer.js';
 import {
   ProvisioningEnqueuer,
@@ -2058,6 +2060,69 @@ export class AdminService {
           );
           message = `Renewal invoice ${invNum} generated for ${cust.name}`;
           break;
+        }
+
+        case 'email.retry': {
+          const log = await this.prisma.orm.EmailLog.where({
+            id: body.emailLogId,
+          }).first();
+          if (!log) throw new Error('Email log not found');
+          const meta =
+            log.metadata && typeof log.metadata === 'object'
+              ? (log.metadata as Record<string, unknown>)
+              : {};
+          const templateKey = (meta.templateKey as any) || 'hosting_renewal_reminder';
+          const vars =
+            meta.vars && typeof meta.vars === 'object'
+              ? (meta.vars as Record<string, unknown>)
+              : { customerName: log.toName ?? 'Client' };
+          try {
+            const res = await sendBilingualTemplateEmail({
+              to: log.toEmail,
+              template: templateKey,
+              vars,
+              strict: true,
+            });
+            await this.prisma.orm.EmailLog.where({ id: log.id }).update({
+              status: 'Sent',
+              providerId:
+                res && 'messageId' in res ? (res.messageId ?? null) : null,
+              errorMessage: null,
+              sentAt: Temporal.Now.instant(),
+            });
+            message = `Retried email delivery to ${log.toEmail}`;
+          } catch (err) {
+            await this.prisma.orm.EmailLog.where({ id: log.id }).update({
+              status: 'Failed',
+              errorMessage: formatErrorForLog(err).slice(0, 500),
+            });
+            throw err;
+          }
+          snap.auditLogs = appendAudit(
+            snap,
+            staffId,
+            actor,
+            'Retried failed email',
+            log.toEmail,
+            ipAddress,
+            'Success',
+            { emailLogId: log.id },
+          );
+          break;
+        }
+
+        case 'email.verifyDns': {
+          const domain = body.domain?.trim() || 'virtanis.net';
+          const dnsResult = await verifyEmailDnsRecords(domain);
+          await this.adminRepository.saveSnapshot(snap);
+          return {
+            ok: true,
+            message: dnsResult.allConfigured
+              ? `All email DNS records (SPF, DKIM, DMARC) verified for ${domain}`
+              : `Email DNS check completed for ${domain}: some records are missing`,
+            data: dnsResult,
+            snapshot: snap,
+          };
         }
 
         case 'automation.sendTestTemplate': {

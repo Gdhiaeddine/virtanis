@@ -53,6 +53,7 @@ export class AdminRepository {
       hostingPackages,
       packageChanges,
       creditNotes,
+      emailLogsRows,
     ] = await Promise.all([
       this.prisma.orm.AdminCustomer.where({}).all(),
       this.prisma.orm.CustomerGroup.where({}).all(),
@@ -87,6 +88,7 @@ export class AdminRepository {
       this.prisma.orm.HostingPackage.where({}).all(),
       this.prisma.orm.PackageChange.where({}).all(),
       this.prisma.orm.CreditNote.where({}).all(),
+      this.prisma.orm.EmailLog.where({}).all(),
     ]);
 
     const staffRecord = staff[0] ?? { id: 1, name: 'Admin', email: 'admin@virtanis.net', role: 'super_admin', roleLabel: 'Super Administrator' };
@@ -206,6 +208,21 @@ export class AdminRepository {
       auditLogs: auditLogsArray,
       integrations: integrationsArray,
       settings: settingsObj,
+      emailLogs: [...emailLogsRows]
+        .sort((a, b) =>
+          String(b.createdAt).localeCompare(String(a.createdAt)),
+        )
+        .slice(0, 50)
+        .map((e) => ({
+          id: e.id,
+          toEmail: e.toEmail,
+          subject: e.subject,
+          status: e.status,
+          provider: e.provider ?? 'brevo',
+          errorMessage: e.errorMessage ?? null,
+          sentAt: e.sentAt ? iso(e.sentAt) : null,
+          createdAt: iso(e.createdAt),
+        })),
       revenueSeries,
     };
   }

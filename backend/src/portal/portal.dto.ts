@@ -240,6 +240,9 @@ export type ActionPayload =
       currentPassword: string;
       newPassword: string;
     }
+  | { action: 'notification.markRead'; notificationId: string }
+  | { action: 'notification.markUnread'; notificationId: string }
+  | { action: 'notification.markAllRead' }
   | { action: 'settings.setup2fa' }
   | { action: 'settings.toggle2fa'; enabled: boolean; code?: string }
   | { action: 'settings.revokeSession'; sessionId: string }

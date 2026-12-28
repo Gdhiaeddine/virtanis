@@ -63,6 +63,7 @@ export class PortalRepository {
       transactions,
       tickets,
       activities,
+      notificationsRows,
       sessions,
       securityEvents,
       hostingProviders,
@@ -82,6 +83,7 @@ export class PortalRepository {
       this.prisma.orm.Transaction.where({ userId: numUserId }).all(),
       this.prisma.orm.Ticket.where({ userId: numUserId }).include('replies').all(),
       this.prisma.orm.ActivityEvent.where({ userId: numUserId }).all(),
+      this.prisma.orm.Notification.where({ userId: numUserId }).all(),
       this.prisma.orm.UserSession.where({ userId: numUserId }).all(),
       this.prisma.orm.SecurityEvent.where({ userId: numUserId }).all(),
       this.prisma.orm.HostingProvider.where({}).all(),
@@ -390,6 +392,21 @@ export class PortalRepository {
         createdAt: iso(a.createdAt),
         isDemo: false,
       })),
+      notifications: [...notificationsRows]
+        .sort((a, b) =>
+          String(b.createdAt).localeCompare(String(a.createdAt)),
+        )
+        .slice(0, 50)
+        .map((n) => ({
+          id: String(n.id),
+          type: n.type,
+          title: n.title,
+          message: n.message,
+          read: n.read,
+          createdAt: iso(n.createdAt),
+          data: (n.data as Record<string, unknown> | null) ?? null,
+        })),
+      unreadNotificationsCount: notificationsRows.filter((n) => !n.read).length,
       sessions: sessions.map((s) => {
         const isCurrent = currentSessionId ? s.id === currentSessionId : s.current;
         return {

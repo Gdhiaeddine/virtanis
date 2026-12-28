@@ -36,7 +36,10 @@ const baseSchema = z.object({
   OBSERVE_APP_KEY: z.string().optional(),
   OBSERVE_APP_SECRET: z.string().optional(),
 
-  // Email (optional in dev)
+  // Email (optional in dev; Brevo primary, Resend fallback)
+  BREVO_API_KEY: z.string().optional(),
+  BREVO_FROM_EMAIL: z.string().email().optional(),
+  SUPPORT_NOTIFICATION_EMAIL: z.string().email().optional(),
   RESEND_API_KEY: z.string().optional(),
   EMAIL_FROM: z.string().email().optional(),
 

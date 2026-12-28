@@ -236,6 +236,16 @@ export type EmailNotificationJob =
         renewalPriceDzd: number;
         noticeType: '30_days' | '15_days' | '7_days' | '1_day' | 'expired';
       };
+    }
+  | {
+      template: 'bilingual_template';
+      to: string;
+      dedupeKey: string;
+      data: {
+        templateKey: string;
+        vars: Record<string, unknown>;
+        locale?: 'en' | 'fr' | 'bilingual';
+      };
     };
 
 /** DLQ job payload - wraps original job with failure metadata */

@@ -528,6 +528,17 @@ export interface SystemSettings {
   backupRetentionDays: number;
 }
 
+export interface AdminEmailLogItem {
+  id: string;
+  toEmail: string;
+  subject: string;
+  status: string;
+  provider: string;
+  errorMessage: string | null;
+  sentAt: string | null;
+  createdAt: string;
+}
+
 export interface AdminSnapshot {
   currentAdmin: {
     id: string;
@@ -569,6 +580,7 @@ export interface AdminSnapshot {
   auditLogs: AuditLogEntry[];
   integrations: IntegrationItem[];
   settings: SystemSettings;
+  emailLogs?: AdminEmailLogItem[];
   revenueSeries?: Record<
     "7d" | "30d" | "90d" | "12m",
     { label: string; amountDzd: number }[]

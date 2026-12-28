@@ -3,6 +3,11 @@ import {
   redactSecrets,
   sanitizeLogValue,
 } from '../common/log-sanitizer.js';
+import {
+  renderBilingualEmail,
+  type EmailLocale,
+  type EmailTemplateKey,
+} from './email-templates.js';
 
 const BREVO_API_URL = 'https://api.brevo.com/v3/smtp/email';
 
@@ -38,7 +43,7 @@ function renderEmailLayout(
   `;
 }
 
-export async function sendEmailSafe(params: {
+export interface SendEmailParams {
   to: string;
   subject: string;
   html: string;
@@ -48,64 +53,78 @@ export async function sendEmailSafe(params: {
     content: Buffer;
     contentType?: string;
   }>;
-}): Promise<void> {
+}
+
+/**
+ * Strict transactional email sender via Brevo. Throws on missing configuration,
+ * non-2xx HTTP responses, or network failures so BullMQ workers can retry
+ * and route permanent failures to DLQ + EmailLog.
+ */
+export async function sendEmailStrict(
+  params: SendEmailParams,
+): Promise<{ messageId?: string }> {
   const apiKey = process.env.BREVO_API_KEY;
   if (!apiKey) {
+    throw new Error('BREVO_API_KEY is not configured');
+  }
+
+  const attachments = params.attachments?.map((a) => ({
+    filename: a.filename,
+    content: a.content.toString('base64'),
+    contentType: a.contentType ?? 'application/octet-stream',
+  }));
+
+  const response = await fetch(BREVO_API_URL, {
+    method: 'POST',
+    headers: {
+      accept: 'application/json',
+      'api-key': apiKey,
+      'content-type': 'application/json',
+    },
+    body: JSON.stringify({
+      sender: { email: FROM_EMAIL, name: FROM_NAME },
+      to: [{ email: params.to }],
+      replyTo: params.replyTo ? { email: params.replyTo } : undefined,
+      subject: params.subject,
+      htmlContent: params.html,
+      ...(attachments && attachments.length > 0
+        ? { attachment: attachments }
+        : {}),
+    }),
+  });
+
+  const responseText = await response.text();
+  if (!response.ok) {
+    let error: unknown;
+    try {
+      error = JSON.parse(responseText);
+    } catch {
+      error = responseText;
+    }
+    console.error(
+      'Brevo delivery error:',
+      response.status,
+      sanitizeLogValue(error),
+    );
+    throw new Error(`Brevo delivery failed with HTTP ${response.status}`);
+  }
+
+  try {
+    const parsed = JSON.parse(responseText) as { messageId?: string };
+    return { messageId: parsed.messageId };
+  } catch {
+    return {};
+  }
+}
+
+export async function sendEmailSafe(params: SendEmailParams): Promise<void> {
+  if (!process.env.BREVO_API_KEY) {
     console.warn('BREVO_API_KEY not set, skipping email');
     return;
   }
 
-  console.log('[Brevo] Sending email to:', params.to, 'subject:', params.subject);
-  console.log('[Brevo] Using sender:', FROM_EMAIL);
-
   try {
-    const attachments = params.attachments?.map((a) => ({
-      filename: a.filename,
-      content: a.content.toString('base64'),
-      contentType: a.contentType ?? 'application/octet-stream',
-    }));
-
-    const response = await fetch(BREVO_API_URL, {
-      method: 'POST',
-      headers: {
-        'accept': 'application/json',
-        'api-key': apiKey,
-        'content-type': 'application/json',
-      },
-      body: JSON.stringify({
-        sender: { email: FROM_EMAIL, name: FROM_NAME },
-        to: [{ email: params.to }],
-        replyTo: params.replyTo ? { email: params.replyTo } : undefined,
-        subject: params.subject,
-        htmlContent: params.html,
-        ...(attachments && attachments.length > 0 ? { attachment: attachments } : {}),
-      }),
-    });
-
-    const responseText = await response.text();
-    console.log('[Brevo] Response status:', response.status);
-    console.log('[Brevo] Response body:', redactSecrets(responseText));
-
-    if (!response.ok) {
-      let error;
-      try {
-        error = JSON.parse(responseText);
-      } catch {
-        error = responseText;
-      }
-      console.error('Brevo delivery error:', response.status, sanitizeLogValue(error));
-      
-      // Common Brevo errors
-      if (response.status === 401) {
-        console.error('[Brevo] Invalid API key');
-      } else if (response.status === 400) {
-        console.error('[Brevo] Bad request - check sender email is verified in Brevo');
-      } else if (response.status === 403) {
-        console.error('[Brevo] Forbidden - check API key permissions');
-      }
-    } else {
-      console.log('[Brevo] Email sent successfully!');
-    }
+    await sendEmailStrict(params);
   } catch (err) {
     console.error('Brevo delivery error:', formatErrorForLog(err));
   }
@@ -412,5 +431,153 @@ export async function sendPasswordResetEmail(input: {
         <p style="color:#a1a1aa;font-size:12px;margin-top:16px;">This link expires in 1 hour. If you didn't request this, please ignore this email or contact support.</p>
       `,
     ),
+  });
+}
+
+export async function sendBilingualTemplateEmail(input: {
+  to: string;
+  template: EmailTemplateKey;
+  vars: Record<string, unknown>;
+  locale?: EmailLocale;
+  strict?: boolean;
+}): Promise<{ messageId?: string } | void> {
+  const rendered = renderBilingualEmail(
+    input.template,
+    input.vars,
+    input.locale ?? 'bilingual',
+  );
+  if (input.strict) {
+    return sendEmailStrict({
+      to: input.to,
+      subject: rendered.subject,
+      html: rendered.html,
+    });
+  }
+  await sendEmailSafe({
+    to: input.to,
+    subject: rendered.subject,
+    html: rendered.html,
+  });
+}
+
+export async function sendWelcomeEmail(input: {
+  to: string;
+  customerName: string;
+  locale?: EmailLocale;
+}) {
+  return sendBilingualTemplateEmail({
+    to: input.to,
+    template: 'welcome',
+    vars: { customerName: input.customerName },
+    locale: input.locale,
+  });
+}
+
+export async function sendOrderConfirmationEmail(input: {
+  to: string;
+  customerName: string;
+  orderId: string;
+  serviceName: string;
+  domainOrHost: string;
+  amountDzd: number;
+  locale?: EmailLocale;
+}) {
+  return sendBilingualTemplateEmail({
+    to: input.to,
+    template: 'order_confirmation',
+    vars: input,
+    locale: input.locale,
+  });
+}
+
+export async function sendDomainRegisteredEmail(input: {
+  to: string;
+  customerName: string;
+  domainName: string;
+  expiresAt?: string;
+  locale?: EmailLocale;
+}) {
+  return sendBilingualTemplateEmail({
+    to: input.to,
+    template: 'domain_registered',
+    vars: input,
+    locale: input.locale,
+  });
+}
+
+export async function sendServiceSuspendedEmail(input: {
+  to: string;
+  customerName: string;
+  serviceName: string;
+  domainOrHost: string;
+  reason?: string;
+  locale?: EmailLocale;
+}) {
+  return sendBilingualTemplateEmail({
+    to: input.to,
+    template: 'service_suspended',
+    vars: input,
+    locale: input.locale,
+  });
+}
+
+export async function sendServiceReactivatedEmail(input: {
+  to: string;
+  customerName: string;
+  serviceName: string;
+  domainOrHost: string;
+  locale?: EmailLocale;
+}) {
+  return sendBilingualTemplateEmail({
+    to: input.to,
+    template: 'service_reactivated',
+    vars: input,
+    locale: input.locale,
+  });
+}
+
+export async function sendSslNotificationEmail(input: {
+  to: string;
+  customerName: string;
+  domainOrHost: string;
+  reason: string;
+  locale?: EmailLocale;
+}) {
+  return sendBilingualTemplateEmail({
+    to: input.to,
+    template: 'ssl_notification',
+    vars: input,
+    locale: input.locale,
+  });
+}
+
+export async function sendBackupRestoreNotificationEmail(input: {
+  to: string;
+  customerName: string;
+  domainOrHost: string;
+  reason: string;
+  locale?: EmailLocale;
+}) {
+  return sendBilingualTemplateEmail({
+    to: input.to,
+    template: 'backup_restore_notification',
+    vars: input,
+    locale: input.locale,
+  });
+}
+
+export async function sendRefundConfirmationEmail(input: {
+  to: string;
+  customerName: string;
+  orderId?: string;
+  invoiceNumber?: string;
+  amountDzd: number;
+  locale?: EmailLocale;
+}) {
+  return sendBilingualTemplateEmail({
+    to: input.to,
+    template: 'refund_confirmation',
+    vars: input,
+    locale: input.locale,
   });
 }

@@ -77,7 +77,7 @@ export default function DashboardShell({
 }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { data } = usePortal();
+  const { data, runAction } = usePortal();
 
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -611,7 +611,9 @@ export default function DashboardShell({
                 aria-label="Notifications"
               >
                 <Bell className="w-4 h-4" />
-                {(openTicketsCount > 0 || unpaidInvoicesCount > 0) && (
+                {((data?.unreadNotificationsCount ?? 0) > 0 ||
+                  openTicketsCount > 0 ||
+                  unpaidInvoicesCount > 0) && (
                   <span className="w-2 h-2 rounded-full bg-[#dc2626] absolute top-1.5 right-1.5" />
                 )}
               </button>
@@ -620,35 +622,83 @@ export default function DashboardShell({
                 <div className="absolute right-0 mt-2 w-80 rounded-xl border border-[#EAEAEA] bg-white shadow-lg p-3 z-50">
                   <div className="flex items-center justify-between pb-2 mb-2 border-b border-[#EAEAEA]">
                     <span className="text-xs font-semibold text-[#111111]">
-                      Recent Alerts
+                      Notifications ({data?.unreadNotificationsCount ?? 0} unread)
                     </span>
-                    <Link
-                      href="/dashboard/settings/notifications"
-                      onClick={() => setNotifOpen(false)}
-                      className="text-[11px] text-[#666666] hover:text-[#111111]"
-                    >
-                      Preferences
-                    </Link>
-                  </div>
-                  <div className="space-y-2 max-h-60 overflow-y-auto">
-                    {(data?.activities ?? []).slice(0, 4).map((act) => (
-                      <div
-                        key={act.id}
-                        className="rounded-md bg-[#FAFAFA] border border-[#EAEAEA] px-3 py-2"
+                    <div className="flex items-center gap-2">
+                      {(data?.unreadNotificationsCount ?? 0) > 0 && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            void runAction({ action: "notification.markAllRead" })
+                          }
+                          className="text-[11px] font-medium text-[#111111] hover:underline cursor-pointer"
+                        >
+                          Mark all read
+                        </button>
+                      )}
+                      <Link
+                        href="/dashboard/settings/notifications"
+                        onClick={() => setNotifOpen(false)}
+                        className="text-[11px] text-[#666666] hover:text-[#111111]"
                       >
-                        <p className="text-xs font-medium text-[#111111]">
-                          {act.title}
-                        </p>
-                        <p className="text-[11px] text-[#666666] truncate">
-                          {act.detail}
-                        </p>
+                        Preferences
+                      </Link>
+                    </div>
+                  </div>
+                  <div className="space-y-2 max-h-64 overflow-y-auto">
+                    {(data?.notifications ?? []).slice(0, 6).map((n) => (
+                      <div
+                        key={n.id}
+                        className={`rounded-md border px-3 py-2 flex items-start justify-between gap-2 ${
+                          n.read
+                            ? "bg-[#FAFAFA] border-[#EAEAEA]"
+                            : "bg-white border-[#111111]/25"
+                        }`}
+                      >
+                        <div className="min-w-0">
+                          <p className="text-xs font-medium text-[#111111] truncate">
+                            {n.title}
+                          </p>
+                          <p className="text-[11px] text-[#666666] truncate">
+                            {n.message}
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            void runAction({
+                              action: n.read
+                                ? "notification.markUnread"
+                                : "notification.markRead",
+                              notificationId: n.id,
+                            })
+                          }
+                          className="text-[10px] text-[#666666] hover:text-[#111111] shrink-0 cursor-pointer"
+                        >
+                          {n.read ? "Unread" : "Read"}
+                        </button>
                       </div>
                     ))}
-                    {(!data?.activities || data.activities.length === 0) && (
-                      <p className="text-xs text-[#666666] py-3 text-center">
-                        No recent alerts.
-                      </p>
-                    )}
+                    {(data?.notifications ?? []).length === 0 &&
+                      (data?.activities ?? []).slice(0, 4).map((act) => (
+                        <div
+                          key={act.id}
+                          className="rounded-md bg-[#FAFAFA] border border-[#EAEAEA] px-3 py-2"
+                        >
+                          <p className="text-xs font-medium text-[#111111]">
+                            {act.title}
+                          </p>
+                          <p className="text-[11px] text-[#666666] truncate">
+                            {act.detail}
+                          </p>
+                        </div>
+                      ))}
+                    {(data?.notifications ?? []).length === 0 &&
+                      (!data?.activities || data.activities.length === 0) && (
+                        <p className="text-xs text-[#666666] py-3 text-center">
+                          No notifications yet.
+                        </p>
+                      )}
                   </div>
                 </div>
               )}

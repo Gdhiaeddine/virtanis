@@ -452,6 +452,16 @@ export interface VpsCapabilities {
   backups: boolean;
 }
 
+export interface InAppNotificationRecord {
+  id: string;
+  type: string;
+  title: string;
+  message: string;
+  read: boolean;
+  createdAt: string;
+  data?: Record<string, unknown> | null;
+}
+
 export interface PortalSnapshot {
   user: CustomerProfile;
   domains: DomainRecord[];
@@ -469,6 +479,8 @@ export interface PortalSnapshot {
   transactions: TransactionRecord[];
   tickets: TicketRecord[];
   activities: ActivityEvent[];
+  notifications?: InAppNotificationRecord[];
+  unreadNotificationsCount?: number;
   sessions: ActiveSessionRecord[];
   securityEvents: SecurityEventRecord[];
 }

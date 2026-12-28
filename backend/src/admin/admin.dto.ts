@@ -425,6 +425,8 @@ type AdminActionPayload =
   | { action: 'automation.sendRenewalReminder'; serviceId: string }
   | { action: 'automation.generateRenewalInvoice'; serviceId: string }
   | { action: 'automation.sendTestTemplate'; templateId: string }
+  | { action: 'email.retry'; emailLogId: string }
+  | { action: 'email.verifyDns'; domain?: string }
   | {
       action: 'staff.create';
       name: string;

@@ -1,5 +1,5 @@
 ﻿import crypto from 'node:crypto';
-import { HttpException, Inject, Injectable } from '@nestjs/common';
+import { HttpException, Inject, Injectable, Optional } from '@nestjs/common';
 import { Temporal } from 'temporal-polyfill';
 import type { SessionPayload } from '../auth/session.js';
 import {
@@ -26,6 +26,7 @@ import {
   validateDnsRecordInput,
 } from './portal.helpers.js';
 import { PortalRepository } from './portal.repository.js';
+import { NotificationsService } from './notifications.service.js';
 
 @Injectable()
 export class PortalService {
@@ -37,6 +38,7 @@ export class PortalService {
     private readonly prisma: PrismaService,
     private readonly providerRuntime: ProviderRuntimeService,
     private readonly providerOperations: ProviderOperationService,
+    @Optional() private readonly notifications?: NotificationsService,
   ) {}
 
   private async resolveNumericUser(session: SessionPayload): Promise<number> {
@@ -1246,6 +1248,36 @@ export class PortalService {
     try {
       let message = 'Action completed';
       let twoFactorSetup: { secret: string; otpauthUrl: string } | undefined;
+
+      if (
+        body.action === 'notification.markRead' ||
+        body.action === 'notification.markUnread' ||
+        body.action === 'notification.markAllRead'
+      ) {
+        const numericUserId = await this.resolveNumericUser(session);
+        if (this.notifications) {
+          if (body.action === 'notification.markAllRead') {
+            await this.notifications.markAllRead(numericUserId);
+            message = 'All notifications marked as read';
+          } else {
+            const notifId = Number(body.notificationId);
+            if (!Number.isInteger(notifId) || notifId <= 0) {
+              throw new Error('Invalid notificationId');
+            }
+            const read = body.action === 'notification.markRead';
+            await this.notifications.markRead(numericUserId, notifId, read);
+            message = read
+              ? 'Notification marked as read'
+              : 'Notification marked as unread';
+          }
+        }
+        const snapshot = await this.portalRepository.getSnapshot(
+          session.userId,
+          session.email,
+          session.sessionId,
+        );
+        return { ok: true, message, snapshot };
+      }
 
       if (body.action === 'settings.setup2fa') {
         await this.portalRepository.getSnapshot(
