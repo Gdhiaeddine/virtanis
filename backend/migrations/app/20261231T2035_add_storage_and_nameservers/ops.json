@@ -1,0 +1,322 @@
+[
+  {
+    "id": "column.public.HostingProvider.allocatedStorageGb",
+    "label": "Add column \"allocatedStorageGb\" to \"HostingProvider\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "allocatedStorageGb",
+        "table": "HostingProvider"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"allocatedStorageGb\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "HostingProvider",
+          "allocatedStorageGb"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"allocatedStorageGb\" on \"HostingProvider\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"allocatedStorageGb\"",
+        "sql": "ALTER TABLE \"public\".\"HostingProvider\" ADD COLUMN \"allocatedStorageGb\" int4 DEFAULT 0 NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"allocatedStorageGb\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "HostingProvider",
+          "allocatedStorageGb"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"allocatedStorageGb\" on \"HostingProvider\""
+        }
+      },
+      {
+        "description": "verify column \"allocatedStorageGb\" has type \"integer\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "HostingProvider",
+          "allocatedStorageGb",
+          "integer"
+        ]
+      },
+      {
+        "description": "verify column \"allocatedStorageGb\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "HostingProvider",
+          "allocatedStorageGb",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.HostingProvider.maxStorageGb",
+    "label": "Add column \"maxStorageGb\" to \"HostingProvider\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "maxStorageGb",
+        "table": "HostingProvider"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"maxStorageGb\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "HostingProvider",
+          "maxStorageGb"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"maxStorageGb\" on \"HostingProvider\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"maxStorageGb\"",
+        "sql": "ALTER TABLE \"public\".\"HostingProvider\" ADD COLUMN \"maxStorageGb\" int4"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"maxStorageGb\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "HostingProvider",
+          "maxStorageGb"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"maxStorageGb\" on \"HostingProvider\""
+        }
+      },
+      {
+        "description": "verify column \"maxStorageGb\" has type \"integer\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "HostingProvider",
+          "maxStorageGb",
+          "integer"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.HostingProvider.nameservers",
+    "label": "Add column \"nameservers\" to \"HostingProvider\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "nameservers",
+        "table": "HostingProvider"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"nameservers\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "HostingProvider",
+          "nameservers"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"nameservers\" on \"HostingProvider\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"nameservers\"",
+        "sql": "ALTER TABLE \"public\".\"HostingProvider\" ADD COLUMN \"nameservers\" json"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"nameservers\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "HostingProvider",
+          "nameservers"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"nameservers\" on \"HostingProvider\""
+        }
+      },
+      {
+        "description": "verify column \"nameservers\" has type \"json\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "HostingProvider",
+          "nameservers",
+          "json"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.ProviderServer.allocatedStorageGb",
+    "label": "Add column \"allocatedStorageGb\" to \"ProviderServer\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "allocatedStorageGb",
+        "table": "ProviderServer"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"allocatedStorageGb\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ProviderServer",
+          "allocatedStorageGb"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"allocatedStorageGb\" on \"ProviderServer\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"allocatedStorageGb\"",
+        "sql": "ALTER TABLE \"public\".\"ProviderServer\" ADD COLUMN \"allocatedStorageGb\" int4 DEFAULT 0 NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"allocatedStorageGb\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ProviderServer",
+          "allocatedStorageGb"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"allocatedStorageGb\" on \"ProviderServer\""
+        }
+      },
+      {
+        "description": "verify column \"allocatedStorageGb\" has type \"integer\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "ProviderServer",
+          "allocatedStorageGb",
+          "integer"
+        ]
+      },
+      {
+        "description": "verify column \"allocatedStorageGb\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "ProviderServer",
+          "allocatedStorageGb",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.ProviderServer.maxStorageGb",
+    "label": "Add column \"maxStorageGb\" to \"ProviderServer\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "maxStorageGb",
+        "table": "ProviderServer"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"maxStorageGb\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ProviderServer",
+          "maxStorageGb"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"maxStorageGb\" on \"ProviderServer\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"maxStorageGb\"",
+        "sql": "ALTER TABLE \"public\".\"ProviderServer\" ADD COLUMN \"maxStorageGb\" int4"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"maxStorageGb\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ProviderServer",
+          "maxStorageGb"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"maxStorageGb\" on \"ProviderServer\""
+        }
+      },
+      {
+        "description": "verify column \"maxStorageGb\" has type \"integer\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "ProviderServer",
+          "maxStorageGb",
+          "integer"
+        ]
+      }
+    ]
+  }
+]

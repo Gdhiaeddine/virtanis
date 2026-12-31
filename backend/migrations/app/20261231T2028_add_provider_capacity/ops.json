@@ -1,0 +1,322 @@
+[
+  {
+    "id": "column.public.HostingProvider.acceptingOrders",
+    "label": "Add column \"acceptingOrders\" to \"HostingProvider\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "acceptingOrders",
+        "table": "HostingProvider"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"acceptingOrders\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "HostingProvider",
+          "acceptingOrders"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"acceptingOrders\" on \"HostingProvider\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"acceptingOrders\"",
+        "sql": "ALTER TABLE \"public\".\"HostingProvider\" ADD COLUMN \"acceptingOrders\" bool DEFAULT true NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"acceptingOrders\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "HostingProvider",
+          "acceptingOrders"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"acceptingOrders\" on \"HostingProvider\""
+        }
+      },
+      {
+        "description": "verify column \"acceptingOrders\" has type \"boolean\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "HostingProvider",
+          "acceptingOrders",
+          "boolean"
+        ]
+      },
+      {
+        "description": "verify column \"acceptingOrders\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "HostingProvider",
+          "acceptingOrders",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.HostingProvider.maxAccounts",
+    "label": "Add column \"maxAccounts\" to \"HostingProvider\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "maxAccounts",
+        "table": "HostingProvider"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"maxAccounts\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "HostingProvider",
+          "maxAccounts"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"maxAccounts\" on \"HostingProvider\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"maxAccounts\"",
+        "sql": "ALTER TABLE \"public\".\"HostingProvider\" ADD COLUMN \"maxAccounts\" int4"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"maxAccounts\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "HostingProvider",
+          "maxAccounts"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"maxAccounts\" on \"HostingProvider\""
+        }
+      },
+      {
+        "description": "verify column \"maxAccounts\" has type \"integer\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "HostingProvider",
+          "maxAccounts",
+          "integer"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.ProviderServer.maxAccounts",
+    "label": "Add column \"maxAccounts\" to \"ProviderServer\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "maxAccounts",
+        "table": "ProviderServer"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"maxAccounts\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ProviderServer",
+          "maxAccounts"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"maxAccounts\" on \"ProviderServer\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"maxAccounts\"",
+        "sql": "ALTER TABLE \"public\".\"ProviderServer\" ADD COLUMN \"maxAccounts\" int4"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"maxAccounts\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "ProviderServer",
+          "maxAccounts"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"maxAccounts\" on \"ProviderServer\""
+        }
+      },
+      {
+        "description": "verify column \"maxAccounts\" has type \"integer\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "ProviderServer",
+          "maxAccounts",
+          "integer"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Registrar.acceptingOrders",
+    "label": "Add column \"acceptingOrders\" to \"Registrar\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "acceptingOrders",
+        "table": "Registrar"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"acceptingOrders\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Registrar",
+          "acceptingOrders"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"acceptingOrders\" on \"Registrar\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"acceptingOrders\"",
+        "sql": "ALTER TABLE \"public\".\"Registrar\" ADD COLUMN \"acceptingOrders\" bool DEFAULT true NOT NULL"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"acceptingOrders\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Registrar",
+          "acceptingOrders"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"acceptingOrders\" on \"Registrar\""
+        }
+      },
+      {
+        "description": "verify column \"acceptingOrders\" has type \"boolean\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Registrar",
+          "acceptingOrders",
+          "boolean"
+        ]
+      },
+      {
+        "description": "verify column \"acceptingOrders\" is NOT NULL",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3 AND \"is_nullable\" = $4)) AS \"result\"",
+        "params": [
+          "public",
+          "Registrar",
+          "acceptingOrders",
+          "NO"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "column.public.Registrar.maxAccounts",
+    "label": "Add column \"maxAccounts\" to \"Registrar\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "column",
+        "name": "maxAccounts",
+        "table": "Registrar"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure column \"maxAccounts\" is missing",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Registrar",
+          "maxAccounts"
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "column \"maxAccounts\" on \"Registrar\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add column \"maxAccounts\"",
+        "sql": "ALTER TABLE \"public\".\"Registrar\" ADD COLUMN \"maxAccounts\" int4"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify column \"maxAccounts\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"information_schema\".\"columns\" WHERE (\"table_schema\" = $1 AND \"table_name\" = $2 AND \"column_name\" = $3)) AS \"result\"",
+        "params": [
+          "public",
+          "Registrar",
+          "maxAccounts"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "column \"maxAccounts\" on \"Registrar\""
+        }
+      },
+      {
+        "description": "verify column \"maxAccounts\" has type \"integer\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_attribute\" AS \"a\" INNER JOIN \"pg_class\" AS \"c\" ON \"c\".\"oid\" = \"a\".\"attrelid\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"a\".\"attname\" = $3 AND (format_type(\"a\".\"atttypid\", \"a\".\"atttypmod\")) = $4 AND NOT (\"a\".\"attisdropped\"))) AS \"result\"",
+        "params": [
+          "public",
+          "Registrar",
+          "maxAccounts",
+          "integer"
+        ]
+      }
+    ]
+  }
+]

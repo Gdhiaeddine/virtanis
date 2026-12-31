@@ -43,6 +43,10 @@ export interface ProviderConfigurationInput {
   defaultServer?: string | null;
   defaultPackage?: string | null;
   maintenanceMode?: boolean;
+  acceptingOrders?: boolean;
+  maxAccounts?: number | null;
+  maxStorageGb?: number | null;
+  nameservers?: string[] | null;
   connectionStatus?: string;
   apiStatus?: string;
   capabilities?: Record<string, unknown>;
@@ -195,6 +199,16 @@ export class ProviderRuntimeService {
         input.defaultPackage !== undefined ? input.defaultPackage : row.defaultPackage,
       maintenanceMode:
         input.maintenanceMode !== undefined ? input.maintenanceMode : row.maintenanceMode,
+      acceptingOrders:
+        input.acceptingOrders !== undefined ? input.acceptingOrders : row.acceptingOrders,
+      maxAccounts:
+        input.maxAccounts !== undefined ? input.maxAccounts : row.maxAccounts,
+      maxStorageGb:
+        input.maxStorageGb !== undefined ? input.maxStorageGb : row.maxStorageGb,
+      nameservers:
+        input.nameservers !== undefined
+          ? (input.nameservers as any)
+          : row.nameservers,
       connectionStatus: input.connectionStatus ?? row.connectionStatus,
       apiStatus: input.apiStatus,
       capabilities: capabilities as any,

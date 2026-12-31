@@ -176,6 +176,12 @@ type AdminActionPayload =
       endpoint: string;
       authMethod: string;
       providerKind?: string;
+      maxAccounts?: number | null;
+      maxStorageGb?: number | null;
+      nameservers?: string[] | string | null;
+      acceptingOrders?: boolean;
+      apiUsername?: string;
+      apiToken?: string;
     }
   | {
       action: 'provider.configure';
@@ -190,6 +196,10 @@ type AdminActionPayload =
       defaultServer?: string | null;
       defaultPackage?: string | null;
       maintenanceMode?: boolean;
+      acceptingOrders?: boolean;
+      maxAccounts?: number | null;
+      maxStorageGb?: number | null;
+      nameservers?: string[] | string | null;
       connectionStatus?: string;
       apiStatus?: string;
       capabilities?: Record<string, boolean>;
@@ -407,6 +417,13 @@ type AdminActionPayload =
   | { action: 'hosting.restoreHistory'; serviceId: string }
   | { action: 'hosting.reconcile' }
   | { action: 'server.toggleMaintenance'; serverId: string }
+  | {
+      action: 'server.configure';
+      serverId: string;
+      maxAccounts?: number | null;
+      maxStorageGb?: number | null;
+      acceptingOrders?: boolean;
+    }
   | { action: 'job.retry'; jobId: string }
   | {
       action: 'ticket.reply';

@@ -36,6 +36,10 @@ export default function AdminProviderDetailsPage() {
   const [apiToken, setApiToken] = useState("");
   const [defaultServer, setDefaultServer] = useState("");
   const [defaultPackage, setDefaultPackage] = useState("");
+  const [maxAccounts, setMaxAccounts] = useState("");
+  const [maxStorageGb, setMaxStorageGb] = useState("");
+  const [nameserversInput, setNameserversInput] = useState("");
+  const [acceptingOrders, setAcceptingOrders] = useState(true);
   const [maintenanceMode, setMaintenanceMode] = useState(false);
   const [capabilities, setCapabilities] = useState<Record<string, boolean>>({});
 
@@ -62,6 +66,10 @@ export default function AdminProviderDetailsPage() {
     setApiStatus(prv.apiStatus ?? "");
     setDefaultServer(prv.defaultServer ?? "");
     setDefaultPackage(prv.defaultPackage ?? "");
+    setMaxAccounts(prv.maxAccounts != null ? String(prv.maxAccounts) : "");
+    setMaxStorageGb(prv.maxStorageGb != null ? String(prv.maxStorageGb) : "");
+    setNameserversInput(Array.isArray(prv.nameservers) ? prv.nameservers.join(", ") : "");
+    setAcceptingOrders(prv.acceptingOrders !== false);
     setMaintenanceMode(Boolean(prv.maintenanceMode));
     setCapabilities(prv.capabilities ?? {});
   }, [prv]);
@@ -90,6 +98,12 @@ export default function AdminProviderDetailsPage() {
       apiStatus,
       defaultServer: defaultServer.trim() || null,
       defaultPackage: defaultPackage.trim() || null,
+      maxAccounts: maxAccounts.trim() === "" ? null : Number(maxAccounts),
+      maxStorageGb: maxStorageGb.trim() === "" ? null : Number(maxStorageGb),
+      nameservers: nameserversInput.trim()
+        ? nameserversInput.split(",").map((s) => s.trim()).filter(Boolean)
+        : null,
+      acceptingOrders,
       maintenanceMode,
       capabilities,
       ...(apiUsername.trim() ? { apiUsername: apiUsername.trim() } : {}),
@@ -137,6 +151,9 @@ export default function AdminProviderDetailsPage() {
           <div className="py-2.5 flex justify-between"><dt className="text-[#666666]">Auth Method</dt><dd>{prv.authMethod}</dd></div>
           <div className="py-2.5 flex justify-between"><dt className="text-[#666666]">API Secret</dt><dd className="font-mono text-[#666666]">{prv.maskedSecret}</dd></div>
           <div className="py-2.5 flex justify-between"><dt className="text-[#666666]">Provider Status</dt><dd><AdminBadge status={prv.apiStatus} /></dd></div>
+          <div className="py-2.5 flex justify-between"><dt className="text-[#666666]">Capacity</dt><dd className="font-mono">{prv.activeServices} / {prv.maxAccounts ?? "∞"} ({prv.acceptingOrders === false ? "Orders Paused" : "Accepting Orders"})</dd></div>
+          <div className="py-2.5 flex justify-between"><dt className="text-[#666666]">Storage</dt><dd className="font-mono">{prv.allocatedStorageGb ?? 0} / {prv.maxStorageGb != null ? `${prv.maxStorageGb} GB` : "∞"}</dd></div>
+          <div className="py-2.5 flex justify-between"><dt className="text-[#666666]">Nameservers</dt><dd className="font-mono">{Array.isArray(prv.nameservers) && prv.nameservers.length > 0 ? prv.nameservers.join(", ") : "ns1.virtanis.net, ns2.virtanis.net (default)"}</dd></div>
           <div className="py-2.5 flex justify-between"><dt className="text-[#666666]">Maintenance</dt><dd>{prv.maintenanceMode ? "Enabled" : "Disabled"}</dd></div>
           <div className="py-2.5 flex justify-between"><dt className="text-[#666666]">Last Successful Sync</dt><dd>{prv.lastSync || "Never"}</dd></div>
         </dl>
@@ -201,6 +218,22 @@ export default function AdminProviderDetailsPage() {
           <label className="space-y-1">
             <span className="text-[#666666]">Default Package</span>
             <input value={defaultPackage} onChange={(e) => setDefaultPackage(e.target.value)} className="w-full h-9 px-3 rounded border border-[#EAEAEA]" />
+          </label>
+          <label className="space-y-1">
+            <span className="text-[#666666]">Max Capacity (Accounts / Users, blank = unlimited)</span>
+            <input type="number" min={1} value={maxAccounts} onChange={(e) => setMaxAccounts(e.target.value)} placeholder="Unlimited" className="w-full h-9 px-3 rounded border border-[#EAEAEA]" />
+          </label>
+          <label className="space-y-1">
+            <span className="text-[#666666]">Max Storage GB (Optional, blank = unlimited)</span>
+            <input type="number" min={1} value={maxStorageGb} onChange={(e) => setMaxStorageGb(e.target.value)} placeholder="Unlimited" className="w-full h-9 px-3 rounded border border-[#EAEAEA]" />
+          </label>
+          <label className="space-y-1">
+            <span className="text-[#666666]">Nameservers (Optional, comma-separated)</span>
+            <input value={nameserversInput} onChange={(e) => setNameserversInput(e.target.value)} placeholder="ns1.example.com, ns2.example.com" className="w-full h-9 px-3 rounded border border-[#EAEAEA] font-mono" />
+          </label>
+          <label className="flex items-center gap-2 pt-5">
+            <input type="checkbox" checked={acceptingOrders} onChange={(e) => setAcceptingOrders(e.target.checked)} />
+            <span>Accepting new orders</span>
           </label>
           <label className="flex items-center gap-2 pt-5">
             <input type="checkbox" checked={maintenanceMode} onChange={(e) => setMaintenanceMode(e.target.checked)} />

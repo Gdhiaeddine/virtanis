@@ -209,6 +209,33 @@ export class HostingAdminService {
             : String(body.defaultPackage),
       maintenanceMode:
         typeof body.maintenanceMode === 'boolean' ? body.maintenanceMode : undefined,
+      acceptingOrders:
+        typeof body.acceptingOrders === 'boolean' ? body.acceptingOrders : undefined,
+      maxAccounts:
+        body.maxAccounts === undefined
+          ? undefined
+          : body.maxAccounts === null || body.maxAccounts === ''
+            ? null
+            : parseOptionalNumber(body.maxAccounts),
+      maxStorageGb:
+        body.maxStorageGb === undefined
+          ? undefined
+          : body.maxStorageGb === null || body.maxStorageGb === ''
+            ? null
+            : parseOptionalNumber(body.maxStorageGb),
+      nameservers:
+        body.nameservers === undefined
+          ? undefined
+          : Array.isArray(body.nameservers)
+            ? body.nameservers
+                .map((n) => String(n).trim())
+                .filter(Boolean)
+            : typeof body.nameservers === 'string'
+              ? body.nameservers
+                  .split(',')
+                  .map((n) => n.trim())
+                  .filter(Boolean)
+              : null,
       connectionStatus:
         typeof body.connectionStatus === 'string' ? body.connectionStatus : undefined,
       apiStatus: typeof body.apiStatus === 'string' ? body.apiStatus : undefined,

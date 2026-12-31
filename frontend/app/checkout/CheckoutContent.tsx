@@ -92,7 +92,11 @@ export default function CheckoutContent({ locale = "en" }: CheckoutContentProps)
   const [notes, setNotes] = useState("");
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("chargily");
   const [receiptRef, setReceiptRef] = useState("");
-  const [billingPeriod, setBillingPeriod] = useState<"year" | "month">("year");
+  const [billingPeriod, setBillingPeriod] = useState<"year" | "month">(
+    initialIsVps ? "month" : "year"
+  );
+  const effectiveBillingPeriod: "year" | "month" =
+    category === "web" ? "year" : billingPeriod;
   const [couponCode, setCouponCode] = useState("");
   const [couponDiscount, setCouponDiscount] = useState(0);
   const [agreeTerms, setAgreeTerms] = useState(false);
@@ -132,6 +136,7 @@ export default function CheckoutContent({ locale = "en" }: CheckoutContentProps)
   const handleCategorySwitch = (nextCat: "web" | "vps") => {
     setPlanSelectionTouched(true);
     setCategory(nextCat);
+    setBillingPeriod(nextCat === "web" ? "year" : "month");
     setSelectedPlanId(
       nextCat === "web"
         ? (webPlans.find((p) => p.id === "v-business")?.id ??
@@ -146,6 +151,12 @@ export default function CheckoutContent({ locale = "en" }: CheckoutContentProps)
   const handlePlanSelect = (planId: string) => {
     setPlanSelectionTouched(true);
     setSelectedPlanId(planId);
+    const targetPlan = (category === "web" ? webPlans : vpsPlans).find(
+      (p) => p.id === planId
+    );
+    if (targetPlan?.billingPeriod) {
+      setBillingPeriod(targetPlan.billingPeriod);
+    }
   };
 
   const checkDomainAvailability = useCallback(async (raw: string) => {
@@ -280,7 +291,7 @@ export default function CheckoutContent({ locale = "en" }: CheckoutContentProps)
         paymentMethod,
         receiptRef,
         notes,
-        billingPeriod,
+        billingPeriod: effectiveBillingPeriod,
         ...(couponCode ? { couponCode } : {}),
       });
 
@@ -524,36 +535,38 @@ export default function CheckoutContent({ locale = "en" }: CheckoutContentProps)
               )}
             </div>
 
-            {/* Billing Period Selection */}
-            <div className={styles.card}>
-              <h2 className={styles.cardTitle}>{t.billingPeriodLabel}</h2>
-              <div className={styles.billingPeriodGrid}>
-                {
-                  (["year", "month"] as const).map(
-                    (period: "year" | "month") => (
-                      <button
-                        key={period}
-                        type="button"
-                        onClick={() => setBillingPeriod(period)}
-                        className={`${styles.billingPeriodBtn} ${
-                          billingPeriod === period
-                            ? styles.billingPeriodBtnActive
-                            : ""
-                        }`}
-                      >
-                        {period === "year" ? t.billingYear : t.billingMonth}
-                        {activePlan.billingPeriod &&
-                          activePlan.billingPeriod !== period && (
-                            <span className="text-[10px] text-zinc-500 ml-1">
-                              ({t.noteDifferentPeriod})
-                            </span>
-                          )}
-                      </button>
+            {/* Billing Period Selection (VPS only: shared hosting is annual only) */}
+            {category === "vps" && (
+              <div className={styles.card}>
+                <h2 className={styles.cardTitle}>{t.billingPeriodLabel}</h2>
+                <div className={styles.billingPeriodGrid}>
+                  {
+                    (["year", "month"] as const).map(
+                      (period: "year" | "month") => (
+                        <button
+                          key={period}
+                          type="button"
+                          onClick={() => setBillingPeriod(period)}
+                          className={`${styles.billingPeriodBtn} ${
+                            billingPeriod === period
+                              ? styles.billingPeriodBtnActive
+                              : ""
+                          }`}
+                        >
+                          {period === "year" ? t.billingYear : t.billingMonth}
+                          {activePlan.billingPeriod &&
+                            activePlan.billingPeriod !== period && (
+                              <span className="text-[10px] text-zinc-500 ml-1">
+                                ({t.noteDifferentPeriod})
+                              </span>
+                            )}
+                        </button>
+                      )
                     )
-                  )
-                }
+                  }
+                </div>
               </div>
-            </div>
+            )}
 
             {/* 2. Domain Configuration */}
             <div className={styles.card}>
@@ -759,11 +772,11 @@ export default function CheckoutContent({ locale = "en" }: CheckoutContentProps)
             <div className={styles.card}>
               <h2 className={styles.cardTitle}>{t.couponLabel}</h2>
               <div className={styles.formGrid}>
-                <div className={styles.field}>
+                <div className={`${styles.field} ${styles.fieldFull}`}>
                   <label className={styles.label} htmlFor="checkout-coupon">
                     {t.couponInputLabel}
                   </label>
-                  <div className="flex gap-2">
+                  <div className={styles.domainCheckRow}>
                     <input
                       id="checkout-coupon"
                       type="text"
@@ -774,9 +787,12 @@ export default function CheckoutContent({ locale = "en" }: CheckoutContentProps)
                     />
                     <button
                       type="button"
-                      onClick={() => setCouponCode("")}
+                      onClick={() => {
+                        setCouponCode("");
+                        setCouponDiscount(0);
+                      }}
                       disabled={!couponCode}
-                      className="h-8 px-3 rounded border border-[#EAEAEA] text-xs text-[#dc2626] hover:bg-[#dc2626]/10"
+                      className={styles.clearBtn}
                     >
                       {t.couponClearBtn}
                     </button>
@@ -846,7 +862,9 @@ export default function CheckoutContent({ locale = "en" }: CheckoutContentProps)
               <span>{activePlan.name}</span>
               <span className="font-bold text-white">
                 {formatPriceDzd(activePlan.priceDzd)}{" "}
-                {category === "web" ? plansT.perYear : plansT.perMonth}
+                {effectiveBillingPeriod === "year"
+                  ? plansT.perYear
+                  : plansT.perMonth}
               </span>
             </div>
 
@@ -885,7 +903,9 @@ export default function CheckoutContent({ locale = "en" }: CheckoutContentProps)
                   {formatPriceDzd(totalDueDzd)} DA
                 </div>
                 <div className="text-xs font-semibold text-[#ef4444]">
-                  {category === "web" ? plansT.perYear : plansT.perMonth}
+                  {effectiveBillingPeriod === "year"
+                    ? plansT.perYear
+                    : plansT.perMonth}
                 </div>
               </div>
             </div>

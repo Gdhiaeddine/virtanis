@@ -323,19 +323,18 @@ export const HOSTING_SERVICES: HostingServiceCategory[] = [
   {
     id: "domains",
     title: { en: "Domains & Email", fr: "Domaines & Email" },
-    tag: { en: ".dz • .com • SSL", fr: ".dz • .com • SSL" },
+    tag: { en: ".com • .net • SSL", fr: ".com • .net • SSL" },
     summary: {
-      en: "Register .dz or international domains with managed DNS, SSL security, and business mailboxes.",
-      fr: "Enregistrez vos domaines .dz ou internationaux avec DNS géré, SSL et boîtes mail pro.",
+      en: "Register .com, .net, or .org domains with managed DNS, SSL security, and business mailboxes.",
+      fr: "Enregistrez vos domaines .com, .net ou .org avec DNS géré, SSL et boîtes mail pro.",
     },
     querySlug: "domains-email",
   },
 ];
 
-export const SUPPORTED_TLDS = [".dz", ".com", ".net", ".org"] as const;
+export const SUPPORTED_TLDS = [".com", ".net", ".org"] as const;
 
 export const DOMAIN_PRICES_DZD: Record<string, number> = {
-  ".dz": 1500,
   ".com": 2500,
   ".net": 2800,
   ".org": 2700,

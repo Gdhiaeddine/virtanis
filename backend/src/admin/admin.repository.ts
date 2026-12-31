@@ -690,6 +690,11 @@ export class AdminRepository {
         connectionStatus: p.connectionStatus,
         apiStatus: p.apiStatus,
         activeServices: p.activeServices,
+        maxAccounts: p.maxAccounts ?? null,
+        maxStorageGb: p.maxStorageGb ?? null,
+        allocatedStorageGb: Number(p.allocatedStorageGb ?? 0),
+        acceptingOrders: p.acceptingOrders !== false,
+        nameservers: Array.isArray(p.nameservers) ? p.nameservers : null,
         lastSync: p.lastSync ?? null,
         providerKind: p.providerKind ?? null,
         defaultServer: p.defaultServer ?? null,
@@ -815,6 +820,9 @@ export class AdminRepository {
         ipAddress: s.ipAddress,
         serverType: s.serverType,
         activeServices: s.activeServices,
+        maxAccounts: s.maxAccounts ?? null,
+        maxStorageGb: s.maxStorageGb ?? null,
+        allocatedStorageGb: Number(s.allocatedStorageGb ?? 0),
         cpuPercent: s.cpuPercent ?? null,
         ramPercent: s.ramPercent ?? null,
         storagePercent: s.storagePercent ?? null,
@@ -1163,6 +1171,8 @@ export class AdminRepository {
         await tx.orm.ProviderServer.where({ id: existing.id }).update({
           status: r.status,
           acceptingOrders: Boolean(r.acceptingOrders),
+          maxAccounts: r.maxAccounts ?? null,
+          maxStorageGb: r.maxStorageGb ?? null,
           lastCheck: r.lastCheck ?? null,
         });
       }
@@ -1241,7 +1251,7 @@ export class AdminRepository {
       const existing = await tx.orm.AuditLogEntry.where({
         action: r.action,
         resource: r.resource,
-        timestamp: { equals: timestamp },
+        timestamp,
         staffName: r.staffName,
       }).first();
       if (!existing) {

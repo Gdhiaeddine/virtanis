@@ -982,6 +982,375 @@ export const SERVICES_DATA: Record<string, ServiceDetail> = {
     ctaDescription:
       "Let's create a cloud and DevOps setup that makes your product faster to deploy, easier to monitor, and ready to scale.",
   },
+  "web-hosting": {
+    slug: "web-hosting",
+    title: "Web Hosting Packages",
+    label: "WEB HOSTING",
+    metaTitle: "NVMe Web Hosting Packages",
+    metaDescription:
+      "Fast NVMe web hosting from V-Student to V-Pro with PHP, Node.js, Redis caching, free SSL, and business mailboxes in Algeria.",
+    heroTitle: "Fast NVMe Hosting.\nBuilt To Scale.",
+    heroAccentWords: ["Fast NVMe Hosting."],
+    heroDescription:
+      "Fast NVMe web hosting from V-Student to V-Pro with PHP, Node.js, Redis caching, free SSL, and business mailboxes.",
+    heroImage: {
+      src: "/services/cloud-devops.webp",
+      alt: "Virtanis NVMe web hosting infrastructure",
+    },
+    badges: [
+      "NVMe SSD Storage",
+      "PHP & Node.js",
+      "Redis Object Caching",
+      "Free Auto SSL",
+    ],
+    stats: [
+      { value: "99.9%", label: "Uptime SLA", iconName: "Activity" },
+      { value: "NVMe", label: "Enterprise Storage", iconName: "HardDrive" },
+      { value: "Free", label: "Automated SSL", iconName: "ShieldCheck" },
+      { value: "24/7", label: "Local Support", iconName: "Headphones" },
+    ],
+    detailTitle: "Managed Shared Hosting For Every Stage",
+    detailDescription:
+      "From student portfolios to high-traffic business platforms, every plan includes isolated resources, automated backups, and one-click app support.",
+    serviceCards: [
+      {
+        title: "PHP & Node.js Runtimes",
+        description:
+          "Run modern PHP applications, WordPress, Laravel, or Node.js services with selectable versions and zero manual server setup.",
+        checklist: [
+          "Multi-PHP version selector",
+          "Node.js application manager",
+          "Composer & npm ready",
+          "Isolated per-account processes",
+        ],
+        iconName: "Code2",
+      },
+      {
+        title: "NVMe Speed & Redis Caching",
+        description:
+          "Sub-millisecond disk I/O backed by NVMe SSD arrays and built-in Redis caching to keep page loads fast under traffic spikes.",
+        checklist: [
+          "Pure NVMe SSD storage",
+          "Dedicated Redis caching",
+          "HTTP/3 & Brotli compression",
+          "Optimized database tuning",
+        ],
+        iconName: "Zap",
+      },
+      {
+        title: "Business Email & Security",
+        description:
+          "Protect every domain with automated Let's Encrypt SSL, daily backups, malware scanning, and custom @yourdomain mailboxes.",
+        checklist: [
+          "Free automated SSL certificates",
+          "Custom domain business email",
+          "SPF, DKIM & DMARC protection",
+          "Daily automated backups",
+        ],
+        iconName: "ShieldCheck",
+      },
+    ],
+    technologies: [
+      { name: "PHP", iconName: "Code2" },
+      { name: "Node.js", iconName: "Server" },
+      { name: "Redis", iconName: "Database" },
+      { name: "NVMe SSD", iconName: "HardDrive" },
+      { name: "Free SSL", iconName: "Lock" },
+    ],
+    process: [
+      {
+        step: "01",
+        title: "Choose Your Plan",
+        description:
+          "Pick from V-Student, V-Start, V-Business, or V-Pro depending on your websites, storage, and traffic.",
+        iconName: "Layers",
+      },
+      {
+        step: "02",
+        title: "Connect Your Domain",
+        description:
+          "Register a new international domain, transfer an existing one, or start with a free subdomain.",
+        iconName: "Globe",
+      },
+      {
+        step: "03",
+        title: "Pay Locally & Launch",
+        description:
+          "Complete checkout via CIB, Edahabia (Chargily Pay), or BaridiMob and get provisioned automatically.",
+        iconName: "Rocket",
+      },
+    ],
+    whyTitle: "Why Host With Virtanis?",
+    whyCards: [
+      {
+        title: "Algerian DZD Billing",
+        description:
+          "Transparent annual pricing in Algerian Dinars with CIB, Edahabia, and BaridiMob support.",
+        iconName: "CreditCard",
+      },
+      {
+        title: "Developer-Friendly Stack",
+        description:
+          "Full support for PHP, Node.js, Redis, databases, and staging environments out of the box.",
+        iconName: "Terminal",
+      },
+      {
+        title: "Always-On Protection",
+        description:
+          "Automated SSL renewals, DDoS mitigation, and daily backups keep your websites safe.",
+        iconName: "ShieldCheck",
+      },
+    ],
+    ctaTitle: "Ready To Launch Your Website?",
+    ctaDescription:
+      "Compare our V-Student to V-Pro packages and get your NVMe web hosting online in minutes.",
+  },
+  "vps-hosting": {
+    slug: "vps-hosting",
+    title: "KVM VPS Servers",
+    label: "KVM VPS SERVERS",
+    metaTitle: "KVM VPS Servers with NVMe & Dedicated IPv4",
+    metaDescription:
+      "Isolated KVM virtual private servers with dedicated vCPU, NVMe storage, full root SSH access, and dedicated IPv4.",
+    heroTitle: "Dedicated KVM Power.\nFull Root Control.",
+    heroAccentWords: ["Dedicated KVM Power."],
+    heroDescription:
+      "Isolated virtual private servers with dedicated vCPU, NVMe storage, full root SSH access, and dedicated IPv4.",
+    heroImage: {
+      src: "/services/hero-service.webp",
+      alt: "Virtanis KVM VPS server infrastructure",
+    },
+    badges: [
+      "KVM Virtualization",
+      "Full Root SSH",
+      "Dedicated IPv4",
+      "NVMe Storage",
+    ],
+    stats: [
+      { value: "KVM", label: "Hardware Isolation", iconName: "Cpu" },
+      { value: "Root", label: "Full SSH Access", iconName: "Terminal" },
+      { value: "IPv4", label: "Dedicated Address", iconName: "Globe" },
+      { value: "99.9%", label: "Network Uptime", iconName: "Activity" },
+    ],
+    detailTitle: "Predictable Performance For Workloads That Matter",
+    detailDescription:
+      "Run Docker containers, APIs, databases, and custom stacks on isolated KVM virtual machines with guaranteed vCPU and RAM.",
+    serviceCards: [
+      {
+        title: "True KVM Hardware Isolation",
+        description:
+          "Dedicated vCPU cores and ECC memory with zero noisy-neighbor throttling, ideal for production workloads.",
+        checklist: [
+          "Dedicated vCPU & RAM allocation",
+          "Enterprise NVMe RAID storage",
+          "Flexible monthly or annual billing",
+          "Instant vertical upgrades",
+        ],
+        iconName: "Server",
+      },
+      {
+        title: "Full Root SSH & OS Choice",
+        description:
+          "Deploy your preferred Linux distribution with full root privileges, custom firewall rules, and kernel control.",
+        checklist: [
+          "Ubuntu & Debian templates",
+          "Full root SSH key access",
+          "Docker & Kubernetes ready",
+          "Web console recovery access",
+        ],
+        iconName: "Terminal",
+      },
+      {
+        title: "Dedicated Networking & Security",
+        description:
+          "Every VPS includes a dedicated IPv4 address, reverse DNS control, and network-level DDoS protection.",
+        checklist: [
+          "Dedicated IPv4 included",
+          "Custom rDNS / PTR records",
+          "DDoS protection included",
+          "Automated snapshot options",
+        ],
+        iconName: "ShieldCheck",
+      },
+    ],
+    technologies: [
+      { name: "KVM", iconName: "Cpu" },
+      { name: "Root SSH", iconName: "Terminal" },
+      { name: "Dedicated IPv4", iconName: "Globe" },
+      { name: "NVMe", iconName: "HardDrive" },
+      { name: "Ubuntu / Debian", iconName: "Server" },
+    ],
+    process: [
+      {
+        step: "01",
+        title: "Select VPS Specs",
+        description:
+          "Choose the vCPU, RAM, and NVMe storage tier that fits your application and traffic requirements.",
+        iconName: "Sliders",
+      },
+      {
+        step: "02",
+        title: "Pick Billing Cycle",
+        description:
+          "Choose flexible monthly billing or annual billing during checkout with local DZD payment.",
+        iconName: "Calendar",
+      },
+      {
+        step: "03",
+        title: "Deploy & Connect",
+        description:
+          "Receive your dedicated IPv4 and root SSH credentials as soon as your server is provisioned.",
+        iconName: "Rocket",
+      },
+    ],
+    whyTitle: "Why Choose Virtanis KVM VPS?",
+    whyCards: [
+      {
+        title: "Zero Resource Overselling",
+        description:
+          "Dedicated compute and high-IOPS NVMe storage ensure consistent latency under load.",
+        iconName: "Gauge",
+      },
+      {
+        title: "Full Root Freedom",
+        description:
+          "Install any runtime, reverse proxy, database, or container orchestrator without restrictions.",
+        iconName: "KeyRound",
+      },
+      {
+        title: "Local Payment & Support",
+        description:
+          "Pay in DZD via CIB, Edahabia, or BaridiMob with responsive engineering support.",
+        iconName: "Headphones",
+      },
+    ],
+    ctaTitle: "Ready To Deploy Your KVM VPS?",
+    ctaDescription:
+      "Configure your dedicated virtual private server with NVMe storage and root SSH access today.",
+  },
+  "domains-email": {
+    slug: "domains-email",
+    title: "Domains & Business Email",
+    label: "DOMAINS & EMAIL",
+    metaTitle: "Domain Registration & Business Email",
+    metaDescription:
+      "Register international domains (.com, .net, .org) with managed DNS, automated SSL certificates, and custom domain mailboxes.",
+    heroTitle: "Your Brand Identity.\nProtected & Connected.",
+    heroAccentWords: ["Your Brand Identity."],
+    heroDescription:
+      "Register international domains (.com, .net, .org) with managed DNS, automated SSL certificates, and custom domain mailboxes.",
+    heroImage: {
+      src: "/services/web-development.webp",
+      alt: "Virtanis domain registration and business email",
+    },
+    badges: [
+      "Global TLDs (.com / .net / .org)",
+      "Managed DNS",
+      "Automated SSL",
+      "Business Mailboxes",
+    ],
+    stats: [
+      { value: ".com", label: "Global TLDs", iconName: "Globe" },
+      { value: "DNS", label: "Instant Zone Control", iconName: "Network" },
+      { value: "SSL", label: "Auto Certificates", iconName: "Lock" },
+      { value: "IMAP", label: "Webmail & Sync", iconName: "Mail" },
+    ],
+    detailTitle: "Domains, DNS, SSL & Email In One Place",
+    detailDescription:
+      "Establish a trustworthy online presence with fast domain registration, resilient DNS routing, and professional email on your own domain.",
+    serviceCards: [
+      {
+        title: "International Domain Registration",
+        description:
+          "Check availability and register .com, .net, .org, and modern TLDs with transparent annual renewals.",
+        checklist: [
+          "Real-time availability checker",
+          ".com, .net & .org extensions",
+          "Registrar lock & transfer support",
+          "Automated renewal reminders",
+        ],
+        iconName: "Globe",
+      },
+      {
+        title: "Managed DNS & Automated SSL",
+        description:
+          "Edit A, AAAA, CNAME, MX, and TXT records from one dashboard with automated SSL issuance and renewal.",
+        checklist: [
+          "Full DNS record management",
+          "Fast global DNS propagation",
+          "Automated HTTPS / SSL certificates",
+          "Custom nameserver support",
+        ],
+        iconName: "ShieldCheck",
+      },
+      {
+        title: "Custom Domain Business Email",
+        description:
+          "Create professional team addresses like contact@yourdomain.com with webmail, IMAP/SMTP, and anti-spam filtering.",
+        checklist: [
+          "Custom @yourdomain mailboxes",
+          "Webmail, IMAP, POP3 & SMTP",
+          "SPF, DKIM & DMARC authentication",
+          "Spam & virus filtering",
+        ],
+        iconName: "Mail",
+      },
+    ],
+    technologies: [
+      { name: ".com / .net", iconName: "Globe" },
+      { name: ".org", iconName: "Search" },
+      { name: "DNS Management", iconName: "Network" },
+      { name: "Auto SSL", iconName: "Lock" },
+      { name: "Mailboxes", iconName: "Mail" },
+    ],
+    process: [
+      {
+        step: "01",
+        title: "Search Your Domain",
+        description:
+          "Check availability for your preferred .com, .net, or .org domain name in seconds.",
+        iconName: "Search",
+      },
+      {
+        step: "02",
+        title: "Configure DNS & Email",
+        description:
+          "Point DNS records to your hosting or VPS and set up custom business mailboxes.",
+        iconName: "Settings",
+      },
+      {
+        step: "03",
+        title: "Manage From One Portal",
+        description:
+          "Renew domains, update DNS zones, and monitor SSL certificates from your Virtanis dashboard.",
+        iconName: "LayoutDashboard",
+      },
+    ],
+    whyTitle: "Why Manage Domains & Email With Virtanis?",
+    whyCards: [
+      {
+        title: "Unified Control Panel",
+        description:
+          "Manage your domains, DNS records, SSL certificates, and mailboxes alongside your hosting.",
+        iconName: "LayoutDashboard",
+      },
+      {
+        title: "High Email Deliverability",
+        description:
+          "Pre-configured SPF, DKIM, and DMARC records ensure your business emails land in the inbox.",
+        iconName: "MailCheck",
+      },
+      {
+        title: "Simple DZD Renewals",
+        description:
+          "Pay and renew in Algerian Dinars with CIB, Edahabia, or BaridiMob without foreign cards.",
+        iconName: "CreditCard",
+      },
+    ],
+    ctaTitle: "Ready To Claim Your Domain Name?",
+    ctaDescription:
+      "Search for your .com, .net, or .org domain and set up professional business email today.",
+  },
 };
 
 export const SERVICES_DATA_FR: Record<string, ServiceDetail> = {
@@ -1920,6 +2289,375 @@ export const SERVICES_DATA_FR: Record<string, ServiceDetail> = {
     ctaTitle: "Prêt À Consolider Votre Infrastructure ?",
     ctaDescription:
       "Bâtissons une architecture cloud et des processus DevOps qui accélèrent vos déploiements et garantissent une sérénité totale.",
+  },
+  "web-hosting": {
+    slug: "web-hosting",
+    title: "Packs Hébergement Web",
+    label: "HÉBERGEMENT WEB",
+    metaTitle: "Packs Hébergement Web NVMe",
+    metaDescription:
+      "Hébergement web NVMe rapide de V-Student à V-Pro avec PHP, Node.js, cache Redis, SSL gratuit et messagerie professionnelle en Algérie.",
+    heroTitle: "Hébergement NVMe Rapide.\nConçu Pour Évoluer.",
+    heroAccentWords: ["Hébergement NVMe Rapide."],
+    heroDescription:
+      "Hébergement web NVMe rapide de V-Student à V-Pro avec PHP, Node.js, cache Redis, SSL gratuit et messagerie professionnelle.",
+    heroImage: {
+      src: "/services/cloud-devops.webp",
+      alt: "Infrastructure d'hébergement web NVMe Virtanis",
+    },
+    badges: [
+      "Stockage SSD NVMe",
+      "PHP & Node.js",
+      "Cache Redis",
+      "SSL Auto Gratuit",
+    ],
+    stats: [
+      { value: "99.9%", label: "Disponibilité SLA", iconName: "Activity" },
+      { value: "NVMe", label: "Stockage Entreprise", iconName: "HardDrive" },
+      { value: "Gratuit", label: "SSL Automatisé", iconName: "ShieldCheck" },
+      { value: "24/7", label: "Support Local", iconName: "Headphones" },
+    ],
+    detailTitle: "Un Hébergement Partagé Géré Pour Chaque Projet",
+    detailDescription:
+      "Des portfolios étudiants aux plateformes d'entreprise à fort trafic, chaque offre inclut des ressources isolées, des sauvegardes automatiques et un déploiement rapide.",
+    serviceCards: [
+      {
+        title: "Environnements PHP & Node.js",
+        description:
+          "Exécutez vos applications PHP, WordPress, Laravel ou Node.js avec sélection de version et sans configuration manuelle.",
+        checklist: [
+          "Sélecteur multi-versions PHP",
+          "Gestionnaire d'applications Node.js",
+          "Composer & npm prêts à l'emploi",
+          "Processus isolés par compte",
+        ],
+        iconName: "Code2",
+      },
+      {
+        title: "Vitesse NVMe & Cache Redis",
+        description:
+          "Des performances disque ultra-rapides sur SSD NVMe couplées au cache Redis pour absorber les pics de trafic.",
+        checklist: [
+          "Stockage 100% SSD NVMe",
+          "Cache Redis dédié",
+          "Compression HTTP/3 & Brotli",
+          "Bases de données optimisées",
+        ],
+        iconName: "Zap",
+      },
+      {
+        title: "Messagerie Pro & Sécurité",
+        description:
+          "Protégez chaque domaine avec SSL Let's Encrypt automatique, sauvegardes quotidiennes et boîtes mail @votredomaine.",
+        checklist: [
+          "Certificats SSL automatiques gratuits",
+          "Emails professionnels personnalisés",
+          "Protection SPF, DKIM & DMARC",
+          "Sauvegardes quotidiennes automatiques",
+        ],
+        iconName: "ShieldCheck",
+      },
+    ],
+    technologies: [
+      { name: "PHP", iconName: "Code2" },
+      { name: "Node.js", iconName: "Server" },
+      { name: "Redis", iconName: "Database" },
+      { name: "NVMe SSD", iconName: "HardDrive" },
+      { name: "SSL Gratuit", iconName: "Lock" },
+    ],
+    process: [
+      {
+        step: "01",
+        title: "Choisissez Votre Pack",
+        description:
+          "Sélectionnez V-Student, V-Start, V-Business ou V-Pro selon vos sites, votre stockage et votre trafic.",
+        iconName: "Layers",
+      },
+      {
+        step: "02",
+        title: "Associez Votre Domaine",
+        description:
+          "Enregistrez un domaine international, transférez un domaine existant ou utilisez un sous-domaine gratuit.",
+        iconName: "Globe",
+      },
+      {
+        step: "03",
+        title: "Payez Localement & Lancez",
+        description:
+          "Réglez par CIB, Edahabia (Chargily Pay) ou BaridiMob avec provisionnement automatique.",
+        iconName: "Rocket",
+      },
+    ],
+    whyTitle: "Pourquoi Héberger Chez Virtanis ?",
+    whyCards: [
+      {
+        title: "Facturation En Dinars (DZD)",
+        description:
+          "Tarifs annuels transparents en DZD avec paiement par CIB, Edahabia et BaridiMob.",
+        iconName: "CreditCard",
+      },
+      {
+        title: "Stack Pensée Développeurs",
+        description:
+          "Support natif de PHP, Node.js, Redis et bases de données dès l'activation.",
+        iconName: "Terminal",
+      },
+      {
+        title: "Protection Continue",
+        description:
+          "Renouvellement SSL automatique, protection DDoS et sauvegardes quotidiennes.",
+        iconName: "ShieldCheck",
+      },
+    ],
+    ctaTitle: "Prêt À Lancer Votre Site Web ?",
+    ctaDescription:
+      "Comparez nos offres de V-Student à V-Pro et mettez votre hébergement NVMe en ligne en quelques minutes.",
+  },
+  "vps-hosting": {
+    slug: "vps-hosting",
+    title: "Serveurs VPS KVM",
+    label: "SERVEURS VPS KVM",
+    metaTitle: "Serveurs VPS KVM NVMe avec IPv4 Dédiée",
+    metaDescription:
+      "Serveurs privés virtuels KVM isolés avec vCPU dédié, stockage NVMe, accès root SSH complet et adresse IPv4 dédiée.",
+    heroTitle: "Puissance KVM Dédiée.\nContrôle Root Total.",
+    heroAccentWords: ["Puissance KVM Dédiée."],
+    heroDescription:
+      "Serveurs privés virtuels isolés avec vCPU dédié, stockage NVMe, accès root SSH complet et adresse IPv4 dédiée.",
+    heroImage: {
+      src: "/services/hero-service.webp",
+      alt: "Infrastructure serveur VPS KVM Virtanis",
+    },
+    badges: [
+      "Virtualisation KVM",
+      "Accès Root SSH",
+      "IPv4 Dédiée",
+      "Stockage NVMe",
+    ],
+    stats: [
+      { value: "KVM", label: "Isolation Matérielle", iconName: "Cpu" },
+      { value: "Root", label: "Accès SSH Complet", iconName: "Terminal" },
+      { value: "IPv4", label: "Adresse Dédiée", iconName: "Globe" },
+      { value: "99.9%", label: "Disponibilité Réseau", iconName: "Activity" },
+    ],
+    detailTitle: "Des Performances Prévisibles Pour Vos Charges Critiques",
+    detailDescription:
+      "Déployez Docker, APIs, bases de données et architectures sur mesure sur des machines virtuelles KVM isolées avec vCPU et RAM garantis.",
+    serviceCards: [
+      {
+        title: "Isolation Matérielle KVM",
+        description:
+          "Cœurs vCPU dédiés et mémoire ECC sans partage excessif, pour une stabilité constante en production.",
+        checklist: [
+          "vCPU & RAM dédiés",
+          "Stockage NVMe RAID entreprise",
+          "Facturation mensuelle ou annuelle",
+          "Évolution de ressources rapide",
+        ],
+        iconName: "Server",
+      },
+      {
+        title: "Accès Root SSH & Choix D'OS",
+        description:
+          "Déployez votre distribution Linux favorite avec privilèges root complets, pare-feu et contrôle noyau.",
+        checklist: [
+          "Templates Ubuntu & Debian",
+          "Accès SSH par clé root",
+          "Prêt pour Docker & Kubernetes",
+          "Console web de récupération",
+        ],
+        iconName: "Terminal",
+      },
+      {
+        title: "Réseau Dédié & Sécurité",
+        description:
+          "Chaque VPS inclut une adresse IPv4 dédiée, la gestion du reverse DNS et une protection anti-DDoS.",
+        checklist: [
+          "IPv4 dédiée incluse",
+          "Enregistrements rDNS / PTR",
+          "Protection anti-DDoS incluse",
+          "Options de snapshots automatisés",
+        ],
+        iconName: "ShieldCheck",
+      },
+    ],
+    technologies: [
+      { name: "KVM", iconName: "Cpu" },
+      { name: "Root SSH", iconName: "Terminal" },
+      { name: "IPv4 Dédiée", iconName: "Globe" },
+      { name: "NVMe", iconName: "HardDrive" },
+      { name: "Ubuntu / Debian", iconName: "Server" },
+    ],
+    process: [
+      {
+        step: "01",
+        title: "Choisissez Vos Ressources",
+        description:
+          "Sélectionnez le vCPU, la RAM et le volume NVMe adaptés à votre application.",
+        iconName: "Sliders",
+      },
+      {
+        step: "02",
+        title: "Choisissez La Période",
+        description:
+          "Optez pour une facturation mensuelle flexible ou annuelle lors de la commande en DZD.",
+        iconName: "Calendar",
+      },
+      {
+        step: "03",
+        title: "Déployez & Connectez-Vous",
+        description:
+          "Recevez votre IPv4 dédiée et vos accès SSH root dès le provisionnement du serveur.",
+        iconName: "Rocket",
+      },
+    ],
+    whyTitle: "Pourquoi Choisir Les VPS KVM Virtanis ?",
+    whyCards: [
+      {
+        title: "Ressources Garanties",
+        description:
+          "Calcul dédié et stockage NVMe haute performance pour une latence minimale sous charge.",
+        iconName: "Gauge",
+      },
+      {
+        title: "Liberté Root Complète",
+        description:
+          "Installez n'importe quel runtime, reverse proxy, base de données ou orchestrateur.",
+        iconName: "KeyRound",
+      },
+      {
+        title: "Paiement & Support Locaux",
+        description:
+          "Réglez en DZD par CIB, Edahabia ou BaridiMob avec un support technique réactif.",
+        iconName: "Headphones",
+      },
+    ],
+    ctaTitle: "Prêt À Déployer Votre VPS KVM ?",
+    ctaDescription:
+      "Configurez votre serveur privé virtuel avec stockage NVMe et accès root SSH dès aujourd'hui.",
+  },
+  "domains-email": {
+    slug: "domains-email",
+    title: "Domaines & Messagerie Pro",
+    label: "DOMAINES & EMAIL",
+    metaTitle: "Enregistrement de Domaines & Messagerie Pro",
+    metaDescription:
+      "Enregistrez des domaines internationaux (.com, .net, .org) avec DNS géré, certificats SSL automatiques et boîtes email professionnelles.",
+    heroTitle: "Votre Identité Numérique.\nProtégée & Connectée.",
+    heroAccentWords: ["Votre Identité Numérique."],
+    heroDescription:
+      "Enregistrez des domaines internationaux (.com, .net, .org) avec DNS géré, certificats SSL automatiques et boîtes email professionnelles.",
+    heroImage: {
+      src: "/services/web-development.webp",
+      alt: "Enregistrement de domaines et messagerie professionnelle Virtanis",
+    },
+    badges: [
+      "Extensions .com / .net / .org",
+      "DNS Géré",
+      "SSL Automatique",
+      "Boîtes Mail Pro",
+    ],
+    stats: [
+      { value: ".com", label: "Extensions Mondiales", iconName: "Globe" },
+      { value: "DNS", label: "Gestion Instantanée", iconName: "Network" },
+      { value: "SSL", label: "Certificats Auto", iconName: "Lock" },
+      { value: "IMAP", label: "Webmail & Sync", iconName: "Mail" },
+    ],
+    detailTitle: "Domaines, DNS, SSL & Emails Au Même Endroit",
+    detailDescription:
+      "Affirmez votre crédibilité en ligne grâce à l'enregistrement rapide de domaines, une gestion DNS fiable et des adresses email à votre nom de domaine.",
+    serviceCards: [
+      {
+        title: "Domaines Internationaux",
+        description:
+          "Vérifiez la disponibilité et enregistrez vos noms de domaine .com, .net, .org avec renouvellements transparents.",
+        checklist: [
+          "Vérificateur de disponibilité en direct",
+          "Extensions .com, .net et .org",
+          "Verrouillage & transfert de domaine",
+          "Rappels de renouvellement automatiques",
+        ],
+        iconName: "Globe",
+      },
+      {
+        title: "DNS Géré & SSL Automatique",
+        description:
+          "Modifiez vos enregistrements A, AAAA, CNAME, MX et TXT depuis un seul tableau de bord avec SSL automatisé.",
+        checklist: [
+          "Gestion complète des zones DNS",
+          "Propagation DNS rapide",
+          "Certificats HTTPS / SSL automatiques",
+          "Support des serveurs de noms personnalisés",
+        ],
+        iconName: "ShieldCheck",
+      },
+      {
+        title: "Messagerie Professionnelle",
+        description:
+          "Créez des adresses d'équipe comme contact@votredomaine.com avec webmail, IMAP/SMTP et filtrage anti-spam.",
+        checklist: [
+          "Boîtes mail @votredomaine personnalisées",
+          "Webmail, IMAP, POP3 & SMTP",
+          "Authentification SPF, DKIM & DMARC",
+          "Protection anti-spam et antivirus",
+        ],
+        iconName: "Mail",
+      },
+    ],
+    technologies: [
+      { name: ".com / .net", iconName: "Globe" },
+      { name: ".org", iconName: "Search" },
+      { name: "Gestion DNS", iconName: "Network" },
+      { name: "SSL Auto", iconName: "Lock" },
+      { name: "Boîtes Mail", iconName: "Mail" },
+    ],
+    process: [
+      {
+        step: "01",
+        title: "Recherchez Votre Domaine",
+        description:
+          "Vérifiez instantanément la disponibilité de votre nom de domaine .com, .net ou .org.",
+        iconName: "Search",
+      },
+      {
+        step: "02",
+        title: "Configurez DNS & Emails",
+        description:
+          "Pointez vos enregistrements DNS vers votre hébergement ou VPS et créez vos boîtes mail.",
+        iconName: "Settings",
+      },
+      {
+        step: "03",
+        title: "Pilotez Depuis Le Portail",
+        description:
+          "Renouvelez vos domaines, ajustez vos zones DNS et suivez vos certificats SSL depuis Virtanis.",
+        iconName: "LayoutDashboard",
+      },
+    ],
+    whyTitle: "Pourquoi Gérer Domaines & Emails Chez Virtanis ?",
+    whyCards: [
+      {
+        title: "Tableau De Bord Unifié",
+        description:
+          "Administrez domaines, zones DNS, SSL et messagerie aux côtés de vos services d'hébergement.",
+        iconName: "LayoutDashboard",
+      },
+      {
+        title: "Délivrabilité Optimale",
+        description:
+          "Les enregistrements SPF, DKIM et DMARC préconfigurés garantissent l'arrivée de vos emails.",
+        iconName: "MailCheck",
+      },
+      {
+        title: "Renouvellement Simple En DZD",
+        description:
+          "Payez et renouvelez en Dinars Algériens via CIB, Edahabia ou BaridiMob sans carte internationale.",
+        iconName: "CreditCard",
+      },
+    ],
+    ctaTitle: "Prêt À Réserver Votre Nom De Domaine ?",
+    ctaDescription:
+      "Recherchez votre domaine .com, .net ou .org et activez votre messagerie professionnelle dès aujourd'hui.",
   },
 };
 

@@ -8280,7 +8280,21 @@
           },
           "HostingProvider": {
             "fields": {
+              "acceptingOrders": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
               "activeServices": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "allocatedStorageGb": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/int4@1",
@@ -8385,10 +8399,31 @@
                   "kind": "scalar"
                 }
               },
+              "maxAccounts": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "maxStorageGb": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
               "name": {
                 "nullable": false,
                 "type": {
                   "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "nameservers": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/json@1",
                   "kind": "scalar"
                 }
               },
@@ -8427,8 +8462,14 @@
             "relations": {},
             "storage": {
               "fields": {
+                "acceptingOrders": {
+                  "column": "acceptingOrders"
+                },
                 "activeServices": {
                   "column": "activeServices"
+                },
+                "allocatedStorageGb": {
+                  "column": "allocatedStorageGb"
                 },
                 "apiStatus": {
                   "column": "apiStatus"
@@ -8472,8 +8513,17 @@
                 "maskedSecret": {
                   "column": "maskedSecret"
                 },
+                "maxAccounts": {
+                  "column": "maxAccounts"
+                },
+                "maxStorageGb": {
+                  "column": "maxStorageGb"
+                },
                 "name": {
                   "column": "name"
+                },
+                "nameservers": {
+                  "column": "nameservers"
                 },
                 "providerKind": {
                   "column": "providerKind"
@@ -13113,6 +13163,13 @@
                   "kind": "scalar"
                 }
               },
+              "allocatedStorageGb": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
               "cpuPercent": {
                 "nullable": true,
                 "type": {
@@ -13159,6 +13216,20 @@
                 "nullable": false,
                 "type": {
                   "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "maxAccounts": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "maxStorageGb": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
                   "kind": "scalar"
                 }
               },
@@ -13241,6 +13312,9 @@
                 "activeServices": {
                   "column": "activeServices"
                 },
+                "allocatedStorageGb": {
+                  "column": "allocatedStorageGb"
+                },
                 "cpuPercent": {
                   "column": "cpuPercent"
                 },
@@ -13261,6 +13335,12 @@
                 },
                 "location": {
                   "column": "location"
+                },
+                "maxAccounts": {
+                  "column": "maxAccounts"
+                },
+                "maxStorageGb": {
+                  "column": "maxStorageGb"
                 },
                 "name": {
                   "column": "name"
@@ -14020,6 +14100,13 @@
           },
           "Registrar": {
             "fields": {
+              "acceptingOrders": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
               "activeServices": {
                 "nullable": false,
                 "type": {
@@ -14139,6 +14226,13 @@
                   "kind": "scalar"
                 }
               },
+              "maxAccounts": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
               "name": {
                 "nullable": false,
                 "type": {
@@ -14181,6 +14275,9 @@
             "relations": {},
             "storage": {
               "fields": {
+                "acceptingOrders": {
+                  "column": "acceptingOrders"
+                },
                 "activeServices": {
                   "column": "activeServices"
                 },
@@ -14231,6 +14328,9 @@
                 },
                 "maskedSecret": {
                   "column": "maskedSecret"
+                },
+                "maxAccounts": {
+                  "column": "maxAccounts"
                 },
                 "name": {
                   "column": "name"
@@ -24020,7 +24120,25 @@
             },
             "HostingProvider": {
               "columns": {
+                "acceptingOrders": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": true
+                  },
+                  "nullable": false
+                },
                 "activeServices": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
+                },
+                "allocatedStorageGb": {
                   "codecId": "pg/int4@1",
                   "dataType": "pg/int4",
                   "default": {
@@ -24111,10 +24229,25 @@
                   "dataType": "pg/text",
                   "nullable": false
                 },
+                "maxAccounts": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
+                "maxStorageGb": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
                 "name": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": false
+                },
+                "nameservers": {
+                  "codecId": "pg/json@1",
+                  "dataType": "pg/json",
+                  "nullable": true
                 },
                 "providerKind": {
                   "codecId": "pg/text@1",
@@ -27955,6 +28088,15 @@
                   },
                   "nullable": false
                 },
+                "allocatedStorageGb": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "kind": "literal",
+                    "value": 0
+                  },
+                  "nullable": false
+                },
                 "cpuPercent": {
                   "codecId": "pg/float8@1",
                   "dataType": "pg/float8",
@@ -27997,6 +28139,16 @@
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
                   "nullable": false
+                },
+                "maxAccounts": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
+                },
+                "maxStorageGb": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": true
                 },
                 "name": {
                   "codecId": "pg/text@1",
@@ -28721,6 +28873,15 @@
             },
             "Registrar": {
               "columns": {
+                "acceptingOrders": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": true
+                  },
+                  "nullable": false
+                },
                 "activeServices": {
                   "codecId": "pg/int4@1",
                   "dataType": "pg/int4",
@@ -28824,6 +28985,11 @@
                 "maskedSecret": {
                   "codecId": "pg/text@1",
                   "dataType": "pg/text",
+                  "nullable": true
+                },
+                "maxAccounts": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
                   "nullable": true
                 },
                 "name": {
@@ -33074,7 +33240,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "4b10ed8bc4a86951305cf14d4964e2cb70963cca376441daabddc3e14942467c"
+    "storageHash": "69fed33a7ca88e348c8f1ea06b2894d75cb5af0f2e61193c0ae77ce28805cc85"
   },
   "execution": {
     "executionHash": "0860f8ce23fd3344fc3f518ea9800b1fe556092a90df60b7b08a5afa74acff30",

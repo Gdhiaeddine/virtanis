@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import gsap from "gsap";
 import { ArrowUpRight, Check, ChevronDown, Minus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { getTranslations, Locale } from "../data/translations";
@@ -23,6 +24,34 @@ export default function HostingPlans({ locale = "en" }: HostingPlansProps) {
 
   const [category, setCategory] = useState<PlanCategory>("web");
   const [showMatrix, setShowMatrix] = useState(false);
+  const gridRef = useRef<HTMLDivElement>(null);
+  const didMountRef = useRef(false);
+
+  useEffect(() => {
+    if (!didMountRef.current) {
+      didMountRef.current = true;
+      return;
+    }
+    if (
+      !gridRef.current ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+    gsap.fromTo(
+      gridRef.current.children,
+      { y: 18, scale: 0.97, opacity: 0 },
+      {
+        y: 0,
+        scale: 1,
+        opacity: 1,
+        duration: 0.45,
+        stagger: 0.06,
+        ease: "power3.out",
+        clearProps: "transform",
+      }
+    );
+  }, [category]);
 
   useEffect(() => {
     const syncFromHash = () => {
@@ -88,7 +117,7 @@ export default function HostingPlans({ locale = "en" }: HostingPlansProps) {
 
         {/* 4-Tier Package Grid (Web Hosting OR KVM VPS) */}
         {category === "web" ? (
-          <div className={styles.grid}>
+          <div ref={gridRef} className={styles.grid}>
             {plans.map((plan) => (
               <div
                 key={plan.id}
@@ -296,7 +325,7 @@ export default function HostingPlans({ locale = "en" }: HostingPlansProps) {
             ))}
           </div>
         ) : (
-          <div className={styles.grid}>
+          <div ref={gridRef} className={styles.grid}>
             {vpsPlans.map((vps) => (
               <div
                 key={vps.id}

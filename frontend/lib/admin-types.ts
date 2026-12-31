@@ -317,6 +317,11 @@ export interface HostingProvider {
   connectionStatus: "Online" | "Warning" | "Offline";
   apiStatus: "Healthy" | "Degraded";
   activeServices: number;
+  maxAccounts?: number | null;
+  maxStorageGb?: number | null;
+  allocatedStorageGb?: number;
+  acceptingOrders?: boolean;
+  nameservers?: string[] | null;
   lastSync: string;
   providerKind?: string | null;
   defaultServer?: string | null;
@@ -389,6 +394,9 @@ export interface ProviderServer {
   ipAddress: string;
   serverType: "Shared Web" | "KVM Hypervisor" | "Mail / DNS";
   activeServices: number;
+  maxAccounts?: number | null;
+  maxStorageGb?: number | null;
+  allocatedStorageGb?: number;
   cpuPercent: number | null;
   ramPercent: number | null;
   storagePercent: number | null;

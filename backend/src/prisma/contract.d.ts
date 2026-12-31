@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'4b10ed8bc4a86951305cf14d4964e2cb70963cca376441daabddc3e14942467c'>;
+  StorageHashBase<'69fed33a7ca88e348c8f1ea06b2894d75cb5af0f2e61193c0ae77ce28805cc85'>;
 export type ExecutionHash =
   ExecutionHashBase<'0860f8ce23fd3344fc3f518ea9800b1fe556092a90df60b7b08a5afa74acff30'>;
 export type ProfileHash =
@@ -1901,7 +1901,9 @@ export namespace Models {
     readonly [RelationKeys]?: 'product';
   };
   export type public_HostingProvider = {
+    acceptingOrders: FieldOutputTypes['public']['HostingProvider']['acceptingOrders'];
     activeServices: FieldOutputTypes['public']['HostingProvider']['activeServices'];
+    allocatedStorageGb: FieldOutputTypes['public']['HostingProvider']['allocatedStorageGb'];
     apiStatus: FieldOutputTypes['public']['HostingProvider']['apiStatus'];
     authMethod: FieldOutputTypes['public']['HostingProvider']['authMethod'];
     capabilities: FieldOutputTypes['public']['HostingProvider']['capabilities'];
@@ -1916,7 +1918,10 @@ export namespace Models {
     location: FieldOutputTypes['public']['HostingProvider']['location'];
     maintenanceMode: FieldOutputTypes['public']['HostingProvider']['maintenanceMode'];
     maskedSecret: FieldOutputTypes['public']['HostingProvider']['maskedSecret'];
+    maxAccounts: FieldOutputTypes['public']['HostingProvider']['maxAccounts'];
+    maxStorageGb: FieldOutputTypes['public']['HostingProvider']['maxStorageGb'];
     name: FieldOutputTypes['public']['HostingProvider']['name'];
+    nameservers: FieldOutputTypes['public']['HostingProvider']['nameservers'];
     providerKind: FieldOutputTypes['public']['HostingProvider']['providerKind'];
     type: FieldOutputTypes['public']['HostingProvider']['type'];
     updatedAt: FieldOutputTypes['public']['HostingProvider']['updatedAt'];
@@ -2412,6 +2417,7 @@ export namespace Models {
   export type public_ProviderServer = {
     acceptingOrders: FieldOutputTypes['public']['ProviderServer']['acceptingOrders'];
     activeServices: FieldOutputTypes['public']['ProviderServer']['activeServices'];
+    allocatedStorageGb: FieldOutputTypes['public']['ProviderServer']['allocatedStorageGb'];
     cpuPercent: FieldOutputTypes['public']['ProviderServer']['cpuPercent'];
     createdAt: FieldOutputTypes['public']['ProviderServer']['createdAt'];
     externalId: FieldOutputTypes['public']['ProviderServer']['externalId'];
@@ -2419,6 +2425,8 @@ export namespace Models {
     ipAddress: FieldOutputTypes['public']['ProviderServer']['ipAddress'];
     lastCheck: FieldOutputTypes['public']['ProviderServer']['lastCheck'];
     location: FieldOutputTypes['public']['ProviderServer']['location'];
+    maxAccounts: FieldOutputTypes['public']['ProviderServer']['maxAccounts'];
+    maxStorageGb: FieldOutputTypes['public']['ProviderServer']['maxStorageGb'];
     name: FieldOutputTypes['public']['ProviderServer']['name'];
     providerId: FieldOutputTypes['public']['ProviderServer']['providerId'];
     ramPercent: FieldOutputTypes['public']['ProviderServer']['ramPercent'];
@@ -2508,6 +2516,7 @@ export namespace Models {
     readonly [RelationKeys]?: 'transaction';
   };
   export type public_Registrar = {
+    acceptingOrders: FieldOutputTypes['public']['Registrar']['acceptingOrders'];
     activeServices: FieldOutputTypes['public']['Registrar']['activeServices'];
     apiStatus: FieldOutputTypes['public']['Registrar']['apiStatus'];
     authMethod: FieldOutputTypes['public']['Registrar']['authMethod'];
@@ -2525,6 +2534,7 @@ export namespace Models {
     location: FieldOutputTypes['public']['Registrar']['location'];
     maintenanceMode: FieldOutputTypes['public']['Registrar']['maintenanceMode'];
     maskedSecret: FieldOutputTypes['public']['Registrar']['maskedSecret'];
+    maxAccounts: FieldOutputTypes['public']['Registrar']['maxAccounts'];
     name: FieldOutputTypes['public']['Registrar']['name'];
     providerKind: FieldOutputTypes['public']['Registrar']['providerKind'];
     type: FieldOutputTypes['public']['Registrar']['type'];
@@ -8251,7 +8261,27 @@ type ContractBase = Omit<
             };
             readonly HostingProvider: {
               columns: {
+                readonly acceptingOrders: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', true>;
+                  };
+                  readonly many: false;
+                };
                 readonly activeServices: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly allocatedStorageGb: {
                   readonly dataType: 'pg/int4';
                   readonly codecId: 'pg/int4@1';
                   readonly nullable: false;
@@ -8354,10 +8384,28 @@ type ContractBase = Omit<
                   readonly nullable: false;
                   readonly many: false;
                 };
+                readonly maxAccounts: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly maxStorageGb: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
                 readonly name: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly nameservers: {
+                  readonly dataType: 'pg/json';
+                  readonly codecId: 'pg/json@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly providerKind: {
@@ -11770,6 +11818,16 @@ type ContractBase = Omit<
                   };
                   readonly many: false;
                 };
+                readonly allocatedStorageGb: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
                 readonly cpuPercent: {
                   readonly dataType: 'pg/float8';
                   readonly codecId: 'pg/float8@1';
@@ -11815,6 +11873,18 @@ type ContractBase = Omit<
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
                   readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly maxAccounts: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly maxStorageGb: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: true;
                   readonly many: false;
                 };
                 readonly name: {
@@ -12474,6 +12544,16 @@ type ContractBase = Omit<
             };
             readonly Registrar: {
               columns: {
+                readonly acceptingOrders: {
+                  readonly dataType: 'pg/bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', true>;
+                  };
+                  readonly many: false;
+                };
                 readonly activeServices: {
                   readonly dataType: 'pg/int4';
                   readonly codecId: 'pg/int4@1';
@@ -12590,6 +12670,12 @@ type ContractBase = Omit<
                 readonly maskedSecret: {
                   readonly dataType: 'pg/text';
                   readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly maxAccounts: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
                   readonly nullable: true;
                   readonly many: false;
                 };
@@ -20419,7 +20505,15 @@ type ContractBase = Omit<
           };
           readonly HostingProvider: {
             readonly fields: {
+              readonly acceptingOrders: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
               readonly activeServices: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly allocatedStorageGb: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
@@ -20482,9 +20576,21 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly maxAccounts: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly maxStorageGb: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
               readonly name: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly nameservers: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/json@1' };
               };
               readonly providerKind: {
                 readonly nullable: true;
@@ -20512,7 +20618,9 @@ type ContractBase = Omit<
               readonly table: 'HostingProvider';
               readonly namespaceId: 'public';
               readonly fields: {
+                readonly acceptingOrders: { readonly column: 'acceptingOrders' };
                 readonly activeServices: { readonly column: 'activeServices' };
+                readonly allocatedStorageGb: { readonly column: 'allocatedStorageGb' };
                 readonly apiStatus: { readonly column: 'apiStatus' };
                 readonly authMethod: { readonly column: 'authMethod' };
                 readonly capabilities: { readonly column: 'capabilities' };
@@ -20527,7 +20635,10 @@ type ContractBase = Omit<
                 readonly location: { readonly column: 'location' };
                 readonly maintenanceMode: { readonly column: 'maintenanceMode' };
                 readonly maskedSecret: { readonly column: 'maskedSecret' };
+                readonly maxAccounts: { readonly column: 'maxAccounts' };
+                readonly maxStorageGb: { readonly column: 'maxStorageGb' };
                 readonly name: { readonly column: 'name' };
+                readonly nameservers: { readonly column: 'nameservers' };
                 readonly providerKind: { readonly column: 'providerKind' };
                 readonly type: { readonly column: 'type' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
@@ -23315,6 +23426,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
+              readonly allocatedStorageGb: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
               readonly cpuPercent: {
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/float8@1' };
@@ -23345,6 +23460,14 @@ type ContractBase = Omit<
               readonly location: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly maxAccounts: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly maxStorageGb: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
               readonly name: {
                 readonly nullable: false;
@@ -23399,6 +23522,7 @@ type ContractBase = Omit<
               readonly fields: {
                 readonly acceptingOrders: { readonly column: 'acceptingOrders' };
                 readonly activeServices: { readonly column: 'activeServices' };
+                readonly allocatedStorageGb: { readonly column: 'allocatedStorageGb' };
                 readonly cpuPercent: { readonly column: 'cpuPercent' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly externalId: { readonly column: 'externalId' };
@@ -23406,6 +23530,8 @@ type ContractBase = Omit<
                 readonly ipAddress: { readonly column: 'ipAddress' };
                 readonly lastCheck: { readonly column: 'lastCheck' };
                 readonly location: { readonly column: 'location' };
+                readonly maxAccounts: { readonly column: 'maxAccounts' };
+                readonly maxStorageGb: { readonly column: 'maxStorageGb' };
                 readonly name: { readonly column: 'name' };
                 readonly providerId: { readonly column: 'providerId' };
                 readonly ramPercent: { readonly column: 'ramPercent' };
@@ -23849,6 +23975,10 @@ type ContractBase = Omit<
           };
           readonly Registrar: {
             readonly fields: {
+              readonly acceptingOrders: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
               readonly activeServices: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
@@ -23920,6 +24050,10 @@ type ContractBase = Omit<
                 readonly nullable: true;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
               };
+              readonly maxAccounts: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
               readonly name: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
@@ -23950,6 +24084,7 @@ type ContractBase = Omit<
               readonly table: 'Registrar';
               readonly namespaceId: 'public';
               readonly fields: {
+                readonly acceptingOrders: { readonly column: 'acceptingOrders' };
                 readonly activeServices: { readonly column: 'activeServices' };
                 readonly apiStatus: { readonly column: 'apiStatus' };
                 readonly authMethod: { readonly column: 'authMethod' };
@@ -23967,6 +24102,7 @@ type ContractBase = Omit<
                 readonly location: { readonly column: 'location' };
                 readonly maintenanceMode: { readonly column: 'maintenanceMode' };
                 readonly maskedSecret: { readonly column: 'maskedSecret' };
+                readonly maxAccounts: { readonly column: 'maxAccounts' };
                 readonly name: { readonly column: 'name' };
                 readonly providerKind: { readonly column: 'providerKind' };
                 readonly type: { readonly column: 'type' };

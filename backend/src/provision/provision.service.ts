@@ -210,6 +210,9 @@ export class ProvisionService {
     if (job.status === 'Completed') {
       return { skipped: true, reason: 'already_completed' };
     }
+    if (job.status === 'Processing') {
+      return { skipped: true, reason: 'already_processing' };
+    }
     if (job.status === 'Cancelled') {
       return { skipped: true, reason: 'cancelled' };
     }
@@ -508,10 +511,18 @@ export class ProvisionService {
 
     let provider: any;
     try {
-      provider = await this.providerSelection.selectProvider('hosting');
+      provider = await this.providerSelection.selectProvider('hosting', {
+        requiredDiskGb: pkg.diskGb,
+      });
     } catch (error) {
       throw error;
     }
+
+    const providerNameservers =
+      Array.isArray(provider.nameservers) &&
+      provider.nameservers.filter((n: unknown) => typeof n === 'string' && n.trim()).length > 0
+        ? provider.nameservers.map((n: string) => n.trim())
+        : ['ns1.virtanis.net', 'ns2.virtanis.net'];
 
     const isPlus = this.providerSelection.isPlusProvider(provider);
     const providerKind = provider.providerKind ?? (isPlus ? 'plus_datacenter' : 'hestiacp');
@@ -566,7 +577,7 @@ export class ProvisionService {
             panelHost,
           ipAddress: existingAccount.ipAddress,
           controlPanelUrl: `https://${panelHost}:2083`,
-          nameservers: ['ns1.virtanis.net', 'ns2.virtanis.net'],
+          nameservers: providerNameservers,
           packageName: existingAccount.packageName || packageName,
         };
       } else {
@@ -627,7 +638,7 @@ export class ProvisionService {
             createdValue.serverName || provider.defaultServer || panelHost,
           ipAddress: createdValue.ipAddress,
           controlPanelUrl: `https://${panelHost}:2083`,
-          nameservers: ['ns1.virtanis.net', 'ns2.virtanis.net'],
+          nameservers: providerNameservers,
           packageName: createdValue.packageName || verifiedPackage.name,
         };
         try {
@@ -949,17 +960,43 @@ export class ProvisionService {
           };
 
           if (!hostingService) {
+            const jobProviderId = await this.getJobProviderId(jobId);
             hostingService = await tx.orm.HostingService.create({
               subscriptionId: subscription.id,
               serviceType: 'WEBSITE',
               name: cleanDomain,
               status: 'Active',
-              providerId: await this.getJobProviderId(jobId),
+              providerId: jobProviderId,
               providerRef: provisioned.username,
               internalServiceId: hosting.internalServiceId ?? subscription.uuid,
               config: serviceConfig as any,
               metadata: serviceMeta as any,
             });
+            if (jobProviderId) {
+              const diskToAdd = Math.max(0, Number(hosting.packageLimits.diskGb ?? 0));
+              const prv = await tx.orm.HostingProvider.where({
+                id: jobProviderId,
+              }).first();
+              if (prv) {
+                await tx.orm.HostingProvider.where({ id: prv.id }).update({
+                  activeServices: Number(prv.activeServices ?? 0) + 1,
+                  allocatedStorageGb:
+                    Number(prv.allocatedStorageGb ?? 0) + diskToAdd,
+                });
+              }
+              const targetServer =
+                await this.providerSelection.selectServerForProvider(
+                  jobProviderId,
+                  diskToAdd,
+                );
+              if (targetServer) {
+                await tx.orm.ProviderServer.where({ id: targetServer.id }).update({
+                  activeServices: Number(targetServer.activeServices ?? 0) + 1,
+                  allocatedStorageGb:
+                    Number(targetServer.allocatedStorageGb ?? 0) + diskToAdd,
+                });
+              }
+            }
             await tx.orm.ServiceEvent.create({
               serviceId: hostingService.id,
               userId: subscription.userId ?? null,

@@ -791,7 +791,7 @@ export const translations: Record<Locale, TranslationDictionary> = {
         existing: "Use my existing domain",
         subdomain: "Free *.virtanis.dz subdomain",
       },
-      domainInputPlaceholder: "Enter domain (e.g. mycompany.dz)",
+      domainInputPlaceholder: "Enter domain (e.g. mycompany.com)",
       domainCheckBtn: "Check",
       domainAvailableMsg: "is available to register",
       domainTakenMsg: "is already taken and cannot be ordered. Choose an available domain below or switch to 'Use my existing domain'.",
@@ -1043,9 +1043,9 @@ export const translations: Record<Locale, TranslationDictionary> = {
             "Yes. Every hosting package includes free automated SSL certificates, automated backups, and between 5 and 100 custom domain mailboxes depending on your selected tier.",
         },
         {
-          question: "Can I connect a .dz or .com domain name?",
+          question: "Can I connect a .com, .net, or .org domain name?",
           answer:
-            "Yes. You can register a new .dz, .com, .net, or .org domain with us or point your existing domain to our nameservers in minutes.",
+            "Yes. You can register a new .com, .net, or .org domain with us or point your existing domain to our nameservers in minutes.",
         },
         {
           question: "Do you also provide VPS and dedicated Cloud servers?",
@@ -1074,7 +1074,7 @@ export const translations: Record<Locale, TranslationDictionary> = {
         "domains-email": {
           title: "Domains & Business Email",
           description:
-            "Register .dz and international domains with managed DNS, automated SSL certificates, and custom domain mailboxes.",
+            "Register international domains (.com, .net, .org) with managed DNS, automated SSL certificates, and custom domain mailboxes.",
         },
         "cloud-devops": {
           title: "Cloud Infrastructure & DevOps",
@@ -1845,7 +1845,7 @@ export const translations: Record<Locale, TranslationDictionary> = {
         existing: "Utiliser un domaine existant",
         subdomain: "Sous-domaine gratuit *.virtanis.dz",
       },
-      domainInputPlaceholder: "Entrez votre domaine (ex: monsite.dz)",
+      domainInputPlaceholder: "Entrez votre domaine (ex: monsite.com)",
       domainCheckBtn: "Vérifier",
       domainAvailableMsg: "est disponible à l'enregistrement",
       domainTakenMsg: "est déjà pris et ne peut pas être commandé. Choisissez un domaine disponible ci-dessous ou sélectionnez « Utiliser un domaine existant ».",
@@ -2097,9 +2097,9 @@ export const translations: Record<Locale, TranslationDictionary> = {
             "Oui. Chaque pack inclut le certificat SSL automatique gratuit, les sauvegardes automatisées ainsi que 5 à 100 boîtes mail professionnelles selon l'offre choisie.",
         },
         {
-          question: "Puis-je utiliser un nom de domaine .dz ou .com ?",
+          question: "Puis-je utiliser un nom de domaine .com, .net ou .org ?",
           answer:
-            "Oui. Vous pouvez réserver un domaine .dz, .com, .net ou .org avec votre hébergement ou connecter un domaine existant via nos DNS.",
+            "Oui. Vous pouvez réserver un domaine .com, .net ou .org avec votre hébergement ou connecter un domaine existant via nos DNS.",
         },
         {
           question: "Proposez-vous également des serveurs VPS et Cloud ?",
@@ -2128,7 +2128,7 @@ export const translations: Record<Locale, TranslationDictionary> = {
         "domains-email": {
           title: "Domaines & Emails Pro",
           description:
-            "Enregistrement de domaines .dz et internationaux avec DNS géré, certificats SSL automatiques et messagerie d'entreprise.",
+            "Enregistrement de domaines internationaux (.com, .net, .org) avec DNS géré, certificats SSL automatiques et messagerie d'entreprise.",
         },
         "cloud-devops": {
           title: "Infrastructure Cloud & DevOps",

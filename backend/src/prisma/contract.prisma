@@ -1679,6 +1679,11 @@ model HostingProvider {
   connectionStatus    String    // Online, Warning, Offline
   apiStatus           String    // Healthy, Degraded
   activeServices      Int       @default(0)
+  maxAccounts         Int?
+  maxStorageGb        Int?
+  allocatedStorageGb  Int       @default(0)
+  acceptingOrders     Boolean   @default(true)
+  nameservers         Json?
   lastSync            String?
   providerKind        String?
   defaultServer       String?
@@ -1705,6 +1710,8 @@ model Registrar {
   connectionStatus    String    // Online, Warning, Offline
   apiStatus           String    // Healthy, Degraded
   activeServices      Int       @default(0)
+  maxAccounts         Int?
+  acceptingOrders     Boolean   @default(true)
   lastSync            String?
   providerKind        String?
   defaultServer       String?
@@ -1750,6 +1757,9 @@ model ProviderServer {
   ipAddress           String
   serverType          String    // Shared Web, KVM Hypervisor, Mail / DNS
   activeServices      Int       @default(0)
+  maxAccounts         Int?
+  maxStorageGb        Int?
+  allocatedStorageGb  Int       @default(0)
   cpuPercent          Float?
   ramPercent          Float?
   storagePercent      Float?

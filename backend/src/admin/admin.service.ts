@@ -1814,6 +1814,40 @@ export class AdminService {
           break;
         }
 
+        case 'server.configure': {
+          const srv = snap.servers.find((x) => x.id === body.serverId);
+          if (!srv) throw new Error('Server not found');
+          if (body.maxAccounts !== undefined) {
+            srv.maxAccounts =
+              body.maxAccounts === null ? null : Math.max(1, Number(body.maxAccounts));
+          }
+          if (body.maxStorageGb !== undefined) {
+            srv.maxStorageGb =
+              body.maxStorageGb === null
+                ? null
+                : Math.max(1, Number(body.maxStorageGb));
+          }
+          if (typeof body.acceptingOrders === 'boolean') {
+            srv.acceptingOrders = body.acceptingOrders;
+          }
+          snap.auditLogs = appendAudit(
+            snap,
+            staffId,
+            actor,
+            'Configured server capacity',
+            srv.name,
+            ipAddress,
+            'Success',
+            {
+              maxAccounts: srv.maxAccounts ?? null,
+              maxStorageGb: srv.maxStorageGb ?? null,
+              acceptingOrders: srv.acceptingOrders,
+            },
+          );
+          message = `${srv.name} capacity updated`;
+          break;
+        }
+
         case 'coupon.toggle': {
           const c = snap.coupons.find((x) => x.id === body.couponId);
           if (!c) throw new Error('Coupon not found');
@@ -1859,6 +1893,28 @@ export class AdminService {
 
         case 'provider.create': {
           const externalId = `PRV-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
+          const maxAccounts =
+            body.maxAccounts !== undefined && body.maxAccounts !== null
+              ? Math.max(1, Number(body.maxAccounts))
+              : null;
+          const maxStorageGb =
+            body.maxStorageGb !== undefined && body.maxStorageGb !== null
+              ? Math.max(1, Number(body.maxStorageGb))
+              : null;
+          const parsedNameservers = Array.isArray(body.nameservers)
+            ? body.nameservers.map((n) => String(n).trim()).filter(Boolean)
+            : typeof body.nameservers === 'string'
+              ? body.nameservers
+                  .split(',')
+                  .map((n) => n.trim())
+                  .filter(Boolean)
+              : null;
+          const nameservers =
+            parsedNameservers && parsedNameservers.length > 0
+              ? parsedNameservers
+              : null;
+          const acceptingOrders =
+            typeof body.acceptingOrders === 'boolean' ? body.acceptingOrders : true;
           const created = await this.prisma.orm.HostingProvider.create({
             externalId,
             name: body.name.trim(),
@@ -1867,14 +1923,84 @@ export class AdminService {
             website: body.website?.trim() || null,
             endpoint: body.endpoint.trim(),
             authMethod: body.authMethod.trim(),
-            maskedSecret: '••••••••',
+            maskedSecret: body.apiToken?.trim() ? 'whm_••••••••••••' : '••••••••',
             connectionStatus: 'Configured',
             apiStatus: 'Pending Test',
             activeServices: 0,
+            maxAccounts,
+            maxStorageGb,
+            allocatedStorageGb: 0,
+            acceptingOrders,
+            nameservers: nameservers as any,
             providerKind: body.providerKind?.trim() || 'plus_datacenter',
             maintenanceMode: false,
             capabilities: {} as any,
           });
+          if (
+            this.hostingAdmin &&
+            (body.apiUsername?.trim() || body.apiToken?.trim())
+          ) {
+            await this.hostingAdmin.configureProvider(
+              {
+                providerId: externalId,
+                ...(body.apiUsername?.trim()
+                  ? { apiUsername: body.apiUsername.trim() }
+                  : {}),
+                ...(body.apiToken?.trim() ? { apiToken: body.apiToken.trim() } : {}),
+              },
+              { staffId, actor, ipAddress },
+            );
+          }
+          if (
+            created.type === 'Web Hosting Panel' ||
+            created.type === 'KVM / Cloud'
+          ) {
+            const srvExtId = `SRV-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
+            let host = created.endpoint;
+            try {
+              host = new URL(
+                /^[a-z]+:\/\//i.test(created.endpoint)
+                  ? created.endpoint
+                  : `https://${created.endpoint}`,
+              ).hostname;
+            } catch {
+              // keep raw endpoint if not a URL
+            }
+            const createdServer = await this.prisma.orm.ProviderServer.create({
+              externalId: srvExtId,
+              name: host || created.name,
+              providerId: created.id,
+              location: created.location,
+              ipAddress: host || '0.0.0.0',
+              serverType:
+                created.type === 'KVM / Cloud' ? 'KVM Hypervisor' : 'Shared Web',
+              activeServices: 0,
+              maxAccounts,
+              maxStorageGb,
+              allocatedStorageGb: 0,
+              acceptingOrders,
+              status: 'Online',
+            });
+            snap.servers.push({
+              id: srvExtId,
+              name: createdServer.name,
+              providerId: String(created.id),
+              providerName: created.name,
+              location: createdServer.location,
+              ipAddress: createdServer.ipAddress,
+              serverType: createdServer.serverType,
+              activeServices: 0,
+              maxAccounts,
+              maxStorageGb,
+              allocatedStorageGb: 0,
+              cpuPercent: null,
+              ramPercent: null,
+              storagePercent: null,
+              acceptingOrders,
+              status: 'Online',
+              lastCheck: null,
+            });
+          }
           snap.providers.push({
             id: externalId,
             numericId: created.id,
@@ -1888,6 +2014,11 @@ export class AdminService {
             connectionStatus: created.connectionStatus,
             apiStatus: created.apiStatus,
             activeServices: 0,
+            maxAccounts,
+            maxStorageGb,
+            allocatedStorageGb: 0,
+            acceptingOrders,
+            nameservers,
             lastSync: null,
             providerKind: created.providerKind ?? null,
             defaultServer: null,
@@ -1903,7 +2034,12 @@ export class AdminService {
             created.name,
             ipAddress,
             'Success',
-            { type: created.type, endpoint: created.endpoint },
+            {
+              type: created.type,
+              endpoint: created.endpoint,
+              maxAccounts,
+              acceptingOrders,
+            },
           );
           message = `Provider ${created.name} added`;
           break;

@@ -1,6 +1,6 @@
 import crypto from 'node:crypto';
 import { Temporal } from 'temporal-polyfill';
-import { HttpException, Injectable } from '@nestjs/common';
+import { HttpException, Injectable, Optional } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { pickOrm } from '../prisma/orm.js';
 import { sendEmailSafe } from '../lib/mailer.js';
@@ -16,6 +16,7 @@ import {
   provisioningInputFromOrder,
   type PreparedProvisioning,
 } from '../provision/provisioning-enqueuer.service.js';
+import { ProvisionService } from '../provision/provision.service.js';
 import { readJsonFile, writeJsonFile, DATA_DIR } from '../common/json-file.js';
 import { formatErrorForLog } from '../common/log-sanitizer.js';
 import path from 'node:path';
@@ -79,6 +80,7 @@ export class WebhooksService {
   constructor(
     private readonly provisioningEnqueuer: ProvisioningEnqueuer,
     private readonly prisma: PrismaService,
+    @Optional() private readonly provisionService?: ProvisionService,
   ) {}
 
   async handleChargily(rawBody: Buffer | undefined, signature?: string) {
@@ -169,6 +171,20 @@ export class WebhooksService {
             formatErrorForLog(err),
           );
           throw new HttpException('Unable to enqueue provisioning job.', 500);
+        }
+        if (this.provisionService) {
+          try {
+            await this.provisionService.processProvisioningJob({
+              provisioningJobId: prepared.provisioningJobId,
+              orderId: prepared.orderId,
+              dispatchCount: prepared.dispatchCount,
+            });
+          } catch (err) {
+            console.error(
+              'Immediate inline provisioning failed (worker will retry):',
+              formatErrorForLog(err),
+            );
+          }
         }
       }
 
@@ -568,6 +584,20 @@ export class WebhooksService {
           formatErrorForLog(err),
         );
         throw new HttpException('Unable to enqueue provisioning job.', 500);
+      }
+      if (this.provisionService) {
+        try {
+          await this.provisionService.processProvisioningJob({
+            provisioningJobId: result.prepared.provisioningJobId,
+            orderId: result.prepared.orderId,
+            dispatchCount: result.prepared.dispatchCount,
+          });
+        } catch (err) {
+          console.error(
+            'Immediate inline provisioning after reconciliation failed (worker will retry):',
+            formatErrorForLog(err),
+          );
+        }
       }
     }
 

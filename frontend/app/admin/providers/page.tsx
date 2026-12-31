@@ -14,6 +14,12 @@ export default function AdminProvidersPage() {
   const [location, setLocation] = useState("Algiers DC-1");
   const [endpoint, setEndpoint] = useState("");
   const [authMethod, setAuthMethod] = useState("API Token");
+  const [maxAccounts, setMaxAccounts] = useState("");
+  const [maxStorageGb, setMaxStorageGb] = useState("");
+  const [nameserversInput, setNameserversInput] = useState("");
+  const [acceptingOrders, setAcceptingOrders] = useState(true);
+  const [apiUsername, setApiUsername] = useState("");
+  const [apiToken, setApiToken] = useState("");
 
   if (loading) return <AdminLoadingState />;
   if (!data) return null;
@@ -45,14 +51,28 @@ export default function AdminProvidersPage() {
               location,
               endpoint,
               authMethod,
+              maxAccounts: maxAccounts.trim() === "" ? null : Number(maxAccounts),
+              maxStorageGb: maxStorageGb.trim() === "" ? null : Number(maxStorageGb),
+              nameservers: nameserversInput.trim()
+                ? nameserversInput.split(",").map((s) => s.trim()).filter(Boolean)
+                : null,
+              acceptingOrders,
+              ...(apiUsername.trim() ? { apiUsername: apiUsername.trim() } : {}),
+              ...(apiToken.trim() ? { apiToken: apiToken.trim() } : {}),
             });
             if (ok) {
               setName("");
               setEndpoint("");
+              setMaxAccounts("");
+              setMaxStorageGb("");
+              setNameserversInput("");
+              setAcceptingOrders(true);
+              setApiUsername("");
+              setApiToken("");
               setShowAdd(false);
             }
           }}
-          className="rounded-lg border border-[#EAEAEA] bg-white p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end"
+          className="rounded-lg border border-[#EAEAEA] bg-white p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end"
         >
           <div>
             <label className="block text-[11px] font-medium text-[#666666] mb-1">Provider Name</label>
@@ -79,6 +99,30 @@ export default function AdminProvidersPage() {
             <label className="block text-[11px] font-medium text-[#666666] mb-1">Auth Method</label>
             <input required value={authMethod} onChange={(e) => setAuthMethod(e.target.value)} className="w-full h-8 px-2.5 rounded border border-[#EAEAEA] text-xs" />
           </div>
+          <div>
+            <label className="block text-[11px] font-medium text-[#666666] mb-1">WHM Username (Optional)</label>
+            <input value={apiUsername} onChange={(e) => setApiUsername(e.target.value)} placeholder="reseller_user" className="w-full h-8 px-2.5 rounded border border-[#EAEAEA] text-xs font-mono" />
+          </div>
+          <div>
+            <label className="block text-[11px] font-medium text-[#666666] mb-1">WHM API Token (Optional)</label>
+            <input type="password" value={apiToken} onChange={(e) => setApiToken(e.target.value)} placeholder="••••••••" className="w-full h-8 px-2.5 rounded border border-[#EAEAEA] text-xs font-mono" />
+          </div>
+          <div>
+            <label className="block text-[11px] font-medium text-[#666666] mb-1">Max Capacity (Accounts)</label>
+            <input type="number" min={1} value={maxAccounts} onChange={(e) => setMaxAccounts(e.target.value)} placeholder="Unlimited" className="w-full h-8 px-2.5 rounded border border-[#EAEAEA] text-xs" />
+          </div>
+          <div>
+            <label className="block text-[11px] font-medium text-[#666666] mb-1">Max Storage GB (Optional)</label>
+            <input type="number" min={1} value={maxStorageGb} onChange={(e) => setMaxStorageGb(e.target.value)} placeholder="Unlimited" className="w-full h-8 px-2.5 rounded border border-[#EAEAEA] text-xs" />
+          </div>
+          <div>
+            <label className="block text-[11px] font-medium text-[#666666] mb-1">Nameservers (Optional)</label>
+            <input value={nameserversInput} onChange={(e) => setNameserversInput(e.target.value)} placeholder="ns1.example.com, ns2.example.com" className="w-full h-8 px-2.5 rounded border border-[#EAEAEA] text-xs font-mono" />
+          </div>
+          <label className="flex items-center gap-2 h-8 text-xs text-[#111111]">
+            <input type="checkbox" checked={acceptingOrders} onChange={(e) => setAcceptingOrders(e.target.checked)} />
+            <span>Accepting New Orders</span>
+          </label>
           <button type="submit" className="h-8 px-4 rounded bg-[#111111] text-white text-xs font-medium cursor-pointer">
             Save Provider
           </button>
@@ -103,7 +147,21 @@ export default function AdminProvidersPage() {
 
             <div className="text-xs space-y-1 pt-2 border-t border-[#EAEAEA]">
               <p>API Status: <AdminBadge status={p.apiStatus} /></p>
-              <p className="text-[#666666]">Active Services: <strong className="text-[#111111]">{p.activeServices}</strong></p>
+              <p className="text-[#666666]">
+                Capacity:{" "}
+                <strong className="text-[#111111]">
+                  {p.activeServices} / {p.maxAccounts ?? "∞"}
+                </strong>{" "}
+                <span className={p.acceptingOrders === false ? "text-[#dc2626]" : "text-[#16a34a]"}>
+                  ({p.acceptingOrders === false ? "Orders Paused" : "Accepting Orders"})
+                </span>
+              </p>
+              <p className="text-[#666666]">
+                Storage:{" "}
+                <strong className="text-[#111111]">
+                  {p.allocatedStorageGb ?? 0} / {p.maxStorageGb != null ? `${p.maxStorageGb} GB` : "∞"}
+                </strong>
+              </p>
               <p className="text-[#666666]">Last Sync: {p.lastSync ? p.lastSync.slice(0, 16).replace("T", " ") : "Never"}</p>
             </div>
 

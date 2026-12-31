@@ -6,6 +6,7 @@ import Projects from "./components/Projects";
 import About from "./components/About";
 import HostingFAQ from "./components/HostingFAQ";
 import Contact from "./components/Contact";
+import SpaceshipScrollFX from "./components/SpaceshipScrollFX";
 
 export const metadata: Metadata = {
   title: "Virtanis | High-Speed Web Hosting in Algeria (From 1,990 DA/year)",
@@ -48,6 +49,7 @@ export const metadata: Metadata = {
 export default function Home() {
   return (
     <main className="flex flex-col flex-1">
+      <SpaceshipScrollFX />
       <Hero locale="en" />
       <HostingPlans locale="en" />
       <Skills locale="en" />
